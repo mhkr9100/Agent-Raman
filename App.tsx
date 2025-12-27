@@ -9,6 +9,7 @@ import { ActivityLog } from './components/ActivityLog';
 import { AgentConfigModal } from './components/AgentConfigModal';
 import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
+import { WelcomeScreen } from './components/WelcomeScreen';
 import { useScatter } from './hooks/useScatter';
 import { Theme, AIModelProfile, Agent, Group } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
@@ -111,19 +112,7 @@ const App: React.FC = () => {
 
       <main className={`flex-1 flex flex-col relative min-w-0 transition-all duration-300 ${isSidebarCollapsed ? 'ml-20' : 'ml-72'}`}>
         {activeView === 'welcome' && (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-            <h1 className="text-4xl font-black mb-12 tracking-tighter uppercase">Spectral Workbench</h1>
-            <div className="flex gap-4">
-                <button 
-                  onClick={() => setActiveView('models')}
-                  className={`px-10 py-4 rounded-xl font-black uppercase tracking-widest transition shadow-2xl border-0 ${
-                    theme === 'dark' ? 'bg-white text-black hover:bg-slate-200' : 'bg-black text-white hover:bg-slate-900'
-                  }`}
-                >
-                  Explore Spectrum
-                </button>
-            </div>
-          </div>
+          <WelcomeScreen />
         )}
 
         {activeView === 'models' && (
@@ -200,7 +189,7 @@ const App: React.FC = () => {
             theme === 'dark' ? 'bg-black border-white/10' : 'bg-white border-black/5'
           }`}>
             <div className="flex justify-between items-center mb-8">
-              <h2 className="text-xl font-black uppercase tracking-tighter">Create Group</h2>
+              <h2 className="text-xl font-black uppercase tracking-tighter text-black">Create Group</h2>
               <button onClick={() => setShowGroupModal(false)} className="opacity-30 hover:opacity-100 transition">✕</button>
             </div>
             <GroupForm 
