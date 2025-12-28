@@ -20,9 +20,48 @@ export function useScatter() {
   useEffect(() => {
     const loadData = async () => {
       const savedUser = await dbService.get<UserProfile>(STORES_ENUM.USER, 'profile');
-      const savedEmployees = await dbService.getAll<Agent>(STORES_ENUM.AGENTS);
-      const savedGroups = await dbService.getAll<Group>(STORES_ENUM.GROUPS);
+      let savedEmployees = await dbService.getAll<Agent>(STORES_ENUM.AGENTS);
+      let savedGroups = await dbService.getAll<Group>(STORES_ENUM.GROUPS);
       const savedChats = await dbService.get<Record<string, Message[]>>(STORES_ENUM.CHATS, 'history') || {};
+
+      // SELF-HEALING MIGRATION: 
+      // Ensure all stored agents use the 'us.' prefix required by us-east-2
+      let migrationPerformed = false;
+      const migrateId = (id: string) => {
+        if (!id.startsWith('us.') && (id.includes('anthropic') || id.includes('meta') || id.includes('mistral') || id.includes('cohere'))) {
+          migrationPerformed = true;
+          return `us.${id}`;
+        }
+        return id;
+      };
+
+      savedEmployees = savedEmployees.map(emp => {
+        const newModel = migrateId(emp.model);
+        if (newModel !== emp.model) {
+          const updated = { ...emp, model: newModel };
+          dbService.put(STORES_ENUM.AGENTS, updated);
+          return updated;
+        }
+        return emp;
+      });
+
+      savedGroups = savedGroups.map(group => {
+        let groupChanged = false;
+        const updatedAgents = group.agents.map(a => {
+           const newModel = migrateId(a.model);
+           if (newModel !== a.model) {
+             groupChanged = true;
+             return { ...a, model: newModel };
+           }
+           return a;
+        });
+        if (groupChanged) {
+          const updatedGroup = { ...group, agents: updatedAgents };
+          dbService.put(STORES_ENUM.GROUPS, updatedGroup);
+          return updatedGroup;
+        }
+        return group;
+      });
 
       if (savedUser) {
         setCurrentUser(savedUser);
@@ -51,7 +90,6 @@ export function useScatter() {
     setCurrentUser(null);
   };
 
-  // Fix: Explicitly type updated user profile as UserProfile to avoid Theme type widening to string
   const toggleTheme = () => {
     const newTheme: Theme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
@@ -215,15 +253,14 @@ export function useScatter() {
             timestamp: Date.now(),
             model: responder.model,
             tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
-            cost: 0 // Handled by backend
+            cost: 0 
           }, ...prev]);
         } else {
-          // Add error message to chat
           const errorMsg: Message = {
             id: crypto.randomUUID(),
             agent: responder,
             role: 'system',
-            content: `⚠️ Error: ${response.error}`,
+            content: `⚠️ Bedrock Error: ${response.error}`,
             timestamp: Date.now(),
             type: 'system'
           };

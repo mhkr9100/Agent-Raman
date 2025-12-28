@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+
+import { useState, useEffect } from 'react';
 import { AIModelProfile, Theme } from '../types';
-import { MODEL_LIBRARY } from '../constants';
+import { MODEL_LIBRARY, DEFAULT_MODEL_ID } from '../constants';
 import { XMarkIcon } from './icons/XMarkIcon';
 import { SearchableDropdown } from './SearchableDropdown';
 
@@ -12,7 +13,7 @@ interface AgentConfigModalProps {
 }
 
 export const AgentConfigModal: React.FC<AgentConfigModalProps> = ({ initialProfile, onClose, onHire, theme }) => {
-  const [selectedModelId, setSelectedModelId] = useState(initialProfile?.modelId || 'gemini-3-flash-preview');
+  const [selectedModelId, setSelectedModelId] = useState(initialProfile?.modelId || DEFAULT_MODEL_ID);
   const [name, setName] = useState(initialProfile?.name || 'New Agent');
   const [systemInstruction, setSystemInstruction] = useState('');
 
@@ -23,8 +24,10 @@ export const AgentConfigModal: React.FC<AgentConfigModalProps> = ({ initialProfi
         setSelectedModelId(initialProfile.modelId);
         setName(initialProfile.name);
     } else {
-        setSelectedModelId('gemini-3-flash-preview');
-        setName('Gemini 3.0 Flash');
+        setSelectedModelId(DEFAULT_MODEL_ID);
+        // Find the actual name for the default model
+        const def = MODEL_LIBRARY.find(m => m.modelId === DEFAULT_MODEL_ID);
+        if (def) setName(def.name);
     }
   }, [initialProfile]);
 
