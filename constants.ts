@@ -25,16 +25,6 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#8B5CF6',
     maxTokens: 4096
   },
-  'us.anthropic.claude-3-sonnet-20240229-v1:0': {
-    id: 'us.anthropic.claude-3-sonnet-20240229-v1:0',
-    name: 'Claude 3 Sonnet',
-    provider: 'anthropic',
-    description: 'Balanced performance between intelligence and speed.',
-    category: 'balanced',
-    icon: '🟣',
-    color: '#8B5CF6',
-    maxTokens: 4096
-  },
   'us.anthropic.claude-3-haiku-20240307-v1:0': {
     id: 'us.anthropic.claude-3-haiku-20240307-v1:0',
     name: 'Claude 3 Haiku',
@@ -44,48 +34,6 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '⚡',
     color: '#A78BFA',
     maxTokens: 4096
-  },
-  // AI21 LABS
-  'ai21.j2-ultra-v1': {
-    id: 'ai21.j2-ultra-v1',
-    name: 'Jurassic-2 Ultra',
-    provider: 'ai21',
-    description: 'Most powerful Jurassic model for complex text generation.',
-    category: 'flagship',
-    icon: '🦖',
-    color: '#10B981',
-    maxTokens: 8192
-  },
-  'ai21.jamba-instruct-v1:0': {
-    id: 'ai21.jamba-instruct-v1:0',
-    name: 'Jamba Instruct',
-    provider: 'ai21',
-    description: 'Massive 256K context window for long documents.',
-    category: 'specialized',
-    icon: '🦕',
-    color: '#6EE7B7',
-    maxTokens: 4096
-  },
-  // AMAZON TITAN
-  'amazon.titan-text-premier-v1:0': {
-    id: 'amazon.titan-text-premier-v1:0',
-    name: 'Titan Text Premier',
-    provider: 'amazon',
-    description: 'Most capable Titan model for advanced generation.',
-    category: 'flagship',
-    icon: '⚔️',
-    color: '#F59E0B',
-    maxTokens: 3072
-  },
-  'amazon.titan-text-express-v1': {
-    id: 'amazon.titan-text-express-v1',
-    name: 'Titan Text Express',
-    provider: 'amazon',
-    description: 'Fast and cost-effective for general tasks.',
-    category: 'balanced',
-    icon: '🟠',
-    color: '#FBBF24',
-    maxTokens: 8192
   },
   // META LLAMA
   'us.meta.llama3-1-70b-instruct-v1:0': {
@@ -107,38 +55,6 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🐏',
     color: '#60A5FA',
     maxTokens: 2048
-  },
-  // MISTRAL
-  'us.mistral.mistral-large-2402-v1:0': {
-    id: 'us.mistral.mistral-large-2402-v1:0',
-    name: 'Mistral Large',
-    provider: 'mistral',
-    description: 'Most capable Mistral model with multilingual support.',
-    category: 'flagship',
-    icon: '🌪️',
-    color: '#EC4899',
-    maxTokens: 8192
-  },
-  'us.mistral.mixtral-8x7b-instruct-v0:1': {
-    id: 'us.mistral.mixtral-8x7b-instruct-v0:1',
-    name: 'Mixtral 8x7B',
-    provider: 'mistral',
-    description: 'High-quality mixture-of-experts model.',
-    category: 'balanced',
-    icon: '🌀',
-    color: '#F472B6',
-    maxTokens: 4096
-  },
-  // COHERE
-  'us.cohere.command-r-plus-v1:0': {
-    id: 'us.cohere.command-r-plus-v1:0',
-    name: 'Command R+',
-    provider: 'amazon',
-    description: 'Advanced model optimized for RAG and enterprise.',
-    category: 'flagship',
-    icon: '📋',
-    color: '#6366F1',
-    maxTokens: 4096
   }
 };
 
@@ -151,7 +67,7 @@ export const MODEL_LIBRARY: AIModelProfile[] = Object.values(BEDROCK_MODELS).map
   description: m.description,
   tags: [m.category, m.provider],
   stats: {
-    contextWindow: m.id.includes('jamba') ? 256000 : 128000,
+    contextWindow: 128000,
     promptPrice: 0, // Costs are handled by Lambda
     completionPrice: 0,
     throughput: 100
@@ -159,7 +75,7 @@ export const MODEL_LIBRARY: AIModelProfile[] = Object.values(BEDROCK_MODELS).map
   version: 'Bedrock',
   pricing: 'Enterprise',
   tagline: m.description,
-  contextLength: m.id.includes('jamba') ? '256K' : '128K',
+  contextLength: '128K',
   logicRating: m.category === 'flagship' ? 5 : 3,
   summary: m.description,
   bestFor: ['Bedrock Inference', 'AWS Infrastructure'],
