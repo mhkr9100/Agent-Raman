@@ -2,7 +2,7 @@
 // services/bedrockService.ts - AWS Bedrock API Bridge
 
 // Fix: Use type assertion on import.meta to access Vite environment variables without TS errors
-const API_ENDPOINT = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT || 'https://abc123xyz.execute-api.us-east-1.amazonaws.com/prod/invoke';
+const API_ENDPOINT = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT || 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/invoke';
 
 export interface BedrockRequest {
   prompt: string;
