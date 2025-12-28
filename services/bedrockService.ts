@@ -1,4 +1,3 @@
-
 // services/bedrockService.ts - AWS Bedrock API Bridge
 
 // Fix: Use type assertion on import.meta to access Vite environment variables without TS errors
@@ -45,7 +44,25 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
       throw new Error(`AWS API Gateway Error [${response.status}]: ${errorText}`);
     }
 
-    const data = await response.json();
+    const rawData = await response.json();
+    
+    // Handle Lambda response format where body is a JSON string
+    let data;
+    if (rawData.body && typeof rawData.body === 'string') {
+      // Lambda proxy response format - parse the body string
+      try {
+        data = JSON.parse(rawData.body);
+      } catch (e) {
+        console.error("Failed to parse Lambda body string:", e);
+        data = { success: false, error: "Malformed response body from server" };
+      }
+    } else if (rawData.body && typeof rawData.body === 'object') {
+      // Body is already an object
+      data = rawData.body;
+    } else {
+      // Direct response format
+      data = rawData;
+    }
 
     if (data.success === false) {
       return {
