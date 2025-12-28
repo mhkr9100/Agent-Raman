@@ -1,0 +1,74 @@
+
+// services/bedrockService.ts - AWS Bedrock API Bridge
+
+// Fix: Use type assertion on import.meta to access Vite environment variables without TS errors
+const API_ENDPOINT = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT || 'https://abc123xyz.execute-api.us-east-1.amazonaws.com/prod/invoke';
+
+export interface BedrockRequest {
+  prompt: string;
+  model: string;
+  systemPrompt?: string;
+  maxTokens?: number;
+  temperature?: number;
+}
+
+export interface BedrockResponse {
+  success: boolean;
+  response?: string;
+  model?: string;
+  error?: string;
+}
+
+/**
+ * Invokes the AWS Lambda function via API Gateway bridge
+ */
+export async function invokeBedrockModel(request: BedrockRequest): Promise<BedrockResponse> {
+  const { prompt, model, systemPrompt, maxTokens = 2048, temperature = 0.7 } = request;
+
+  try {
+    const response = await fetch(API_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt,
+        model,
+        systemPrompt,
+        maxTokens,
+        temperature
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`AWS API Gateway Error [${response.status}]: ${errorText}`);
+    }
+
+    const data = await response.json();
+
+    if (data.success === false) {
+      return {
+        success: false,
+        error: data.error || 'Unknown error from AWS Lambda'
+      };
+    }
+
+    return {
+      success: true,
+      response: data.response || data.text || "",
+      model: data.model || model
+    };
+
+  } catch (error) {
+    console.error('Bedrock API Bridge Error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to reach AWS Bedrock Infrastructure'
+    };
+  }
+}
+
+export default {
+  invokeBedrockModel
+};

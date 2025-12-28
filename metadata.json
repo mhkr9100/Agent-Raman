@@ -1,5 +1,5 @@
 {
-  "name": "Spectral Workbench",
-  "description": "A high-performance AI model orchestration platform inspired by OpenRouter.",
+  "name": "Spectral Bedrock Lab",
+  "description": "High-intelligence AWS Bedrock multi-agent workbench.",
   "requestFramePermissions": []
 }

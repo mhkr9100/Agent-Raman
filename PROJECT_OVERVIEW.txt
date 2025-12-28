@@ -1,44 +1,41 @@
-# SPECTRAL WORKBENCH: PROJECT OVERVIEW
+# SPECTRAL WORKBENCH: PROJECT OVERVIEW (SECURE API BRIDGE)
 
 1. PROJECT ARCHITECTURE
 =======================
 - Framework: React 19 (using TypeScript).
 - Deployment: Optimized for AWS Amplify.
-- Styling: Tailwind CSS (Utility-first).
-- Dependency Management: Browser-native ES Modules via Import Maps (in index.html).
-- Persistence: Local-first using IndexedDB (services/db.ts) for chats, agents, and groups.
-- Infrastructure: Unified AWS Bedrock Runtime for foundation model inference.
+- Infrastructure: AWS API Gateway + Lambda Proxy.
+- Communication: Client-side fetch() calls to a custom secure endpoint.
+- Persistence: Local-first using IndexedDB (services/db.ts).
 
 FILE STRUCTURE:
-- /index.html: Entry point, CDN imports, and Tailwind configuration.
-- /index.tsx: React mounting logic.
-- /App.tsx: Main application layout and view orchestration.
-- /types.ts: Core TypeScript interfaces for Agents, Groups, and Messages.
-- /constants.ts: Central library of AWS Bedrock models (Spectrum).
-- /hooks/useScatter.ts: THE BRAIN. Centralizes state management, chat history, and message handling.
-- /services/geminiService.ts: THE ENGINE. Handles AWS Bedrock InvokeModel logic for multiple model families (Claude, Titan, Llama, Mistral).
+- /App.tsx: View orchestration.
+- /constants.ts: Central library of AWS Bedrock model IDs.
+- /hooks/useScatter.ts: Core state, chat history, and multi-agent logic.
+- /services/bedrockService.ts: THE BRIDGE. Lightweight fetch logic to the API Gateway.
 - /services/db.ts: Secure local storage logic.
 
-2. AI CHAT & MODEL SELECTION
-============================
-- Model Discovery: Users browse the "Spectrum" library (constants.ts) via the ModelExplorer component.
-- Agent Configuration: When "hiring" an agent, the user assigns a specific Bedrock model ID.
-- Passive/Void Protocol: In groups (Groups), agents remain silent until explicitly @Mentioned. This prevents token waste and conflicting responses.
-- Mentions: The InputBar detects '@' and filters available group members.
-- Multi-Model Inference: useScatter.ts coordinates prompts. If multiple agents are mentioned, it iterates through them to generate parallel responses.
+2. SECURE INFERENCE LOGIC
+=========================
+We have removed direct AWS SDK usage from the frontend to prevent credential exposure. 
+The system now follows this flow:
+Browser (fetch) -> API Gateway -> Lambda (with IAM Permissions) -> Bedrock
 
-3. CORE INFERENCE LOGIC (services/geminiService.ts)
-===================================================
-The system uses the @aws-sdk/client-bedrock-runtime to communicate with AWS Bedrock.
-It dynamically constructs the payload based on the model family:
-- Anthropic (Claude): Uses the 'messages' array and 'system' parameter.
-- Meta (Llama 3): Uses the 'prompt' string with Instruct formatting.
-- Amazon (Titan): Uses 'inputText' and 'textGenerationConfig'.
-- Mistral: Uses 'prompt' and standard completion parameters.
+Payload Signature:
+{
+  "prompt": string,
+  "model": string,
+  "systemPrompt": string,
+  "maxTokens": number,
+  "temperature": number
+}
 
-Credentials (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION) are expected to be available via environment variables, typically managed in the AWS Amplify console.
+3. PASSIVE VOID PROTOCOL
+========================
+In group workspaces, agents remain silent until explicitly @Mentioned. 
+This prevents unwanted token consumption and allows the user to act as the conductor of the "Orchestra".
 
-4. USER PERSISTENCE
-===================
-- All conversations, agent personas, and custom group configurations are stored in the user's browser (IndexedDB). 
-- This ensures high privacy and zero-latency access to history without requiring a traditional backend database.
+4. USER PRIVACY
+===============
+All chat history and agent personas stay in the browser's IndexedDB. 
+Only the active prompt and system context are transmitted to the Bedrock inference endpoint.

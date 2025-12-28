@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Agent, Group } from '../types';
 import { XMarkIcon } from './icons/XMarkIcon';
 import { AI_RESUMES, AGENTS } from '../constants';
-import { generateSingleAgentResponse } from '../services/geminiService';
+// Fix: Removed invalid import of generateSingleAgentResponse as it's not exported/needed
 import { PlusIcon } from './icons/PlusIcon';
 import { LoadingSpinner } from './LoadingSpinner';
 
