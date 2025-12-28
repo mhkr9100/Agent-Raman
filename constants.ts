@@ -15,8 +15,8 @@ export interface ModelInfo {
 
 export const BEDROCK_MODELS: Record<string, ModelInfo> = {
   // ANTHROPIC CLAUDE
-  'anthropic.claude-3-5-sonnet-20240620-v1:0': {
-    id: 'anthropic.claude-3-5-sonnet-20240620-v1:0',
+  'us.anthropic.claude-3-5-sonnet-20240620-v1:0': {
+    id: 'us.anthropic.claude-3-5-sonnet-20240620-v1:0',
     name: 'Claude 3.5 Sonnet',
     provider: 'anthropic',
     description: 'Most intelligent Claude model. Excels at complex reasoning and coding.',
@@ -25,8 +25,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#8B5CF6',
     maxTokens: 4096
   },
-  'anthropic.claude-3-sonnet-20240229-v1:0': {
-    id: 'anthropic.claude-3-sonnet-20240229-v1:0',
+  'us.anthropic.claude-3-sonnet-20240229-v1:0': {
+    id: 'us.anthropic.claude-3-sonnet-20240229-v1:0',
     name: 'Claude 3 Sonnet',
     provider: 'anthropic',
     description: 'Balanced performance between intelligence and speed.',
@@ -35,8 +35,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#8B5CF6',
     maxTokens: 4096
   },
-  'anthropic.claude-3-haiku-20240307-v1:0': {
-    id: 'anthropic.claude-3-haiku-20240307-v1:0',
+  'us.anthropic.claude-3-haiku-20240307-v1:0': {
+    id: 'us.anthropic.claude-3-haiku-20240307-v1:0',
     name: 'Claude 3 Haiku',
     provider: 'anthropic',
     description: 'Fastest Claude model. Great for quick tasks.',
@@ -88,8 +88,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     maxTokens: 8192
   },
   // META LLAMA
-  'meta.llama3-1-70b-instruct-v1:0': {
-    id: 'meta.llama3-1-70b-instruct-v1:0',
+  'us.meta.llama3-1-70b-instruct-v1:0': {
+    id: 'us.meta.llama3-1-70b-instruct-v1:0',
     name: 'Llama 3.1 70B',
     provider: 'meta',
     description: 'Large-scale Llama model with strong reasoning.',
@@ -98,8 +98,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#3B82F6',
     maxTokens: 2048
   },
-  'meta.llama3-1-8b-instruct-v1:0': {
-    id: 'meta.llama3-1-8b-instruct-v1:0',
+  'us.meta.llama3-1-8b-instruct-v1:0': {
+    id: 'us.meta.llama3-1-8b-instruct-v1:0',
     name: 'Llama 3.1 8B',
     provider: 'meta',
     description: 'Efficient Llama model, great for quick responses.',
@@ -109,8 +109,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     maxTokens: 2048
   },
   // MISTRAL
-  'mistral.mistral-large-2402-v1:0': {
-    id: 'mistral.mistral-large-2402-v1:0',
+  'us.mistral.mistral-large-2402-v1:0': {
+    id: 'us.mistral.mistral-large-2402-v1:0',
     name: 'Mistral Large',
     provider: 'mistral',
     description: 'Most capable Mistral model with multilingual support.',
@@ -119,8 +119,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#EC4899',
     maxTokens: 8192
   },
-  'mistral.mixtral-8x7b-instruct-v0:1': {
-    id: 'mistral.mixtral-8x7b-instruct-v0:1',
+  'us.mistral.mixtral-8x7b-instruct-v0:1': {
+    id: 'us.mistral.mixtral-8x7b-instruct-v0:1',
     name: 'Mixtral 8x7B',
     provider: 'mistral',
     description: 'High-quality mixture-of-experts model.',
@@ -130,8 +130,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     maxTokens: 4096
   },
   // COHERE
-  'cohere.command-r-plus-v1:0': {
-    id: 'cohere.command-r-plus-v1:0',
+  'us.cohere.command-r-plus-v1:0': {
+    id: 'us.cohere.command-r-plus-v1:0',
     name: 'Command R+',
     provider: 'amazon',
     description: 'Advanced model optimized for RAG and enterprise.',
@@ -176,5 +176,5 @@ export const DEFAULT_CONFIG: GenerationConfig = {
   systemInstruction: ""
 };
 
-export const DEFAULT_MODEL_ID = 'anthropic.claude-3-haiku-20240307-v1:0';
+export const DEFAULT_MODEL_ID = 'us.anthropic.claude-3-haiku-20240307-v1:0';
 export const AGENTS = {};
