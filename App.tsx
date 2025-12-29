@@ -35,6 +35,7 @@ const App: React.FC = () => {
   
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteType, setDeleteType] = useState<'agent' | 'group' | null>(null);
+  const [sessionToast, setSessionToast] = useState<string | null>(null);
 
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
@@ -45,6 +46,16 @@ const App: React.FC = () => {
       setActiveView('chat');
     }
   }, [activeChatId]);
+
+  // Handle successful sign-in or verification toast
+  useEffect(() => {
+    if (currentUser && window.location.hash.includes('access_token')) {
+        setSessionToast('Verification successful! Welcome to the laboratory.');
+        // Clean the URL hash
+        window.history.replaceState(null, '', window.location.pathname);
+        setTimeout(() => setSessionToast(null), 5000);
+    }
+  }, [currentUser]);
 
   if (!currentUser) return <LoginScreen onLogin={login} onSignUp={signUp} />;
 
@@ -85,6 +96,17 @@ const App: React.FC = () => {
 
   return (
     <div className={`flex h-screen overflow-hidden font-sans transition-colors duration-300 ${themeClasses}`}>
+      {/* Success Toast */}
+      {sessionToast && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="bg-black text-white px-6 py-3 rounded-full shadow-2xl border border-white/20 text-xs font-black uppercase tracking-widest flex items-center gap-3">
+                <span className="text-green-400">●</span>
+                {sessionToast}
+                <button onClick={() => setSessionToast(null)} className="ml-2 opacity-50 hover:opacity-100">✕</button>
+            </div>
+        </div>
+      )}
+
       <SideBar 
         isOpen={true}
         isCollapsed={isSidebarCollapsed}
@@ -107,7 +129,10 @@ const App: React.FC = () => {
         onOpenActivity={() => setActiveView('activity')}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onLogout={logout}
+        onLogout={async () => {
+            await logout();
+            setSessionToast('Session terminated successfully.');
+        }}
       />
 
       <main className={`flex-1 flex flex-col relative min-w-0 transition-all duration-300 ${isSidebarCollapsed ? 'ml-20' : 'ml-72'}`}>
