@@ -9,6 +9,8 @@ export interface BedrockRequest {
   systemPrompt?: string;
   maxTokens?: number;
   temperature?: number;
+  userId?: string;
+  sessionId?: string;
 }
 
 export interface BedrockResponse {
@@ -19,10 +21,27 @@ export interface BedrockResponse {
 }
 
 /**
+ * Generates a unique session ID for tracking conversation flows
+ */
+export function generateSessionId(): string {
+  return typeof crypto.randomUUID === 'function' 
+    ? crypto.randomUUID() 
+    : Date.now().toString(36) + Math.random().toString(36).substring(2);
+}
+
+/**
  * Invokes the AWS Lambda function via API Gateway bridge
  */
 export async function invokeBedrockModel(request: BedrockRequest): Promise<BedrockResponse> {
-  const { prompt, model, systemPrompt, maxTokens = 2048, temperature = 0.7 } = request;
+  const { 
+    prompt, 
+    model, 
+    systemPrompt, 
+    maxTokens = 2048, 
+    temperature = 0.7,
+    userId,
+    sessionId
+  } = request;
 
   try {
     const response = await fetch(API_ENDPOINT, {
@@ -35,7 +54,9 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
         model,
         systemPrompt,
         maxTokens,
-        temperature
+        temperature,
+        userId,
+        sessionId
       })
     });
 
@@ -87,5 +108,6 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
 }
 
 export default {
-  invokeBedrockModel
+  invokeBedrockModel,
+  generateSessionId
 };
