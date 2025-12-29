@@ -3,7 +3,7 @@ import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
-import { supabase } from '../auth/supabase';
+import { supabase, getRedirectUrl } from '../auth/supabase';
 
 export function useScatter() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -74,7 +74,13 @@ export function useScatter() {
 
   // 3. AUTH ACTIONS
   const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ 
+      email, 
+      password,
+      options: {
+        redirectTo: getRedirectUrl()
+      }
+    });
     if (error) throw error;
   };
 
@@ -82,7 +88,10 @@ export function useScatter() {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name } }
+      options: { 
+        data: { full_name: name },
+        redirectTo: getRedirectUrl()
+      }
     });
     if (error) throw error;
   };

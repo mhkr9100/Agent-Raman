@@ -1,5 +1,6 @@
 
-import { useState, useEffect } from 'react';
+// Add React to the imports to resolve namespace errors on lines 15 and 34
+import React, { useState, useEffect } from 'react';
 import { AIModelProfile, Theme } from '../types';
 import { MODEL_LIBRARY, DEFAULT_MODEL_ID } from '../constants';
 import { XMarkIcon } from './icons/XMarkIcon';
