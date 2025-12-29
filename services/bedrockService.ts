@@ -1,4 +1,5 @@
 // services/bedrockService.ts - AWS Bedrock API Bridge
+import { getAuthToken } from '../auth/supabase';
 
 // Fix: Use type assertion on import.meta to access Vite environment variables without TS errors
 const API_ENDPOINT = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT || 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/invoke';
@@ -18,6 +19,7 @@ export interface BedrockResponse {
   response?: string;
   model?: string;
   error?: string;
+  isUnauthorized?: boolean;
 }
 
 /**
@@ -44,11 +46,18 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
   } = request;
 
   try {
+    const token = await getAuthToken();
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    };
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         prompt,
         model,
@@ -60,6 +69,10 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
       })
     });
 
+    if (response.status === 401) {
+      return { success: false, error: 'Please sign in to continue.', isUnauthorized: true };
+    }
+
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`AWS API Gateway Error [${response.status}]: ${errorText}`);
@@ -70,25 +83,19 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     // Handle Lambda response format where body is a JSON string
     let data;
     if (rawData.body && typeof rawData.body === 'string') {
-      // Lambda proxy response format - parse the body string
       try {
         data = JSON.parse(rawData.body);
       } catch (e) {
-        console.error("Failed to parse Lambda body string:", e);
-        data = { success: false, error: "Malformed response body from server" };
+        data = { success: false, error: "Malformed response body" };
       }
-    } else if (rawData.body && typeof rawData.body === 'object') {
-      // Body is already an object
-      data = rawData.body;
     } else {
-      // Direct response format
-      data = rawData;
+      data = rawData.body || rawData;
     }
 
     if (data.success === false) {
       return {
         success: false,
-        error: data.error || 'Unknown error from AWS Lambda'
+        error: data.error || 'Unknown error'
       };
     }
 
@@ -106,8 +113,3 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     };
   }
 }
-
-export default {
-  invokeBedrockModel,
-  generateSessionId
-};

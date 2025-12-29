@@ -11,12 +11,12 @@ import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { useScatter } from './hooks/useScatter';
-import { Theme, AIModelProfile, Agent, Group } from './types';
+import { AIModelProfile } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
 
 const App: React.FC = () => {
   const {
-    currentUser, login, logout,
+    currentUser, login, signUp, logout,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
     theme, toggleTheme,
@@ -46,7 +46,7 @@ const App: React.FC = () => {
     }
   }, [activeChatId]);
 
-  if (!currentUser) return <LoginScreen onLogin={login} />;
+  if (!currentUser) return <LoginScreen onLogin={login} onSignUp={signUp} />;
 
   const themeClasses = theme === 'dark' 
     ? "bg-black text-white selection:bg-white/20" 

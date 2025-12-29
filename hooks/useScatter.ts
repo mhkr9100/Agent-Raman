@@ -1,9 +1,9 @@
-
 import { useState, useEffect, useCallback } from 'react';
-import { Agent, Group, Message, UserProfile, Theme, AIModelProfile } from '../types';
+import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
+import { supabase } from '../auth/supabase';
 
 export function useScatter() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -16,20 +16,36 @@ export function useScatter() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [typingAgent, setTypingAgent] = useState<Agent | null>(null);
 
-  // 1. INITIALIZATION & PERSISTENCE
+  // 1. SUPABASE AUTH LISTENER
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        const user: UserProfile = {
+          id: session.user.id,
+          email: session.user.email || '',
+          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
+          theme: theme
+        };
+        setCurrentUser(user);
+        await dbService.put(STORES_ENUM.USER, user, 'profile');
+      } else {
+        setCurrentUser(null);
+        await dbService.delete(STORES_ENUM.USER, 'profile');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [theme]);
+
+  // 2. DATA LOAD
   useEffect(() => {
     const loadData = async () => {
-      const savedUser = await dbService.get<UserProfile>(STORES_ENUM.USER, 'profile');
       let savedEmployees = await dbService.getAll<Agent>(STORES_ENUM.AGENTS);
       let savedGroups = await dbService.getAll<Group>(STORES_ENUM.GROUPS);
       const savedChats = await dbService.get<Record<string, Message[]>>(STORES_ENUM.CHATS, 'history') || {};
 
-      // SELF-HEALING MIGRATION: 
-      // Ensure all stored agents use the 'us.' prefix required by us-east-2
-      let migrationPerformed = false;
       const migrateId = (id: string) => {
-        if (!id.startsWith('us.') && (id.includes('anthropic') || id.includes('meta') || id.includes('mistral') || id.includes('cohere'))) {
-          migrationPerformed = true;
+        if (!id.startsWith('us.') && (id.includes('anthropic') || id.includes('meta') || id.includes('mistral'))) {
           return `us.${id}`;
         }
         return id;
@@ -45,28 +61,6 @@ export function useScatter() {
         return emp;
       });
 
-      savedGroups = savedGroups.map(group => {
-        let groupChanged = false;
-        const updatedAgents = group.agents.map(a => {
-           const newModel = migrateId(a.model);
-           if (newModel !== a.model) {
-             groupChanged = true;
-             return { ...a, model: newModel };
-           }
-           return a;
-        });
-        if (groupChanged) {
-          const updatedGroup = { ...group, agents: updatedAgents };
-          dbService.put(STORES_ENUM.GROUPS, updatedGroup);
-          return updatedGroup;
-        }
-        return group;
-      });
-
-      if (savedUser) {
-        setCurrentUser(savedUser);
-        setTheme(savedUser.theme || 'light');
-      }
       setEmployees(savedEmployees);
       setGroups(savedGroups);
       setChatHistory(savedChats);
@@ -78,16 +72,23 @@ export function useScatter() {
     await dbService.put(STORES_ENUM.CHATS, history, 'history');
   }, []);
 
-  // 2. AUTH & USER
-  const login = async (email: string, name: string) => {
-    const user: UserProfile = { id: crypto.randomUUID(), email, name, theme: 'light' };
-    await dbService.put(STORES_ENUM.USER, user, 'profile');
-    setCurrentUser(user);
+  // 3. AUTH ACTIONS
+  const login = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  };
+
+  const signUp = async (email: string, password: string, name: string) => {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name } }
+    });
+    if (error) throw error;
   };
 
   const logout = async () => {
-    await dbService.delete(STORES_ENUM.USER, 'profile');
-    setCurrentUser(null);
+    await supabase.auth.signOut();
   };
 
   const toggleTheme = () => {
@@ -100,7 +101,7 @@ export function useScatter() {
     }
   };
 
-  // 3. AGENT & GROUP MANAGEMENT
+  // 4. AGENT & GROUP MANAGEMENT
   const hireAgent = (agentData: Omit<Agent, 'id' | 'userId' | 'createdAt'>) => {
     const newAgent: Agent = {
       ...agentData,
@@ -172,7 +173,7 @@ export function useScatter() {
     if (activeChatId === id) setActiveChatId('welcome');
   };
 
-  // 4. THE CORE: MESSAGE HANDLING
+  // 5. MESSAGE HANDLING
   const handleSendMessage = async (prompt: string) => {
     if (!activeChatId) return;
 
@@ -204,12 +205,7 @@ export function useScatter() {
         const mentions = activeGroup.agents.filter(a => 
           prompt.toLowerCase().includes(`@${a.name.toLowerCase()}`)
         );
-        
-        if (mentions.length > 0) {
-          responders = mentions;
-        } else {
-          // Strict Void Protocol: Silent unless mentioned
-        }
+        responders = mentions;
       } else if (activeAgent) {
         responders = [activeAgent];
       }
@@ -222,7 +218,8 @@ export function useScatter() {
           model: responder.model,
           systemPrompt: responder.config.systemInstruction,
           temperature: responder.config.temperature,
-          maxTokens: responder.config.maxTokens
+          maxTokens: responder.config.maxTokens,
+          userId: currentUser?.id
         });
 
         if (response.success) {
@@ -255,12 +252,15 @@ export function useScatter() {
             tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
             cost: 0 
           }, ...prev]);
+        } else if (response.isUnauthorized) {
+          setCurrentUser(null);
+          return;
         } else {
           const errorMsg: Message = {
             id: crypto.randomUUID(),
             agent: responder,
             role: 'system',
-            content: `⚠️ Bedrock Error: ${response.error}`,
+            content: `⚠️ Error: ${response.error}`,
             timestamp: Date.now(),
             type: 'system'
           };
@@ -279,7 +279,7 @@ export function useScatter() {
   };
 
   return {
-    currentUser, login, logout,
+    currentUser, login, signUp, logout,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
     theme, toggleTheme,
