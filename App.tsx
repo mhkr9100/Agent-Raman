@@ -22,7 +22,8 @@ const App: React.FC = () => {
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
     groups, createGroup, deleteGroup,
-    usageStats, isProcessing, typingAgent
+    usageStats, isProcessing, typingAgent,
+    prismSuggestions, handleAskPrism, handleHireFromPrism, handleHireTeamFromPrism
   } = useScatter();
 
   const [activeView, setActiveView] = useState<'chat' | 'models' | 'welcome' | 'activity'>('welcome');
@@ -39,6 +40,7 @@ const App: React.FC = () => {
 
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
+  // Special handling for Prism session ID
   const messages = activeChatId ? chatHistory[activeChatId] || [] : [];
 
   useEffect(() => {
@@ -122,8 +124,9 @@ const App: React.FC = () => {
         onGoHome={() => setActiveView('welcome')}
         employees={employees}
         groups={groups}
-        onDeleteGroup={(id) => { setDeletingId(id); setDeleteType('group'); }}
-        onDeleteEmployee={(id) => { setDeletingId(id); setDeleteType('agent'); }}
+        // Renamed 'id' to 'targetId' to avoid confusion or global scope conflicts
+        onDeleteGroup={(targetId) => { setDeletingId(targetId); setDeleteType('group'); }}
+        onDeleteEmployee={(targetId) => { setDeletingId(targetId); setDeleteType('agent'); }}
         userProfile={currentUser}
         onOpenUserProfile={() => {}}
         onOpenActivity={() => setActiveView('activity')}
@@ -137,7 +140,7 @@ const App: React.FC = () => {
 
       <main className={`flex-1 flex flex-col relative min-w-0 transition-all duration-300 ${isSidebarCollapsed ? 'ml-20' : 'ml-72'}`}>
         {activeView === 'welcome' && (
-          <WelcomeScreen />
+          <WelcomeScreen onAskPrism={handleAskPrism} isProcessing={isProcessing} />
         )}
 
         {activeView === 'models' && (
@@ -157,9 +160,15 @@ const App: React.FC = () => {
           <ActivityLog stats={usageStats} theme={theme} />
         )}
 
-        {activeView === 'chat' && (currentAgent || currentGroup) && (
+        {activeView === 'chat' && (currentAgent || currentGroup || activeChatId === 'prism-session') && (
           <ChatWorkspace 
-            agent={currentAgent || ({
+            agent={currentAgent || (activeChatId === 'prism-session' ? {
+              id: 'prism-session',
+              name: 'Prism HR Session',
+              icon: '💎',
+              model: 'Prism Orchestrator',
+              config: DEFAULT_CONFIG
+            } as any : {
               id: currentGroup!.id,
               name: currentGroup!.name,
               icon: '',
@@ -173,6 +182,10 @@ const App: React.FC = () => {
             theme={theme}
             isProcessing={isProcessing}
             typingAgent={typingAgent}
+            prismSuggestions={prismSuggestions}
+            onAskPrism={handleAskPrism}
+            onHireFromPrism={handleHireFromPrism}
+            onHireTeamFromPrism={handleHireTeamFromPrism}
           />
         )}
       </main>

@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Agent, Message, Theme, MessageContent } from '../types';
 import { SettingsIcon } from './icons/SettingsIcon';
 import { LoadingSpinner } from './LoadingSpinner';
+import { PrismSuggestions } from './PrismSuggestions';
+import { PrismSuggestionsResult } from '../services/prismParser';
 
 interface ChatWorkspaceProps {
   agent: Agent;
@@ -12,6 +14,10 @@ interface ChatWorkspaceProps {
   theme: Theme;
   isProcessing?: boolean;
   typingAgent?: Agent | null;
+  prismSuggestions?: PrismSuggestionsResult;
+  onAskPrism?: (task: string) => void;
+  onHireFromPrism?: (modelId: string, role: string, jd: string) => void;
+  onHireTeamFromPrism?: (team: any) => void;
 }
 
 export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({ 
@@ -22,7 +28,11 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
     onToggleSettings, 
     theme,
     isProcessing = false,
-    typingAgent = null
+    typingAgent = null,
+    prismSuggestions,
+    onAskPrism,
+    onHireFromPrism,
+    onHireTeamFromPrism
 }) => {
   const [input, setInput] = useState('');
   const [showMentions, setShowMentions] = useState(false);
@@ -174,6 +184,15 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
           </div>
         )}
 
+        {prismSuggestions && (prismSuggestions.agents.length > 0 || prismSuggestions.teams.length > 0) && (
+          <PrismSuggestions 
+            suggestions={prismSuggestions} 
+            onHireAgent={onHireFromPrism || (() => {})} 
+            onHireTeam={onHireTeamFromPrism || (() => {})} 
+            theme={theme}
+          />
+        )}
+
         <div ref={endRef} />
       </div>
 
@@ -212,19 +231,34 @@ export const ChatWorkspace: React.FC<ChatWorkspaceProps> = ({
             className="flex-1 bg-transparent p-3 text-sm outline-none resize-none max-h-48 overflow-y-auto"
             rows={1}
           />
-          <button 
-            type="submit"
-            disabled={!input.trim()}
-            className={`p-3 rounded-xl transition ${
-              input.trim() 
-                ? (theme === 'dark' ? 'bg-white text-black' : 'bg-black text-white') 
-                : 'opacity-20 grayscale cursor-not-allowed'
-            }`}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-              <path d="M3.105 2.289a.75.75 0 0 0-.826.95l1.414 4.925A1.5 1.5 0 0 0 5.135 9.25h6.115a.75.75 0 0 1 0 1.5H5.135a1.5 1.5 0 0 0-1.442 1.086l-1.414 4.926a.75.75 0 0 0 .826.95 28.896 28.896 0 0 0 15.293-7.154.75.75 0 0 0 0-1.115A28.897 28.897 0 0 0 3.105 2.289Z" />
-            </svg>
-          </button>
+          <div className="flex gap-2 mr-2">
+            <button
+              type="button"
+              onClick={() => onAskPrism?.(input)}
+              className={`p-3 rounded-xl transition flex items-center justify-center ${
+                input.trim() 
+                  ? (theme === 'dark' ? 'bg-purple-900/40 text-purple-300 hover:bg-purple-900/60' : 'bg-purple-100 text-purple-700 hover:bg-purple-200') 
+                  : 'opacity-20 grayscale cursor-not-allowed'
+              }`}
+              title="Ask Prism for Hiring Advice"
+              disabled={!input.trim() || isProcessing}
+            >
+              <span className="text-lg">💎</span>
+            </button>
+            <button 
+              type="submit"
+              disabled={!input.trim() || isProcessing}
+              className={`p-3 rounded-xl transition ${
+                input.trim() 
+                  ? (theme === 'dark' ? 'bg-white text-black' : 'bg-black text-white') 
+                  : 'opacity-20 grayscale cursor-not-allowed'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
+                <path d="M3.105 2.289a.75.75 0 0 0-.826.95l1.414 4.925A1.5 1.5 0 0 0 5.135 9.25h6.115a.75.75 0 0 1 0 1.5H5.135a1.5 1.5 0 0 0-1.442 1.086l-1.414 4.926a.75.75 0 0 0 .826.95 28.896 28.896 0 0 0 15.293-7.154.75.75 0 0 0 0-1.115A28.897 28.897 0 0 0 3.105 2.289Z" />
+              </svg>
+            </button>
+          </div>
         </form>
         <p className={`text-center text-[10px] mt-3 opacity-30 uppercase tracking-[0.2em] font-bold ${theme === 'dark' ? 'text-slate-500' : 'text-black'}`}>
           Laboratory Refraction

@@ -1,0 +1,41 @@
+# SPECTRAL WORKBENCH: PROJECT OVERVIEW (SECURE API BRIDGE)
+
+1. PROJECT ARCHITECTURE
+=======================
+- Framework: React 19 (using TypeScript).
+- Deployment: Optimized for AWS Amplify.
+- Infrastructure: AWS API Gateway + Lambda Proxy.
+- Communication: Client-side fetch() calls to a custom secure endpoint.
+- Persistence: Local-first using IndexedDB (services/db.ts).
+
+FILE STRUCTURE:
+- /App.tsx: View orchestration.
+- /constants.ts: Central library of AWS Bedrock model IDs.
+- /hooks/useScatter.ts: Core state, chat history, and multi-agent logic.
+- /services/bedrockService.ts: THE BRIDGE. Lightweight fetch logic to the API Gateway.
+- /services/db.ts: Secure local storage logic.
+
+2. SECURE INFERENCE LOGIC
+=========================
+We have removed direct AWS SDK usage from the frontend to prevent credential exposure. 
+The system now follows this flow:
+Browser (fetch) -> API Gateway -> Lambda (with IAM Permissions) -> Bedrock
+
+Payload Signature:
+{
+  "prompt": string,
+  "model": string,
+  "systemPrompt": string,
+  "maxTokens": number,
+  "temperature": number
+}
+
+3. PASSIVE VOID PROTOCOL
+========================
+In group workspaces, agents remain silent until explicitly @Mentioned. 
+This prevents unwanted token consumption and allows the user to act as the conductor of the "Orchestra".
+
+4. USER PRIVACY
+===============
+All chat history and agent personas stay in the browser's IndexedDB. 
+Only the active prompt and system context are transmitted to the Bedrock inference endpoint.

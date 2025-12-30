@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Group, Agent, Theme } from '../types';
 import { XMarkIcon } from './icons/XMarkIcon';
@@ -10,7 +11,8 @@ interface GroupProfilePanelProps {
   theme: Theme;
 }
 
-export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({ group, onClose, theme }) => {
+// Fixed: Added missing props onSave and onEditAgent to destructuring
+export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({ group, onClose, onSave, onEditAgent, theme }) => {
   const panelBg = theme === 'dark' ? 'bg-black border-white/10' : 'bg-white border-black/5';
   const labelClass = `block text-[10px] font-bold uppercase tracking-widest mb-4 opacity-50 ${theme === 'dark' ? 'text-white' : 'text-black'}`;
   const itemBg = theme === 'dark' ? 'bg-white/5 border-white/10' : 'bg-[#EDE8D0]/20 border-black/5';
@@ -49,6 +51,12 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({ group, onC
                       {agent.role} • {agent.model.split('/').pop()}
                     </p>
                   </div>
+                  <button 
+                      onClick={() => onEditAgent(agent)}
+                      className="text-[10px] font-bold uppercase tracking-widest text-blue-500 hover:text-blue-400 opacity-0 group-hover/item:opacity-100 transition"
+                  >
+                      Edit
+                  </button>
                 </div>
                 <div className={`p-2 rounded-lg text-[10px] leading-relaxed font-mono opacity-70 max-h-24 overflow-y-auto ${theme === 'dark' ? 'bg-black/40' : 'bg-white/40'}`}>
                   <span className="text-[8px] uppercase font-bold opacity-30 block mb-1">System Instructions</span>
