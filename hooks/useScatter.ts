@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
+import { invokeClaudeModel } from '../services/claudeService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
 import { supabase, getRedirectUrl } from '../auth/supabase';
 
@@ -74,12 +75,9 @@ export function useScatter() {
 
   // 3. AUTH ACTIONS
   const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ 
-      email, 
-      password,
-      options: {
-        redirectTo: getRedirectUrl()
-      }
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password
     });
     if (error) throw error;
   };
@@ -88,9 +86,9 @@ export function useScatter() {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { 
+      options: {
         data: { full_name: name },
-        redirectTo: getRedirectUrl()
+        emailRedirectTo: getRedirectUrl()
       }
     });
     if (error) throw error;
@@ -147,7 +145,7 @@ export function useScatter() {
         role: 'Specialist',
         icon: modelInfo.icon,
         model: mid,
-        provider: 'amazon', 
+        provider: 'amazon',
         config: {
           temperature: 0.7,
           maxTokens: 2048,
@@ -211,7 +209,7 @@ export function useScatter() {
       let responders: Agent[] = [];
 
       if (activeGroup) {
-        const mentions = activeGroup.agents.filter(a => 
+        const mentions = activeGroup.agents.filter(a =>
           prompt.toLowerCase().includes(`@${a.name.toLowerCase()}`)
         );
         responders = mentions;
@@ -221,15 +219,32 @@ export function useScatter() {
 
       for (const responder of responders) {
         setTypingAgent(responder);
-        
-        const response = await invokeBedrockModel({
-          prompt,
-          model: responder.model,
-          systemPrompt: responder.config.systemInstruction,
-          temperature: responder.config.temperature,
-          maxTokens: responder.config.maxTokens,
-          userId: currentUser?.id
-        });
+
+        // Route to appropriate API based on model ID
+        // Direct Claude models don't have 'us.' prefix (AWS Bedrock models do)
+        const isDirectClaude = !responder.model.startsWith('us.');
+
+        let response;
+        if (isDirectClaude) {
+          // Use direct Claude API
+          response = await invokeClaudeModel({
+            prompt,
+            systemPrompt: responder.config.systemInstruction,
+            temperature: responder.config.temperature,
+            maxTokens: responder.config.maxTokens,
+            apiKey: responder.apiKey // Use agent-specific API key if set
+          });
+        } else {
+          // Use AWS Bedrock
+          response = await invokeBedrockModel({
+            prompt,
+            model: responder.model,
+            systemPrompt: responder.config.systemInstruction,
+            temperature: responder.config.temperature,
+            maxTokens: responder.config.maxTokens,
+            userId: currentUser?.id
+          });
+        }
 
         if (response.success) {
           const aiMsg: Message = {
@@ -259,7 +274,7 @@ export function useScatter() {
             timestamp: Date.now(),
             model: responder.model,
             tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
-            cost: 0 
+            cost: 0
           }, ...prev]);
         } else if (response.isUnauthorized) {
           setCurrentUser(null);
