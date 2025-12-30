@@ -50,7 +50,7 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
       'Content-Type': 'application/json',
     };
     
-    // Attempt to get Amplify JWT Token
+    // Get Amplify JWT Token from Auth Session
     try {
       const session = await fetchAuthSession();
       const token = session.tokens?.idToken?.toString();
@@ -58,7 +58,7 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
         headers['Authorization'] = `Bearer ${token}`;
       }
     } catch (authErr) {
-      console.warn('Inference running without cloud identity context.');
+      console.warn('Inference bridge executing without cloud identity.');
     }
 
     const response = await fetch(API_ENDPOINT, {
@@ -76,23 +76,27 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     });
 
     if (response.status === 401) {
-      return { success: false, error: 'Authorization required. Please sign in to access cloud inference.', isUnauthorized: true };
+      return { 
+        success: false, 
+        error: 'Cloud Identity verification failed. Please sign in to proceed.', 
+        isUnauthorized: true 
+      };
     }
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`Cloud Infrastructure Error [${response.status}]: ${errorText}`);
+      throw new Error(`Inference Bridge Error [${response.status}]: ${errorText}`);
     }
 
     const rawData = await response.json();
     
-    // Handle Lambda response format where body is a JSON string
+    // Handle Lambda response format
     let data;
     if (rawData.body && typeof rawData.body === 'string') {
       try {
         data = JSON.parse(rawData.body);
       } catch (e) {
-        data = { success: false, error: "Malformed response body" };
+        data = { success: false, error: "Cloud response malformed." };
       }
     } else {
       data = rawData.body || rawData;
@@ -101,7 +105,7 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     if (data.success === false) {
       return {
         success: false,
-        error: data.error || 'The model encountered an internal refraction error.'
+        error: data.error || 'The model encountered an internal spectral error.'
       };
     }
 
@@ -112,10 +116,10 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     };
 
   } catch (error) {
-    console.error('Inference Bridge Error:', error);
+    console.error('Inference Bridge Exception:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to reach Spectral Infrastructure'
+      error: error instanceof Error ? error.message : 'Infrastructure connection failed.'
     };
   }
 }

@@ -17,7 +17,7 @@ import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
 import { getCurrentUser, signInWithRedirect, signOut, fetchAuthSession } from 'aws-amplify/auth';
 
-// Initialize Amplify
+// Initialize Amplify Auth
 configureAmplify();
 
 const App: React.FC = () => {
@@ -43,7 +43,7 @@ const App: React.FC = () => {
   const [deleteType, setDeleteType] = useState<'agent' | 'group' | null>(null);
   const [sessionToast, setSessionToast] = useState<string | null>(null);
 
-  // Auth State
+  // Cognito Auth State
   const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
 
@@ -52,8 +52,10 @@ const App: React.FC = () => {
       try {
         const user = await getCurrentUser();
         const session = await fetchAuthSession();
-        setAuthEmail(session.tokens?.idToken?.payload.email as string || user.username);
+        const email = session.tokens?.idToken?.payload.email as string;
+        setAuthEmail(email || user.username);
       } catch (err) {
+        console.log('User is not authenticated via Cognito');
         setAuthEmail(null);
       } finally {
         setIsAuthLoading(false);
@@ -75,21 +77,17 @@ const App: React.FC = () => {
     }
   }, [activeChatId]);
 
-  useEffect(() => {
-    if (currentUser && window.location.hash.includes('access_token')) {
-        setSessionToast('Verification successful! Welcome to the laboratory.');
-        window.history.replaceState(null, '', window.location.pathname);
-        setTimeout(() => setSessionToast(null), 5000);
-    }
-  }, [currentUser]);
-
-  if (!currentUser) return <LoginScreen onLogin={login} onSignUp={signUp} />;
-
   const themeClasses = theme === 'dark' 
     ? "bg-black text-white selection:bg-white/20" 
     : "bg-[#EDE8D0] text-black selection:bg-black/10";
 
   const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
+    if (!authEmail) {
+      setSessionToast('Identity required. Please connect your cloud account to hire agents.');
+      setTimeout(() => setSessionToast(null), 4000);
+      return;
+    }
+
     const newAgent = hireAgent({
       name: data.name,
       role: 'Agent',
@@ -120,13 +118,17 @@ const App: React.FC = () => {
     setDeleteType(null);
   };
 
+  // Determine if we show the login screen or the app
+  // User requested "non-blocking", so we show the app but restricted if not logged in
+  const isUserAuthenticated = !!authEmail || !!currentUser;
+
   return (
     <div className={`flex h-screen overflow-hidden font-sans transition-colors duration-300 ${themeClasses}`}>
-      {/* Success Toast */}
+      {/* Success/Error Toast */}
       {sessionToast && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-4 duration-500">
             <div className="bg-black text-white px-6 py-3 rounded-full shadow-2xl border border-white/20 text-xs font-black uppercase tracking-widest flex items-center gap-3">
-                <span className="text-green-400">●</span>
+                <span className={sessionToast.includes('Error') || sessionToast.includes('required') ? "text-red-400" : "text-green-400"}>●</span>
                 {sessionToast}
                 <button onClick={() => setSessionToast(null)} className="ml-2 opacity-50 hover:opacity-100">✕</button>
             </div>
@@ -136,13 +138,13 @@ const App: React.FC = () => {
       {/* Auth Status Bar */}
       <div className="fixed top-4 right-4 z-[150] flex items-center gap-3">
         {isAuthLoading ? (
-          <div className="text-[10px] font-bold uppercase opacity-30">Authenticating...</div>
+          <div className="text-[10px] font-bold uppercase opacity-30 px-4 py-2">Authenticating...</div>
         ) : authEmail ? (
-          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
-            <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{authEmail}</span>
+          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-lg group">
+            <span className="text-[10px] font-black uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">{authEmail}</span>
             <button 
               onClick={handleSignOut}
-              className="text-[10px] font-black uppercase tracking-widest hover:text-red-400 transition-colors"
+              className="text-[10px] font-black uppercase tracking-widest text-red-400/70 hover:text-red-400 transition-colors border-l border-white/10 pl-3"
             >
               Sign Out
             </button>
@@ -150,7 +152,7 @@ const App: React.FC = () => {
         ) : (
           <button 
             onClick={handleSignIn}
-            className="bg-black text-white px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/20 hover:bg-white hover:text-black transition-all"
+            className="bg-black text-white px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/20 hover:bg-white hover:text-black transition-all shadow-xl active:scale-95"
           >
             Connect Cloud Identity
           </button>
@@ -174,14 +176,18 @@ const App: React.FC = () => {
         groups={groups}
         onDeleteGroup={(id) => { setDeletingId(id); setDeleteType('group'); }}
         onDeleteEmployee={(id) => { setDeletingId(id); setDeleteType('agent'); }}
-        userProfile={currentUser}
+        userProfile={currentUser || { name: authEmail || 'Guest', id: 'guest', email: authEmail || '' }}
         onOpenUserProfile={() => {}}
         onOpenActivity={() => setActiveView('activity')}
         theme={theme}
         onToggleTheme={toggleTheme}
         onLogout={async () => {
-            await logout();
-            setSessionToast('Session terminated successfully.');
+            if (authEmail) {
+               handleSignOut();
+            } else {
+               await logout();
+               setSessionToast('Local session terminated.');
+            }
         }}
       />
 
@@ -224,6 +230,16 @@ const App: React.FC = () => {
             isProcessing={isProcessing}
             typingAgent={typingAgent}
           />
+        )}
+
+        {activeView === 'chat' && !isUserAuthenticated && messages.length > 0 && (
+          <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-full max-w-md px-6 z-10">
+            <div className="bg-orange-500/10 border border-orange-500/20 backdrop-blur-md p-4 rounded-2xl text-center shadow-2xl">
+              <p className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-2">Refraction limited</p>
+              <p className="text-xs font-medium opacity-70 mb-4">Please connect your identity to access full spectral capabilities.</p>
+              <button onClick={handleSignIn} className="bg-black text-white px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Connect Now</button>
+            </div>
+          </div>
         )}
       </main>
 

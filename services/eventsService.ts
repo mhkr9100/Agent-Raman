@@ -1,7 +1,7 @@
 
 import { fetchAuthSession } from 'aws-amplify/auth';
 
-const EVENTS_ENDPOINT = 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/events';
+const EVENTS_ENDPOINT = (import.meta as any).env?.VITE_EVENTS_API_ENDPOINT || 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/events';
 
 export interface AppEvent {
   type: string;
@@ -24,7 +24,7 @@ export async function logEvent(event: AppEvent) {
         headers['Authorization'] = `Bearer ${token}`;
       }
     } catch (authErr) {
-      // Passive failure for non-critical logging
+      // Passive failure
     }
 
     const response = await fetch(EVENTS_ENDPOINT, {
@@ -38,7 +38,7 @@ export async function logEvent(event: AppEvent) {
 
     return response.ok;
   } catch (error) {
-    console.error('Failed to log event:', error);
+    console.error('Event Logging Failed:', error);
     return false;
   }
 }
