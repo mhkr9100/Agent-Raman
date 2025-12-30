@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { Agent, Group } from '../types';
 import { XMarkIcon } from './icons/XMarkIcon';
-import { AI_RESUMES } from '../constants';
-// Fix: Removed invalid import of generateSingleAgentResponse and AGENTS as they are not exported
+import { AI_RESUMES, AGENTS } from '../constants';
+// Fix: Removed invalid import of generateSingleAgentResponse as it's not exported/needed
 import { PlusIcon } from './icons/PlusIcon';
 import { LoadingSpinner } from './LoadingSpinner';
 
