@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "@google/genai": "^1.29.1",
-    "@aws-sdk/client-bedrock-runtime": "latest",
-    "@anthropic-ai/sdk": "latest",
-    "@supabase/supabase-js": "latest",
+    "@aws-sdk/client-bedrock-runtime": "^3.958.0",
+    "@anthropic-ai/sdk": "^0.71.2",
+    "@supabase/supabase-js": "^2.89.0",
     "react-dom": "^19.2.0",
     "react": "^19.2.0"
   },
