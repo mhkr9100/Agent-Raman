@@ -1,4 +1,5 @@
-import { getAuthToken } from '../auth/supabase';
+
+import { fetchAuthSession } from 'aws-amplify/auth';
 
 const EVENTS_ENDPOINT = 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/events';
 
@@ -11,13 +12,19 @@ export interface AppEvent {
 
 export async function logEvent(event: AppEvent) {
   try {
-    const token = await getAuthToken();
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
     };
     
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    // Attempt to get Amplify JWT Token
+    try {
+      const session = await fetchAuthSession();
+      const token = session.tokens?.idToken?.toString();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+    } catch (authErr) {
+      // Passive failure for non-critical logging
     }
 
     const response = await fetch(EVENTS_ENDPOINT, {

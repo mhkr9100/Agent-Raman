@@ -1,7 +1,7 @@
-// services/bedrockService.ts - AWS Bedrock API Bridge
-import { getAuthToken } from '../auth/supabase';
 
-// Fix: Use type assertion on import.meta to access Vite environment variables without TS errors
+// services/bedrockService.ts - AWS Bedrock API Bridge
+import { fetchAuthSession } from 'aws-amplify/auth';
+
 const API_ENDPOINT = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT || 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/invoke';
 
 export interface BedrockRequest {
@@ -46,13 +46,19 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
   } = request;
 
   try {
-    const token = await getAuthToken();
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
     };
     
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    // Attempt to get Amplify JWT Token
+    try {
+      const session = await fetchAuthSession();
+      const token = session.tokens?.idToken?.toString();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+    } catch (authErr) {
+      console.warn('Inference running without cloud identity context.');
     }
 
     const response = await fetch(API_ENDPOINT, {
@@ -70,12 +76,12 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     });
 
     if (response.status === 401) {
-      return { success: false, error: 'Please sign in to continue.', isUnauthorized: true };
+      return { success: false, error: 'Authorization required. Please sign in to access cloud inference.', isUnauthorized: true };
     }
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`AWS API Gateway Error [${response.status}]: ${errorText}`);
+      throw new Error(`Cloud Infrastructure Error [${response.status}]: ${errorText}`);
     }
 
     const rawData = await response.json();
@@ -95,7 +101,7 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     if (data.success === false) {
       return {
         success: false,
-        error: data.error || 'Unknown error'
+        error: data.error || 'The model encountered an internal refraction error.'
       };
     }
 
@@ -106,10 +112,10 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     };
 
   } catch (error) {
-    console.error('Bedrock API Bridge Error:', error);
+    console.error('Inference Bridge Error:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to reach AWS Bedrock Infrastructure'
+      error: error instanceof Error ? error.message : 'Failed to reach Spectral Infrastructure'
     };
   }
 }

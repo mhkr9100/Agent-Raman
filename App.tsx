@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { SideBar } from './SideBar';
 import { ModelExplorer } from './components/ModelExplorer';
@@ -13,6 +14,11 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { useScatter } from './hooks/useScatter';
 import { AIModelProfile } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
+import { configureAmplify } from './auth/cognitoConfig';
+import { getCurrentUser, signInWithRedirect, signOut, fetchAuthSession } from 'aws-amplify/auth';
+
+// Initialize Amplify
+configureAmplify();
 
 const App: React.FC = () => {
   const {
@@ -37,6 +43,28 @@ const App: React.FC = () => {
   const [deleteType, setDeleteType] = useState<'agent' | 'group' | null>(null);
   const [sessionToast, setSessionToast] = useState<string | null>(null);
 
+  // Auth State
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const user = await getCurrentUser();
+        const session = await fetchAuthSession();
+        setAuthEmail(session.tokens?.idToken?.payload.email as string || user.username);
+      } catch (err) {
+        setAuthEmail(null);
+      } finally {
+        setIsAuthLoading(false);
+      }
+    };
+    checkAuth();
+  }, []);
+
+  const handleSignIn = () => signInWithRedirect();
+  const handleSignOut = () => signOut();
+
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
   const messages = activeChatId ? chatHistory[activeChatId] || [] : [];
@@ -47,11 +75,9 @@ const App: React.FC = () => {
     }
   }, [activeChatId]);
 
-  // Handle successful sign-in or verification toast
   useEffect(() => {
     if (currentUser && window.location.hash.includes('access_token')) {
         setSessionToast('Verification successful! Welcome to the laboratory.');
-        // Clean the URL hash
         window.history.replaceState(null, '', window.location.pathname);
         setTimeout(() => setSessionToast(null), 5000);
     }
@@ -106,6 +132,30 @@ const App: React.FC = () => {
             </div>
         </div>
       )}
+
+      {/* Auth Status Bar */}
+      <div className="fixed top-4 right-4 z-[150] flex items-center gap-3">
+        {isAuthLoading ? (
+          <div className="text-[10px] font-bold uppercase opacity-30">Authenticating...</div>
+        ) : authEmail ? (
+          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
+            <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{authEmail}</span>
+            <button 
+              onClick={handleSignOut}
+              className="text-[10px] font-black uppercase tracking-widest hover:text-red-400 transition-colors"
+            >
+              Sign Out
+            </button>
+          </div>
+        ) : (
+          <button 
+            onClick={handleSignIn}
+            className="bg-black text-white px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/20 hover:bg-white hover:text-black transition-all"
+          >
+            Connect Cloud Identity
+          </button>
+        )}
+      </div>
 
       <SideBar 
         isOpen={true}
