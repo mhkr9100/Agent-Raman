@@ -4,7 +4,7 @@ import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
-import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp } from 'aws-amplify/auth';
+import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 
 export function useScatter() {
@@ -137,6 +137,18 @@ export function useScatter() {
 
   const logout = async () => {
     await signOut();
+  };
+
+  const forgotPassword = async (email: string) => {
+    await resetPassword({ username: email });
+  };
+
+  const confirmForgotPassword = async (email: string, code: string, newPassword: string) => {
+    await confirmResetPassword({
+      username: email,
+      confirmationCode: code,
+      newPassword: newPassword
+    });
   };
 
   const toggleTheme = () => {
@@ -327,6 +339,7 @@ export function useScatter() {
 
   return {
     currentUser, login, signUp, confirmSignUpCode, logout,
+    forgotPassword, confirmForgotPassword,
     isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,

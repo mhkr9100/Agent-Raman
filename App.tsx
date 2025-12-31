@@ -18,7 +18,8 @@ configureAmplify();
 
 const App: React.FC = () => {
   const {
-    currentUser, login, signUp, confirmSignUpCode, logout, isAuthLoading,
+    currentUser, login, signUp, confirmSignUpCode, logout,
+    forgotPassword, confirmForgotPassword, isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
     theme, toggleTheme,
@@ -131,6 +132,32 @@ const App: React.FC = () => {
     }
   };
 
+  const handleForgotPassword = async (email: string) => {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      await forgotPassword(email);
+    } catch (err: any) {
+      setAuthError(err.message || 'Failed to send reset code.');
+      throw err;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleConfirmForgotPassword = async (email: string, code: string, newPassword: string) => {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      await confirmForgotPassword(email, code, newPassword);
+    } catch (err: any) {
+      setAuthError(err.message || 'Password reset failed.');
+      throw err;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const isUserAuthenticated = !!currentUser;
 
   // Show login page if not authenticated and not loading
@@ -140,6 +167,8 @@ const App: React.FC = () => {
         onLogin={handleLogin}
         onSignUp={handleSignUp}
         onConfirmSignUp={handleConfirmSignUp}
+        onForgotPassword={handleForgotPassword}
+        onConfirmForgotPassword={handleConfirmForgotPassword}
         isLoading={authLoading}
         error={authError}
       />
