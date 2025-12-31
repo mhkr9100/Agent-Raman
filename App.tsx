@@ -17,7 +17,7 @@ import { configureAmplify } from './auth/cognitoConfig';
 // Initialize Amplify Auth
 configureAmplify();
 
-type NavTab = 'chats' | 'status' | 'channels' | 'communities' | 'settings';
+type NavTab = 'chats' | 'models' | 'media' | 'settings';
 
 const App: React.FC = () => {
   const {
@@ -39,6 +39,7 @@ const App: React.FC = () => {
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [showModelsView, setShowModelsView] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const [showAgentConfigModal, setShowAgentConfigModal] = useState(false);
   const [selectedProfileForNewAgent, setSelectedProfileForNewAgent] = useState<AIModelProfile | undefined>(undefined);
@@ -59,8 +60,16 @@ const App: React.FC = () => {
     if (activeChatId) {
       setMobileView('chat');
       setShowModelsView(false);
+      setActiveNav('chats');
     }
   }, [activeChatId]);
+
+  // Handle navigation tab changes
+  useEffect(() => {
+    if (activeNav === 'models') {
+      setShowModelsView(true);
+    }
+  }, [activeNav]);
 
   const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
     if (!currentUser) {
@@ -208,27 +217,29 @@ const App: React.FC = () => {
   // Loading state
   if (isAuthLoading) {
     return (
-      <div className="h-screen bg-[#111B21] flex items-center justify-center">
+      <div className="h-screen bg-[#0D1117] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#00A884] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[#8696A0]">Loading...</p>
+          <div className="w-16 h-16 border-4 border-[#58A6FF] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-[#8B949E]">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen bg-[#111B21] flex overflow-hidden">
+    <div className="h-screen bg-[#0D1117] flex overflow-hidden">
       {/* Toast Notification */}
       {sessionToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="bg-[#202C33] text-[#E9EDEF] px-6 py-3 rounded-lg shadow-xl border border-[#222D34] flex items-center gap-3">
-            <span className={sessionToast.includes('Error') ? 'text-red-400' : 'text-[#00A884]'}>
+          <div className="bg-[#21262D] text-[#F0F6FC] px-6 py-3 rounded-lg shadow-xl border border-[#30363D] flex items-center gap-3">
+            <span className={sessionToast.includes('Error') ? 'text-[#F85149]' : 'text-[#3FB950]'}>
               {sessionToast.includes('Error') ? '!' : ''}
             </span>
             <span className="text-sm">{sessionToast}</span>
-            <button onClick={() => setSessionToast(null)} className="text-[#8696A0] hover:text-[#E9EDEF] ml-2">
-              x
+            <button onClick={() => setSessionToast(null)} className="text-[#8B949E] hover:text-[#F0F6FC] ml-2">
+              <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
+                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
             </button>
           </div>
         </div>
@@ -238,18 +249,29 @@ const App: React.FC = () => {
       <div className="hidden lg:block">
         <NavigationRail
           activeTab={activeNav}
-          onTabChange={setActiveNav}
+          onTabChange={(tab) => {
+            setActiveNav(tab);
+            if (tab === 'models') {
+              setShowModelsView(true);
+            } else if (tab === 'chats') {
+              setShowModelsView(false);
+            }
+          }}
           unreadCount={unreadCount}
           userName={currentUser?.name}
           onProfileClick={() => setShowProfileMenu(true)}
           onLogout={logout}
+          onNewAgent={() => setShowAgentConfigModal(true)}
+          onNewGroup={() => setShowGroupModal(true)}
+          isCollapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         />
       </div>
 
       {/* Left Panel - Chat List */}
-      <div className={`w-full lg:w-[400px] flex-shrink-0 border-r border-[#222D34] ${
+      <div className={`w-full lg:w-[400px] flex-shrink-0 border-r border-[#30363D] ${
         mobileView !== 'list' ? 'hidden lg:flex' : 'flex'
-      } flex-col`}>
+      } flex-col bg-[#0D1117]`}>
         <ChatList
           agents={employees}
           groups={groups}
@@ -258,7 +280,10 @@ const App: React.FC = () => {
           onNewChat={() => setShowAgentConfigModal(true)}
           onNewGroup={() => setShowGroupModal(true)}
           chatHistory={chatHistory}
-          onOpenModels={() => setShowModelsView(true)}
+          onOpenModels={() => {
+            setShowModelsView(true);
+            setActiveNav('models');
+          }}
           typingAgentId={typingAgent?.id}
         />
       </div>
@@ -268,24 +293,30 @@ const App: React.FC = () => {
         mobileView !== 'chat' && !showModelsView ? 'hidden lg:flex' : 'flex'
       }`}>
         {showModelsView ? (
-          <div className="flex-1 flex flex-col bg-[#0B141A]">
-            <header className="h-14 px-4 flex items-center justify-between bg-[#202C33] border-b border-[#222D34]">
+          <div className="flex-1 flex flex-col bg-[#0D1117]">
+            <header className="h-14 px-4 flex items-center justify-between bg-[#161B22] border-b border-[#30363D]">
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => setShowModelsView(false)}
-                  className="p-2 rounded-full hover:bg-[#374248] transition-colors lg:hidden"
+                  onClick={() => {
+                    setShowModelsView(false);
+                    setActiveNav('chats');
+                  }}
+                  className="p-2 rounded-lg hover:bg-[#30363D] transition-colors lg:hidden"
                 >
-                  <svg className="w-5 h-5 text-[#AEBAC1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
-                <h1 className="text-[#E9EDEF] text-lg font-medium">AI Models</h1>
+                <h1 className="text-[#F0F6FC] text-lg font-medium">AI Models</h1>
               </div>
               <button
-                onClick={() => setShowModelsView(false)}
-                className="p-2 rounded-full hover:bg-[#374248] transition-colors hidden lg:block"
+                onClick={() => {
+                  setShowModelsView(false);
+                  setActiveNav('chats');
+                }}
+                className="p-2 rounded-lg hover:bg-[#30363D] transition-colors hidden lg:block"
               >
-                <svg className="w-5 h-5 text-[#AEBAC1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -297,6 +328,7 @@ const App: React.FC = () => {
                   setSelectedProfileForNewAgent(m);
                   setShowAgentConfigModal(true);
                   setShowModelsView(false);
+                  setActiveNav('chats');
                 }}
                 theme="dark"
               />
@@ -314,21 +346,34 @@ const App: React.FC = () => {
             typingAgent={typingAgent}
           />
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center bg-[#0B141A] px-8 text-center">
-            <div className="w-32 h-32 mb-8 opacity-40">
-              <svg viewBox="0 0 303 172" fill="none" className="w-full h-full">
-                <path fillRule="evenodd" clipRule="evenodd" d="M229.565 160.229C262.212 149.245 286.931 118.241 293.052 79.862C299.174 41.482 282.451 5.168 250.212.102C214.192-5.528 181.099 24.038 149.482 42.108C117.866 60.179 75.375 55.468 46.482 82.108C17.588 108.747 0 173.276 46.482 171.108C78.773 169.595 107.099 143.11 139.482 132.608C171.866 122.105 196.917 171.213 229.565 160.229Z" fill="#364147"/>
-                <path d="M170 93C170 113.987 153.211 131 132.5 131C111.789 131 95 113.987 95 93C95 72.013 111.789 55 132.5 55C153.211 55 170 72.013 170 93Z" fill="#202C33"/>
-                <path d="M207 76C207 86.493 198.717 95 188.5 95C178.283 95 170 86.493 170 76C170 65.507 178.283 57 188.5 57C198.717 57 207 65.507 207 76Z" fill="#202C33"/>
+          <div className="flex-1 flex flex-col items-center justify-center bg-[#0D1117] px-8 text-center">
+            <div className="w-32 h-32 mb-8">
+              <svg viewBox="0 0 128 128" fill="none" className="w-full h-full">
+                <defs>
+                  <linearGradient id="welcome-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#58A6FF" />
+                    <stop offset="100%" stopColor="#7C3AED" />
+                  </linearGradient>
+                </defs>
+                <circle cx="64" cy="64" r="56" stroke="url(#welcome-gradient)" strokeWidth="4" fill="none" opacity="0.3" />
+                <circle cx="64" cy="64" r="40" stroke="url(#welcome-gradient)" strokeWidth="3" fill="none" opacity="0.5" />
+                <circle cx="64" cy="64" r="24" stroke="url(#welcome-gradient)" strokeWidth="2" fill="none" opacity="0.7" />
+                <circle cx="64" cy="64" r="8" fill="url(#welcome-gradient)" />
+                {/* Neural connections */}
+                <circle cx="32" cy="32" r="6" fill="#58A6FF" opacity="0.6" />
+                <circle cx="96" cy="32" r="6" fill="#7C3AED" opacity="0.6" />
+                <circle cx="32" cy="96" r="6" fill="#7C3AED" opacity="0.6" />
+                <circle cx="96" cy="96" r="6" fill="#58A6FF" opacity="0.6" />
+                <path d="M64 64L32 32M64 64L96 32M64 64L32 96M64 64L96 96" stroke="url(#welcome-gradient)" strokeWidth="1" opacity="0.4" />
               </svg>
             </div>
-            <h2 className="text-[#E9EDEF] text-2xl font-light mb-3">Raman AI</h2>
-            <p className="text-[#8696A0] max-w-md mb-8">
+            <h2 className="text-[#F0F6FC] text-2xl font-semibold mb-3">Raman AI</h2>
+            <p className="text-[#8B949E] max-w-md mb-8">
               Your AI workspace powered by AWS Bedrock. Select a chat or create a new AI agent to get started.
             </p>
             <button
               onClick={() => setShowAgentConfigModal(true)}
-              className="bg-[#00A884] hover:bg-[#00A884]/90 text-white px-8 py-3 rounded-full font-medium transition-colors"
+              className="bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] hover:opacity-90 text-white px-8 py-3 rounded-lg font-medium transition-opacity"
             >
               Create AI Agent
             </button>
@@ -338,7 +383,7 @@ const App: React.FC = () => {
 
       {/* Right Panel - Info Panel */}
       {showInfoPanel && (currentAgent || currentGroup) && (
-        <div className="w-full lg:w-[420px] flex-shrink-0 border-l border-[#222D34] bg-[#111B21] animate-in slide-in-from-right duration-200">
+        <div className="w-full lg:w-[420px] flex-shrink-0 border-l border-[#30363D] bg-[#0D1117] animate-in slide-in-from-right duration-200">
           {currentAgent && (
             <AgentProfile
               agent={currentAgent}
@@ -375,11 +420,13 @@ const App: React.FC = () => {
 
       {showGroupModal && (
         <div className="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl shadow-2xl p-8 border bg-[#202C33] border-[#222D34]">
+          <div className="w-full max-w-md rounded-xl shadow-2xl p-8 border bg-[#161B22] border-[#30363D]">
             <div className="flex justify-between items-center mb-8">
-              <h2 className="text-xl font-bold text-[#E9EDEF]">Create Group</h2>
-              <button onClick={() => setShowGroupModal(false)} className="text-[#8696A0] hover:text-[#E9EDEF] transition">
-                x
+              <h2 className="text-xl font-bold text-[#F0F6FC]">Create Group</h2>
+              <button onClick={() => setShowGroupModal(false)} className="text-[#8B949E] hover:text-[#F0F6FC] transition">
+                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+                  <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
               </button>
             </div>
             <GroupForm
@@ -396,30 +443,38 @@ const App: React.FC = () => {
       {/* Profile Menu Modal */}
       {showProfileMenu && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4" onClick={() => setShowProfileMenu(false)}>
-          <div className="bg-[#202C33] rounded-xl max-w-sm w-full p-6 border border-[#222D34]" onClick={e => e.stopPropagation()}>
+          <div className="bg-[#161B22] rounded-xl max-w-sm w-full p-6 border border-[#30363D]" onClick={e => e.stopPropagation()}>
             <div className="flex flex-col items-center mb-6">
-              <div className="w-20 h-20 rounded-full bg-[#00A884] flex items-center justify-center text-white text-2xl font-medium mb-3">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center text-white text-2xl font-medium mb-3">
                 {currentUser?.name?.charAt(0).toUpperCase() || 'U'}
               </div>
-              <h3 className="text-[#E9EDEF] text-lg font-medium">{currentUser?.name}</h3>
-              <p className="text-[#8696A0] text-sm">{currentUser?.email}</p>
+              <h3 className="text-[#F0F6FC] text-lg font-medium">{currentUser?.name}</h3>
+              <p className="text-[#8B949E] text-sm">{currentUser?.email}</p>
             </div>
             <div className="space-y-2">
               <button
                 onClick={() => {
                   setShowProfileMenu(false);
+                  setActiveNav('settings');
                 }}
-                className="w-full py-3 px-4 text-left text-[#E9EDEF] hover:bg-[#374248] rounded-lg transition-colors"
+                className="w-full py-3 px-4 text-left text-[#F0F6FC] hover:bg-[#30363D] rounded-lg transition-colors flex items-center gap-3"
               >
-                Settings
+                <svg className="w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+                  <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                Account Settings
               </button>
               <button
                 onClick={() => {
                   logout();
                   setShowProfileMenu(false);
                 }}
-                className="w-full py-3 px-4 text-left text-[#EA0038] hover:bg-[#374248] rounded-lg transition-colors"
+                className="w-full py-3 px-4 text-left text-[#F85149] hover:bg-[#30363D] rounded-lg transition-colors flex items-center gap-3"
               >
+                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+                  <path d="M7 3H4C3.44772 3 3 3.44772 3 4V16C3 16.5523 3.44772 17 4 17H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
                 Log out
               </button>
             </div>

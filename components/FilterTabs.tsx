@@ -25,23 +25,23 @@ export const FilterTabs: React.FC<FilterTabsProps> = ({
   ];
 
   return (
-    <div className="px-3 py-2">
+    <div className="px-3 py-2 bg-[#0D1117]">
       <div className="flex gap-2 overflow-x-auto scrollbar-hide">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => onFilterChange(tab.id)}
             className={`
-              flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-all
+              flex-shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium transition-all
               ${activeFilter === tab.id
-                ? 'bg-[#00A884] text-[#111B21]'
-                : 'bg-transparent border border-[#3B4A54] text-[#8696A0] hover:bg-[#202C33] hover:text-[#E9EDEF]'
+                ? 'bg-[#58A6FF]/15 text-[#58A6FF] border border-[#58A6FF]/30'
+                : 'bg-transparent border border-[#30363D] text-[#8B949E] hover:bg-[#21262D] hover:text-[#F0F6FC] hover:border-[#484F58]'
               }
             `}
           >
             {tab.label}
             {tab.count !== undefined && tab.count > 0 && activeFilter !== tab.id && (
-              <span className="ml-1.5 text-xs">
+              <span className="ml-1.5 text-xs opacity-70">
                 {tab.count > 99 ? '99+' : tab.count}
               </span>
             )}
