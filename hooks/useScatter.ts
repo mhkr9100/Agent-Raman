@@ -21,6 +21,12 @@ export function useScatter() {
 
   // Sync user state with Cognito
   const checkUser = useCallback(async () => {
+    // Add timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      console.log('Auth check timeout - setting loading to false');
+      setIsAuthLoading(false);
+    }, 5000);
+
     try {
       const user = await getCurrentUser();
       const session = await fetchAuthSession();
@@ -34,9 +40,10 @@ export function useScatter() {
       setCurrentUser(profile);
       await dbService.put(STORES_ENUM.USER, profile, 'profile');
     } catch (err) {
+      console.log('Auth check error:', err);
       setCurrentUser(null);
-      await dbService.delete(STORES_ENUM.USER, 'profile');
     } finally {
+      clearTimeout(timeoutId);
       setIsAuthLoading(false);
     }
   }, [theme]);
