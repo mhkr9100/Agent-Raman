@@ -1,15 +1,12 @@
-
 import React, { useState, useEffect } from 'react';
-import { SideBar } from './SideBar';
+import { ChatList } from './components/ChatList';
+import { ChatWindow } from './components/ChatWindow';
 import { ModelExplorer } from './components/ModelExplorer';
-import { ChatWorkspace } from './components/ChatWorkspace';
 import { ControlPanel } from './components/ControlPanel';
 import { GroupForm } from './components/GroupForm';
-import { ActivityLog } from './components/ActivityLog';
 import { AgentConfigModal } from './components/AgentConfigModal';
 import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
-import { WelcomeScreen } from './components/WelcomeScreen';
 import { LoginPage } from './components/LoginPage';
 import { useScatter } from './hooks/useScatter';
 import { AIModelProfile } from './types';
@@ -32,14 +29,14 @@ const App: React.FC = () => {
 
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
-  const [activeView, setActiveView] = useState<'chat' | 'models' | 'welcome' | 'activity'>('welcome');
-  const [showSidePanel, setShowSidePanel] = useState(true);
+  const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
+  const [showInfoPanel, setShowInfoPanel] = useState(false);
   const [showGroupModal, setShowGroupModal] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  
+  const [showModelsView, setShowModelsView] = useState(false);
+
   const [showAgentConfigModal, setShowAgentConfigModal] = useState(false);
   const [selectedProfileForNewAgent, setSelectedProfileForNewAgent] = useState<AIModelProfile | undefined>(undefined);
-  
+
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteType, setDeleteType] = useState<'agent' | 'group' | null>(null);
   const [sessionToast, setSessionToast] = useState<string | null>(null);
@@ -48,15 +45,13 @@ const App: React.FC = () => {
   const currentGroup = groups.find(g => g.id === activeChatId);
   const messages = activeChatId ? chatHistory[activeChatId] || [] : [];
 
+  // Switch to chat view when a chat is selected (mobile)
   useEffect(() => {
-    if (activeChatId && activeChatId !== 'welcome') {
-      setActiveView('chat');
+    if (activeChatId) {
+      setMobileView('chat');
+      setShowModelsView(false);
     }
   }, [activeChatId]);
-
-  const themeClasses = theme === 'dark' 
-    ? "bg-black text-white selection:bg-white/20" 
-    : "bg-[#EDE8D0] text-black selection:bg-black/10";
 
   const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
     if (!currentUser) {
@@ -78,7 +73,7 @@ const App: React.FC = () => {
     });
     if (newAgent) {
       setActiveChatId(newAgent.id);
-      setActiveView('chat');
+      setMobileView('chat');
     }
     setShowAgentConfigModal(false);
     setSelectedProfileForNewAgent(undefined);
@@ -90,6 +85,10 @@ const App: React.FC = () => {
       deleteEmployee(deletingId);
     } else {
       deleteGroup(deletingId);
+    }
+    if (activeChatId === deletingId) {
+      setActiveChatId('');
+      setMobileView('list');
     }
     setDeletingId(null);
     setDeleteType(null);
@@ -147,27 +146,43 @@ const App: React.FC = () => {
     );
   }
 
+  // Loading state
+  if (isAuthLoading) {
+    return (
+      <div className="h-screen bg-[#111B21] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#00A884] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-[#8696A0]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`flex h-screen overflow-hidden font-sans transition-colors duration-300 ${themeClasses}`}>
-      {/* Success/Error Toast */}
+    <div className="h-screen bg-[#111B21] flex overflow-hidden">
+      {/* Toast Notification */}
       {sessionToast && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="bg-black text-white px-6 py-3 rounded-full shadow-2xl border border-white/20 text-xs font-black uppercase tracking-widest flex items-center gap-3">
-                <span className={sessionToast.includes('Error') || sessionToast.includes('required') ? "text-red-400" : "text-green-400"}>●</span>
-                {sessionToast}
-                <button onClick={() => setSessionToast(null)} className="ml-2 opacity-50 hover:opacity-100">✕</button>
-            </div>
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="bg-[#202C33] text-[#E9EDEF] px-6 py-3 rounded-lg shadow-xl border border-[#222D34] flex items-center gap-3">
+            <span className={sessionToast.includes('Error') ? 'text-red-400' : 'text-[#00A884]'}>
+              {sessionToast.includes('Error') ? '!' : ''}
+            </span>
+            <span className="text-sm">{sessionToast}</span>
+            <button onClick={() => setSessionToast(null)} className="text-[#8696A0] hover:text-[#E9EDEF] ml-2">
+              x
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Auth Status Bar */}
-      <div className="fixed top-4 right-4 z-[150] flex items-center gap-3">
+      {/* User Info Bar */}
+      <div className="fixed top-0 right-0 z-50 p-2">
         {currentUser && (
-          <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-lg group">
-            <span className="text-[10px] font-black uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">{currentUser.email}</span>
+          <div className="flex items-center gap-2 bg-[#202C33]/90 backdrop-blur px-3 py-1.5 rounded-full border border-[#222D34]">
+            <span className="text-xs text-[#8696A0]">{currentUser.email}</span>
             <button
               onClick={logout}
-              className="text-[10px] font-black uppercase tracking-widest text-red-400/70 hover:text-red-400 transition-colors border-l border-white/10 pl-3"
+              className="text-xs text-[#E74C3C] hover:text-[#E74C3C]/80 transition-colors pl-2 border-l border-[#222D34]"
             >
               Logout
             </button>
@@ -175,142 +190,150 @@ const App: React.FC = () => {
         )}
       </div>
 
-      <SideBar 
-        isOpen={true}
-        isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        onAddAgent={() => {
-            setSelectedProfileForNewAgent(undefined);
-            setShowAgentConfigModal(true);
-        }}
-        onAddProject={() => setShowGroupModal(true)}
-        onOpenResumeStack={() => setActiveView('models')}
-        activeChatId={activeChatId}
-        onSelectChat={setActiveChatId}
-        onGoHome={() => setActiveView('welcome')}
-        employees={employees}
-        groups={groups}
-        onDeleteGroup={(id) => { setDeletingId(id); setDeleteType('group'); }}
-        onDeleteEmployee={(id) => { setDeletingId(id); setDeleteType('agent'); }}
-        userProfile={currentUser || { name: 'Guest', id: 'guest', email: '' }}
-        onOpenUserProfile={() => {}}
-        onOpenActivity={() => setActiveView('activity')}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onLogout={logout}
-      />
+      {/* Left Panel - Chat List */}
+      <div className={`w-full lg:w-[400px] flex-shrink-0 border-r border-[#222D34] ${
+        mobileView !== 'list' ? 'hidden lg:flex' : 'flex'
+      } flex-col`}>
+        <ChatList
+          agents={employees}
+          groups={groups}
+          activeId={activeChatId}
+          onSelect={setActiveChatId}
+          onNewChat={() => setShowAgentConfigModal(true)}
+          chatHistory={chatHistory}
+          onOpenModels={() => setShowModelsView(true)}
+        />
+      </div>
 
-      <main className={`flex-1 flex flex-col relative min-w-0 transition-all duration-300 ${isSidebarCollapsed ? 'ml-20' : 'ml-72'}`}>
-        {activeView === 'welcome' && (
-          <WelcomeScreen isAuthenticated={isUserAuthenticated} onSignIn={login} />
-        )}
-
-        {activeView === 'models' && (
-          <div className={`flex-1 flex flex-col m-4 rounded-2xl overflow-hidden border ${theme === 'dark' ? 'bg-black border-white/10' : 'bg-white border-black/5 shadow-sm'}`}>
-            <ModelExplorer 
-              models={MODEL_LIBRARY} 
-              onSelectModel={(m) => {
-                setSelectedProfileForNewAgent(m);
-                setShowAgentConfigModal(true);
-              }}
-              theme={theme}
-            />
+      {/* Middle Panel - Chat Window or Models */}
+      <div className={`flex-1 flex flex-col min-w-0 ${
+        mobileView !== 'chat' && !showModelsView ? 'hidden lg:flex' : 'flex'
+      }`}>
+        {showModelsView ? (
+          <div className="flex-1 flex flex-col bg-[#0B141A]">
+            <header className="h-14 px-4 flex items-center justify-between bg-[#202C33] border-b border-[#222D34]">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setShowModelsView(false)}
+                  className="p-2 rounded-full hover:bg-[#374248] transition-colors lg:hidden"
+                >
+                  <svg className="w-5 h-5 text-[#AEBAC1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <h1 className="text-[#E9EDEF] text-lg font-medium">AI Models</h1>
+              </div>
+            </header>
+            <div className="flex-1 overflow-y-auto p-4">
+              <ModelExplorer
+                models={MODEL_LIBRARY}
+                onSelectModel={(m) => {
+                  setSelectedProfileForNewAgent(m);
+                  setShowAgentConfigModal(true);
+                  setShowModelsView(false);
+                }}
+                theme="dark"
+              />
+            </div>
           </div>
-        )}
-
-        {activeView === 'activity' && (
-          <ActivityLog stats={usageStats} theme={theme} />
-        )}
-
-        {activeView === 'chat' && (currentAgent || currentGroup) && (
-          <ChatWorkspace 
-            agent={currentAgent || ({
-              id: currentGroup!.id,
-              name: currentGroup!.name,
-              icon: '',
-              model: 'Multi-Agent Group',
-              config: DEFAULT_CONFIG
-            } as any)}
-            groupAgents={currentGroup?.agents || []}
+        ) : activeChatId && (currentAgent || currentGroup) ? (
+          <ChatWindow
+            agent={currentAgent || null}
+            group={currentGroup || null}
             messages={messages}
             onSendMessage={handleSendMessage}
-            onToggleSettings={() => setShowSidePanel(!showSidePanel)}
-            theme={theme}
+            onViewInfo={() => setShowInfoPanel(true)}
+            onBack={() => setMobileView('list')}
             isProcessing={isProcessing}
             typingAgent={typingAgent}
           />
-        )}
-
-        {activeView === 'chat' && !isUserAuthenticated && messages.length > 0 && (
-          <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-full max-w-md px-6 z-10">
-            <div className="bg-blue-500/10 border border-blue-500/20 backdrop-blur-md p-6 rounded-2xl text-center shadow-2xl">
-              <p className="text-sm font-bold text-blue-600 mb-2">Sign in to continue</p>
-              <p className="text-xs opacity-70 mb-4">Please sign in to chat with AI agents and access all features.</p>
-              <button onClick={login} className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide hover:from-blue-700 hover:to-purple-700 transition-all">Sign In Now</button>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center bg-[#0B141A] px-8 text-center">
+            <div className="w-32 h-32 mb-8 opacity-40">
+              <svg viewBox="0 0 303 172" fill="none" className="w-full h-full">
+                <path fillRule="evenodd" clipRule="evenodd" d="M229.565 160.229C262.212 149.245 286.931 118.241 293.052 79.862C299.174 41.482 282.451 5.168 250.212.102C214.192-5.528 181.099 24.038 149.482 42.108C117.866 60.179 75.375 55.468 46.482 82.108C17.588 108.747 0 173.276 46.482 171.108C78.773 169.595 107.099 143.11 139.482 132.608C171.866 122.105 196.917 171.213 229.565 160.229Z" fill="#364147"/>
+                <path d="M170 93C170 113.987 153.211 131 132.5 131C111.789 131 95 113.987 95 93C95 72.013 111.789 55 132.5 55C153.211 55 170 72.013 170 93Z" fill="#202C33"/>
+                <path d="M207 76C207 86.493 198.717 95 188.5 95C178.283 95 170 86.493 170 76C170 65.507 178.283 57 188.5 57C198.717 57 207 65.507 207 76Z" fill="#202C33"/>
+              </svg>
             </div>
+            <h2 className="text-[#E9EDEF] text-2xl font-light mb-3">Raman AI</h2>
+            <p className="text-[#8696A0] max-w-md mb-8">
+              Your AI workspace powered by AWS Bedrock. Select a chat or create a new AI agent to get started.
+            </p>
+            <button
+              onClick={() => setShowAgentConfigModal(true)}
+              className="bg-[#00A884] hover:bg-[#00A884]/90 text-white px-8 py-3 rounded-full font-medium transition-colors"
+            >
+              Create AI Agent
+            </button>
           </div>
         )}
-      </main>
+      </div>
 
-      {activeView === 'chat' && showSidePanel && (
-        <>
+      {/* Right Panel - Info Panel */}
+      {showInfoPanel && (currentAgent || currentGroup) && (
+        <div className="w-full lg:w-[340px] flex-shrink-0 border-l border-[#222D34] bg-[#111B21] animate-in slide-in-from-right duration-200">
           {currentAgent && (
-            <ControlPanel 
+            <ControlPanel
               agent={currentAgent}
               onUpdateAgent={updateEmployee}
-              onClose={() => setShowSidePanel(false)}
-              theme={theme}
+              onClose={() => setShowInfoPanel(false)}
+              theme="dark"
             />
           )}
           {currentGroup && (
-            <GroupProfilePanel 
+            <GroupProfilePanel
               group={currentGroup}
-              onClose={() => setShowSidePanel(false)}
+              onClose={() => setShowInfoPanel(false)}
               onSave={() => {}}
-              onEditAgent={(agent) => {}}
-              theme={theme}
+              onEditAgent={() => {}}
+              theme="dark"
             />
           )}
-        </>
+        </div>
       )}
 
+      {/* Modals */}
       {showAgentConfigModal && (
-        <AgentConfigModal 
-            initialProfile={selectedProfileForNewAgent}
-            onClose={() => setShowAgentConfigModal(false)}
-            onHire={handleHireAgent}
-            theme={theme}
+        <AgentConfigModal
+          initialProfile={selectedProfileForNewAgent}
+          onClose={() => {
+            setShowAgentConfigModal(false);
+            setSelectedProfileForNewAgent(undefined);
+          }}
+          onHire={handleHireAgent}
+          theme="dark"
         />
       )}
 
       {showGroupModal && (
         <div className="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className={`w-full max-w-md rounded-2xl shadow-2xl p-8 border ${
-            theme === 'dark' ? 'bg-black border-white/10' : 'bg-white border-black/5'
-          }`}>
+          <div className="w-full max-w-md rounded-2xl shadow-2xl p-8 border bg-[#202C33] border-[#222D34]">
             <div className="flex justify-between items-center mb-8">
-              <h2 className="text-xl font-black uppercase tracking-tighter text-black">Create Group</h2>
-              <button onClick={() => setShowGroupModal(false)} className="opacity-30 hover:opacity-100 transition">✕</button>
+              <h2 className="text-xl font-bold text-[#E9EDEF]">Create Group</h2>
+              <button onClick={() => setShowGroupModal(false)} className="text-[#8696A0] hover:text-[#E9EDEF] transition">
+                x
+              </button>
             </div>
-            <GroupForm 
-              theme={theme}
+            <GroupForm
+              theme="dark"
               onSubmit={(data) => {
                 createGroup(data);
                 setShowGroupModal(false);
-              }} 
+              }}
             />
           </div>
         </div>
       )}
 
-      <ConfirmationModal 
+      <ConfirmationModal
         isOpen={!!deletingId}
         onClose={() => { setDeletingId(null); setDeleteType(null); }}
         onConfirm={confirmDelete}
         title={`Delete ${deleteType === 'agent' ? 'Agent' : 'Group'}`}
         message={`Are you sure you want to permanently delete this ${deleteType}? This action cannot be undone.`}
-        confirmText="Confirm Delete"
-        theme={theme}
+        confirmText="Delete"
+        theme="dark"
       />
     </div>
   );
