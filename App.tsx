@@ -57,7 +57,7 @@ const App: React.FC = () => {
 
   const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
     if (!currentUser) {
-      setSessionToast('Identity required. Please connect your cloud account to hire agents.');
+      setSessionToast('Please sign in to create AI agents.');
       setTimeout(() => setSessionToast(null), 4000);
       return;
     }
@@ -68,9 +68,9 @@ const App: React.FC = () => {
       icon: '',
       model: data.model,
       provider: data.provider as any,
-      config: { 
-        ...DEFAULT_CONFIG, 
-        systemInstruction: data.systemInstruction 
+      config: {
+        ...DEFAULT_CONFIG,
+        systemInstruction: data.systemInstruction
       }
     });
     if (newAgent) {
@@ -110,23 +110,23 @@ const App: React.FC = () => {
       {/* Auth Status Bar */}
       <div className="fixed top-4 right-4 z-[150] flex items-center gap-3">
         {isAuthLoading ? (
-          <div className="text-[10px] font-bold uppercase opacity-30 px-4 py-2">Authenticating...</div>
+          <div className="text-[10px] font-bold uppercase opacity-30 px-4 py-2">Loading...</div>
         ) : currentUser ? (
           <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-lg group">
             <span className="text-[10px] font-black uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">{currentUser.email}</span>
-            <button 
+            <button
               onClick={logout}
               className="text-[10px] font-black uppercase tracking-widest text-red-400/70 hover:text-red-400 transition-colors border-l border-white/10 pl-3"
             >
-              Sign Out
+              Logout
             </button>
           </div>
         ) : (
-          <button 
+          <button
             onClick={login}
-            className="bg-black text-white px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/20 hover:bg-white hover:text-black transition-all shadow-xl active:scale-95"
+            className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wide hover:from-blue-700 hover:to-purple-700 transition-all shadow-xl active:scale-95"
           >
-            Connect Cloud Identity
+            Sign In
           </button>
         )}
       </div>
@@ -158,7 +158,7 @@ const App: React.FC = () => {
 
       <main className={`flex-1 flex flex-col relative min-w-0 transition-all duration-300 ${isSidebarCollapsed ? 'ml-20' : 'ml-72'}`}>
         {activeView === 'welcome' && (
-          <WelcomeScreen />
+          <WelcomeScreen isAuthenticated={isUserAuthenticated} onSignIn={login} />
         )}
 
         {activeView === 'models' && (
@@ -199,10 +199,10 @@ const App: React.FC = () => {
 
         {activeView === 'chat' && !isUserAuthenticated && messages.length > 0 && (
           <div className="absolute bottom-32 left-1/2 -translate-x-1/2 w-full max-w-md px-6 z-10">
-            <div className="bg-orange-500/10 border border-orange-500/20 backdrop-blur-md p-4 rounded-2xl text-center shadow-2xl">
-              <p className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-2">Refraction limited</p>
-              <p className="text-xs font-medium opacity-70 mb-4">Please connect your identity to access full spectral capabilities.</p>
-              <button onClick={login} className="bg-black text-white px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Connect Now</button>
+            <div className="bg-blue-500/10 border border-blue-500/20 backdrop-blur-md p-6 rounded-2xl text-center shadow-2xl">
+              <p className="text-sm font-bold text-blue-600 mb-2">Sign in to continue</p>
+              <p className="text-xs opacity-70 mb-4">Please sign in to chat with AI agents and access all features.</p>
+              <button onClick={login} className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide hover:from-blue-700 hover:to-purple-700 transition-all">Sign In Now</button>
             </div>
           </div>
         )}
