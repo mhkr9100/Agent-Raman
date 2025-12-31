@@ -5,6 +5,7 @@ interface LoginPageProps {
   onLogin: (email: string, password: string) => Promise<void>;
   onSignUp: (email: string, password: string, name: string) => Promise<void>;
   onConfirmSignUp: (email: string, code: string) => Promise<void>;
+  onResendCode?: (email: string) => Promise<void>;
   onForgotPassword?: (email: string) => Promise<void>;
   onConfirmForgotPassword?: (email: string, code: string, newPassword: string) => Promise<void>;
   isLoading: boolean;
@@ -15,12 +16,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onLogin,
   onSignUp,
   onConfirmSignUp,
+  onResendCode,
   onForgotPassword,
   onConfirmForgotPassword,
   isLoading,
   error
 }) => {
-  const [mode, setMode] = useState<'login' | 'signup' | 'confirm' | 'forgot' | 'reset'>('login');
+  const [mode, setMode] = useState<'login' | 'signup' | 'confirm' | 'forgot' | 'reset' | 'verify'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -41,11 +43,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         await onLogin(email, password);
       } else if (mode === 'signup') {
         await onSignUp(email, password, name);
-        // Switch to confirmation mode after successful signup
         setMode('confirm');
         setSuccessMessage('Verification code sent to your email!');
       } else if (mode === 'confirm') {
         await onConfirmSignUp(email, confirmationCode);
+      } else if (mode === 'verify') {
+        // User wants to verify existing unverified account
+        if (onResendCode) {
+          await onResendCode(email);
+          setMode('confirm');
+          setSuccessMessage('Verification code sent to your email!');
+        }
       } else if (mode === 'forgot') {
         if (onForgotPassword) {
           await onForgotPassword(email);
@@ -67,8 +75,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const handleResendCode = async () => {
     setLocalError(null);
     try {
-      await onSignUp(email, password, name);
-      setSuccessMessage('New verification code sent!');
+      if (onResendCode) {
+        await onResendCode(email);
+        setSuccessMessage('New verification code sent!');
+      }
     } catch (err: any) {
       setLocalError(err.message || 'Failed to resend code');
     }
@@ -93,7 +103,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               {/* Email Verification Mode */}
               <h2 className="text-2xl font-bold text-[#E9EDEF] mb-2">Verify Email</h2>
               <p className="text-sm text-[#8696A0] mb-6">
-                We sent a verification code to <strong className="text-[#00A884]">{email}</strong>
+                Enter the verification code sent to <strong className="text-[#00A884]">{email}</strong>
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -143,7 +153,54 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setMode('login')}
+                  onClick={() => { setMode('login'); setLocalError(null); setSuccessMessage(null); }}
+                  className="w-full text-sm text-[#8696A0] hover:text-[#E9EDEF] transition-colors"
+                >
+                  Back to Sign In
+                </button>
+              </form>
+            </>
+          ) : mode === 'verify' ? (
+            <>
+              {/* Verify Existing Account Mode */}
+              <h2 className="text-2xl font-bold text-[#E9EDEF] mb-2">Verify Account</h2>
+              <p className="text-sm text-[#8696A0] mb-6">
+                Enter your email to receive a new verification code
+              </p>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold text-[#E9EDEF] mb-2">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full px-4 py-3 bg-[#2A3942] border border-[#3B4A54] rounded-lg text-[#E9EDEF] placeholder-[#8696A0] focus:ring-2 focus:ring-[#00A884] focus:border-transparent outline-none"
+                    required
+                    disabled={isLoading}
+                  />
+                </div>
+
+                {displayError && (
+                  <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg text-sm">
+                    {displayError}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-[#00A884] text-white px-6 py-3 rounded-lg font-bold hover:bg-[#00A884]/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? 'Sending...' : 'Send Verification Code'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setMode('login'); setLocalError(null); }}
                   className="w-full text-sm text-[#8696A0] hover:text-[#E9EDEF] transition-colors"
                 >
                   Back to Sign In
@@ -190,7 +247,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setMode('login')}
+                  onClick={() => { setMode('login'); setLocalError(null); }}
                   className="w-full text-sm text-[#8696A0] hover:text-[#E9EDEF] transition-colors"
                 >
                   Back to Sign In
@@ -259,7 +316,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setMode('login')}
+                  onClick={() => { setMode('login'); setLocalError(null); }}
                   className="w-full text-sm text-[#8696A0] hover:text-[#E9EDEF] transition-colors"
                 >
                   Back to Sign In
@@ -370,13 +427,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </button>
 
                 {mode === 'login' && (
-                  <button
-                    type="button"
-                    onClick={() => { setMode('forgot'); setLocalError(null); }}
-                    className="w-full text-sm text-[#00A884] hover:text-[#00A884]/80 transition-colors"
-                  >
-                    Forgot Password?
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { setMode('forgot'); setLocalError(null); }}
+                      className="w-full text-sm text-[#00A884] hover:text-[#00A884]/80 transition-colors"
+                    >
+                      Forgot Password?
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setMode('verify'); setLocalError(null); }}
+                      className="w-full text-sm text-[#8696A0] hover:text-[#E9EDEF] transition-colors"
+                    >
+                      Verify existing account
+                    </button>
+                  </div>
                 )}
               </form>
             </>

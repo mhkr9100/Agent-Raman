@@ -18,7 +18,7 @@ configureAmplify();
 
 const App: React.FC = () => {
   const {
-    currentUser, login, signUp, confirmSignUpCode, logout,
+    currentUser, login, signUp, confirmSignUpCode, resendConfirmationCode, logout,
     forgotPassword, confirmForgotPassword, isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
@@ -158,6 +158,19 @@ const App: React.FC = () => {
     }
   };
 
+  const handleResendCode = async (email: string) => {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      await resendConfirmationCode(email);
+    } catch (err: any) {
+      setAuthError(err.message || 'Failed to resend code.');
+      throw err;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const isUserAuthenticated = !!currentUser;
 
   // Show login page if not authenticated and not loading
@@ -167,6 +180,7 @@ const App: React.FC = () => {
         onLogin={handleLogin}
         onSignUp={handleSignUp}
         onConfirmSignUp={handleConfirmSignUp}
+        onResendCode={handleResendCode}
         onForgotPassword={handleForgotPassword}
         onConfirmForgotPassword={handleConfirmForgotPassword}
         isLoading={authLoading}

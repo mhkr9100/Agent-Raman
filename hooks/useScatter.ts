@@ -4,7 +4,7 @@ import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
-import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword } from 'aws-amplify/auth';
+import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 
 export function useScatter() {
@@ -133,6 +133,10 @@ export function useScatter() {
     });
     // Auto sign-in is handled by Amplify
     await checkUser();
+  };
+
+  const resendConfirmationCode = async (email: string) => {
+    await resendSignUpCode({ username: email });
   };
 
   const logout = async () => {
@@ -338,7 +342,7 @@ export function useScatter() {
   };
 
   return {
-    currentUser, login, signUp, confirmSignUpCode, logout,
+    currentUser, login, signUp, confirmSignUpCode, resendConfirmationCode, logout,
     forgotPassword, confirmForgotPassword,
     isAuthLoading,
     activeChatId, setActiveChatId,
