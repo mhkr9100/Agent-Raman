@@ -10,6 +10,7 @@ import { AgentConfigModal } from './components/AgentConfigModal';
 import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { LoginPage } from './components/LoginPage';
 import { useScatter } from './hooks/useScatter';
 import { AIModelProfile } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
@@ -20,7 +21,7 @@ configureAmplify();
 
 const App: React.FC = () => {
   const {
-    currentUser, login, signUp, logout, isAuthLoading,
+    currentUser, login, signUp, confirmSignUpCode, logout, isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
     theme, toggleTheme,
@@ -29,6 +30,8 @@ const App: React.FC = () => {
     usageStats, isProcessing, typingAgent
   } = useScatter();
 
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
   const [activeView, setActiveView] = useState<'chat' | 'models' | 'welcome' | 'activity'>('welcome');
   const [showSidePanel, setShowSidePanel] = useState(true);
   const [showGroupModal, setShowGroupModal] = useState(false);
@@ -92,7 +95,57 @@ const App: React.FC = () => {
     setDeleteType(null);
   };
 
+  // Auth wrapper functions
+  const handleLogin = async (email: string, password: string) => {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      await login(email, password);
+    } catch (err: any) {
+      setAuthError(err.message || 'Login failed. Please check your credentials.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleSignUp = async (email: string, password: string, name: string) => {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      await signUp(email, password, name);
+    } catch (err: any) {
+      setAuthError(err.message || 'Sign up failed. Please try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleConfirmSignUp = async (email: string, code: string) => {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      await confirmSignUpCode(email, code);
+    } catch (err: any) {
+      setAuthError(err.message || 'Verification failed. Please check the code.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const isUserAuthenticated = !!currentUser;
+
+  // Show login page if not authenticated and not loading
+  if (!isAuthLoading && !isUserAuthenticated) {
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        onSignUp={handleSignUp}
+        onConfirmSignUp={handleConfirmSignUp}
+        isLoading={authLoading}
+        error={authError}
+      />
+    );
+  }
 
   return (
     <div className={`flex h-screen overflow-hidden font-sans transition-colors duration-300 ${themeClasses}`}>
@@ -109,9 +162,7 @@ const App: React.FC = () => {
 
       {/* Auth Status Bar */}
       <div className="fixed top-4 right-4 z-[150] flex items-center gap-3">
-        {isAuthLoading ? (
-          <div className="text-[10px] font-bold uppercase opacity-30 px-4 py-2">Loading...</div>
-        ) : currentUser ? (
+        {currentUser && (
           <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-lg group">
             <span className="text-[10px] font-black uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">{currentUser.email}</span>
             <button
@@ -121,13 +172,6 @@ const App: React.FC = () => {
               Logout
             </button>
           </div>
-        ) : (
-          <button
-            onClick={login}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wide hover:from-blue-700 hover:to-purple-700 transition-all shadow-xl active:scale-95"
-          >
-            Sign In
-          </button>
         )}
       </div>
 

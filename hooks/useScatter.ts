@@ -4,7 +4,7 @@ import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
-import { getCurrentUser, fetchAuthSession, signOut, signInWithRedirect } from 'aws-amplify/auth';
+import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 
 export function useScatter() {
@@ -96,13 +96,36 @@ export function useScatter() {
     await dbService.put(STORES_ENUM.CHATS, history, 'history');
   }, []);
 
-  // 3. AUTH ACTIONS (Redirecting to Cognito Hosted UI)
-  const login = async () => {
-    await signInWithRedirect();
+  // 3. AUTH ACTIONS (Email/Password)
+  const login = async (email: string, password: string) => {
+    await signIn({
+      username: email,
+      password: password
+    });
+    await checkUser();
   };
 
-  const signUp = async () => {
-    await signInWithRedirect();
+  const signUp = async (email: string, password: string, name: string) => {
+    await amplifySignUp({
+      username: email,
+      password: password,
+      options: {
+        userAttributes: {
+          email: email,
+          name: name
+        },
+        autoSignIn: true
+      }
+    });
+  };
+
+  const confirmSignUpCode = async (email: string, code: string) => {
+    await confirmSignUp({
+      username: email,
+      confirmationCode: code
+    });
+    // Auto sign-in is handled by Amplify
+    await checkUser();
   };
 
   const logout = async () => {
@@ -296,7 +319,7 @@ export function useScatter() {
   };
 
   return {
-    currentUser, login, signUp, logout,
+    currentUser, login, signUp, confirmSignUpCode, logout,
     isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
