@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { NavigationRail } from './components/NavigationRail';
 import { ChatList } from './components/ChatList';
 import { ChatWindow } from './components/ChatWindow';
 import { ModelExplorer } from './components/ModelExplorer';
-import { ControlPanel } from './components/ControlPanel';
+import { AgentProfile } from './components/AgentProfile';
 import { GroupForm } from './components/GroupForm';
 import { AgentConfigModal } from './components/AgentConfigModal';
 import { GroupProfilePanel } from './components/GroupProfilePanel';
@@ -15,6 +16,8 @@ import { configureAmplify } from './auth/cognitoConfig';
 
 // Initialize Amplify Auth
 configureAmplify();
+
+type NavTab = 'chats' | 'status' | 'channels' | 'communities' | 'settings';
 
 const App: React.FC = () => {
   const {
@@ -30,10 +33,12 @@ const App: React.FC = () => {
 
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [activeNav, setActiveNav] = useState<NavTab>('chats');
   const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
   const [showInfoPanel, setShowInfoPanel] = useState(false);
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [showModelsView, setShowModelsView] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   const [showAgentConfigModal, setShowAgentConfigModal] = useState(false);
   const [selectedProfileForNewAgent, setSelectedProfileForNewAgent] = useState<AIModelProfile | undefined>(undefined);
@@ -45,6 +50,9 @@ const App: React.FC = () => {
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
   const messages = activeChatId ? chatHistory[activeChatId] || [] : [];
+
+  // Calculate unread count (placeholder - needs actual implementation)
+  const unreadCount = 0;
 
   // Switch to chat view when a chat is selected (mobile)
   useEffect(() => {
@@ -78,6 +86,14 @@ const App: React.FC = () => {
     }
     setShowAgentConfigModal(false);
     setSelectedProfileForNewAgent(undefined);
+  };
+
+  const handleDeleteAgent = () => {
+    if (currentAgent) {
+      deleteEmployee(currentAgent.id);
+      setShowInfoPanel(false);
+      setActiveChatId('');
+    }
   };
 
   const confirmDelete = () => {
@@ -218,19 +234,16 @@ const App: React.FC = () => {
         </div>
       )}
 
-      {/* User Info Bar */}
-      <div className="fixed top-0 right-0 z-50 p-2">
-        {currentUser && (
-          <div className="flex items-center gap-2 bg-[#202C33]/90 backdrop-blur px-3 py-1.5 rounded-full border border-[#222D34]">
-            <span className="text-xs text-[#8696A0]">{currentUser.email}</span>
-            <button
-              onClick={logout}
-              className="text-xs text-[#E74C3C] hover:text-[#E74C3C]/80 transition-colors pl-2 border-l border-[#222D34]"
-            >
-              Logout
-            </button>
-          </div>
-        )}
+      {/* Navigation Rail (Desktop Only) */}
+      <div className="hidden lg:block">
+        <NavigationRail
+          activeTab={activeNav}
+          onTabChange={setActiveNav}
+          unreadCount={unreadCount}
+          userName={currentUser?.name}
+          onProfileClick={() => setShowProfileMenu(true)}
+          onLogout={logout}
+        />
       </div>
 
       {/* Left Panel - Chat List */}
@@ -243,8 +256,10 @@ const App: React.FC = () => {
           activeId={activeChatId}
           onSelect={setActiveChatId}
           onNewChat={() => setShowAgentConfigModal(true)}
+          onNewGroup={() => setShowGroupModal(true)}
           chatHistory={chatHistory}
           onOpenModels={() => setShowModelsView(true)}
+          typingAgentId={typingAgent?.id}
         />
       </div>
 
@@ -266,6 +281,14 @@ const App: React.FC = () => {
                 </button>
                 <h1 className="text-[#E9EDEF] text-lg font-medium">AI Models</h1>
               </div>
+              <button
+                onClick={() => setShowModelsView(false)}
+                className="p-2 rounded-full hover:bg-[#374248] transition-colors hidden lg:block"
+              >
+                <svg className="w-5 h-5 text-[#AEBAC1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </header>
             <div className="flex-1 overflow-y-auto p-4">
               <ModelExplorer
@@ -315,13 +338,14 @@ const App: React.FC = () => {
 
       {/* Right Panel - Info Panel */}
       {showInfoPanel && (currentAgent || currentGroup) && (
-        <div className="w-full lg:w-[340px] flex-shrink-0 border-l border-[#222D34] bg-[#111B21] animate-in slide-in-from-right duration-200">
+        <div className="w-full lg:w-[420px] flex-shrink-0 border-l border-[#222D34] bg-[#111B21] animate-in slide-in-from-right duration-200">
           {currentAgent && (
-            <ControlPanel
+            <AgentProfile
               agent={currentAgent}
-              onUpdateAgent={updateEmployee}
               onClose={() => setShowInfoPanel(false)}
-              theme="dark"
+              onEdit={updateEmployee}
+              onDelete={handleDeleteAgent}
+              messageCount={messages.length}
             />
           )}
           {currentGroup && (
@@ -365,6 +389,40 @@ const App: React.FC = () => {
                 setShowGroupModal(false);
               }}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Profile Menu Modal */}
+      {showProfileMenu && (
+        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4" onClick={() => setShowProfileMenu(false)}>
+          <div className="bg-[#202C33] rounded-xl max-w-sm w-full p-6 border border-[#222D34]" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-col items-center mb-6">
+              <div className="w-20 h-20 rounded-full bg-[#00A884] flex items-center justify-center text-white text-2xl font-medium mb-3">
+                {currentUser?.name?.charAt(0).toUpperCase() || 'U'}
+              </div>
+              <h3 className="text-[#E9EDEF] text-lg font-medium">{currentUser?.name}</h3>
+              <p className="text-[#8696A0] text-sm">{currentUser?.email}</p>
+            </div>
+            <div className="space-y-2">
+              <button
+                onClick={() => {
+                  setShowProfileMenu(false);
+                }}
+                className="w-full py-3 px-4 text-left text-[#E9EDEF] hover:bg-[#374248] rounded-lg transition-colors"
+              >
+                Settings
+              </button>
+              <button
+                onClick={() => {
+                  logout();
+                  setShowProfileMenu(false);
+                }}
+                className="w-full py-3 px-4 text-left text-[#EA0038] hover:bg-[#374248] rounded-lg transition-colors"
+              >
+                Log out
+              </button>
+            </div>
           </div>
         </div>
       )}
