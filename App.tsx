@@ -4,7 +4,6 @@ import { SideBar } from './SideBar';
 import { ModelExplorer } from './components/ModelExplorer';
 import { ChatWorkspace } from './components/ChatWorkspace';
 import { ControlPanel } from './components/ControlPanel';
-import { LoginScreen } from './components/LoginScreen';
 import { GroupForm } from './components/GroupForm';
 import { ActivityLog } from './components/ActivityLog';
 import { AgentConfigModal } from './components/AgentConfigModal';
@@ -15,14 +14,13 @@ import { useScatter } from './hooks/useScatter';
 import { AIModelProfile } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
-import { getCurrentUser, signInWithRedirect, signOut, fetchAuthSession } from 'aws-amplify/auth';
 
 // Initialize Amplify Auth
 configureAmplify();
 
 const App: React.FC = () => {
   const {
-    currentUser, login, signUp, logout,
+    currentUser, login, signUp, logout, isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
     theme, toggleTheme,
@@ -43,30 +41,6 @@ const App: React.FC = () => {
   const [deleteType, setDeleteType] = useState<'agent' | 'group' | null>(null);
   const [sessionToast, setSessionToast] = useState<string | null>(null);
 
-  // Cognito Auth State
-  const [authEmail, setAuthEmail] = useState<string | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
-
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const user = await getCurrentUser();
-        const session = await fetchAuthSession();
-        const email = session.tokens?.idToken?.payload.email as string;
-        setAuthEmail(email || user.username);
-      } catch (err) {
-        console.log('User is not authenticated via Cognito');
-        setAuthEmail(null);
-      } finally {
-        setIsAuthLoading(false);
-      }
-    };
-    checkAuth();
-  }, []);
-
-  const handleSignIn = () => signInWithRedirect();
-  const handleSignOut = () => signOut();
-
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
   const messages = activeChatId ? chatHistory[activeChatId] || [] : [];
@@ -82,7 +56,7 @@ const App: React.FC = () => {
     : "bg-[#EDE8D0] text-black selection:bg-black/10";
 
   const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
-    if (!authEmail) {
+    if (!currentUser) {
       setSessionToast('Identity required. Please connect your cloud account to hire agents.');
       setTimeout(() => setSessionToast(null), 4000);
       return;
@@ -118,9 +92,7 @@ const App: React.FC = () => {
     setDeleteType(null);
   };
 
-  // Determine if we show the login screen or the app
-  // User requested "non-blocking", so we show the app but restricted if not logged in
-  const isUserAuthenticated = !!authEmail || !!currentUser;
+  const isUserAuthenticated = !!currentUser;
 
   return (
     <div className={`flex h-screen overflow-hidden font-sans transition-colors duration-300 ${themeClasses}`}>
@@ -139,11 +111,11 @@ const App: React.FC = () => {
       <div className="fixed top-4 right-4 z-[150] flex items-center gap-3">
         {isAuthLoading ? (
           <div className="text-[10px] font-bold uppercase opacity-30 px-4 py-2">Authenticating...</div>
-        ) : authEmail ? (
+        ) : currentUser ? (
           <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-lg group">
-            <span className="text-[10px] font-black uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">{authEmail}</span>
+            <span className="text-[10px] font-black uppercase tracking-widest opacity-60 group-hover:opacity-100 transition-opacity">{currentUser.email}</span>
             <button 
-              onClick={handleSignOut}
+              onClick={logout}
               className="text-[10px] font-black uppercase tracking-widest text-red-400/70 hover:text-red-400 transition-colors border-l border-white/10 pl-3"
             >
               Sign Out
@@ -151,7 +123,7 @@ const App: React.FC = () => {
           </div>
         ) : (
           <button 
-            onClick={handleSignIn}
+            onClick={login}
             className="bg-black text-white px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/20 hover:bg-white hover:text-black transition-all shadow-xl active:scale-95"
           >
             Connect Cloud Identity
@@ -176,19 +148,12 @@ const App: React.FC = () => {
         groups={groups}
         onDeleteGroup={(id) => { setDeletingId(id); setDeleteType('group'); }}
         onDeleteEmployee={(id) => { setDeletingId(id); setDeleteType('agent'); }}
-        userProfile={currentUser || { name: authEmail || 'Guest', id: 'guest', email: authEmail || '' }}
+        userProfile={currentUser || { name: 'Guest', id: 'guest', email: '' }}
         onOpenUserProfile={() => {}}
         onOpenActivity={() => setActiveView('activity')}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onLogout={async () => {
-            if (authEmail) {
-               handleSignOut();
-            } else {
-               await logout();
-               setSessionToast('Local session terminated.');
-            }
-        }}
+        onLogout={logout}
       />
 
       <main className={`flex-1 flex flex-col relative min-w-0 transition-all duration-300 ${isSidebarCollapsed ? 'ml-20' : 'ml-72'}`}>
@@ -237,7 +202,7 @@ const App: React.FC = () => {
             <div className="bg-orange-500/10 border border-orange-500/20 backdrop-blur-md p-4 rounded-2xl text-center shadow-2xl">
               <p className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-2">Refraction limited</p>
               <p className="text-xs font-medium opacity-70 mb-4">Please connect your identity to access full spectral capabilities.</p>
-              <button onClick={handleSignIn} className="bg-black text-white px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Connect Now</button>
+              <button onClick={login} className="bg-black text-white px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Connect Now</button>
             </div>
           </div>
         )}

@@ -1,9 +1,11 @@
+
 import { useState, useEffect, useCallback } from 'react';
 import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
-import { supabase, getRedirectUrl } from '../auth/supabase';
+import { getCurrentUser, fetchAuthSession, signOut, signInWithRedirect } from 'aws-amplify/auth';
+import { Hub } from 'aws-amplify/utils';
 
 export function useScatter() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -15,27 +17,49 @@ export function useScatter() {
   const [usageStats, setUsageStats] = useState<any[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [typingAgent, setTypingAgent] = useState<Agent | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
 
-  // 1. SUPABASE AUTH LISTENER
+  // Sync user state with Cognito
+  const checkUser = useCallback(async () => {
+    try {
+      const user = await getCurrentUser();
+      const session = await fetchAuthSession();
+      const email = session.tokens?.idToken?.payload.email as string;
+      const profile: UserProfile = {
+        id: user.userId,
+        email: email || '',
+        name: (session.tokens?.idToken?.payload.name as string) || email?.split('@')[0] || 'User',
+        theme: theme
+      };
+      setCurrentUser(profile);
+      await dbService.put(STORES_ENUM.USER, profile, 'profile');
+    } catch (err) {
+      setCurrentUser(null);
+      await dbService.delete(STORES_ENUM.USER, 'profile');
+    } finally {
+      setIsAuthLoading(false);
+    }
+  }, [theme]);
+
+  // 1. AMPLIFY AUTH LISTENER
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session?.user) {
-        const user: UserProfile = {
-          id: session.user.id,
-          email: session.user.email || '',
-          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
-          theme: theme
-        };
-        setCurrentUser(user);
-        await dbService.put(STORES_ENUM.USER, user, 'profile');
-      } else {
-        setCurrentUser(null);
-        await dbService.delete(STORES_ENUM.USER, 'profile');
+    checkUser();
+
+    const unsubscribe = Hub.listen('auth', ({ payload }) => {
+      switch (payload.event) {
+        case 'signedIn':
+        case 'tokenRefresh':
+          checkUser();
+          break;
+        case 'signedOut':
+          setCurrentUser(null);
+          dbService.delete(STORES_ENUM.USER, 'profile');
+          break;
       }
     });
 
-    return () => subscription.unsubscribe();
-  }, [theme]);
+    return () => unsubscribe();
+  }, [checkUser]);
 
   // 2. DATA LOAD
   useEffect(() => {
@@ -72,32 +96,17 @@ export function useScatter() {
     await dbService.put(STORES_ENUM.CHATS, history, 'history');
   }, []);
 
-  // 3. AUTH ACTIONS
-  const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ 
-      email, 
-      password,
-      options: {
-        redirectTo: getRedirectUrl()
-      }
-    });
-    if (error) throw error;
+  // 3. AUTH ACTIONS (Redirecting to Cognito Hosted UI)
+  const login = async () => {
+    await signInWithRedirect();
   };
 
-  const signUp = async (email: string, password: string, name: string) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { 
-        data: { full_name: name },
-        redirectTo: getRedirectUrl()
-      }
-    });
-    if (error) throw error;
+  const signUp = async () => {
+    await signInWithRedirect();
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    await signOut();
   };
 
   const toggleTheme = () => {
@@ -182,7 +191,6 @@ export function useScatter() {
     if (activeChatId === id) setActiveChatId('welcome');
   };
 
-  // 5. MESSAGE HANDLING
   const handleSendMessage = async (prompt: string) => {
     if (!activeChatId) return;
 
@@ -289,6 +297,7 @@ export function useScatter() {
 
   return {
     currentUser, login, signUp, logout,
+    isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
     theme, toggleTheme,
