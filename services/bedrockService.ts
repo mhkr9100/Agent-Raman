@@ -1,8 +1,20 @@
-
 // services/bedrockService.ts - AWS Bedrock API Bridge
 import { fetchAuthSession } from 'aws-amplify/auth';
 
-const API_ENDPOINT = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT || 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/invoke';
+// Get API endpoint from environment - no hardcoded fallback for security
+const getApiEndpoint = (): string => {
+  const endpoint = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT;
+  if (!endpoint) {
+    console.error('Missing VITE_BEDROCK_API_ENDPOINT environment variable');
+    if ((import.meta as any).env?.DEV) {
+      throw new Error('VITE_BEDROCK_API_ENDPOINT is required');
+    }
+    return '';
+  }
+  return endpoint;
+};
+
+const API_ENDPOINT = getApiEndpoint();
 
 export interface BedrockRequest {
   prompt: string;
