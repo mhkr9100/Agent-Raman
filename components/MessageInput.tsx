@@ -15,7 +15,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 }) => {
   const [message, setMessage] = useState('');
   const [showAttachMenu, setShowAttachMenu] = useState(false);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const hasText = message.trim().length > 0;
@@ -45,8 +44,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     }
   };
 
-  const commonEmojis = ['😀', '😂', '😊', '🥰', '😎', '🤔', '👍', '👋', '🙏', '❤️', '🔥', '🎉'];
-
   return (
     <div className="bg-[#202C33] px-4 py-2 border-t border-[#2A3942]">
       <div className="flex items-end gap-2">
@@ -54,7 +51,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowAttachMenu(!showAttachMenu)}
-            className="p-2.5 rounded-full hover:bg-[#374248] transition-colors text-[#8696A0] hover:text-[#E9EDEF]"
+            className="p-2.5 rounded-full hover:bg-[#374248] transition-all duration-200 text-[#8696A0] hover:text-[#E9EDEF] active:scale-95"
             title="Attach"
           >
             <PlusIcon />
@@ -64,7 +61,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           {showAttachMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowAttachMenu(false)} />
-              <div className="absolute bottom-full left-0 mb-2 bg-[#233138] rounded-xl shadow-xl z-50 py-3 border border-[#3B4A54] w-[200px]">
+              <div className="absolute bottom-full left-0 mb-2 bg-[#233138] rounded-xl shadow-xl z-50 py-3 border border-[#3B4A54] w-[200px] animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <AttachMenuItem icon={<DocumentIcon />} color="#7F66FF" onClick={() => setShowAttachMenu(false)}>
                   Document
                 </AttachMenuItem>
@@ -80,41 +77,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 <AttachMenuItem icon={<PollIcon />} color="#FFBC38" onClick={() => setShowAttachMenu(false)}>
                   Poll
                 </AttachMenuItem>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Emoji Button */}
-        <div className="relative">
-          <button
-            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            className="p-2.5 rounded-full hover:bg-[#374248] transition-colors text-[#8696A0] hover:text-[#E9EDEF]"
-            title="Emoji"
-          >
-            <EmojiIcon />
-          </button>
-
-          {/* Simple Emoji Picker */}
-          {showEmojiPicker && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setShowEmojiPicker(false)} />
-              <div className="absolute bottom-full left-0 mb-2 bg-[#233138] rounded-xl shadow-xl z-50 p-3 border border-[#3B4A54]">
-                <div className="grid grid-cols-6 gap-1">
-                  {commonEmojis.map((emoji) => (
-                    <button
-                      key={emoji}
-                      onClick={() => {
-                        setMessage(prev => prev + emoji);
-                        setShowEmojiPicker(false);
-                        textareaRef.current?.focus();
-                      }}
-                      className="w-9 h-9 flex items-center justify-center text-xl hover:bg-[#3B4A54] rounded transition-colors"
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
               </div>
             </>
           )}
@@ -139,7 +101,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           onClick={hasText ? handleSubmit : undefined}
           disabled={isLoading || disabled}
           className={`
-            p-2.5 rounded-full transition-all
+            p-2.5 rounded-full transition-all duration-200 active:scale-95
             ${hasText
               ? 'bg-[#00A884] text-white hover:bg-[#00A884]/90'
               : 'text-[#8696A0] hover:bg-[#374248] hover:text-[#E9EDEF]'
@@ -186,15 +148,6 @@ const AttachMenuItem: React.FC<{
 const PlusIcon = () => (
   <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
     <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-);
-
-const EmojiIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="8" cy="10" r="1.5" fill="currentColor" />
-    <circle cx="16" cy="10" r="1.5" fill="currentColor" />
-    <path d="M8 15C9 16.5 11 17 12 17C13 17 15 16.5 16 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 

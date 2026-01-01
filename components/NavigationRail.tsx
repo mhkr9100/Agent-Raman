@@ -208,39 +208,39 @@ const NavItem: React.FC<NavItemProps> = ({ icon, label, isActive, badge, collaps
 
 const RamanAILogo: React.FC = () => (
   <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
-    {/* Prism/Triangle - Main shape */}
+    {/* Prism/Triangle - sketchy hand-drawn style matching original logo */}
     <path
-      d="M16 4L6 26H26L16 4Z"
+      d="M6 24L16 6L26 24H6Z"
       stroke="#F0F6FC"
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       fill="none"
     />
-    {/* Light ray entering from left */}
+    {/* Light ray entering from left - into prism center */}
     <path
-      d="M2 16L10 16"
+      d="M1 16H10"
       stroke="#F0F6FC"
-      strokeWidth="2"
+      strokeWidth="2.5"
       strokeLinecap="round"
     />
-    {/* Light rays emanating from right - representing spectrum/scattering */}
+    {/* Light rays emanating from right side - spectrum scattering effect */}
     <path
-      d="M20 12L28 8"
+      d="M20 14L29 8"
       stroke="#F0F6FC"
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-    <path
-      d="M21 16L28 16"
-      stroke="#F0F6FC"
-      strokeWidth="2"
+      strokeWidth="2.5"
       strokeLinecap="round"
     />
     <path
-      d="M20 20L28 24"
+      d="M21 16H29"
       stroke="#F0F6FC"
-      strokeWidth="2"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+    />
+    <path
+      d="M20 18L29 24"
+      stroke="#F0F6FC"
+      strokeWidth="2.5"
       strokeLinecap="round"
     />
   </svg>
