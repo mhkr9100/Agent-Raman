@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ScatterIcon } from './icons/ScatterIcon';
+import { PrivacyPolicy } from './PrivacyPolicy';
+import { TermsOfService } from './TermsOfService';
 
 interface LoginPageProps {
   onLogin: (email: string, password: string) => Promise<void>;
@@ -30,6 +32,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [confirmationCode, setConfirmationCode] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showLegal, setShowLegal] = useState<'privacy' | 'terms' | null>(null);
 
   const displayError = error || localError;
 
@@ -387,9 +390,35 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         </div>
 
         <p className="text-center text-xs text-[#8696A0] mt-6">
-          Secure authentication for your AI workspace
+          By using Raman AI, you agree to our{' '}
+          <button
+            onClick={() => setShowLegal('terms')}
+            className="text-[#00A884] hover:underline"
+          >
+            Terms of Service
+          </button>{' '}
+          and{' '}
+          <button
+            onClick={() => setShowLegal('privacy')}
+            className="text-[#00A884] hover:underline"
+          >
+            Privacy Policy
+          </button>
         </p>
       </div>
+
+      {/* Legal Modals */}
+      {showLegal && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl shadow-2xl">
+            {showLegal === 'privacy' ? (
+              <PrivacyPolicy onClose={() => setShowLegal(null)} />
+            ) : (
+              <TermsOfService onClose={() => setShowLegal(null)} />
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

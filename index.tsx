@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { SyncProvider } from './contexts/SyncContext';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -12,7 +13,9 @@ const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <SyncProvider autoSyncEnabled={true} autoSyncInterval={5 * 60 * 1000}>
+        <App />
+      </SyncProvider>
     </ErrorBoundary>
   </React.StrictMode>
 );

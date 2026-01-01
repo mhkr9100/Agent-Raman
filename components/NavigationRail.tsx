@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SyncStatusIndicator } from './SyncStatusIndicator';
 
 interface NavigationRailProps {
   activeTab: 'chats' | 'models' | 'media' | 'settings';
@@ -137,6 +138,11 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
           collapsed={isCollapsed}
           onClick={() => onTabChange('settings')}
         />
+
+        {/* Sync Status */}
+        <div className="px-1 py-1">
+          <SyncStatusIndicator showDetails={!isCollapsed} className={isCollapsed ? 'justify-center' : ''} />
+        </div>
 
         {/* User Profile */}
         <div className="pt-2 border-t border-[#30363D] mt-2">
