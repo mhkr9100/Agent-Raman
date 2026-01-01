@@ -110,47 +110,28 @@ export const ChatList: React.FC<ChatListProps> = ({
       {/* Header */}
       <div className="h-14 px-4 flex items-center justify-between bg-[#161B22] flex-shrink-0 border-b border-[#30363D]">
         <h1 className="text-[#F0F6FC] text-xl font-semibold">Chats</h1>
-        <div className="flex items-center gap-1">
+        <div className="relative">
           <button
-            onClick={onOpenModels}
-            className="p-2.5 rounded-lg hover:bg-[#30363D] transition-colors"
-            title="Browse AI Models"
+            onClick={() => setShowMenu(!showMenu)}
+            className="p-2.5 rounded-lg hover:bg-[#30363D] transition-all duration-200 active:scale-95"
+            title="More options"
           >
-            <ModelsIcon />
+            <MoreIcon />
           </button>
-          <button
-            onClick={onNewChat}
-            className="p-2.5 rounded-lg hover:bg-[#30363D] transition-colors"
-            title="New AI Agent"
-          >
-            <NewAgentIcon />
-          </button>
-          <div className="relative">
-            <button
-              onClick={() => setShowMenu(!showMenu)}
-              className="p-2.5 rounded-lg hover:bg-[#30363D] transition-colors"
-              title="More options"
-            >
-              <MoreIcon />
-            </button>
 
-            {showMenu && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
-                <div className="absolute right-0 top-full mt-1 w-56 bg-[#21262D] rounded-lg shadow-xl z-50 py-2 border border-[#30363D]">
-                  <MenuItem icon={<GroupAddIcon />} onClick={() => { onNewGroup?.(); setShowMenu(false); }}>
-                    New group
-                  </MenuItem>
-                  <MenuItem icon={<BookmarkIcon />} onClick={() => setShowMenu(false)}>
-                    Saved messages
-                  </MenuItem>
-                  <MenuItem icon={<ArchiveIcon />} onClick={() => setShowMenu(false)}>
-                    Archived
-                  </MenuItem>
-                </div>
-              </>
-            )}
-          </div>
+          {showMenu && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
+              <div className="absolute right-0 top-full mt-1 w-56 bg-[#21262D] rounded-lg shadow-xl z-50 py-2 border border-[#30363D] animate-in fade-in slide-in-from-top-2 duration-150">
+                <MenuItem icon={<BookmarkIcon />} onClick={() => setShowMenu(false)}>
+                  Saved messages
+                </MenuItem>
+                <MenuItem icon={<ArchiveIcon />} onClick={() => setShowMenu(false)}>
+                  Archived
+                </MenuItem>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -268,37 +249,11 @@ const EmptyState: React.FC<{
 
 // ==================== ICONS (Custom Raman AI Design) ====================
 
-const ModelsIcon = () => (
-  <svg className="w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
-    <circle cx="10" cy="4" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="4" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="16" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="10" cy="16" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="10" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.2" />
-    <path d="M10 6V8M10 12V14M8 10H6M12 10H14" stroke="currentColor" strokeWidth="1" />
-  </svg>
-);
-
-const NewAgentIcon = () => (
-  <svg className="w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
-    <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M10 6V14M6 10H14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-);
-
 const MoreIcon = () => (
   <svg className="w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="currentColor">
     <circle cx="10" cy="4" r="1.5" />
     <circle cx="10" cy="10" r="1.5" />
     <circle cx="10" cy="16" r="1.5" />
-  </svg>
-);
-
-const GroupAddIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <circle cx="7" cy="6" r="3" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M2 16C2 13.2386 4.23858 11 7 11C9.76142 11 12 13.2386 12 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M14 8V14M11 11H17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 

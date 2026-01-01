@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { THEME } from '../constants/theme';
 
 interface NavigationRailProps {
   activeTab: 'chats' | 'models' | 'media' | 'settings';
@@ -32,27 +31,27 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
 
   return (
     <div
-      className={`h-full flex flex-col bg-[#161B22] border-r border-[#30363D] transition-all duration-300 ${
+      className={`h-full flex flex-col bg-[#161B22] border-r border-[#30363D] transition-all duration-300 ease-out ${
         isCollapsed ? 'w-16' : 'w-56'
       }`}
     >
       {/* Header with Brand */}
       <div className="h-14 px-3 flex items-center justify-between border-b border-[#30363D]">
         {!isCollapsed && (
-          <div className="flex items-center gap-2">
-            <RamanLogo />
-            <span className="text-[#F0F6FC] font-semibold text-lg">Raman</span>
+          <div className="flex items-center gap-2.5 animate-in fade-in duration-200">
+            <RamanAILogo />
+            <span className="text-[#F0F6FC] font-semibold text-lg tracking-tight">Raman AI</span>
           </div>
         )}
         {isCollapsed && (
           <div className="mx-auto">
-            <RamanLogo />
+            <RamanAILogo />
           </div>
         )}
         {onToggleCollapse && (
           <button
             onClick={onToggleCollapse}
-            className="p-1.5 rounded-lg hover:bg-[#30363D] transition-colors text-[#8B949E] hover:text-[#F0F6FC]"
+            className="p-1.5 rounded-lg hover:bg-[#30363D] transition-all duration-200 text-[#8B949E] hover:text-[#F0F6FC] hover:scale-105 active:scale-95"
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             <CollapseIcon collapsed={isCollapsed} />
@@ -65,7 +64,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowCreateMenu(!showCreateMenu)}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white font-medium transition-all hover:opacity-90 ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#F0F6FC] text-[#0D1117] font-medium transition-all duration-200 hover:bg-[#F0F6FC]/90 hover:shadow-lg hover:shadow-[#F0F6FC]/10 active:scale-[0.98] ${
               isCollapsed ? 'justify-center' : ''
             }`}
           >
@@ -77,21 +76,24 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
           {showCreateMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowCreateMenu(false)} />
-              <div className={`absolute z-50 mt-2 bg-[#21262D] rounded-lg border border-[#30363D] shadow-xl py-1 ${
-                isCollapsed ? 'left-full ml-2 top-0' : 'left-0 right-0'
-              }`} style={{ minWidth: '180px' }}>
+              <div
+                className={`absolute z-50 mt-2 bg-[#21262D] rounded-lg border border-[#30363D] shadow-xl py-1 animate-in fade-in slide-in-from-top-2 duration-200 ${
+                  isCollapsed ? 'left-full ml-2 top-0' : 'left-0 right-0'
+                }`}
+                style={{ minWidth: '180px' }}
+              >
                 <button
                   onClick={() => { onNewAgent(); setShowCreateMenu(false); }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-[#F0F6FC] hover:bg-[#30363D] transition-colors"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-[#F0F6FC] hover:bg-[#30363D] transition-colors duration-150"
                 >
-                  <AgentIcon className="w-5 h-5 text-[#58A6FF]" />
+                  <AgentIcon className="w-5 h-5 text-[#F0F6FC]" />
                   <span className="text-sm">New AI Agent</span>
                 </button>
                 <button
                   onClick={() => { onNewGroup(); setShowCreateMenu(false); }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-[#F0F6FC] hover:bg-[#30363D] transition-colors"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-[#F0F6FC] hover:bg-[#30363D] transition-colors duration-150"
                 >
-                  <GroupIcon className="w-5 h-5 text-[#7C3AED]" />
+                  <GroupIcon className="w-5 h-5 text-[#8B949E]" />
                   <span className="text-sm">New Group</span>
                 </button>
               </div>
@@ -140,7 +142,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
         <div className="pt-2 border-t border-[#30363D] mt-2">
           <button
             onClick={onProfileClick}
-            className={`w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-[#30363D] transition-colors ${
+            className={`w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-[#30363D] transition-all duration-200 active:scale-[0.98] ${
               isCollapsed ? 'justify-center' : ''
             }`}
           >
@@ -151,7 +153,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
                 className="w-8 h-8 rounded-full object-cover ring-2 ring-[#30363D]"
               />
             ) : (
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center text-white text-sm font-medium">
+              <div className="w-8 h-8 rounded-full bg-[#F0F6FC] flex items-center justify-center text-[#0D1117] text-sm font-medium">
                 {userName?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
@@ -181,11 +183,11 @@ interface NavItemProps {
 const NavItem: React.FC<NavItemProps> = ({ icon, label, isActive, badge, collapsed, onClick }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
+    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 active:scale-[0.98] ${
       collapsed ? 'justify-center' : ''
     } ${
       isActive
-        ? 'bg-[#58A6FF]/15 text-[#58A6FF]'
+        ? 'bg-[#F0F6FC]/10 text-[#F0F6FC]'
         : 'text-[#8B949E] hover:bg-[#30363D] hover:text-[#F0F6FC]'
     }`}
     title={collapsed ? label : undefined}
@@ -202,37 +204,54 @@ const NavItem: React.FC<NavItemProps> = ({ icon, label, isActive, badge, collaps
   </button>
 );
 
-// ==================== CUSTOM ICONS (Unique Raman AI Design) ====================
+// ==================== RAMAN AI LOGO (Based on actual logo - Prism with light rays) ====================
 
-const RamanLogo: React.FC = () => (
+const RamanAILogo: React.FC = () => (
   <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
-    <defs>
-      <linearGradient id="raman-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#58A6FF" />
-        <stop offset="100%" stopColor="#7C3AED" />
-      </linearGradient>
-    </defs>
-    {/* Abstract R shape with AI nodes */}
-    <circle cx="16" cy="16" r="14" stroke="url(#raman-gradient)" strokeWidth="2" fill="none" />
+    {/* Prism/Triangle - Main shape */}
     <path
-      d="M12 22V10H17C19.2091 10 21 11.7909 21 14C21 15.8638 19.7252 17.4299 18 17.874L21 22"
-      stroke="url(#raman-gradient)"
+      d="M16 4L6 26H26L16 4Z"
+      stroke="#F0F6FC"
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       fill="none"
     />
-    <circle cx="22" cy="8" r="2" fill="#58A6FF" />
-    <circle cx="8" cy="24" r="2" fill="#7C3AED" />
+    {/* Light ray entering from left */}
+    <path
+      d="M2 16L10 16"
+      stroke="#F0F6FC"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    {/* Light rays emanating from right - representing spectrum/scattering */}
+    <path
+      d="M20 12L28 8"
+      stroke="#F0F6FC"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M21 16L28 16"
+      stroke="#F0F6FC"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M20 20L28 24"
+      stroke="#F0F6FC"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
 const CollapseIcon: React.FC<{ collapsed: boolean }> = ({ collapsed }) => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+  <svg className="w-5 h-5 transition-transform duration-200" viewBox="0 0 20 20" fill="none">
     <path
       d={collapsed
-        ? "M7 4L13 10L7 16"  // Arrow right (expand)
-        : "M13 4L7 10L13 16"  // Arrow left (collapse)
+        ? "M7 4L13 10L7 16"
+        : "M13 4L7 10L13 16"
       }
       stroke="currentColor"
       strokeWidth="2"
@@ -251,45 +270,30 @@ const PlusCircleIcon: React.FC = () => (
 
 const AgentIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none">
-    {/* Stylized AI brain/head icon */}
-    <path
-      d="M12 2C8 2 5 5 5 9V12C5 14 6 16 8 17V20C8 21 9 22 10 22H14C15 22 16 21 16 20V17C18 16 19 14 19 12V9C19 5 16 2 12 2Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <circle cx="9" cy="10" r="1.5" fill="currentColor" />
-    <circle cx="15" cy="10" r="1.5" fill="currentColor" />
-    <path d="M10 14H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    {/* Neural connection dots */}
-    <circle cx="4" cy="9" r="1" fill="currentColor" opacity="0.5" />
-    <circle cx="20" cy="9" r="1" fill="currentColor" opacity="0.5" />
+    <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <circle cx="18" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M18 8V10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
 const GroupIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none">
-    {/* Multiple connected nodes representing a group */}
-    <circle cx="12" cy="6" r="3" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="6" cy="16" r="3" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="18" cy="16" r="3" stroke="currentColor" strokeWidth="1.5" />
-    {/* Connection lines */}
-    <path d="M12 9V11M12 11L7 14M12 11L17 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M9 16H15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M21 18C21 15.2386 18.3137 13 15 13C14.3 13 13.6 13.1 13 13.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
 const ConversationIcon: React.FC = () => (
   <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    {/* Modern chat bubble design - distinct from WhatsApp */}
     <path
       d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinejoin="round"
     />
-    {/* AI indicator - three dots that represent thinking */}
     <circle cx="7" cy="7.5" r="1" fill="currentColor" />
     <circle cx="10" cy="7.5" r="1" fill="currentColor" />
     <circle cx="13" cy="7.5" r="1" fill="currentColor" />
@@ -298,45 +302,27 @@ const ConversationIcon: React.FC = () => (
 
 const ModelsIcon: React.FC = () => (
   <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    {/* Neural network / interconnected nodes */}
     <circle cx="10" cy="4" r="2" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="4" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="16" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="10" cy="16" r="2" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="10" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.2" />
-    {/* Connections */}
     <path d="M10 6V7.5M10 12.5V14M8 10H6M12 10H14" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M8.5 8.5L7 7M11.5 8.5L13 7M8.5 11.5L7 13M11.5 11.5L13 13" stroke="currentColor" strokeWidth="1" strokeOpacity="0.6" />
   </svg>
 );
 
 const MediaIcon: React.FC = () => (
   <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    {/* Gallery view with image/mountain icon */}
     <rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" />
-    {/* Mountain/landscape abstraction */}
-    <path
-      d="M2 13L6 8L9 11L12 7L18 13"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    {/* Sun element */}
+    <path d="M2 13L6 8L9 11L12 7L18 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     <circle cx="14" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" />
   </svg>
 );
 
 const SettingsGearIcon: React.FC = () => (
   <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    {/* Modern cog design */}
     <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" />
-    <path
-      d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
+    <path d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 

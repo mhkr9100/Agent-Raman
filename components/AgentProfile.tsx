@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Agent } from '../types';
 import { getProviderColor } from '../constants/theme';
 
@@ -7,7 +7,9 @@ interface AgentProfileProps {
   onClose: () => void;
   onEdit?: (agent: Agent) => void;
   onDelete?: () => void;
+  onUpdateSystemPrompt?: (agentId: string, systemPrompt: string) => void;
   messageCount?: number;
+  creditsUsed?: number;
 }
 
 export const AgentProfile: React.FC<AgentProfileProps> = ({
@@ -15,10 +17,23 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   onClose,
   onEdit,
   onDelete,
-  messageCount = 0
+  onUpdateSystemPrompt,
+  messageCount = 0,
+  creditsUsed = 0
 }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [systemPrompt, setSystemPrompt] = useState(agent.config.systemInstruction || '');
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+
+  useEffect(() => {
+    setSystemPrompt(agent.config.systemInstruction || '');
+  }, [agent.config.systemInstruction]);
+
+  const handleSavePrompt = () => {
+    onUpdateSystemPrompt?.(agent.id, systemPrompt);
+    setIsEditingPrompt(false);
+  };
 
   const getInitials = (name: string) => {
     return name
@@ -49,16 +64,18 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
         {/* Avatar & Name Section */}
         <div className="flex flex-col items-center py-8 bg-[#0D1117]">
           <div
-            className="w-[160px] h-[160px] rounded-full flex items-center justify-center text-white text-5xl font-medium mb-4"
+            className="w-[160px] h-[160px] rounded-full flex items-center justify-center text-white text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105"
             style={{ backgroundColor: getProviderColor(agent.provider) }}
           >
             {getInitials(agent.name)}
           </div>
-          <h3 className="text-[#F0F6FC] text-2xl font-semibold mb-1">{agent.name}</h3>
-          <p className="text-[#8B949E] text-sm flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#3FB950]" />
-            AI Agent - Always Online
-          </p>
+          <h3 className="text-[#F0F6FC] text-2xl font-semibold mb-2">{agent.name}</h3>
+          <div className="flex items-center gap-3 text-sm">
+            <div className="flex items-center gap-1.5 text-[#8B949E]">
+              <CreditIcon />
+              <span>{creditsUsed.toLocaleString()} credits used</span>
+            </div>
+          </div>
         </div>
 
         {/* Model Info Section */}
@@ -69,21 +86,49 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
           </div>
         </Section>
 
-        {/* About/System Prompt Section */}
+        {/* System Prompt Section - Editable */}
         <Section title="System Prompt">
           <div className="px-4 py-3">
-            <p className="text-[#F0F6FC] text-sm whitespace-pre-wrap">
-              {agent.config.systemInstruction || 'No system prompt configured.'}
-            </p>
+            {isEditingPrompt ? (
+              <div className="space-y-3">
+                <textarea
+                  value={systemPrompt}
+                  onChange={(e) => setSystemPrompt(e.target.value)}
+                  className="w-full h-32 bg-[#0D1117] text-[#F0F6FC] text-sm rounded-lg p-3 border border-[#30363D] focus:border-[#58A6FF] focus:outline-none resize-none transition-colors duration-200"
+                  placeholder="Enter system instructions for this agent..."
+                />
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleSavePrompt}
+                    className="flex-1 py-2 bg-[#58A6FF] text-white rounded-lg text-sm font-medium hover:bg-[#58A6FF]/90 transition-all duration-200 active:scale-[0.98]"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSystemPrompt(agent.config.systemInstruction || '');
+                      setIsEditingPrompt(false);
+                    }}
+                    className="flex-1 py-2 bg-[#21262D] text-[#F0F6FC] rounded-lg text-sm font-medium hover:bg-[#30363D] transition-all duration-200 active:scale-[0.98]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                onClick={() => setIsEditingPrompt(true)}
+                className="cursor-pointer group"
+              >
+                <p className="text-[#F0F6FC] text-sm whitespace-pre-wrap group-hover:text-[#58A6FF] transition-colors duration-200">
+                  {agent.config.systemInstruction || 'Click to add system instructions...'}
+                </p>
+                <p className="text-[#8B949E] text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  Click to edit
+                </p>
+              </div>
+            )}
           </div>
-        </Section>
-
-        {/* Configuration Section */}
-        <Section title="Configuration">
-          <ConfigItem label="Temperature" value={agent.config.temperature?.toString() || '0.7'} />
-          <ConfigItem label="Max Tokens" value={agent.config.maxTokens?.toString() || '2048'} />
-          {agent.config.topP && <ConfigItem label="Top P" value={agent.config.topP.toString()} />}
-          {agent.config.topK && <ConfigItem label="Top K" value={agent.config.topK.toString()} />}
         </Section>
 
         {/* Stats Section */}
@@ -312,5 +357,12 @@ const DeleteIcon = () => (
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+  </svg>
+);
+
+const CreditIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
+    <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M8 4V8L10.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
