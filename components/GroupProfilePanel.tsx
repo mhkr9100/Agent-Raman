@@ -19,7 +19,6 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
   creditsUsed = 0
 }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
 
   const getInitials = (name: string) => {
     return name
@@ -109,44 +108,8 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
           </div>
         </Section>
 
-        {/* Notifications Toggle */}
-        <Section>
-          <button
-            onClick={() => setIsMuted(!isMuted)}
-            className="w-full px-4 py-3 flex items-center justify-between hover:bg-[#161B22] transition-colors duration-200"
-          >
-            <div className="flex items-center gap-4">
-              <span className="text-[#8B949E]">
-                <BellIcon muted={isMuted} />
-              </span>
-              <span className="text-[#F0F6FC]">
-                {isMuted ? 'Unmute notifications' : 'Mute notifications'}
-              </span>
-            </div>
-            <div className={`w-10 h-6 rounded-full transition-colors relative ${isMuted ? 'bg-[#30363D]' : 'bg-[#58A6FF]'}`}>
-              <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${isMuted ? 'left-1' : 'left-5'}`} />
-            </div>
-          </button>
-        </Section>
-
-        {/* Actions */}
-        <Section>
-          <ActionButton onClick={() => {}} icon={<AddMemberIcon />}>
-            Add members
-          </ActionButton>
-          <ActionButton onClick={() => {}} icon={<BookmarkIcon />}>
-            Saved messages
-          </ActionButton>
-          <ActionButton onClick={() => {}} icon={<SearchIcon />}>
-            Search in chat
-          </ActionButton>
-        </Section>
-
         {/* Danger Zone */}
         <Section>
-          <ActionButton onClick={() => {}} icon={<ClearIcon />} danger>
-            Clear chat
-          </ActionButton>
           <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<ExitIcon />} danger>
             Leave group
           </ActionButton>
@@ -228,71 +191,6 @@ const CreditIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
     <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
     <path d="M8 4V8L10.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-const BellIcon: React.FC<{ muted?: boolean }> = ({ muted }) => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <path
-      d="M15 7A5 5 0 105 7C5 12 3 14 3 14H17C17 14 15 12 15 7Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M11.5 17C11.3 17.3 10.9 17.5 10.5 17.5C10.1 17.5 9.7 17.3 9.5 17"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-    {muted && (
-      <path d="M3 3L17 17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    )}
-  </svg>
-);
-
-const AddMemberIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <circle cx="8" cy="6" r="3" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M3 16C3 13.2386 5.23858 11 8 11C10.7614 11 13 13.2386 13 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M15 8V14M12 11H18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
-const BookmarkIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <path d="M5 3C5 2.44772 5.44772 2 6 2H14C14.5523 2 15 2.44772 15 3V17L10 14L5 17V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-  </svg>
-);
-
-const SearchIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <path
-      d="M17 17L13 13M15 9C15 12.3137 12.3137 15 9 15C5.68629 15 3 12.3137 3 9C3 5.68629 5.68629 3 9 3C12.3137 3 15 5.68629 15 9Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-const ClearIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <path
-      d="M16 6L15 16C15 17.1 14.1 18 13 18H7C5.9 18 5 17.1 5 16L4 6"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-    <path d="M8 9V15M12 9V15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <path
-      d="M3 6H17M13 6L12 3H8L7 6"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
   </svg>
 );
 

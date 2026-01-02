@@ -45,13 +45,13 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return (
-    <div className="bg-[#202C33] px-4 py-2 border-t border-[#2A3942]">
+    <div className="bg-[#161B22] px-4 py-2 border-t border-[#30363D]">
       <div className="flex items-end gap-2">
         {/* Attachment Button */}
         <div className="relative">
           <button
             onClick={() => setShowAttachMenu(!showAttachMenu)}
-            className="p-2.5 rounded-full hover:bg-[#374248] transition-all duration-200 text-[#8696A0] hover:text-[#E9EDEF] active:scale-95"
+            className="p-2.5 rounded-full hover:bg-[#30363D] transition-all duration-200 text-[#8B949E] hover:text-[#F0F6FC] active:scale-95"
             title="Attach"
           >
             <PlusIcon />
@@ -61,21 +61,12 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           {showAttachMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowAttachMenu(false)} />
-              <div className="absolute bottom-full left-0 mb-2 bg-[#233138] rounded-xl shadow-xl z-50 py-3 border border-[#3B4A54] w-[200px] animate-in fade-in slide-in-from-bottom-2 duration-150">
-                <AttachMenuItem icon={<DocumentIcon />} color="#7F66FF" onClick={() => setShowAttachMenu(false)}>
+              <div className="absolute bottom-full left-0 mb-2 bg-[#21262D] rounded-xl shadow-xl z-50 py-2 border border-[#30363D] w-[180px] animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <AttachMenuItem icon={<DocumentIcon />} color="#58A6FF" onClick={() => setShowAttachMenu(false)}>
                   Document
                 </AttachMenuItem>
-                <AttachMenuItem icon={<PhotoIcon />} color="#007BFC" onClick={() => setShowAttachMenu(false)}>
-                  Photos & Videos
-                </AttachMenuItem>
-                <AttachMenuItem icon={<CameraIcon />} color="#FF2E74" onClick={() => setShowAttachMenu(false)}>
-                  Camera
-                </AttachMenuItem>
-                <AttachMenuItem icon={<ContactIcon />} color="#009DE2" onClick={() => setShowAttachMenu(false)}>
-                  Contact
-                </AttachMenuItem>
-                <AttachMenuItem icon={<PollIcon />} color="#FFBC38" onClick={() => setShowAttachMenu(false)}>
-                  Poll
+                <AttachMenuItem icon={<PhotoIcon />} color="#7C3AED" onClick={() => setShowAttachMenu(false)}>
+                  Photos
                 </AttachMenuItem>
               </div>
             </>
@@ -83,7 +74,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         </div>
 
         {/* Input Field */}
-        <div className="flex-1 bg-[#2A3942] rounded-lg px-4 py-2 flex items-center">
+        <div className="flex-1 bg-[#21262D] rounded-lg px-4 py-2 flex items-center border border-[#30363D] focus-within:border-[#58A6FF]">
           <textarea
             ref={textareaRef}
             value={message}
@@ -92,7 +83,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             placeholder={placeholder}
             disabled={disabled || isLoading}
             rows={1}
-            className="flex-1 bg-transparent text-[#E9EDEF] text-[15px] placeholder-[#8696A0] outline-none resize-none max-h-[150px] leading-5"
+            className="flex-1 bg-transparent text-[#F0F6FC] text-[15px] placeholder-[#8B949E] outline-none resize-none max-h-[150px] leading-5"
           />
         </div>
 
@@ -103,8 +94,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           className={`
             p-2.5 rounded-full transition-all duration-200 active:scale-95
             ${hasText
-              ? 'bg-[#00A884] text-white hover:bg-[#00A884]/90'
-              : 'text-[#8696A0] hover:bg-[#374248] hover:text-[#E9EDEF]'
+              ? 'bg-[#58A6FF] text-white hover:bg-[#58A6FF]/90'
+              : 'text-[#8B949E] hover:bg-[#30363D] hover:text-[#F0F6FC]'
             }
             disabled:opacity-50 disabled:cursor-not-allowed
           `}
@@ -187,24 +178,5 @@ const DocumentIcon = () => (
 const PhotoIcon = () => (
   <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
     <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z" />
-  </svg>
-);
-
-const CameraIcon = () => (
-  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-    <circle cx="12" cy="12" r="3.2" />
-    <path d="M9 2L7.17 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4H16.83L15 2H9ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17Z" />
-  </svg>
-);
-
-const ContactIcon = () => (
-  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" />
-  </svg>
-);
-
-const PollIcon = () => (
-  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM9 17H7V10H9V17ZM13 17H11V7H13V17ZM17 17H15V13H17V17Z" />
   </svg>
 );

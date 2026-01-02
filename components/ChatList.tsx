@@ -62,11 +62,9 @@ export const ChatList: React.FC<ChatListProps> = ({
   // Calculate filter counts
   const filterCounts = useMemo(() => {
     return {
-      unread: 0,
-      favorites: 0,
       groups: groups.length
     };
-  }, [agents, groups]);
+  }, [groups]);
 
   // Sort and filter items
   const sortedItems = useMemo(() => {

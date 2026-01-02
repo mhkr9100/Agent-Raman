@@ -1,13 +1,11 @@
 import React from 'react';
 
-export type FilterType = 'all' | 'unread' | 'favorites' | 'groups';
+export type FilterType = 'all' | 'groups';
 
 interface FilterTabsProps {
   activeFilter: FilterType;
   onFilterChange: (filter: FilterType) => void;
   counts?: {
-    unread: number;
-    favorites: number;
     groups: number;
   };
 }
@@ -15,12 +13,10 @@ interface FilterTabsProps {
 export const FilterTabs: React.FC<FilterTabsProps> = ({
   activeFilter,
   onFilterChange,
-  counts = { unread: 0, favorites: 0, groups: 0 }
+  counts = { groups: 0 }
 }) => {
   const tabs: { id: FilterType; label: string; count?: number }[] = [
     { id: 'all', label: 'All' },
-    { id: 'unread', label: 'Unread', count: counts.unread },
-    { id: 'favorites', label: 'Favorites', count: counts.favorites },
     { id: 'groups', label: 'Groups', count: counts.groups },
   ];
 

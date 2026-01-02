@@ -347,29 +347,49 @@ const App: React.FC = () => {
           />
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center bg-[#0D1117] px-8 text-center">
+            {/* Raman AI Prism Logo */}
             <div className="w-32 h-32 mb-8">
               <svg viewBox="0 0 128 128" fill="none" className="w-full h-full">
-                <defs>
-                  <linearGradient id="welcome-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#58A6FF" />
-                    <stop offset="100%" stopColor="#7C3AED" />
-                  </linearGradient>
-                </defs>
-                <circle cx="64" cy="64" r="56" stroke="url(#welcome-gradient)" strokeWidth="4" fill="none" opacity="0.3" />
-                <circle cx="64" cy="64" r="40" stroke="url(#welcome-gradient)" strokeWidth="3" fill="none" opacity="0.5" />
-                <circle cx="64" cy="64" r="24" stroke="url(#welcome-gradient)" strokeWidth="2" fill="none" opacity="0.7" />
-                <circle cx="64" cy="64" r="8" fill="url(#welcome-gradient)" />
-                {/* Neural connections */}
-                <circle cx="32" cy="32" r="6" fill="#58A6FF" opacity="0.6" />
-                <circle cx="96" cy="32" r="6" fill="#7C3AED" opacity="0.6" />
-                <circle cx="32" cy="96" r="6" fill="#7C3AED" opacity="0.6" />
-                <circle cx="96" cy="96" r="6" fill="#58A6FF" opacity="0.6" />
-                <path d="M64 64L32 32M64 64L96 32M64 64L32 96M64 64L96 96" stroke="url(#welcome-gradient)" strokeWidth="1" opacity="0.4" />
+                {/* Prism/Triangle */}
+                <path
+                  d="M24 96L64 24L104 96H24Z"
+                  stroke="#F0F6FC"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+                {/* Light ray entering from left */}
+                <path
+                  d="M4 64H40"
+                  stroke="#F0F6FC"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                {/* Light rays emanating from right side - spectrum effect */}
+                <path
+                  d="M80 56L116 32"
+                  stroke="#58A6FF"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M84 64H120"
+                  stroke="#F0F6FC"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M80 72L116 96"
+                  stroke="#7C3AED"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
             <h2 className="text-[#F0F6FC] text-2xl font-semibold mb-3">Raman AI</h2>
             <p className="text-[#8B949E] max-w-md mb-8">
-              Your AI workspace powered by AWS Bedrock. Select a chat or create a new AI agent to get started.
+              Your intelligent AI workspace. Select a chat or create a new AI agent to get started.
             </p>
             <button
               onClick={() => setShowAgentConfigModal(true)}
@@ -451,33 +471,18 @@ const App: React.FC = () => {
               <h3 className="text-[#F0F6FC] text-lg font-medium">{currentUser?.name}</h3>
               <p className="text-[#8B949E] text-sm">{currentUser?.email}</p>
             </div>
-            <div className="space-y-2">
-              <button
-                onClick={() => {
-                  setShowProfileMenu(false);
-                  setActiveNav('settings');
-                }}
-                className="w-full py-3 px-4 text-left text-[#F0F6FC] hover:bg-[#30363D] rounded-lg transition-colors flex items-center gap-3"
-              >
-                <svg className="w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
-                  <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-                Account Settings
-              </button>
-              <button
-                onClick={() => {
-                  logout();
-                  setShowProfileMenu(false);
-                }}
-                className="w-full py-3 px-4 text-left text-[#F85149] hover:bg-[#30363D] rounded-lg transition-colors flex items-center gap-3"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-                  <path d="M7 3H4C3.44772 3 3 3.44772 3 4V16C3 16.5523 3.44772 17 4 17H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Log out
-              </button>
-            </div>
+            <button
+              onClick={() => {
+                logout();
+                setShowProfileMenu(false);
+              }}
+              className="w-full py-3 px-4 text-left text-[#F85149] hover:bg-[#30363D] rounded-lg transition-colors flex items-center gap-3"
+            >
+              <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+                <path d="M7 3H4C3.44772 3 3 3.44772 3 4V16C3 16.5523 3.44772 17 4 17H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Log out
+            </button>
           </div>
         </div>
       )}
