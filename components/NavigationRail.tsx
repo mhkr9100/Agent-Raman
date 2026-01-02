@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { SyncStatusIndicator } from './SyncStatusIndicator';
 
+type NavTab = 'prism' | 'chats' | 'models' | 'media' | 'settings';
+
 interface NavigationRailProps {
-  activeTab: 'chats' | 'models' | 'media' | 'settings';
-  onTabChange: (tab: 'chats' | 'models' | 'media' | 'settings') => void;
+  activeTab: NavTab;
+  onTabChange: (tab: NavTab) => void;
   unreadCount: number;
   userAvatar?: string;
   userName?: string;
@@ -13,6 +15,7 @@ interface NavigationRailProps {
   onNewGroup: () => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  onFeedbackClick?: () => void;
 }
 
 export const NavigationRail: React.FC<NavigationRailProps> = ({
@@ -22,26 +25,26 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
   userAvatar,
   userName,
   onProfileClick,
-  onLogout,
   onNewAgent,
   onNewGroup,
   isCollapsed = false,
-  onToggleCollapse
+  onToggleCollapse,
+  onFeedbackClick
 }) => {
   const [showCreateMenu, setShowCreateMenu] = useState(false);
 
   return (
     <div
       className={`h-full flex flex-col bg-[#161B22] border-r border-[#30363D] transition-all duration-300 ease-out ${
-        isCollapsed ? 'w-16' : 'w-56'
+        isCollapsed ? 'w-14' : 'w-44'
       }`}
     >
       {/* Header with Brand */}
-      <div className="h-14 px-3 flex items-center justify-between border-b border-[#30363D]">
+      <div className="h-11 px-2 flex items-center justify-between border-b border-[#30363D]">
         {!isCollapsed && (
-          <div className="flex items-center gap-2.5 animate-in fade-in duration-200">
+          <div className="flex items-center gap-2 animate-in fade-in duration-200">
             <RamanAILogo />
-            <span className="text-[#F0F6FC] font-semibold text-lg tracking-tight">Raman AI</span>
+            <span className="text-[#F0F6FC] font-semibold text-sm tracking-tight">Raman AI</span>
           </div>
         )}
         {isCollapsed && (
@@ -49,11 +52,11 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
             <RamanAILogo />
           </div>
         )}
-        {onToggleCollapse && (
+        {onToggleCollapse && !isCollapsed && (
           <button
             onClick={onToggleCollapse}
-            className="p-1.5 rounded-lg hover:bg-[#30363D] transition-all duration-200 text-[#8B949E] hover:text-[#F0F6FC] hover:scale-105 active:scale-95"
-            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="p-1 rounded hover:bg-[#30363D] transition-all duration-200 text-[#8B949E] hover:text-[#F0F6FC]"
+            title="Collapse"
           >
             <CollapseIcon collapsed={isCollapsed} />
           </button>
@@ -61,11 +64,11 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
       </div>
 
       {/* Create New Section */}
-      <div className="px-3 py-3 border-b border-[#30363D]">
+      <div className="px-2 py-2 border-b border-[#30363D]">
         <div className="relative">
           <button
             onClick={() => setShowCreateMenu(!showCreateMenu)}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#F0F6FC] text-[#0D1117] font-medium transition-all duration-200 hover:bg-[#F0F6FC]/90 hover:shadow-lg hover:shadow-[#F0F6FC]/10 active:scale-[0.98] ${
+            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-[#F0F6FC] text-[#0D1117] font-medium text-xs transition-all duration-200 hover:bg-[#F0F6FC]/90 active:scale-[0.98] ${
               isCollapsed ? 'justify-center' : ''
             }`}
           >
@@ -73,29 +76,28 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
             {!isCollapsed && <span>Create New</span>}
           </button>
 
-          {/* Create Menu Dropdown */}
           {showCreateMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowCreateMenu(false)} />
               <div
-                className={`absolute z-50 mt-2 bg-[#21262D] rounded-lg border border-[#30363D] shadow-xl py-1 animate-in fade-in slide-in-from-top-2 duration-200 ${
+                className={`absolute z-50 mt-1 bg-[#21262D] rounded-lg border border-[#30363D] shadow-xl py-1 animate-in fade-in slide-in-from-top-2 duration-200 ${
                   isCollapsed ? 'left-full ml-2 top-0' : 'left-0 right-0'
                 }`}
-                style={{ minWidth: '180px' }}
+                style={{ minWidth: '140px' }}
               >
                 <button
                   onClick={() => { onNewAgent(); setShowCreateMenu(false); }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-[#F0F6FC] hover:bg-[#30363D] transition-colors duration-150"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-[#F0F6FC] hover:bg-[#30363D] transition-colors duration-150"
                 >
-                  <AgentIcon className="w-5 h-5 text-[#F0F6FC]" />
-                  <span className="text-sm">New AI Agent</span>
+                  <AgentIcon className="w-4 h-4 text-[#F0F6FC]" />
+                  <span className="text-xs">New AI Agent</span>
                 </button>
                 <button
                   onClick={() => { onNewGroup(); setShowCreateMenu(false); }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-[#F0F6FC] hover:bg-[#30363D] transition-colors duration-150"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-[#F0F6FC] hover:bg-[#30363D] transition-colors duration-150"
                 >
-                  <GroupIcon className="w-5 h-5 text-[#8B949E]" />
-                  <span className="text-sm">New Group</span>
+                  <GroupIcon className="w-4 h-4 text-[#8B949E]" />
+                  <span className="text-xs">New Group</span>
                 </button>
               </div>
             </>
@@ -104,7 +106,15 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
       </div>
 
       {/* Main Navigation */}
-      <nav className="flex-1 py-3 px-2 space-y-1 overflow-y-auto">
+      <nav className="flex-1 py-2 px-1.5 space-y-0.5 overflow-y-auto">
+        <NavItem
+          icon={<PrismIcon />}
+          label="Prism"
+          isActive={activeTab === 'prism'}
+          collapsed={isCollapsed}
+          onClick={() => onTabChange('prism')}
+          gradient
+        />
         <NavItem
           icon={<ConversationIcon />}
           label="Chats"
@@ -114,8 +124,8 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
           onClick={() => onTabChange('chats')}
         />
         <NavItem
-          icon={<ModelsIcon />}
-          label="AI Models"
+          icon={<SpectrumIcon />}
+          label="Spectrum"
           isActive={activeTab === 'models'}
           collapsed={isCollapsed}
           onClick={() => onTabChange('models')}
@@ -123,7 +133,7 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
       </nav>
 
       {/* Bottom Section */}
-      <div className="px-2 py-3 border-t border-[#30363D] space-y-1">
+      <div className="px-1.5 py-2 border-t border-[#30363D] space-y-0.5">
         <NavItem
           icon={<MediaIcon />}
           label="Media"
@@ -138,17 +148,24 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
           collapsed={isCollapsed}
           onClick={() => onTabChange('settings')}
         />
+        <NavItem
+          icon={<FeedbackIcon />}
+          label="Feedback"
+          isActive={false}
+          collapsed={isCollapsed}
+          onClick={() => onFeedbackClick?.()}
+        />
 
         {/* Sync Status */}
-        <div className="px-1 py-1">
+        <div className="px-0.5 py-0.5">
           <SyncStatusIndicator showDetails={!isCollapsed} className={isCollapsed ? 'justify-center' : ''} />
         </div>
 
         {/* User Profile */}
-        <div className="pt-2 border-t border-[#30363D] mt-2">
+        <div className="pt-1 border-t border-[#30363D] mt-1">
           <button
             onClick={onProfileClick}
-            className={`w-full flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-[#30363D] transition-all duration-200 active:scale-[0.98] ${
+            className={`w-full flex items-center gap-2 px-1.5 py-1.5 rounded-lg hover:bg-[#30363D] transition-all duration-200 active:scale-[0.98] ${
               isCollapsed ? 'justify-center' : ''
             }`}
           >
@@ -156,18 +173,15 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
               <img
                 src={userAvatar}
                 alt={userName}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-[#30363D]"
+                className="w-6 h-6 rounded-full object-cover ring-1 ring-[#30363D]"
               />
             ) : (
-              <div className="w-8 h-8 rounded-full bg-[#F0F6FC] flex items-center justify-center text-[#0D1117] text-sm font-medium">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center text-white text-[10px] font-medium">
                 {userName?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
             {!isCollapsed && (
-              <div className="flex-1 text-left overflow-hidden">
-                <p className="text-[#F0F6FC] text-sm font-medium truncate">{userName || 'User'}</p>
-                <p className="text-[#8B949E] text-xs truncate">View profile</p>
-              </div>
+              <p className="text-[#F0F6FC] text-xs font-medium truncate flex-1 text-left">{userName || 'User'}</p>
             )}
           </button>
         </div>
@@ -184,16 +198,19 @@ interface NavItemProps {
   badge?: number;
   collapsed: boolean;
   onClick: () => void;
+  gradient?: boolean;
 }
 
-const NavItem: React.FC<NavItemProps> = ({ icon, label, isActive, badge, collapsed, onClick }) => (
+const NavItem: React.FC<NavItemProps> = ({ icon, label, isActive, badge, collapsed, onClick, gradient }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 active:scale-[0.98] ${
+    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg transition-all duration-200 active:scale-[0.98] ${
       collapsed ? 'justify-center' : ''
     } ${
       isActive
-        ? 'bg-[#F0F6FC]/10 text-[#F0F6FC]'
+        ? gradient
+          ? 'bg-gradient-to-r from-[#58A6FF]/20 to-[#7C3AED]/20 text-[#F0F6FC] border border-[#58A6FF]/30'
+          : 'bg-[#F0F6FC]/10 text-[#F0F6FC]'
         : 'text-[#8B949E] hover:bg-[#30363D] hover:text-[#F0F6FC]'
     }`}
     title={collapsed ? label : undefined}
@@ -201,90 +218,49 @@ const NavItem: React.FC<NavItemProps> = ({ icon, label, isActive, badge, collaps
     <span className="relative">
       {icon}
       {badge !== undefined && badge > 0 && (
-        <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 bg-[#F85149] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+        <span className="absolute -top-1 -right-1 min-w-[12px] h-3 bg-[#F85149] text-white text-[8px] font-bold rounded-full flex items-center justify-center px-0.5">
           {badge > 99 ? '99+' : badge}
         </span>
       )}
     </span>
-    {!collapsed && <span className="text-sm font-medium">{label}</span>}
+    {!collapsed && <span className="text-xs font-medium">{label}</span>}
   </button>
 );
 
-// ==================== RAMAN AI LOGO (Based on actual logo - Prism with light rays) ====================
+// ==================== ICONS ====================
 
 const RamanAILogo: React.FC = () => (
-  <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
-    {/* Prism/Triangle - sketchy hand-drawn style matching original logo */}
-    <path
-      d="M6 24L16 6L26 24H6Z"
-      stroke="#F0F6FC"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    />
-    {/* Light ray entering from left - into prism center */}
-    <path
-      d="M1 16H10"
-      stroke="#F0F6FC"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-    />
-    {/* Light rays emanating from right side - spectrum scattering effect */}
-    <path
-      d="M20 14L29 8"
-      stroke="#F0F6FC"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-    />
-    <path
-      d="M21 16H29"
-      stroke="#F0F6FC"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-    />
-    <path
-      d="M20 18L29 24"
-      stroke="#F0F6FC"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-    />
+  <svg className="w-6 h-6" viewBox="0 0 32 32" fill="none">
+    <path d="M6 24L16 6L26 24H6Z" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <path d="M1 16H10" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M20 14L29 8" stroke="#58A6FF" strokeWidth="2" strokeLinecap="round" />
+    <path d="M21 16H29" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
+    <path d="M20 18L29 24" stroke="#7C3AED" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
 const CollapseIcon: React.FC<{ collapsed: boolean }> = ({ collapsed }) => (
-  <svg className="w-5 h-5 transition-transform duration-200" viewBox="0 0 20 20" fill="none">
-    <path
-      d={collapsed
-        ? "M7 4L13 10L7 16"
-        : "M13 4L7 10L13 16"
-      }
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path d={collapsed ? "M7 4L13 10L7 16" : "M13 4L7 10L13 16"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 const PlusCircleIcon: React.FC = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
     <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.5" />
     <path d="M10 6V14M6 10H14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
 const AgentIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none">
+  <svg className={className || "w-4 h-4"} viewBox="0 0 24 24" fill="none">
     <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" />
     <path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <circle cx="18" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M18 8V10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
 const GroupIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none">
+  <svg className={className || "w-4 h-4"} viewBox="0 0 24 24" fill="none">
     <circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" />
     <path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -292,33 +268,39 @@ const GroupIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+// Prism Icon - Light refracting through a prism
+const PrismIcon: React.FC = () => (
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path d="M4 16L10 4L16 16H4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M1 10H5" stroke="#58A6FF" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M13 8L18 5" stroke="#EC4899" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M14 10H19" stroke="#F59E0B" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M13 12L18 15" stroke="#10B981" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
 const ConversationIcon: React.FC = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <path
-      d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
     <circle cx="7" cy="7.5" r="1" fill="currentColor" />
     <circle cx="10" cy="7.5" r="1" fill="currentColor" />
     <circle cx="13" cy="7.5" r="1" fill="currentColor" />
   </svg>
 );
 
-const ModelsIcon: React.FC = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <circle cx="10" cy="4" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="4" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="16" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="10" cy="16" r="2" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="10" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.2" />
-    <path d="M10 6V7.5M10 12.5V14M8 10H6M12 10H14" stroke="currentColor" strokeWidth="1.5" />
+// Spectrum Icon - Rainbow/spectrum effect
+const SpectrumIcon: React.FC = () => (
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="#EC4899" strokeWidth="2" strokeLinecap="round" />
+    <path d="M5 14C5 10.134 8.13401 7 12 7" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+    <path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="#10B981" strokeWidth="2" strokeLinecap="round" />
+    <path d="M9 14C9 12.3431 10.3431 11 12 11" stroke="#58A6FF" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="12" cy="14" r="2" fill="#7C3AED" />
   </svg>
 );
 
 const MediaIcon: React.FC = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
     <rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" />
     <path d="M2 13L6 8L9 11L12 7L18 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     <circle cx="14" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" />
@@ -326,9 +308,16 @@ const MediaIcon: React.FC = () => (
 );
 
 const SettingsGearIcon: React.FC = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
     <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" />
     <path d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+const FeedbackIcon: React.FC = () => (
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path d="M3 3H17V13H7L3 17V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M7 7H13M7 10H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 

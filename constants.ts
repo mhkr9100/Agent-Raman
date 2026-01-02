@@ -303,21 +303,6 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     capabilities: ['analysis', 'conversation']
   },
 
-  // ==========================================
-  // AI21 LABS MODELS - Working models only
-  // ==========================================
-  'ai21.jamba-1-5-large-v1:0': {
-    id: 'ai21.jamba-1-5-large-v1:0',
-    name: 'Jamba 1.5 Large',
-    provider: 'ai21',
-    description: 'AI21 flagship with 256K context window.',
-    category: 'flagship',
-    icon: '🧬',
-    color: '#6366F1',
-    maxTokens: 4096,
-    contextWindow: 256000,
-    capabilities: ['analysis', 'logic', 'creative']
-  }
 };
 
 // Build MODEL_LIBRARY from BEDROCK_MODELS
@@ -380,5 +365,5 @@ export const PROVIDERS = {
   meta: { name: 'Meta', color: '#0668E1', description: 'Llama models' },
   mistral: { name: 'Mistral AI', color: '#FF7000', description: 'Mistral models' },
   amazon: { name: 'Amazon', color: '#FF9900', description: 'Titan & Cohere models' },
-  ai21: { name: 'AI21 Labs', color: '#6366F1', description: 'Jamba & Jurassic models' }
+  cohere: { name: 'Cohere', color: '#39594D', description: 'Command models' }
 };

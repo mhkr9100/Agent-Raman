@@ -8,6 +8,7 @@ import { GroupForm } from './components/GroupForm';
 import { AgentConfigModal } from './components/AgentConfigModal';
 import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
+import { FeedbackModal } from './components/FeedbackModal';
 import { LoginPage } from './components/LoginPage';
 import { useScatter } from './hooks/useScatter';
 import { AIModelProfile } from './types';
@@ -17,7 +18,7 @@ import { configureAmplify } from './auth/cognitoConfig';
 // Initialize Amplify Auth
 configureAmplify();
 
-type NavTab = 'chats' | 'models' | 'media' | 'settings';
+type NavTab = 'prism' | 'chats' | 'models' | 'media' | 'settings';
 
 const App: React.FC = () => {
   const {
@@ -47,6 +48,7 @@ const App: React.FC = () => {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteType, setDeleteType] = useState<'agent' | 'group' | null>(null);
   const [sessionToast, setSessionToast] = useState<string | null>(null);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
 
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
@@ -253,7 +255,7 @@ const App: React.FC = () => {
             setActiveNav(tab);
             if (tab === 'models') {
               setShowModelsView(true);
-            } else if (tab === 'chats') {
+            } else if (tab === 'chats' || tab === 'prism') {
               setShowModelsView(false);
             }
           }}
@@ -265,11 +267,12 @@ const App: React.FC = () => {
           onNewGroup={() => setShowGroupModal(true)}
           isCollapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          onFeedbackClick={() => setShowFeedbackModal(true)}
         />
       </div>
 
       {/* Left Panel - Chat List */}
-      <div className={`w-full lg:w-[400px] flex-shrink-0 border-r border-[#30363D] ${
+      <div className={`w-full lg:w-[280px] flex-shrink-0 border-r border-[#30363D] ${
         mobileView !== 'list' ? 'hidden lg:flex' : 'flex'
       } flex-col bg-[#0D1117]`}>
         <ChatList
@@ -294,34 +297,34 @@ const App: React.FC = () => {
       }`}>
         {showModelsView ? (
           <div className="flex-1 flex flex-col bg-[#0D1117]">
-            <header className="h-14 px-4 flex items-center justify-between bg-[#161B22] border-b border-[#30363D]">
-              <div className="flex items-center gap-3">
+            <header className="h-11 px-3 flex items-center justify-between bg-[#161B22] border-b border-[#30363D]">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
                     setShowModelsView(false);
                     setActiveNav('chats');
                   }}
-                  className="p-2 rounded-lg hover:bg-[#30363D] transition-colors lg:hidden"
+                  className="p-1.5 rounded-lg hover:bg-[#30363D] transition-colors lg:hidden"
                 >
-                  <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
-                <h1 className="text-[#F0F6FC] text-lg font-medium">AI Models</h1>
+                <h1 className="text-[#F0F6FC] text-sm font-medium">Spectrum</h1>
               </div>
               <button
                 onClick={() => {
                   setShowModelsView(false);
                   setActiveNav('chats');
                 }}
-                className="p-2 rounded-lg hover:bg-[#30363D] transition-colors hidden lg:block"
+                className="p-1.5 rounded-lg hover:bg-[#30363D] transition-colors hidden lg:block"
               >
-                <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </header>
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto p-3">
               <ModelExplorer
                 models={MODEL_LIBRARY}
                 onSelectModel={(m) => {
@@ -402,7 +405,7 @@ const App: React.FC = () => {
 
       {/* Right Panel - Info Panel */}
       {showInfoPanel && (currentAgent || currentGroup) && (
-        <div className="w-full lg:w-[420px] flex-shrink-0 border-l border-[#30363D] bg-[#0D1117] animate-in slide-in-from-right duration-200">
+        <div className="w-full lg:w-[320px] flex-shrink-0 border-l border-[#30363D] bg-[#0D1117] animate-in slide-in-from-right duration-200">
           {currentAgent && (
             <AgentProfile
               agent={currentAgent}
@@ -493,6 +496,16 @@ const App: React.FC = () => {
         message={`Are you sure you want to permanently delete this ${deleteType}? This action cannot be undone.`}
         confirmText="Delete"
         theme="dark"
+      />
+
+      {/* Feedback Modal */}
+      <FeedbackModal
+        isOpen={showFeedbackModal}
+        onClose={() => setShowFeedbackModal(false)}
+        onSubmit={async (feedback) => {
+          // TODO: Send feedback to backend
+          console.log('Feedback submitted:', feedback);
+        }}
       />
     </div>
   );

@@ -62,9 +62,10 @@ export const ChatList: React.FC<ChatListProps> = ({
   // Calculate filter counts
   const filterCounts = useMemo(() => {
     return {
+      chats: agents.length,
       groups: groups.length
     };
-  }, [groups]);
+  }, [agents, groups]);
 
   // Sort and filter items
   const sortedItems = useMemo(() => {
@@ -91,6 +92,9 @@ export const ChatList: React.FC<ChatListProps> = ({
     }
 
     switch (activeFilter) {
+      case 'chats':
+        items = items.filter(({ type }) => type === 'agent');
+        break;
       case 'groups':
         items = items.filter(({ type }) => type === 'group');
         break;
@@ -106,12 +110,12 @@ export const ChatList: React.FC<ChatListProps> = ({
   return (
     <div className="h-full flex flex-col bg-[#0D1117]">
       {/* Header */}
-      <div className="h-14 px-4 flex items-center justify-between bg-[#161B22] flex-shrink-0 border-b border-[#30363D]">
-        <h1 className="text-[#F0F6FC] text-xl font-semibold">Chats</h1>
+      <div className="h-11 px-3 flex items-center justify-between bg-[#161B22] flex-shrink-0 border-b border-[#30363D]">
+        <h1 className="text-[#F0F6FC] text-sm font-semibold">Chats</h1>
         <div className="relative">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="p-2.5 rounded-lg hover:bg-[#30363D] transition-all duration-200 active:scale-95"
+            className="p-1.5 rounded-lg hover:bg-[#30363D] transition-all duration-200 active:scale-95"
             title="More options"
           >
             <MoreIcon />
