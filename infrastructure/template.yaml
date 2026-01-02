@@ -160,8 +160,6 @@ Resources:
               Access-Control-Allow-Origin: "'*'"
           ResponseTemplates:
             application/json: '{"message": "Unauthorized"}'
-      ThrottlingBurstLimit: 100
-      ThrottlingRateLimit: 50
 
   # ============================================
   # Lambda Functions
