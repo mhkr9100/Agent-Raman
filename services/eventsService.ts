@@ -1,7 +1,8 @@
 
 import { fetchAuthSession } from 'aws-amplify/auth';
 
-const EVENTS_ENDPOINT = (import.meta as any).env?.VITE_EVENTS_API_ENDPOINT || 'https://ndvoxvf87j.execute-api.us-east-2.amazonaws.com/prod/events';
+// Events endpoint - configure via VITE_EVENTS_API_ENDPOINT env var
+const EVENTS_ENDPOINT = (import.meta as any).env?.VITE_EVENTS_API_ENDPOINT || '';
 
 export interface AppEvent {
   type: string;
@@ -11,6 +12,11 @@ export interface AppEvent {
 }
 
 export async function logEvent(event: AppEvent) {
+  // Skip if events endpoint not configured
+  if (!EVENTS_ENDPOINT) {
+    return false;
+  }
+
   try {
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
