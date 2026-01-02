@@ -6,6 +6,7 @@ import { invokeBedrockModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
 import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
+import { logger } from '../utils/logger';
 
 export function useScatter() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -23,7 +24,7 @@ export function useScatter() {
   const checkUser = useCallback(async () => {
     // Add timeout to prevent infinite loading
     const timeoutId = setTimeout(() => {
-      console.log('Auth check timeout - setting loading to false');
+      logger.debug('Auth check timeout - setting loading to false');
       setIsAuthLoading(false);
     }, 5000);
 
@@ -40,7 +41,7 @@ export function useScatter() {
       setCurrentUser(profile);
       await dbService.put(STORES_ENUM.USER, profile, 'profile');
     } catch (err) {
-      console.log('Auth check error:', err);
+      logger.debug('Auth check error:', err);
       setCurrentUser(null);
     } finally {
       clearTimeout(timeoutId);
@@ -334,7 +335,7 @@ export function useScatter() {
         }
       }
     } catch (err: any) {
-      console.error(err);
+      logger.error('Error processing message:', err);
     } finally {
       setIsProcessing(false);
       setTypingAgent(null);

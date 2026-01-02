@@ -330,7 +330,6 @@ const App: React.FC = () => {
                   setShowModelsView(false);
                   setActiveNav('chats');
                 }}
-                theme="dark"
               />
             </div>
           </div>
@@ -419,7 +418,6 @@ const App: React.FC = () => {
               onClose={() => setShowInfoPanel(false)}
               onSave={() => {}}
               onEditAgent={() => {}}
-              theme="dark"
             />
           )}
         </div>

@@ -13,13 +13,13 @@ export const ChatBackground: React.FC<ChatBackgroundProps> = ({
     <div
       className="flex-1 relative overflow-hidden"
       style={{
-        backgroundColor: '#0B141A',
+        backgroundColor: '#0D1117',
       }}
     >
-      {/* Doodle Pattern Background */}
+      {/* Subtle Pattern Background */}
       {showPattern && (
         <div
-          className="absolute inset-0 opacity-[0.06]"
+          className="absolute inset-0 opacity-[0.04]"
           style={{
             backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(doodlePattern)}")`,
             backgroundRepeat: 'repeat',
@@ -36,9 +36,9 @@ export const ChatBackground: React.FC<ChatBackgroundProps> = ({
   );
 };
 
-// WhatsApp-style doodle pattern SVG
+// Subtle doodle pattern SVG
 const doodlePattern = `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#8696A0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#8B949E">
   <!-- Chat bubbles -->
   <path d="M30 30 L60 30 L60 50 L50 50 L45 60 L45 50 L30 50 Z" opacity="0.5"/>
   <path d="M350 50 L380 50 L380 70 L370 70 L365 80 L365 70 L350 70 Z" opacity="0.5"/>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Message, MessageContent, Agent } from '../types';
+import { Message, MessageContent } from '../types';
+import { getProviderColor } from '../constants/theme';
 
 interface ChatBubbleProps {
   message: Message;
@@ -12,15 +13,6 @@ const formatTime = (timestamp: number) => {
     minute: '2-digit',
     hour12: false
   });
-};
-
-const getAgentColor = (name: string) => {
-  const colors = [
-    '#25D366', '#00A884', '#53BDEB', '#FF6B6B',
-    '#9B59B6', '#F39C12', '#1ABC9C', '#E74C3C'
-  ];
-  const index = name.charCodeAt(0) % colors.length;
-  return colors[index];
 };
 
 const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
@@ -36,8 +28,8 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
         // Handle code content
         if (idx % 3 === 2) {
           return (
-            <pre key={idx} className="bg-[#0B141A] rounded-lg p-3 overflow-x-auto text-sm">
-              <code className="text-[#E9EDEF]">{part}</code>
+            <pre key={idx} className="bg-[#0D1117] rounded-lg p-3 overflow-x-auto text-sm border border-[#30363D]">
+              <code className="text-[#F0F6FC]">{part}</code>
             </pre>
           );
         }
@@ -53,7 +45,7 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
               // Bold text
               const boldProcessed = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
               // Inline code
-              const codeProcessed = boldProcessed.replace(/`([^`]+)`/g, '<code class="bg-[#0B141A] px-1 rounded text-sm">$1</code>');
+              const codeProcessed = boldProcessed.replace(/`([^`]+)`/g, '<code class="bg-[#0D1117] px-1.5 py-0.5 rounded text-sm border border-[#30363D]">$1</code>');
               // Bullet points
               const isBullet = line.trim().startsWith('- ') || line.trim().startsWith('* ');
 
@@ -63,7 +55,7 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
                   className={`leading-relaxed ${isBullet ? 'pl-4 relative' : ''}`}
                 >
                   {isBullet && (
-                    <span className="absolute left-0 text-[#8696A0]">•</span>
+                    <span className="absolute left-0 text-[#8B949E]">•</span>
                   )}
                   <span dangerouslySetInnerHTML={{
                     __html: isBullet ? codeProcessed.replace(/^[-*]\s/, '') : codeProcessed
@@ -84,37 +76,28 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
     ? { type: 'text' as const, text: message.content }
     : message.content as MessageContent;
 
+  // Get agent color for group chats
+  const getAgentColor = () => {
+    if (message.agent?.provider) {
+      return getProviderColor(message.agent.provider);
+    }
+    return '#58A6FF';
+  };
+
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-1`}>
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-2`}>
       <div
-        className={`relative max-w-[85%] lg:max-w-[65%] px-3 py-2 rounded-lg ${
+        className={`relative max-w-[85%] lg:max-w-[65%] px-4 py-2.5 rounded-2xl ${
           isUser
-            ? 'bg-[#005C4B] rounded-tr-none'
-            : 'bg-[#202C33] rounded-tl-none'
+            ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] rounded-br-md'
+            : 'bg-[#21262D] border border-[#30363D] rounded-bl-md'
         }`}
       >
-        {/* Bubble tail */}
-        <div
-          className={`absolute top-0 w-3 h-3 ${
-            isUser
-              ? 'right-0 translate-x-1/2 -translate-y-0'
-              : 'left-0 -translate-x-1/2 -translate-y-0'
-          }`}
-        >
-          <svg
-            viewBox="0 0 8 13"
-            className={`w-full h-full ${isUser ? 'text-[#005C4B]' : 'text-[#202C33]'}`}
-            style={{ transform: isUser ? 'scaleX(-1)' : 'none' }}
-          >
-            <path fill="currentColor" d="M5.188 0H0v11.193l6.467-8.625C7.526 1.156 6.958 0 5.188 0z" />
-          </svg>
-        </div>
-
         {/* Agent name for group chats */}
         {!isUser && showAgentName && message.agent && (
           <div
             className="text-sm font-medium mb-1"
-            style={{ color: getAgentColor(message.agent.name) }}
+            style={{ color: getAgentColor() }}
           >
             {message.agent.name}
           </div>
@@ -131,16 +114,21 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
 
         {/* Text content */}
         {content.text && (
-          <div className="text-[#E9EDEF] text-sm leading-relaxed">
+          <div className={`text-sm leading-relaxed ${isUser ? 'text-white' : 'text-[#F0F6FC]'}`}>
             <SimpleMarkdown text={content.text} />
           </div>
         )}
 
         {/* Timestamp */}
-        <div className="flex items-center justify-end mt-1">
-          <span className="text-[10px] text-[#8696A0]">
+        <div className="flex items-center justify-end mt-1.5 gap-1">
+          <span className={`text-[10px] ${isUser ? 'text-white/70' : 'text-[#8B949E]'}`}>
             {formatTime(message.timestamp)}
           </span>
+          {isUser && (
+            <svg className="w-4 h-4 text-white/70" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8L6 11L13 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
         </div>
       </div>
     </div>

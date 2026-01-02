@@ -122,7 +122,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const messageGroups = groupMessagesByDate(messages);
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#0B141A]">
+    <div className="flex-1 flex flex-col h-full bg-[#0D1117]">
       {/* Header */}
       <ChatHeader
         agent={agent}
@@ -138,15 +138,15 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           {/* Empty State */}
           {messages.length === 0 && !isProcessing && (
             <div className="h-full flex flex-col items-center justify-center text-center px-8">
-              <div className="w-24 h-24 rounded-full bg-[#202C33] flex items-center justify-center mb-6">
-                <svg className="w-12 h-12 text-[#00A884]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#58A6FF]/20 to-[#7C3AED]/20 border border-[#30363D] flex items-center justify-center mb-6">
+                <svg className="w-12 h-12 text-[#58A6FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
               </div>
-              <h3 className="text-[#E9EDEF] text-xl font-light mb-2">
+              <h3 className="text-[#F0F6FC] text-xl font-light mb-2">
                 Start chatting with {name}
               </h3>
-              <p className="text-[#8696A0] text-sm max-w-sm">
+              <p className="text-[#8B949E] text-sm max-w-sm">
                 {isGroup
                   ? 'Send a message and mention @agents to get responses from specific AI models.'
                   : 'Send a message to begin your conversation with this AI agent.'
@@ -160,7 +160,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <div key={groupIndex}>
               {/* Date Separator */}
               <div className="flex justify-center my-4">
-                <span className="bg-[#182229] text-[#8696A0] text-xs px-3 py-1.5 rounded-lg shadow-sm">
+                <span className="bg-[#161B22] text-[#8B949E] text-xs px-3 py-1.5 rounded-lg border border-[#30363D]">
                   {group.date}
                 </span>
               </div>
@@ -187,8 +187,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
       {/* Mention Dropdown */}
       {showMentions && filteredMentions.length > 0 && (
-        <div className="absolute bottom-24 left-4 lg:left-20 w-64 bg-[#202C33] rounded-lg border border-[#222D34] shadow-xl overflow-hidden z-50">
-          <div className="px-3 py-2 text-xs text-[#8696A0] border-b border-[#222D34]">
+        <div className="absolute bottom-24 left-4 lg:left-20 w-64 bg-[#161B22] rounded-lg border border-[#30363D] shadow-xl overflow-hidden z-50">
+          <div className="px-3 py-2 text-xs text-[#8B949E] border-b border-[#30363D]">
             Mention an agent
           </div>
           <div className="max-h-48 overflow-y-auto">
@@ -198,12 +198,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 onClick={() => insertMention(a)}
                 className={`w-full px-3 py-2 text-left transition-colors ${
                   i === mentionIndex
-                    ? 'bg-[#2A3942]'
-                    : 'hover:bg-[#2A3942]'
+                    ? 'bg-[#21262D]'
+                    : 'hover:bg-[#21262D]'
                 }`}
               >
-                <div className="text-[#E9EDEF] font-medium">{a.name}</div>
-                <div className="text-xs text-[#8696A0]">{a.model}</div>
+                <div className="text-[#F0F6FC] font-medium">{a.name}</div>
+                <div className="text-xs text-[#8B949E]">{a.model}</div>
               </button>
             ))}
           </div>

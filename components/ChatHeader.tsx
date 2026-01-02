@@ -1,5 +1,6 @@
 import React from 'react';
 import { Agent, Group } from '../types';
+import { getProviderColor } from '../constants/theme';
 
 interface ChatHeaderProps {
   agent: Agent | null;
@@ -11,16 +12,6 @@ interface ChatHeaderProps {
 
 const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-};
-
-const getAvatarColor = (name: string) => {
-  const colors = [
-    'bg-[#25D366]', 'bg-[#00A884]', 'bg-[#53BDEB]',
-    'bg-[#FF6B6B]', 'bg-[#9B59B6]', 'bg-[#F39C12]',
-    'bg-[#1ABC9C]', 'bg-[#E74C3C]'
-  ];
-  const index = name.charCodeAt(0) % colors.length;
-  return colors[index];
 };
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -38,15 +29,23 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     ? 'typing...'
     : agent?.model || 'online';
 
+  // Get avatar color based on provider or fallback
+  const getAvatarStyle = () => {
+    if (agent?.provider) {
+      return { backgroundColor: getProviderColor(agent.provider) };
+    }
+    return { background: 'linear-gradient(135deg, #58A6FF 0%, #7C3AED 100%)' };
+  };
+
   return (
-    <header className="h-[60px] px-4 flex items-center gap-3 bg-[#202C33] border-b border-[#222D34]">
+    <header className="h-[60px] px-4 flex items-center gap-3 bg-[#161B22] border-b border-[#30363D]">
       {/* Back button (mobile) */}
       {onBack && (
         <button
           onClick={onBack}
-          className="p-2 -ml-2 rounded-full hover:bg-[#374248] transition-colors lg:hidden"
+          className="p-2 -ml-2 rounded-full hover:bg-[#21262D] transition-colors lg:hidden"
         >
-          <svg className="w-5 h-5 text-[#AEBAC1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -55,7 +54,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       {/* Avatar */}
       <button
         onClick={onViewInfo}
-        className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${getAvatarColor(name)} hover:opacity-90 transition-opacity`}
+        className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 hover:opacity-90 transition-opacity"
+        style={getAvatarStyle()}
       >
         {isGroup ? (
           <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -71,32 +71,22 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         onClick={onViewInfo}
         className="flex-1 text-left min-w-0 hover:opacity-80 transition-opacity"
       >
-        <h2 className="text-[#E9EDEF] font-medium truncate">{name}</h2>
-        <p className={`text-sm truncate ${isProcessing ? 'text-[#25D366]' : 'text-[#8696A0]'}`}>
+        <h2 className="text-[#F0F6FC] font-medium truncate">{name}</h2>
+        <p className={`text-sm truncate ${isProcessing ? 'text-[#58A6FF]' : 'text-[#8B949E]'}`}>
           {subtitle}
         </p>
       </button>
 
       {/* Action Buttons */}
       <div className="flex items-center gap-1">
-        {/* Search */}
-        <button
-          className="p-2 rounded-full hover:bg-[#374248] transition-colors"
-          title="Search in chat"
-        >
-          <svg className="w-5 h-5 text-[#AEBAC1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </button>
-
-        {/* More Options */}
+        {/* Info */}
         <button
           onClick={onViewInfo}
-          className="p-2 rounded-full hover:bg-[#374248] transition-colors"
-          title="More options"
+          className="p-2 rounded-full hover:bg-[#21262D] transition-colors"
+          title="View info"
         >
-          <svg className="w-5 h-5 text-[#AEBAC1]" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+          <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </button>
       </div>

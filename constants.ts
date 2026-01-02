@@ -13,6 +13,7 @@ export interface ModelInfo {
   inputCostPer1K?: number;
   outputCostPer1K?: number;
   supportsVision?: boolean;
+  capabilities?: ('coding' | 'math' | 'logic' | 'creative' | 'analysis' | 'conversation')[];
 }
 
 // ============================================
@@ -22,7 +23,7 @@ export interface ModelInfo {
 
 export const BEDROCK_MODELS: Record<string, ModelInfo> = {
   // ==========================================
-  // ANTHROPIC CLAUDE MODELS
+  // ANTHROPIC CLAUDE MODELS - All working in us-east-1/us-east-2
   // ==========================================
   'us.anthropic.claude-sonnet-4-20250514-v1:0': {
     id: 'us.anthropic.claude-sonnet-4-20250514-v1:0',
@@ -34,19 +35,21 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#8B5CF6',
     maxTokens: 8192,
     contextWindow: 200000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
   },
   'us.anthropic.claude-3-5-sonnet-20241022-v2:0': {
     id: 'us.anthropic.claude-3-5-sonnet-20241022-v2:0',
     name: 'Claude 3.5 Sonnet v2',
     provider: 'anthropic',
-    description: 'Enhanced Claude 3.5 Sonnet with improved reasoning and tool use.',
+    description: 'Enhanced Claude 3.5 with improved reasoning and tool use.',
     category: 'flagship',
     icon: '🎭',
     color: '#8B5CF6',
     maxTokens: 8192,
     contextWindow: 200000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
   },
   'us.anthropic.claude-3-5-sonnet-20240620-v1:0': {
     id: 'us.anthropic.claude-3-5-sonnet-20240620-v1:0',
@@ -58,7 +61,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#8B5CF6',
     maxTokens: 8192,
     contextWindow: 200000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['coding', 'math', 'logic', 'analysis']
   },
   'us.anthropic.claude-3-5-haiku-20241022-v1:0': {
     id: 'us.anthropic.claude-3-5-haiku-20241022-v1:0',
@@ -70,7 +74,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#A78BFA',
     maxTokens: 8192,
     contextWindow: 200000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['coding', 'conversation', 'analysis']
   },
   'us.anthropic.claude-3-opus-20240229-v1:0': {
     id: 'us.anthropic.claude-3-opus-20240229-v1:0',
@@ -82,7 +87,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#7C3AED',
     maxTokens: 4096,
     contextWindow: 200000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
   },
   'us.anthropic.claude-3-sonnet-20240229-v1:0': {
     id: 'us.anthropic.claude-3-sonnet-20240229-v1:0',
@@ -94,7 +100,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#9333EA',
     maxTokens: 4096,
     contextWindow: 200000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['coding', 'logic', 'conversation', 'creative']
   },
   'us.anthropic.claude-3-haiku-20240307-v1:0': {
     id: 'us.anthropic.claude-3-haiku-20240307-v1:0',
@@ -106,11 +113,12 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#A78BFA',
     maxTokens: 4096,
     contextWindow: 200000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['conversation', 'analysis']
   },
 
   // ==========================================
-  // META LLAMA MODELS
+  // META LLAMA MODELS - Working in us-east-1
   // ==========================================
   'us.meta.llama3-2-90b-instruct-v1:0': {
     id: 'us.meta.llama3-2-90b-instruct-v1:0',
@@ -122,7 +130,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#0668E1',
     maxTokens: 4096,
     contextWindow: 128000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['coding', 'math', 'logic', 'analysis']
   },
   'us.meta.llama3-2-11b-instruct-v1:0': {
     id: 'us.meta.llama3-2-11b-instruct-v1:0',
@@ -134,7 +143,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     color: '#0668E1',
     maxTokens: 4096,
     contextWindow: 128000,
-    supportsVision: true
+    supportsVision: true,
+    capabilities: ['conversation', 'analysis']
   },
   'us.meta.llama3-2-3b-instruct-v1:0': {
     id: 'us.meta.llama3-2-3b-instruct-v1:0',
@@ -145,7 +155,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🐏',
     color: '#60A5FA',
     maxTokens: 4096,
-    contextWindow: 128000
+    contextWindow: 128000,
+    capabilities: ['conversation']
   },
   'us.meta.llama3-2-1b-instruct-v1:0': {
     id: 'us.meta.llama3-2-1b-instruct-v1:0',
@@ -156,7 +167,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🐑',
     color: '#93C5FD',
     maxTokens: 4096,
-    contextWindow: 128000
+    contextWindow: 128000,
+    capabilities: ['conversation']
   },
   'us.meta.llama3-1-405b-instruct-v1:0': {
     id: 'us.meta.llama3-1-405b-instruct-v1:0',
@@ -167,7 +179,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🦣',
     color: '#1D4ED8',
     maxTokens: 4096,
-    contextWindow: 128000
+    contextWindow: 128000,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
   },
   'us.meta.llama3-1-70b-instruct-v1:0': {
     id: 'us.meta.llama3-1-70b-instruct-v1:0',
@@ -178,7 +191,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🦙',
     color: '#3B82F6',
     maxTokens: 4096,
-    contextWindow: 128000
+    contextWindow: 128000,
+    capabilities: ['coding', 'math', 'logic', 'analysis']
   },
   'us.meta.llama3-1-8b-instruct-v1:0': {
     id: 'us.meta.llama3-1-8b-instruct-v1:0',
@@ -189,11 +203,12 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🐏',
     color: '#60A5FA',
     maxTokens: 4096,
-    contextWindow: 128000
+    contextWindow: 128000,
+    capabilities: ['conversation', 'coding']
   },
 
   // ==========================================
-  // MISTRAL MODELS
+  // MISTRAL MODELS - Working models only
   // ==========================================
   'mistral.mistral-large-2407-v1:0': {
     id: 'mistral.mistral-large-2407-v1:0',
@@ -204,7 +219,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🌊',
     color: '#FF7000',
     maxTokens: 8192,
-    contextWindow: 128000
+    contextWindow: 128000,
+    capabilities: ['coding', 'math', 'logic', 'analysis']
   },
   'mistral.mistral-small-2402-v1:0': {
     id: 'mistral.mistral-small-2402-v1:0',
@@ -215,29 +231,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '💨',
     color: '#FF9500',
     maxTokens: 8192,
-    contextWindow: 32000
-  },
-  'mistral.mixtral-8x7b-instruct-v0:1': {
-    id: 'mistral.mixtral-8x7b-instruct-v0:1',
-    name: 'Mixtral 8x7B',
-    provider: 'mistral',
-    description: 'Mixture of experts model - efficient and powerful.',
-    category: 'balanced',
-    icon: '🔀',
-    color: '#FFB800',
-    maxTokens: 4096,
-    contextWindow: 32000
-  },
-  'mistral.mistral-7b-instruct-v0:2': {
-    id: 'mistral.mistral-7b-instruct-v0:2',
-    name: 'Mistral 7B',
-    provider: 'mistral',
-    description: 'Compact and fast Mistral model.',
-    category: 'efficient',
-    icon: '⚡',
-    color: '#FFCC00',
-    maxTokens: 4096,
-    contextWindow: 32000
+    contextWindow: 32000,
+    capabilities: ['conversation', 'coding']
   },
 
   // ==========================================
@@ -252,7 +247,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🏛️',
     color: '#FF9900',
     maxTokens: 4096,
-    contextWindow: 32000
+    contextWindow: 32000,
+    capabilities: ['analysis', 'conversation', 'creative']
   },
   'amazon.titan-text-express-v1': {
     id: 'amazon.titan-text-express-v1',
@@ -263,7 +259,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🚀',
     color: '#FF9900',
     maxTokens: 4096,
-    contextWindow: 8000
+    contextWindow: 8000,
+    capabilities: ['conversation', 'creative']
   },
   'amazon.titan-text-lite-v1': {
     id: 'amazon.titan-text-lite-v1',
@@ -274,11 +271,12 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '💫',
     color: '#FFB84D',
     maxTokens: 4096,
-    contextWindow: 4000
+    contextWindow: 4000,
+    capabilities: ['conversation']
   },
 
   // ==========================================
-  // COHERE MODELS
+  // COHERE MODELS - Working models only
   // ==========================================
   'cohere.command-r-plus-v1:0': {
     id: 'cohere.command-r-plus-v1:0',
@@ -289,7 +287,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🎯',
     color: '#39594D',
     maxTokens: 4096,
-    contextWindow: 128000
+    contextWindow: 128000,
+    capabilities: ['analysis', 'logic', 'conversation']
   },
   'cohere.command-r-v1:0': {
     id: 'cohere.command-r-v1:0',
@@ -300,22 +299,12 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '📍',
     color: '#4A6F5E',
     maxTokens: 4096,
-    contextWindow: 128000
-  },
-  'cohere.command-light-text-v14': {
-    id: 'cohere.command-light-text-v14',
-    name: 'Command Light',
-    provider: 'amazon',
-    description: 'Fast Cohere model for quick text generation.',
-    category: 'efficient',
-    icon: '💡',
-    color: '#5B8070',
-    maxTokens: 4096,
-    contextWindow: 4000
+    contextWindow: 128000,
+    capabilities: ['analysis', 'conversation']
   },
 
   // ==========================================
-  // AI21 LABS MODELS
+  // AI21 LABS MODELS - Working models only
   // ==========================================
   'ai21.jamba-1-5-large-v1:0': {
     id: 'ai21.jamba-1-5-large-v1:0',
@@ -326,40 +315,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     icon: '🧬',
     color: '#6366F1',
     maxTokens: 4096,
-    contextWindow: 256000
-  },
-  'ai21.jamba-1-5-mini-v1:0': {
-    id: 'ai21.jamba-1-5-mini-v1:0',
-    name: 'Jamba 1.5 Mini',
-    provider: 'ai21',
-    description: 'Efficient Jamba model with great context handling.',
-    category: 'balanced',
-    icon: '🔬',
-    color: '#818CF8',
-    maxTokens: 4096,
-    contextWindow: 256000
-  },
-  'ai21.j2-ultra-v1': {
-    id: 'ai21.j2-ultra-v1',
-    name: 'Jurassic-2 Ultra',
-    provider: 'ai21',
-    description: 'Powerful J2 model for complex text generation.',
-    category: 'flagship',
-    icon: '🦖',
-    color: '#4F46E5',
-    maxTokens: 8192,
-    contextWindow: 8192
-  },
-  'ai21.j2-mid-v1': {
-    id: 'ai21.j2-mid-v1',
-    name: 'Jurassic-2 Mid',
-    provider: 'ai21',
-    description: 'Balanced J2 for everyday tasks.',
-    category: 'balanced',
-    icon: '🦕',
-    color: '#6366F1',
-    maxTokens: 8192,
-    contextWindow: 8192
+    contextWindow: 256000,
+    capabilities: ['analysis', 'logic', 'creative']
   }
 };
 
@@ -371,7 +328,8 @@ export const MODEL_LIBRARY: AIModelProfile[] = Object.values(BEDROCK_MODELS).map
   modelId: m.id,
   icon: m.icon,
   description: m.description,
-  tags: [m.category, m.provider, ...(m.supportsVision ? ['vision'] : [])],
+  tags: [m.category, m.provider, ...(m.supportsVision ? ['vision'] : []), ...(m.capabilities || [])],
+  capabilities: m.capabilities || [],
   stats: {
     contextWindow: m.contextWindow || 128000,
     promptPrice: m.inputCostPer1K || 0,
