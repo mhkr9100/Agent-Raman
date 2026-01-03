@@ -386,6 +386,22 @@ class CloudStorageService {
     await dbService.delete(STORES_ENUM.USER, 'profile');
     await dbService.delete(STORES_ENUM.USER, 'syncMetadata');
   }
+
+  // ============================================
+  // Feedback
+  // ============================================
+
+  async submitFeedback(feedback: string, category?: string, rating?: number): Promise<{ success: boolean; feedbackId: string }> {
+    const response = await this.apiRequest<{ success: boolean; message: string; feedbackId: string }>('/api/feedback', {
+      method: 'POST',
+      body: {
+        feedback,
+        category: category || 'general',
+        rating,
+      },
+    });
+    return response;
+  }
 }
 
 export const cloudStorageService = new CloudStorageService();

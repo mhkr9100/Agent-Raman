@@ -193,27 +193,13 @@ export function useScatter() {
     await dbService.put(STORES_ENUM.AGENTS, agent);
   };
 
-  const createGroup = (groupData: { name: string, modelIds: string[], description?: string }) => {
-    const groupAgents: Agent[] = groupData.modelIds.map(mid => {
-      const modelInfo = BEDROCK_MODELS[mid];
-      return {
-        id: crypto.randomUUID(),
-        userId: currentUser?.id || 'anon',
-        name: modelInfo.name,
-        role: 'Specialist',
-        icon: modelInfo.icon,
-        model: mid,
-        provider: 'amazon', 
-        config: {
-          temperature: 0.7,
-          maxTokens: 2048,
-          topP: 1,
-          topK: 40,
-          systemInstruction: `You are part of the ${groupData.name} group. Be concise and specialized.`
-        },
-        createdAt: Date.now()
-      };
-    });
+  const createGroup = (groupData: { name: string, agentIds: string[], description?: string }) => {
+    // Get the actual agent objects from employees list
+    const groupAgents: Agent[] = groupData.agentIds
+      .map(id => employees.find(e => e.id === id))
+      .filter((agent): agent is Agent => agent !== undefined);
+
+    if (groupAgents.length === 0) return;
 
     const newGroup: Group = {
       id: crypto.randomUUID(),
@@ -230,6 +216,46 @@ export function useScatter() {
     dbService.put(STORES_ENUM.GROUPS, newGroup);
     setActiveChatId(newGroup.id);
   };
+
+  const addAgentsToGroup = async (groupId: string, agentIds: string[]) => {
+    const group = groups.find(g => g.id === groupId);
+    if (!group) return;
+
+    const newAgents = agentIds
+      .map(id => employees.find(e => e.id === id))
+      .filter((agent): agent is Agent => agent !== undefined);
+
+    const updatedGroup: Group = {
+      ...group,
+      agents: [...group.agents, ...newAgents],
+      lastActivity: Date.now()
+    };
+
+    const updatedGroups = groups.map(g => g.id === groupId ? updatedGroup : g);
+    setGroups(updatedGroups);
+    await dbService.put(STORES_ENUM.GROUPS, updatedGroup);
+  };
+
+  const removeAgentFromGroup = async (groupId: string, agentId: string) => {
+    const group = groups.find(g => g.id === groupId);
+    if (!group) return;
+
+    const updatedGroup: Group = {
+      ...group,
+      agents: group.agents.filter(a => a.id !== agentId),
+      lastActivity: Date.now()
+    };
+
+    const updatedGroups = groups.map(g => g.id === groupId ? updatedGroup : g);
+    setGroups(updatedGroups);
+    await dbService.put(STORES_ENUM.GROUPS, updatedGroup);
+  };
+
+  // Get agents that are not in any group
+  const getUnassignedAgents = useCallback((): Agent[] => {
+    const assignedAgentIds = new Set(groups.flatMap(g => g.agents.map(a => a.id)));
+    return employees.filter(e => !assignedAgentIds.has(e.id));
+  }, [employees, groups]);
 
   const deleteGroup = async (id: string) => {
     const updated = groups.filter(g => g.id !== id);
@@ -350,7 +376,7 @@ export function useScatter() {
     chatHistory, handleSendMessage,
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
-    groups, createGroup, deleteGroup,
+    groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
     usageStats, isProcessing, typingAgent
   };
 }

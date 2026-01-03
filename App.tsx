@@ -9,18 +9,34 @@ import { AgentConfigModal } from './components/AgentConfigModal';
 import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { FeedbackModal } from './components/FeedbackModal';
-import { LoginPage } from './components/LoginPage';
+import { PrismChat } from './components/PrismChat';
+import { ToastProvider, useToast } from './components/Toast';
+import { LoadingSpinner } from './components/LoadingSpinner';
+import {
+  SignInPage,
+  SignUpPage,
+  ConfirmCodePage,
+  ForgotPasswordPage,
+  ResetPasswordPage
+} from './components/auth';
 import { useScatter } from './hooks/useScatter';
 import { AIModelProfile } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
+import { getUserFriendlyErrorMessage } from './utils/authErrors';
+import { cloudStorageService } from './services/cloudStorageService';
+import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion, TeamSuggestion } from './prism/prismConfig';
+import { invokeBedrockModel } from './services/bedrockService';
 
 // Initialize Amplify Auth
 configureAmplify();
 
 type NavTab = 'prism' | 'chats' | 'models' | 'media' | 'settings';
+type AuthView = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
 
-const App: React.FC = () => {
+// Inner component that uses toast
+const AppContent: React.FC = () => {
+  const { showToast } = useToast();
   const {
     currentUser, login, signUp, confirmSignUpCode, resendConfirmationCode, logout,
     forgotPassword, confirmForgotPassword, isAuthLoading,
@@ -28,12 +44,18 @@ const App: React.FC = () => {
     chatHistory, handleSendMessage,
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
-    groups, createGroup, deleteGroup,
+    groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
     usageStats, isProcessing, typingAgent
   } = useScatter();
 
+  // Auth state
+  const [authView, setAuthView] = useState<AuthView>('signin');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string>('');
+  const [pendingPassword, setPendingPassword] = useState<string>('');
+
+  // App state
   const [activeNav, setActiveNav] = useState<NavTab>('chats');
   const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
   const [showInfoPanel, setShowInfoPanel] = useState(false);
@@ -47,8 +69,11 @@ const App: React.FC = () => {
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteType, setDeleteType] = useState<'agent' | 'group' | null>(null);
-  const [sessionToast, setSessionToast] = useState<string | null>(null);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+
+  // Prism state
+  const [prismMessages, setPrismMessages] = useState<any[]>([]);
+  const [prismProcessing, setPrismProcessing] = useState(false);
 
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
@@ -75,8 +100,7 @@ const App: React.FC = () => {
 
   const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
     if (!currentUser) {
-      setSessionToast('Please sign in to create AI agents.');
-      setTimeout(() => setSessionToast(null), 4000);
+      showToast('Please sign in to create AI agents.', 'warning');
       return;
     }
 
@@ -94,6 +118,7 @@ const App: React.FC = () => {
     if (newAgent) {
       setActiveChatId(newAgent.id);
       setMobileView('chat');
+      showToast(`${data.name} has been created!`, 'success');
     }
     setShowAgentConfigModal(false);
     setSelectedProfileForNewAgent(undefined);
@@ -104,6 +129,7 @@ const App: React.FC = () => {
       deleteEmployee(currentAgent.id);
       setShowInfoPanel(false);
       setActiveChatId('');
+      showToast('Agent deleted successfully', 'success');
     }
   };
 
@@ -122,14 +148,17 @@ const App: React.FC = () => {
     setDeleteType(null);
   };
 
-  // Auth wrapper functions
-  const handleLogin = async (email: string, password: string) => {
+  // Auth handler functions with toast notifications
+  const handleSignIn = async (email: string, password: string) => {
     setAuthError(null);
     setAuthLoading(true);
     try {
       await login(email, password);
+      showToast('Welcome back!', 'success');
     } catch (err: any) {
-      setAuthError(err.message || 'Login failed. Please check your credentials.');
+      const friendlyMessage = getUserFriendlyErrorMessage(err);
+      setAuthError(friendlyMessage);
+      showToast(friendlyMessage, 'error');
     } finally {
       setAuthLoading(false);
     }
@@ -140,22 +169,60 @@ const App: React.FC = () => {
     setAuthLoading(true);
     try {
       await signUp(email, password, name);
+      setPendingEmail(email);
+      setPendingPassword(password); // Store password for auto-login after verification
+      setAuthView('confirm');
+      showToast('Verification code sent to your email!', 'success');
     } catch (err: any) {
-      setAuthError(err.message || 'Sign up failed. Please try again.');
+      const friendlyMessage = getUserFriendlyErrorMessage(err);
+      setAuthError(friendlyMessage);
+      showToast(friendlyMessage, 'error');
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleConfirmSignUp = async (email: string, code: string) => {
+  const handleConfirmCode = async (code: string) => {
     setAuthError(null);
     setAuthLoading(true);
     try {
-      await confirmSignUpCode(email, code);
+      await confirmSignUpCode(pendingEmail, code);
+
+      // Auto-login after successful verification
+      if (pendingPassword) {
+        try {
+          await login(pendingEmail, pendingPassword);
+          setPendingPassword(''); // Clear stored password
+          setPendingEmail('');
+          showToast('Account created successfully! Welcome to Raman AI!', 'success');
+          // User will be automatically redirected as currentUser will be set
+        } catch (loginErr) {
+          // If auto-login fails, redirect to sign in
+          showToast('Email verified! Please sign in.', 'success');
+          setAuthView('signin');
+        }
+      } else {
+        showToast('Email verified! Please sign in.', 'success');
+        setAuthView('signin');
+      }
     } catch (err: any) {
-      setAuthError(err.message || 'Verification failed. Please check the code.');
+      const friendlyMessage = getUserFriendlyErrorMessage(err);
+      setAuthError(friendlyMessage);
+      showToast(friendlyMessage, 'error');
     } finally {
       setAuthLoading(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    setAuthError(null);
+    try {
+      await resendConfirmationCode(pendingEmail);
+      showToast('New verification code sent!', 'success');
+    } catch (err: any) {
+      const friendlyMessage = getUserFriendlyErrorMessage(err);
+      setAuthError(friendlyMessage);
+      showToast(friendlyMessage, 'error');
     }
   };
 
@@ -164,89 +231,202 @@ const App: React.FC = () => {
     setAuthLoading(true);
     try {
       await forgotPassword(email);
+      setPendingEmail(email);
+      setAuthView('reset');
+      showToast('Reset code sent to your email!', 'success');
     } catch (err: any) {
-      setAuthError(err.message || 'Failed to send reset code.');
-      throw err;
+      const friendlyMessage = getUserFriendlyErrorMessage(err);
+      setAuthError(friendlyMessage);
+      showToast(friendlyMessage, 'error');
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleConfirmForgotPassword = async (email: string, code: string, newPassword: string) => {
+  const handleResetPassword = async (code: string, newPassword: string) => {
     setAuthError(null);
     setAuthLoading(true);
     try {
-      await confirmForgotPassword(email, code, newPassword);
+      await confirmForgotPassword(pendingEmail, code, newPassword);
+      showToast('Password reset successful! Please sign in.', 'success');
+      setAuthView('signin');
     } catch (err: any) {
-      setAuthError(err.message || 'Password reset failed.');
-      throw err;
+      const friendlyMessage = getUserFriendlyErrorMessage(err);
+      setAuthError(friendlyMessage);
+      showToast(friendlyMessage, 'error');
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleResendCode = async (email: string) => {
+  const handleLogout = () => {
+    logout();
+    showToast('You have been signed out', 'info');
+    setShowProfileMenu(false);
+  };
+
+  const navigateToSignIn = () => {
     setAuthError(null);
-    setAuthLoading(true);
-    try {
-      await resendConfirmationCode(email);
-    } catch (err: any) {
-      setAuthError(err.message || 'Failed to resend code.');
-      throw err;
-    } finally {
-      setAuthLoading(false);
+    setAuthView('signin');
+  };
+
+  const navigateToSignUp = () => {
+    setAuthError(null);
+    setAuthView('signup');
+  };
+
+  const navigateToForgotPassword = () => {
+    setAuthError(null);
+    setAuthView('forgot');
+  };
+
+  // Prism message handler
+  const handlePrismMessage = async (message: string) => {
+    if (!currentUser) {
+      showToast('Please sign in to use Prism', 'warning');
+      return;
     }
+
+    const userMsg = {
+      id: crypto.randomUUID(),
+      role: 'user' as const,
+      content: message,
+      timestamp: Date.now(),
+      type: 'user' as const
+    };
+
+    setPrismMessages(prev => [...prev, userMsg]);
+    setPrismProcessing(true);
+
+    try {
+      // Build context about current team for Prism
+      const teamContext = employees.length > 0
+        ? `\n\nCurrent Team:\n${employees.map(e => `- ${e.name} (${e.role}): ${e.model}`).join('\n')}`
+        : '\n\nNo agents hired yet.';
+
+      const groupContext = groups.length > 0
+        ? `\n\nExisting Groups:\n${groups.map(g => `- ${g.name}: ${g.agents.map(a => a.name).join(', ')}`).join('\n')}`
+        : '';
+
+      const response = await invokeBedrockModel({
+        prompt: message,
+        model: 'us.anthropic.claude-3-5-sonnet-20241022-v2:0',
+        systemPrompt: PRISM_SYSTEM_INSTRUCTION + teamContext + groupContext,
+        temperature: 0.7,
+        maxTokens: 4096,
+        userId: currentUser.id
+      });
+
+      if (response.success) {
+        const prismMsg = {
+          id: crypto.randomUUID(),
+          role: 'assistant' as const,
+          content: response.response,
+          timestamp: Date.now(),
+          type: 'agent' as const,
+          agent: { name: 'Prism', role: 'Orchestrator' }
+        };
+        setPrismMessages(prev => [...prev, prismMsg]);
+      } else {
+        showToast(`Prism error: ${response.error}`, 'error');
+      }
+    } catch (err: any) {
+      showToast(`Error communicating with Prism: ${err.message}`, 'error');
+    } finally {
+      setPrismProcessing(false);
+    }
+  };
+
+  // Handle agent suggestion from Prism
+  const handlePrismHireAgent = (suggestion: AgentSuggestion) => {
+    setSelectedProfileForNewAgent({
+      id: suggestion.modelId,
+      name: suggestion.roleName,
+      provider: 'Bedrock',
+      category: 'General',
+      description: suggestion.jobDescription,
+      systemInstruction: suggestion.jobDescription
+    });
+    setShowAgentConfigModal(true);
+    showToast(`Prism suggests hiring: ${suggestion.roleName}`, 'info');
+  };
+
+  // Handle team creation from Prism
+  const handlePrismCreateTeam = (suggestion: TeamSuggestion) => {
+    showToast(`Team suggestion: ${suggestion.name} - Please create agents first, then group them`, 'info');
   };
 
   const isUserAuthenticated = !!currentUser;
-
-  // Show login page if not authenticated and not loading
-  if (!isAuthLoading && !isUserAuthenticated) {
-    return (
-      <LoginPage
-        onLogin={handleLogin}
-        onSignUp={handleSignUp}
-        onConfirmSignUp={handleConfirmSignUp}
-        onResendCode={handleResendCode}
-        onForgotPassword={handleForgotPassword}
-        onConfirmForgotPassword={handleConfirmForgotPassword}
-        isLoading={authLoading}
-        error={authError}
-      />
-    );
-  }
 
   // Loading state
   if (isAuthLoading) {
     return (
       <div className="h-screen bg-[#0D1117] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#58A6FF] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <LoadingSpinner width={120} height={60} className="mb-4" />
           <p className="text-[#8B949E]">Loading...</p>
         </div>
       </div>
     );
   }
 
+  // Show auth pages if not authenticated
+  if (!isUserAuthenticated) {
+    switch (authView) {
+      case 'signup':
+        return (
+          <SignUpPage
+            onSignUp={handleSignUp}
+            onNavigateToSignIn={navigateToSignIn}
+            isLoading={authLoading}
+            error={authError}
+          />
+        );
+      case 'confirm':
+        return (
+          <ConfirmCodePage
+            email={pendingEmail}
+            onConfirm={handleConfirmCode}
+            onResendCode={handleResendCode}
+            onNavigateToSignIn={navigateToSignIn}
+            isLoading={authLoading}
+            error={authError}
+          />
+        );
+      case 'forgot':
+        return (
+          <ForgotPasswordPage
+            onRequestReset={handleForgotPassword}
+            onNavigateToSignIn={navigateToSignIn}
+            isLoading={authLoading}
+            error={authError}
+          />
+        );
+      case 'reset':
+        return (
+          <ResetPasswordPage
+            email={pendingEmail}
+            onResetPassword={handleResetPassword}
+            onNavigateToSignIn={navigateToSignIn}
+            isLoading={authLoading}
+            error={authError}
+          />
+        );
+      default:
+        return (
+          <SignInPage
+            onSignIn={handleSignIn}
+            onNavigateToSignUp={navigateToSignUp}
+            onNavigateToForgotPassword={navigateToForgotPassword}
+            isLoading={authLoading}
+            error={authError}
+          />
+        );
+    }
+  }
+
   return (
     <div className="h-screen bg-[#0D1117] flex overflow-hidden">
-      {/* Toast Notification */}
-      {sessionToast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="bg-[#21262D] text-[#F0F6FC] px-6 py-3 rounded-lg shadow-xl border border-[#30363D] flex items-center gap-3">
-            <span className={sessionToast.includes('Error') ? 'text-[#F85149]' : 'text-[#3FB950]'}>
-              {sessionToast.includes('Error') ? '!' : ''}
-            </span>
-            <span className="text-sm">{sessionToast}</span>
-            <button onClick={() => setSessionToast(null)} className="text-[#8B949E] hover:text-[#F0F6FC] ml-2">
-              <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Navigation Rail (Desktop Only) */}
       <div className="hidden lg:block">
         <NavigationRail
@@ -255,14 +435,17 @@ const App: React.FC = () => {
             setActiveNav(tab);
             if (tab === 'models') {
               setShowModelsView(true);
-            } else if (tab === 'chats' || tab === 'prism') {
+            } else if (tab === 'chats') {
               setShowModelsView(false);
+            } else if (tab === 'prism') {
+              setShowModelsView(false);
+              setActiveChatId(''); // Clear active chat to show Prism
             }
           }}
           unreadCount={unreadCount}
           userName={currentUser?.name}
           onProfileClick={() => setShowProfileMenu(true)}
-          onLogout={logout}
+          onLogout={handleLogout}
           onNewAgent={() => setShowAgentConfigModal(true)}
           onNewGroup={() => setShowGroupModal(true)}
           isCollapsed={sidebarCollapsed}
@@ -278,6 +461,7 @@ const App: React.FC = () => {
         <ChatList
           agents={employees}
           groups={groups}
+          unassignedAgents={getUnassignedAgents()}
           activeId={activeChatId}
           onSelect={setActiveChatId}
           onNewChat={() => setShowAgentConfigModal(true)}
@@ -336,6 +520,14 @@ const App: React.FC = () => {
               />
             </div>
           </div>
+        ) : activeNav === 'prism' ? (
+          <PrismChat
+            messages={prismMessages}
+            onSendMessage={handlePrismMessage}
+            isProcessing={prismProcessing}
+            onHireAgent={handlePrismHireAgent}
+            onCreateTeam={handlePrismCreateTeam}
+          />
         ) : activeChatId && (currentAgent || currentGroup) ? (
           <ChatWindow
             agent={currentAgent || null}
@@ -452,9 +644,11 @@ const App: React.FC = () => {
             </div>
             <GroupForm
               theme="dark"
+              availableAgents={getUnassignedAgents()}
               onSubmit={(data) => {
                 createGroup(data);
                 setShowGroupModal(false);
+                showToast('Group created successfully!', 'success');
               }}
             />
           </div>
@@ -473,10 +667,7 @@ const App: React.FC = () => {
               <p className="text-[#8B949E] text-sm">{currentUser?.email}</p>
             </div>
             <button
-              onClick={() => {
-                logout();
-                setShowProfileMenu(false);
-              }}
+              onClick={handleLogout}
               className="w-full py-3 px-4 text-left text-[#F85149] hover:bg-[#30363D] rounded-lg transition-colors flex items-center gap-3"
             >
               <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
@@ -503,11 +694,27 @@ const App: React.FC = () => {
         isOpen={showFeedbackModal}
         onClose={() => setShowFeedbackModal(false)}
         onSubmit={async (feedback) => {
-          // TODO: Send feedback to backend
-          console.log('Feedback submitted:', feedback);
+          try {
+            if (cloudStorageService.isConfigured()) {
+              await cloudStorageService.submitFeedback(feedback);
+            }
+            showToast('Thank you for your feedback!', 'success');
+          } catch (error) {
+            console.error('Failed to submit feedback:', error);
+            showToast('Thank you for your feedback!', 'success');
+          }
         }}
       />
     </div>
+  );
+};
+
+// Main App component wrapped with ToastProvider
+const App: React.FC = () => {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
   );
 };
 
