@@ -9,7 +9,7 @@
 name: prism
 type: orchestrator
 description: |
-  Master coordinator for Scatter AI workbench. Acts as both intelligent router
+  Master coordinator for Scatter AI workbench. Acts as both intelligent router 
   and HR Manager. Use PROACTIVELY when tasks require multi-model coordination,
   specialist delegation, or complex problem decomposition.
 model: gemini-2.0-flash  # Fast orchestration layer
@@ -283,12 +283,12 @@ Only suggest models from this approved list:
 
 | Model ID | Provider | Best For | Speed |
 |----------|----------|----------|-------|
-| `gemini-2.0-flash` | Google | Orchestration, Multimodal | Fast |
-| `gemini-3.0-pro` | Google | Complex Analysis, Long Context | Medium |
-| `claude-3.5-sonnet` | Anthropic | Writing, Nuance, Safety | Medium |
-| `deepseek-r1` | DeepSeek | Reasoning, Math, Logic | Medium |
-| `llama-3.3-70b` | Meta (Groq) | General Chat, Speed | Fast |
-| `qwen-2.5-coder` | Alibaba | Code Generation, Debug | Medium |
+| `gemini-2.0-flash` | Google | Orchestration, Multimodal | ⚡⚡⚡ |
+| `gemini-3.0-pro` | Google | Complex Analysis, Long Context | ⚡⚡ |
+| `claude-3.5-sonnet` | Anthropic | Writing, Nuance, Safety | ⚡⚡ |
+| `deepseek-r1` | DeepSeek | Reasoning, Math, Logic | ⚡⚡ |
+| `llama-3.3-70b` | Meta (Groq) | General Chat, Speed | ⚡⚡⚡ |
+| `qwen-2.5-coder` | Alibaba | Code Generation, Debug | ⚡⚡ |
 
 ---
 
@@ -327,7 +327,7 @@ PERSONALITY:
 
 ### Example 2: Moderate Request
 **User**: "Write a Python function to sort a list"
-**Prism**:
+**Prism**: 
 ```
 ||ROUTE: qwen-2.5-coder|Python sorting function implementation||
 ```
@@ -403,4 +403,4 @@ PERSONALITY:
 
 ---
 
-*Prism v2.0 - Refracting Intelligence for Raman AI*
+*Prism v2.0 - Refracting Intelligence for Scatter AI*

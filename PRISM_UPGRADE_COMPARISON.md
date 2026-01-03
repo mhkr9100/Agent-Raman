@@ -1,5 +1,5 @@
 # PRISM UPGRADE COMPARISON
-## From Basic HR to Full Orchestration Engine
+## From Basic HR → Full Orchestration Engine
 
 ---
 
@@ -12,20 +12,20 @@
 ├─────────────────────────────────────────┤
 │                                         │
 │  Capabilities:                          │
-│  - Suggest individual agents            │
-│  - Suggest custom groups                │
+│  ✓ Suggest individual agents            │
+│  ✓ Suggest custom groups                │
 │                                         │
 │  Syntax:                                │
-│  - ||SUGGEST_AGENT: Model|Role|JD||     │
-│  - ||SUGGEST_CUSTOM_GROUP: {...}||      │
+│  • ||SUGGEST_AGENT: Model|Role|JD||     │
+│  • ||SUGGEST_CUSTOM_GROUP: {...}||      │
 │                                         │
 │  Limitations:                           │
-│  x No task analysis                     │
-│  x No complexity classification         │
-│  x No execution planning                │
-│  x No multi-model coordination          │
-│  x No result synthesis                  │
-│  x No progress tracking                 │
+│  ✗ No task analysis                     │
+│  ✗ No complexity classification         │
+│  ✗ No execution planning                │
+│  ✗ No multi-model coordination          │
+│  ✗ No result synthesis                  │
+│  ✗ No progress tracking                 │
 │                                         │
 └─────────────────────────────────────────┘
 ```
@@ -44,29 +44,29 @@
 │                                                                 │
 │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐ │
 │  │   ANALYZE       │  │   CLASSIFY      │  │    PLAN         │ │
-│  │   Task scope    │─>│   SIMPLE/MOD/   │─>│   Execution     │ │
+│  │   Task scope    │→ │   SIMPLE/MOD/   │→ │   Execution     │ │
 │  │   Dependencies  │  │   COMPLEX/      │  │   subtasks      │ │
 │  │   Requirements  │  │   COUNCIL       │  │   dependencies  │ │
 │  └─────────────────┘  └─────────────────┘  └─────────────────┘ │
 │           │                    │                    │          │
-│           v                    v                    v          │
+│           ▼                    ▼                    ▼          │
 │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐ │
 │  │   DELEGATE      │  │   MONITOR       │  │   INTEGRATE     │ │
-│  │   Route to      │─>│   Track status  │─>│   Synthesize    │ │
+│  │   Route to      │→ │   Track status  │→ │   Synthesize    │ │
 │  │   specialists   │  │   Handle blocks │  │   Resolve       │ │
 │  │   Parallel exec │  │   Report prog   │  │   conflicts     │ │
 │  └─────────────────┘  └─────────────────┘  └─────────────────┘ │
 │                                                                 │
 │  EXPANDED SYNTAX:                                               │
-│  - ||EXECUTION_PLAN: {...}||     - Multi-step planning         │
-│  - ||ROUTE: Model|Task||          - Smart routing              │
-│  - ||ACTIVATE_COUNCIL: {...}||   - Parallel consensus          │
-│  - ||STATUS: {...}||              - Progress reporting         │
-│  - ||HANDOFF: {...}||             - Delegation with context    │
-│  - ||SUGGEST_AGENT: ...||         - (Enhanced from v1)         │
-│  - ||SUGGEST_CUSTOM_GROUP: ...||  - (Enhanced from v1)         │
-│  - ||REMOVE_AGENT: ...||          - Fire agents                │
-│  - ||UPDATE_AGENT: ...||          - Modify configurations      │
+│  • ||EXECUTION_PLAN: {...}||     - Multi-step planning         │
+│  • ||ROUTE: Model|Task||          - Smart routing              │
+│  • ||ACTIVATE_COUNCIL: {...}||   - Parallel consensus          │
+│  • ||STATUS: {...}||              - Progress reporting         │
+│  • ||HANDOFF: {...}||             - Delegation with context    │
+│  • ||SUGGEST_AGENT: ...||         - (Enhanced from v1)         │
+│  • ||SUGGEST_CUSTOM_GROUP: ...||  - (Enhanced from v1)         │
+│  • ||REMOVE_AGENT: ...||          - Fire agents                │
+│  • ||UPDATE_AGENT: ...||          - Modify configurations      │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -77,18 +77,18 @@
 
 | Feature | v1.0 | v2.0 |
 |---------|------|------|
-| Suggest Individual Agent | Yes | Yes (Enhanced) |
-| Suggest Custom Team | Yes | Yes (Enhanced) |
-| **Complexity Classification** | No | Yes (4 Levels) |
-| **Task Analysis** | No | Yes (Full scope) |
-| **Execution Planning** | No | Yes (With dependencies) |
-| **Smart Routing** | No | Yes (Task-based) |
-| **The Council** | No | Yes (Parallel consensus) |
-| **Progress Tracking** | No | Yes (Real-time) |
-| **Result Synthesis** | No | Yes (Conflict resolution) |
-| **Agent Management** | No | Yes (Fire/Update) |
-| **Blocker Handling** | No | Yes (Escalation) |
-| **Decision Framework** | No | Yes (5 Principles) |
+| Suggest Individual Agent | ✅ | ✅ Enhanced |
+| Suggest Custom Team | ✅ | ✅ Enhanced |
+| **Complexity Classification** | ❌ | ✅ 4 Levels |
+| **Task Analysis** | ❌ | ✅ Full scope |
+| **Execution Planning** | ❌ | ✅ With dependencies |
+| **Smart Routing** | ❌ | ✅ Task-based |
+| **The Council** | ❌ | ✅ Parallel consensus |
+| **Progress Tracking** | ❌ | ✅ Real-time |
+| **Result Synthesis** | ❌ | ✅ Conflict resolution |
+| **Agent Management** | ❌ | ✅ Fire/Update |
+| **Blocker Handling** | ❌ | ✅ Escalation |
+| **Decision Framework** | ❌ | ✅ 5 Principles |
 
 ---
 
@@ -96,16 +96,16 @@
 
 ```
 v1.0 Workflow:
-User -> Prism -> Suggest Agent -> Done
+User → Prism → Suggest Agent → Done
 
 v2.0 Workflow:
-User -> Prism -> Analyze -> Classify -> Plan -> Delegate -> Monitor -> Integrate -> Verify -> Deliver
-                   |          |          |        |          |           |          |
-                   v          v          v        v          v           v          v
-               Understand  SIMPLE?    Create   Route      Track       Combine    Quality
-                 scope     MODERATE?  tasks    to         progress    outputs    check
-                          COMPLEX?   list     specs      blockers    resolve
-                          COUNCIL?                                  conflicts
+User → Prism → Analyze → Classify → Plan → Delegate → Monitor → Integrate → Verify → Deliver
+                  │          │         │        │         │          │         │
+                  ▼          ▼         ▼        ▼         ▼          ▼         ▼
+              Understand  SIMPLE?   Create   Route    Track      Combine   Quality
+                scope     MODERATE? tasks    to       progress   outputs   check
+                         COMPLEX?  list     specs    blockers   resolve
+                         COUNCIL?                              conflicts
 ```
 
 ---
@@ -114,15 +114,15 @@ User -> Prism -> Analyze -> Classify -> Plan -> Delegate -> Monitor -> Integrate
 
 ### v1.0
 ```
-All requests -> Same handling -> Suggest agent
+All requests → Same handling → Suggest agent
 ```
 
 ### v2.0
 ```
-SIMPLE    -> Handle directly (no delegation overhead)
-MODERATE  -> Single specialist (smart routing)
-COMPLEX   -> Multi-specialist (execution plan + synthesis)
-COUNCIL   -> Parallel consensus (3 top-tier models + synthesis)
+SIMPLE    → Handle directly (no delegation overhead)
+MODERATE  → Single specialist (smart routing)
+COMPLEX   → Multi-specialist (execution plan + synthesis)
+COUNCIL   → Parallel consensus (3 top-tier models + synthesis)
 ```
 
 ---
@@ -148,7 +148,7 @@ COUNCIL   -> Parallel consensus (3 top-tier models + synthesis)
 │          │                 │                 │                  │
 │          └────────────┬────┴────────────────┘                  │
 │                       │                                         │
-│                       v                                         │
+│                       ▼                                         │
 │              ┌─────────────────┐                                │
 │              │     PRISM       │                                │
 │              │   SYNTHESIS     │                                │
@@ -162,9 +162,9 @@ COUNCIL   -> Parallel consensus (3 top-tier models + synthesis)
 │              └─────────────────┘                                │
 │                                                                 │
 │   Synthesis Modes:                                              │
-│   - consensus - Find common ground                              │
-│   - debate    - Present each perspective                        │
-│   - best-of   - Select & enhance strongest                      │
+│   • consensus - Find common ground                              │
+│   • debate    - Present each perspective                        │
+│   • best-of   - Select & enhance strongest                      │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -175,11 +175,11 @@ COUNCIL   -> Parallel consensus (3 top-tier models + synthesis)
 
 Inspired by the Orchestrator Agent pattern:
 
-1. **Favor existing patterns** - Use user's hired agents first
-2. **Prefer simplicity** - Don't over-engineer simple tasks
-3. **Optimize for quality** - Route to best-fit specialist
-4. **Consider efficiency** - Token-aware delegation
-5. **Document decisions** - Explain routing choices
+1. **Favor existing patterns** → Use user's hired agents first
+2. **Prefer simplicity** → Don't over-engineer simple tasks
+3. **Optimize for quality** → Route to best-fit specialist
+4. **Consider efficiency** → Token-aware delegation
+5. **Document decisions** → Explain routing choices
 
 ---
 
