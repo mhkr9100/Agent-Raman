@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { SyncStatusIndicator } from './SyncStatusIndicator';
 
 type NavTab = 'prism' | 'chats' | 'models' | 'media' | 'settings';
 
@@ -155,11 +154,6 @@ export const NavigationRail: React.FC<NavigationRailProps> = ({
           collapsed={isCollapsed}
           onClick={() => onFeedbackClick?.()}
         />
-
-        {/* Sync Status */}
-        <div className="px-0.5 py-0.5">
-          <SyncStatusIndicator showDetails={!isCollapsed} className={isCollapsed ? 'justify-center' : ''} />
-        </div>
 
         {/* User Profile */}
         <div className="pt-1 border-t border-[#30363D] mt-1">

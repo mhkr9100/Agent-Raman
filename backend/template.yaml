@@ -453,6 +453,33 @@ Resources:
             Path: /api/user
             Method: DELETE
 
+  # ============================================
+  # Lambda Functions - Bedrock Model Invocation
+  # ============================================
+
+  InvokeModelFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: invoke.invoke
+      Timeout: 120
+      MemorySize: 512
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource: '*'
+      Events:
+        InvokeModel:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/invoke
+            Method: POST
+
 Outputs:
   ApiEndpoint:
     Description: API Gateway endpoint URL

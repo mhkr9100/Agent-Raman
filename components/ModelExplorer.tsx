@@ -1,9 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { AIModelProfile } from '../types';
 
-type CategoryFilter = 'all' | 'local' | 'flagship' | 'balanced' | 'efficient';
-type ProviderFilter = 'all' | 'local' | 'anthropic' | 'meta' | 'mistral' | 'amazon' | 'ai21';
-type CapabilityFilter = 'all' | 'vision' | 'coding' | 'math' | 'logic' | 'creative' | 'analysis' | 'conversation';
+type ProviderFilter = 'all' | 'local' | 'anthropic' | 'meta' | 'mistral' | 'amazon';
+type TaskFilter = 'all' | 'text' | 'vision' | 'coding' | 'analysis';
 
 interface ModelExplorerProps {
   models: AIModelProfile[];
@@ -25,62 +24,135 @@ const PROVIDER_COLORS: Record<string, string> = {
   anthropic: '#8B5CF6',
   meta: '#0668E1',
   mistral: '#FF7000',
-  amazon: '#FF9900',
-  ai21: '#6366F1'
+  amazon: '#FF9900'
+};
+
+const PROVIDERS: { id: ProviderFilter; label: string; color: string }[] = [
+  { id: 'all', label: 'All Providers', color: '#8B949E' },
+  { id: 'local', label: 'Local (Ollama)', color: '#10B981' },
+  { id: 'anthropic', label: 'Anthropic', color: '#8B5CF6' },
+  { id: 'meta', label: 'Meta', color: '#0668E1' },
+  { id: 'mistral', label: 'Mistral', color: '#FF7000' },
+  { id: 'amazon', label: 'Amazon', color: '#FF9900' }
+];
+
+const TASKS: { id: TaskFilter; label: string; icon: string }[] = [
+  { id: 'all', label: 'All Tasks', icon: '✨' },
+  { id: 'text', label: 'Text Generation', icon: '📝' },
+  { id: 'vision', label: 'Vision', icon: '👁️' },
+  { id: 'coding', label: 'Coding', icon: '💻' },
+  { id: 'analysis', label: 'Analysis', icon: '📊' }
+];
+
+// Dropdown component
+const Dropdown: React.FC<{
+  value: string;
+  options: { id: string; label: string; color?: string; icon?: string }[];
+  onChange: (value: string) => void;
+  label: string;
+}> = ({ value, options, onChange, label }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedOption = options.find(o => o.id === value);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <label className="text-[10px] text-[#8B949E] uppercase tracking-wider mb-1 block">{label}</label>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#21262D] border border-[#30363D] hover:border-[#58A6FF] transition-colors text-sm"
+      >
+        <div className="flex items-center gap-2">
+          {selectedOption?.color && (
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: selectedOption.color }} />
+          )}
+          {selectedOption?.icon && <span>{selectedOption.icon}</span>}
+          <span className="text-[#F0F6FC]">{selectedOption?.label}</span>
+        </div>
+        <svg className={`w-4 h-4 text-[#8B949E] transition-transform ${isOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none">
+          <path d="M5 8L10 13L15 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <div className="absolute top-full left-0 right-0 mt-1 bg-[#21262D] border border-[#30363D] rounded-lg shadow-xl z-50 py-1 animate-in fade-in slide-in-from-top-2 duration-150">
+          {options.map(option => (
+            <button
+              key={option.id}
+              onClick={() => {
+                onChange(option.id);
+                setIsOpen(false);
+              }}
+              className={`w-full flex items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
+                value === option.id
+                  ? 'bg-[#58A6FF]/10 text-[#58A6FF]'
+                  : 'text-[#F0F6FC] hover:bg-[#30363D]'
+              }`}
+            >
+              {option.color && (
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: option.color }} />
+              )}
+              {option.icon && <span>{option.icon}</span>}
+              <span>{option.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectModel }) => {
   const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [providerFilter, setProviderFilter] = useState<ProviderFilter>('all');
-  const [capabilityFilter, setCapabilityFilter] = useState<CapabilityFilter>('all');
+  const [taskFilter, setTaskFilter] = useState<TaskFilter>('all');
 
   const filtered = useMemo(() => {
     return models.filter(m => {
       const matchesSearch = m.name.toLowerCase().includes(search.toLowerCase()) ||
         m.tags.some(t => t.toLowerCase().includes(search.toLowerCase()));
-      const matchesCategory = categoryFilter === 'all' || m.tags.includes(categoryFilter);
       const matchesProvider = providerFilter === 'all' || m.provider === providerFilter;
-      const matchesCapability = capabilityFilter === 'all' ||
-        (capabilityFilter === 'vision' && m.isVision) ||
-        m.tags.includes(capabilityFilter);
-      return matchesSearch && matchesCategory && matchesProvider && matchesCapability;
+
+      let matchesTask = true;
+      if (taskFilter === 'vision') {
+        matchesTask = m.isVision === true;
+      } else if (taskFilter === 'coding') {
+        matchesTask = m.tags.includes('coding') || m.capabilities?.includes('coding');
+      } else if (taskFilter === 'analysis') {
+        matchesTask = m.tags.includes('analysis') || m.capabilities?.includes('analysis');
+      } else if (taskFilter === 'text') {
+        matchesTask = !m.isVision; // Text-only models
+      }
+
+      return matchesSearch && matchesProvider && matchesTask;
     });
-  }, [models, search, categoryFilter, providerFilter, capabilityFilter]);
+  }, [models, search, providerFilter, taskFilter]);
 
-  const categories: { id: CategoryFilter; label: string; icon: string }[] = [
-    { id: 'all', label: 'All Models', icon: '✨' },
-    { id: 'local', label: 'Local', icon: '🏠' },
-    { id: 'flagship', label: 'Flagship', icon: '👑' },
-    { id: 'balanced', label: 'Balanced', icon: '⚖️' },
-    { id: 'efficient', label: 'Efficient', icon: '⚡' }
-  ];
+  const clearFilters = () => {
+    setSearch('');
+    setProviderFilter('all');
+    setTaskFilter('all');
+  };
 
-  const capabilities: { id: CapabilityFilter; label: string; icon: string; color: string }[] = [
-    { id: 'all', label: 'All', icon: '🌈', color: '#8B949E' },
-    { id: 'vision', label: 'Vision', icon: '👁️', color: '#EC4899' },
-    { id: 'coding', label: 'Coding', icon: '💻', color: '#10B981' },
-    { id: 'math', label: 'Math', icon: '🔢', color: '#F59E0B' },
-    { id: 'logic', label: 'Logic', icon: '🧠', color: '#8B5CF6' },
-    { id: 'creative', label: 'Creative', icon: '🎨', color: '#F43F5E' },
-    { id: 'analysis', label: 'Analysis', icon: '📊', color: '#06B6D4' }
-  ];
-
-  const providers: { id: ProviderFilter; label: string; color: string }[] = [
-    { id: 'all', label: 'All', color: '#8B949E' },
-    { id: 'local', label: 'Local', color: '#10B981' },
-    { id: 'anthropic', label: 'Anthropic', color: '#8B5CF6' },
-    { id: 'meta', label: 'Meta', color: '#0668E1' },
-    { id: 'mistral', label: 'Mistral', color: '#FF7000' },
-    { id: 'amazon', label: 'Amazon', color: '#FF9900' },
-    { id: 'ai21', label: 'AI21', color: '#6366F1' }
-  ];
+  const hasActiveFilters = search || providerFilter !== 'all' || taskFilter !== 'all';
 
   return (
     <div className="h-full flex flex-col bg-[#0D1117]">
-      {/* Header with Spectrum Branding */}
-      <div className="flex-shrink-0 mb-6">
-        <div className="flex items-center gap-3 mb-6">
+      {/* Static Filter Section */}
+      <div className="flex-shrink-0 pb-4 border-b border-[#30363D]">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58A6FF] via-[#A855F7] to-[#EC4899] flex items-center justify-center">
             <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
               <path d="M6 18L12 6L18 18H6Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
@@ -91,97 +163,47 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
             </svg>
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-[#F0F6FC]">Spectrum</h2>
+            <h2 className="text-xl font-bold text-[#F0F6FC]">Spectrum</h2>
             <p className="text-xs text-[#8B949E]">AI Model Library</p>
           </div>
         </div>
 
         {/* Search */}
-        <div className="relative mb-5">
+        <div className="relative mb-4">
           <input
             type="text"
-            placeholder="Search models by name, provider, or capability..."
+            placeholder="Search models..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full p-4 pl-12 rounded-xl border outline-none transition-all bg-[#161B22] border-[#30363D] focus:border-[#58A6FF] text-[#F0F6FC] placeholder-[#8B949E]"
+            className="w-full p-3 pl-10 rounded-lg border outline-none transition-all bg-[#161B22] border-[#30363D] focus:border-[#58A6FF] text-[#F0F6FC] placeholder-[#8B949E] text-sm"
           />
-          <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
             <path d="M17 17L13 13M15 9C15 12.3137 12.3137 15 9 15C5.68629 15 3 12.3137 3 9C3 5.68629 5.68629 3 9 3C12.3137 3 15 5.68629 15 9Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex gap-2 mb-4 overflow-x-auto pb-2">
-          {categories.map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => setCategoryFilter(cat.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
-                categoryFilter === cat.id
-                  ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white shadow-lg shadow-[#58A6FF]/25'
-                  : 'bg-[#21262D] text-[#8B949E] hover:bg-[#30363D] hover:text-[#F0F6FC]'
-              }`}
-            >
-              <span>{cat.icon}</span>
-              <span>{cat.label}</span>
-            </button>
-          ))}
+        {/* Dropdowns Row */}
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <Dropdown
+            label="Provider"
+            value={providerFilter}
+            options={PROVIDERS}
+            onChange={(v) => setProviderFilter(v as ProviderFilter)}
+          />
+          <Dropdown
+            label="Task"
+            value={taskFilter}
+            options={TASKS}
+            onChange={(v) => setTaskFilter(v as TaskFilter)}
+          />
         </div>
 
-        {/* Capability Filter Pills */}
-        <div className="mb-4">
-          <p className="text-xs text-[#8B949E] mb-2 uppercase tracking-wider">Capabilities</p>
-          <div className="flex gap-2 flex-wrap">
-            {capabilities.map(cap => (
-              <button
-                key={cap.id}
-                onClick={() => setCapabilityFilter(cap.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                  capabilityFilter === cap.id
-                    ? 'text-white shadow-md'
-                    : 'bg-[#161B22] text-[#8B949E] hover:bg-[#21262D] hover:text-[#F0F6FC] border border-[#30363D]'
-                }`}
-                style={capabilityFilter === cap.id ? { backgroundColor: cap.color } : {}}
-              >
-                <span>{cap.icon}</span>
-                <span>{cap.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Provider Filter */}
-        <div className="mb-4">
-          <p className="text-xs text-[#8B949E] mb-2 uppercase tracking-wider">Providers</p>
-          <div className="flex gap-2 flex-wrap">
-            {providers.map(provider => (
-              <button
-                key={provider.id}
-                onClick={() => setProviderFilter(provider.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  providerFilter === provider.id
-                    ? 'bg-[#21262D] text-[#F0F6FC] ring-2'
-                    : 'bg-[#161B22] text-[#8B949E] hover:bg-[#21262D] hover:text-[#F0F6FC]'
-                }`}
-                style={providerFilter === provider.id ? { ringColor: provider.color } : {}}
-              >
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: provider.color }} />
-                {provider.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Results count */}
+        {/* Results count & clear */}
         <div className="flex items-center justify-between">
-          <p className="text-[#8B949E] text-sm">{filtered.length} models available</p>
-          {(categoryFilter !== 'all' || providerFilter !== 'all' || capabilityFilter !== 'all') && (
+          <p className="text-[#8B949E] text-xs">{filtered.length} models available</p>
+          {hasActiveFilters && (
             <button
-              onClick={() => {
-                setCategoryFilter('all');
-                setProviderFilter('all');
-                setCapabilityFilter('all');
-              }}
+              onClick={clearFilters}
               className="text-xs text-[#58A6FF] hover:text-[#79B8FF] transition-colors"
             >
               Clear filters
@@ -190,46 +212,51 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
         </div>
       </div>
 
-      {/* Model Grid - Scrollable */}
-      <div className="flex-1 overflow-y-auto min-h-0 pr-2" style={{ maxHeight: 'calc(100vh - 480px)' }}>
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 pb-4">
+      {/* Scrollable Model Grid */}
+      <div className="flex-1 overflow-y-auto pt-4 pr-1">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 pb-4">
           {filtered.map(model => (
             <div
               key={model.id}
               onClick={() => onSelectModel(model)}
-              className="group relative p-5 rounded-2xl border transition-all cursor-pointer bg-[#161B22] border-[#30363D] hover:border-[#58A6FF] hover:bg-[#1C2128] hover:shadow-lg hover:shadow-[#58A6FF]/10"
+              className="group relative p-4 rounded-xl border transition-all cursor-pointer bg-[#161B22] border-[#30363D] hover:border-[#58A6FF] hover:bg-[#1C2128] hover:shadow-lg hover:shadow-[#58A6FF]/10"
             >
               {/* Provider accent */}
               <div
-                className="absolute top-0 left-0 w-1 h-full rounded-l-2xl transition-all group-hover:w-1.5"
+                className="absolute top-0 left-0 w-1 h-full rounded-l-xl transition-all group-hover:w-1.5"
                 style={{ backgroundColor: PROVIDER_COLORS[model.provider] || '#8B949E' }}
               />
 
               {/* Header */}
-              <div className="flex justify-between items-start mb-3 pl-3">
+              <div className="flex justify-between items-start mb-2 pl-3">
                 <div>
-                  <h3 className="font-semibold text-[#F0F6FC] group-hover:text-white transition-colors">{model.name}</h3>
-                  <p className="text-xs text-[#8B949E] capitalize">{model.provider}</p>
+                  <h3 className="font-semibold text-[#F0F6FC] text-sm group-hover:text-white transition-colors">{model.name}</h3>
+                  <p className="text-[10px] text-[#8B949E] capitalize">{model.provider}</p>
                 </div>
                 {model.isVision && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EC4899]/20 text-[#EC4899] border border-[#EC4899]/30">
-                    👁️ Vision
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#EC4899]/20 text-[#EC4899] border border-[#EC4899]/30">
+                    Vision
+                  </span>
+                )}
+                {model.isLocal && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/30">
+                    Local
                   </span>
                 )}
               </div>
 
               {/* Description */}
-              <p className="text-sm text-[#8B949E] mb-4 pl-3 line-clamp-2">{model.description}</p>
+              <p className="text-xs text-[#8B949E] mb-3 pl-3 line-clamp-2">{model.description}</p>
 
               {/* Capabilities */}
-              <div className="flex flex-wrap gap-1.5 mb-4 pl-3">
-                {(model.capabilities || []).slice(0, 4).map((cap: string) => {
+              <div className="flex flex-wrap gap-1 mb-3 pl-3">
+                {(model.capabilities || []).slice(0, 3).map((cap: string) => {
                   const capInfo = CAPABILITY_ICONS[cap];
                   if (!capInfo) return null;
                   return (
                     <span
                       key={cap}
-                      className="px-2 py-0.5 rounded-md text-[10px] font-medium flex items-center gap-1"
+                      className="px-1.5 py-0.5 rounded text-[9px] font-medium flex items-center gap-0.5"
                       style={{
                         backgroundColor: `${capInfo.color}15`,
                         color: capInfo.color,
@@ -243,15 +270,13 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
               </div>
 
               {/* Stats */}
-              <div className="flex items-center justify-between pl-3 pt-3 border-t border-[#21262D]">
-                <div className="flex items-center gap-3">
-                  <div className="text-xs">
-                    <span className="text-[#8B949E]">Context: </span>
-                    <span className="text-[#F0F6FC] font-medium">{model.contextLength}</span>
-                  </div>
+              <div className="flex items-center justify-between pl-3 pt-2 border-t border-[#21262D]">
+                <div className="text-[10px]">
+                  <span className="text-[#8B949E]">Context: </span>
+                  <span className="text-[#F0F6FC] font-medium">{model.contextLength}</span>
                 </div>
-                <button className="text-xs text-[#58A6FF] opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                  Select model
+                <button className="text-[10px] text-[#58A6FF] opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                  Select
                   <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none">
                     <path d="M4 2L8 6L4 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -263,15 +288,15 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
 
         {/* Empty State */}
         {filtered.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-64 text-center">
-            <div className="w-16 h-16 rounded-full bg-[#21262D] flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-[#8B949E]" viewBox="0 0 24 24" fill="none">
+          <div className="flex flex-col items-center justify-center h-48 text-center">
+            <div className="w-12 h-12 rounded-full bg-[#21262D] flex items-center justify-center mb-3">
+              <svg className="w-6 h-6 text-[#8B949E]" viewBox="0 0 24 24" fill="none">
                 <path d="M21 21L16.5 16.5M19 11C19 15.4183 15.4183 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </div>
-            <h3 className="text-[#F0F6FC] font-medium mb-2">No models found</h3>
-            <p className="text-[#8B949E] text-sm max-w-xs">
-              Try adjusting your filters or search query to find the right model.
+            <h3 className="text-[#F0F6FC] font-medium text-sm mb-1">No models found</h3>
+            <p className="text-[#8B949E] text-xs max-w-xs">
+              Try adjusting your filters or search query.
             </p>
           </div>
         )}

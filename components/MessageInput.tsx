@@ -1,21 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Agent } from '../types';
 
 interface MessageInputProps {
   onSend: (message: string) => void;
   isLoading?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  mentionCandidates?: Agent[];
 }
 
 export const MessageInput: React.FC<MessageInputProps> = ({
   onSend,
   isLoading = false,
   disabled = false,
-  placeholder = 'Type a message'
+  placeholder = 'Type a message',
+  mentionCandidates = []
 }) => {
   const [message, setMessage] = useState('');
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [showMentions, setShowMentions] = useState(false);
+  const [mentionFilter, setMentionFilter] = useState('');
+  const [mentionIndex, setMentionIndex] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const filteredMentions = mentionCandidates.filter(a =>
+    a.name.toLowerCase().includes(mentionFilter.toLowerCase())
+  );
 
   const hasText = message.trim().length > 0;
 
@@ -37,7 +47,72 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     }
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setMessage(value);
+
+    // Check for @ mentions
+    if (mentionCandidates.length > 0) {
+      const cursorPos = e.target.selectionStart;
+      const textBeforeCursor = value.substring(0, cursorPos);
+      const lastAtSymbol = textBeforeCursor.lastIndexOf('@');
+
+      if (lastAtSymbol !== -1) {
+        const filter = textBeforeCursor.substring(lastAtSymbol + 1);
+        if (!filter.includes(' ') && !filter.includes('\n')) {
+          setMentionFilter(filter);
+          setShowMentions(true);
+          setMentionIndex(0);
+          return;
+        }
+      }
+    }
+    setShowMentions(false);
+  };
+
+  const insertMention = (agent: Agent) => {
+    const cursorPos = textareaRef.current?.selectionStart || message.length;
+    const textBeforeCursor = message.substring(0, cursorPos);
+    const lastAtSymbol = textBeforeCursor.lastIndexOf('@');
+    const textAfterCursor = message.substring(cursorPos);
+
+    const newMessage = message.substring(0, lastAtSymbol) + '@' + agent.name + ' ' + textAfterCursor;
+    setMessage(newMessage);
+    setShowMentions(false);
+
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        const newPos = lastAtSymbol + agent.name.length + 2;
+        textareaRef.current.setSelectionRange(newPos, newPos);
+      }
+    }, 0);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Handle mention navigation
+    if (showMentions && filteredMentions.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setMentionIndex(prev => (prev + 1) % filteredMentions.length);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setMentionIndex(prev => (prev - 1 + filteredMentions.length) % filteredMentions.length);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        insertMention(filteredMentions[mentionIndex]);
+        return;
+      }
+      if (e.key === 'Escape') {
+        setShowMentions(false);
+        return;
+      }
+    }
+
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit();
@@ -45,7 +120,35 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return (
-    <div className="bg-[#161B22] px-4 py-2 border-t border-[#30363D]">
+    <div className="bg-[#161B22] px-4 py-2 border-t border-[#30363D] relative">
+      {/* Mention Dropdown */}
+      {showMentions && filteredMentions.length > 0 && (
+        <div className="absolute bottom-full left-4 mb-2 w-64 bg-[#21262D] rounded-lg border border-[#30363D] shadow-xl overflow-hidden z-50">
+          <div className="px-3 py-2 text-xs text-[#8B949E] border-b border-[#30363D] bg-[#161B22]">
+            Mention an agent
+          </div>
+          <div className="max-h-48 overflow-y-auto">
+            {filteredMentions.map((agent, i) => (
+              <button
+                key={agent.id}
+                onClick={() => insertMention(agent)}
+                className={`w-full px-3 py-2.5 text-left transition-colors flex items-center gap-3 ${
+                  i === mentionIndex
+                    ? 'bg-[#58A6FF]/10 text-[#58A6FF]'
+                    : 'hover:bg-[#30363D] text-[#F0F6FC]'
+                }`}
+              >
+                <span className="text-lg">{agent.icon || '🤖'}</span>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium">{agent.name}</span>
+                  <span className="text-[10px] text-[#8B949E]">{agent.model}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex items-end gap-2">
         {/* Attachment Button */}
         <div className="relative">
@@ -78,7 +181,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           <textarea
             ref={textareaRef}
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             disabled={disabled || isLoading}

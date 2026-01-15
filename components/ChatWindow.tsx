@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Agent, Group, Message } from '../types';
 import { ChatHeader } from './ChatHeader';
 import { ChatBubble } from './ChatBubble';
@@ -58,12 +58,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   isProcessing = false,
   typingAgent = null
 }) => {
-  const [showMentions, setShowMentions] = useState(false);
-  const [mentionFilter, setMentionFilter] = useState('');
-  const [mentionIndex, setMentionIndex] = useState(0);
-  const [input, setInput] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const isGroup = !!group;
   const groupAgents = group?.agents || [];
@@ -73,50 +68,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isProcessing]);
 
-  const filteredMentions = groupAgents.filter(a =>
-    a.name.toLowerCase().includes(mentionFilter.toLowerCase())
-  );
-
   const handleSend = (message: string) => {
-    // Check for mentions in groups
-    if (isGroup) {
-      const cursorPosition = textareaRef.current?.selectionStart || message.length;
-      const textBeforeCursor = message.substring(0, cursorPosition);
-      const lastAtSymbol = textBeforeCursor.lastIndexOf('@');
-
-      if (lastAtSymbol !== -1 && showMentions) {
-        setShowMentions(false);
-      }
-    }
-
     onSendMessage(message);
-    setInput('');
-    setShowMentions(false);
-  };
-
-  const handleInputChange = (value: string) => {
-    setInput(value);
-
-    if (isGroup) {
-      const lastAtSymbol = value.lastIndexOf('@');
-      if (lastAtSymbol !== -1) {
-        const filter = value.substring(lastAtSymbol + 1);
-        if (!filter.includes(' ')) {
-          setMentionFilter(filter);
-          setShowMentions(true);
-          setMentionIndex(0);
-          return;
-        }
-      }
-    }
-    setShowMentions(false);
-  };
-
-  const insertMention = (mentionAgent: Agent) => {
-    const lastAtSymbol = input.lastIndexOf('@');
-    const newInput = input.substring(0, lastAtSymbol) + '@' + mentionAgent.name + ' ';
-    setInput(newInput);
-    setShowMentions(false);
   };
 
   const messageGroups = groupMessagesByDate(messages);
@@ -185,36 +138,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         </div>
       </ChatBackground>
 
-      {/* Mention Dropdown */}
-      {showMentions && filteredMentions.length > 0 && (
-        <div className="absolute bottom-24 left-4 lg:left-20 w-64 bg-[#161B22] rounded-lg border border-[#30363D] shadow-xl overflow-hidden z-50">
-          <div className="px-3 py-2 text-xs text-[#8B949E] border-b border-[#30363D]">
-            Mention an agent
-          </div>
-          <div className="max-h-48 overflow-y-auto">
-            {filteredMentions.map((a, i) => (
-              <button
-                key={a.id}
-                onClick={() => insertMention(a)}
-                className={`w-full px-3 py-2 text-left transition-colors ${
-                  i === mentionIndex
-                    ? 'bg-[#21262D]'
-                    : 'hover:bg-[#21262D]'
-                }`}
-              >
-                <div className="text-[#F0F6FC] font-medium">{a.name}</div>
-                <div className="text-xs text-[#8B949E]">{a.model}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Message Input */}
       <MessageInput
         onSend={handleSend}
         isLoading={isProcessing}
         placeholder={isGroup ? 'Type a message... (@ to mention)' : 'Type a message'}
+        mentionCandidates={groupAgents}
       />
     </div>
   );
