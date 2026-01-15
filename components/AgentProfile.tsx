@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Agent } from '../types';
+import { Agent, Group } from '../types';
 import { getProviderColor } from '../constants/theme';
 
 interface AgentProfileProps {
@@ -7,8 +7,10 @@ interface AgentProfileProps {
   onClose: () => void;
   onDelete?: () => void;
   onUpdateSystemPrompt?: (agentId: string, systemPrompt: string) => void;
+  onEdit?: (agent: Agent) => void;
   messageCount?: number;
   creditsUsed?: number;
+  groups?: Group[]; // All groups to find which ones this agent belongs to
 }
 
 export const AgentProfile: React.FC<AgentProfileProps> = ({
@@ -16,8 +18,10 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   onClose,
   onDelete,
   onUpdateSystemPrompt,
+  onEdit,
   messageCount = 0,
-  creditsUsed = 0
+  creditsUsed = 0,
+  groups = []
 }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [systemPrompt, setSystemPrompt] = useState(agent.config.systemInstruction || '');
@@ -82,6 +86,34 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
             <p className="text-[#8B949E] text-xs capitalize">{agent.provider}</p>
           </div>
         </Section>
+
+        {/* Teams Section - Show groups this agent belongs to */}
+        {(() => {
+          const agentGroups = groups.filter(g => g.agents.some(a => a.id === agent.id));
+          if (agentGroups.length === 0) return null;
+          return (
+            <Section title="Teams">
+              <div className="px-4 py-3 space-y-2">
+                {agentGroups.map(group => (
+                  <div
+                    key={group.id}
+                    className="flex items-center gap-3 p-2 rounded-lg bg-[#161B22] border border-[#30363D]"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center flex-shrink-0">
+                      <TeamIcon />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[#F0F6FC] text-sm font-medium truncate">{group.name}</p>
+                      <p className="text-[#8B949E] text-xs">
+                        {group.agents.length} member{group.agents.length !== 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Section>
+          );
+        })()}
 
         {/* System Prompt Section - Editable */}
         <Section title="System Prompt">
@@ -248,5 +280,11 @@ const CreditIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
     <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
     <path d="M8 4V8L10.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const TeamIcon = () => (
+  <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
   </svg>
 );

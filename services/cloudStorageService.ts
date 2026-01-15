@@ -4,7 +4,7 @@
  */
 
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { Agent, Message } from '../types';
+import { Agent, Message, Group } from '../types';
 import { dbService, STORES_ENUM } from './db';
 import logger from '../utils/logger';
 
@@ -26,7 +26,7 @@ interface SyncMetadata {
 
 interface PendingChange {
   type: 'create' | 'update' | 'delete';
-  entity: 'agent' | 'chat' | 'message';
+  entity: 'agent' | 'chat' | 'message' | 'group';
   id: string;
   data?: any;
   timestamp: number;
@@ -36,6 +36,8 @@ interface SyncResult {
   success: boolean;
   agentsDownloaded: number;
   agentsUploaded: number;
+  groupsDownloaded: number;
+  groupsUploaded: number;
   chatsDownloaded: number;
   messagesUploaded: number;
   conflicts: Array<{ type: string; id: string; resolution: string }>;
@@ -164,6 +166,35 @@ class CloudStorageService {
   }
 
   // ============================================
+  // Groups API
+  // ============================================
+
+  async getCloudGroups(): Promise<Group[]> {
+    const response = await this.apiRequest<{ groups: Group[] }>('/api/groups');
+    return response.groups;
+  }
+
+  async createCloudGroup(group: Group): Promise<Group> {
+    const response = await this.apiRequest<{ group: Group }>('/api/groups', {
+      method: 'POST',
+      body: group,
+    });
+    return response.group;
+  }
+
+  async updateCloudGroup(groupId: string, updates: Partial<Group>): Promise<Group> {
+    const response = await this.apiRequest<{ group: Group }>(`/api/groups/${groupId}`, {
+      method: 'PUT',
+      body: updates,
+    });
+    return response.group;
+  }
+
+  async deleteCloudGroup(groupId: string): Promise<void> {
+    await this.apiRequest(`/api/groups/${groupId}`, { method: 'DELETE' });
+  }
+
+  // ============================================
   // Sync Operations
   // ============================================
 
@@ -195,6 +226,8 @@ class CloudStorageService {
         success: false,
         agentsDownloaded: 0,
         agentsUploaded: 0,
+        groupsDownloaded: 0,
+        groupsUploaded: 0,
         chatsDownloaded: 0,
         messagesUploaded: 0,
         conflicts: [],
@@ -207,6 +240,8 @@ class CloudStorageService {
         success: false,
         agentsDownloaded: 0,
         agentsUploaded: 0,
+        groupsDownloaded: 0,
+        groupsUploaded: 0,
         chatsDownloaded: 0,
         messagesUploaded: 0,
         conflicts: [],
@@ -221,12 +256,14 @@ class CloudStorageService {
 
       // Get local data
       const localAgents = await dbService.getAll<Agent>(STORES_ENUM.AGENTS);
+      const localGroups = await dbService.getAll<Group>(STORES_ENUM.GROUPS);
       const localChats = await dbService.get<Record<string, Message[]>>(STORES_ENUM.CHATS, 'all') || {};
 
       // Prepare sync payload
       const syncPayload = {
         lastSyncTimestamp: metadata.lastSyncTimestamp,
         agents: localAgents.filter(a => (a.createdAt || 0) > metadata.lastSyncTimestamp),
+        groups: localGroups.filter(g => (g.lastActivity || 0) > metadata.lastSyncTimestamp),
         chats: Object.entries(localChats).reduce((acc, [chatId, messages]) => {
           const recentMessages = messages.filter(m => m.timestamp > metadata.lastSyncTimestamp);
           if (recentMessages.length > 0) {
@@ -237,6 +274,9 @@ class CloudStorageService {
         deletedAgents: metadata.pendingChanges
           .filter(c => c.type === 'delete' && c.entity === 'agent')
           .map(c => c.id),
+        deletedGroups: metadata.pendingChanges
+          .filter(c => c.type === 'delete' && c.entity === 'group')
+          .map(c => c.id),
         deletedChats: metadata.pendingChanges
           .filter(c => c.type === 'delete' && c.entity === 'chat')
           .map(c => c.id),
@@ -246,11 +286,14 @@ class CloudStorageService {
       const response = await this.apiRequest<{
         success: boolean;
         agents: Agent[];
+        groups: Group[];
         chats: Record<string, Message[]>;
         syncTimestamp: number;
         stats: {
           agentsUploaded: number;
           agentsDownloaded: number;
+          groupsUploaded: number;
+          groupsDownloaded: number;
           chatsUploaded: number;
           messagesUploaded: number;
           conflicts: Array<{ type: string; id: string; resolution: string }>;
@@ -265,6 +308,14 @@ class CloudStorageService {
         const localAgent = localAgents.find(a => a.id === cloudAgent.id);
         if (!localAgent || (cloudAgent.createdAt || 0) > (localAgent.createdAt || 0)) {
           await dbService.put(STORES_ENUM.AGENTS, cloudAgent);
+        }
+      }
+
+      // Apply cloud groups to local
+      for (const cloudGroup of response.groups || []) {
+        const localGroup = localGroups.find(g => g.id === cloudGroup.id);
+        if (!localGroup || (cloudGroup.lastActivity || 0) > (localGroup.lastActivity || 0)) {
+          await dbService.put(STORES_ENUM.GROUPS, cloudGroup);
         }
       }
 
@@ -288,6 +339,8 @@ class CloudStorageService {
         success: true,
         agentsDownloaded: response.stats.agentsDownloaded,
         agentsUploaded: response.stats.agentsUploaded,
+        groupsDownloaded: response.stats.groupsDownloaded || 0,
+        groupsUploaded: response.stats.groupsUploaded || 0,
         chatsDownloaded: Object.keys(response.chats).length,
         messagesUploaded: response.stats.messagesUploaded,
         conflicts: response.stats.conflicts,
@@ -298,6 +351,8 @@ class CloudStorageService {
         success: false,
         agentsDownloaded: 0,
         agentsUploaded: 0,
+        groupsDownloaded: 0,
+        groupsUploaded: 0,
         chatsDownloaded: 0,
         messagesUploaded: 0,
         conflicts: [],
@@ -385,6 +440,81 @@ class CloudStorageService {
     // Clear local data
     await dbService.delete(STORES_ENUM.USER, 'profile');
     await dbService.delete(STORES_ENUM.USER, 'syncMetadata');
+  }
+
+  // ============================================
+  // Local Export/Import (for offline data transfer)
+  // ============================================
+
+  async exportLocalData(): Promise<string> {
+    // Export all local data as JSON for offline transfer
+    const agents = await dbService.getAll<Agent>(STORES_ENUM.AGENTS);
+    const groups = await dbService.getAll<Group>(STORES_ENUM.GROUPS);
+    const chats = await dbService.get<Record<string, Message[]>>(STORES_ENUM.CHATS, 'history') || {};
+
+    const exportData = {
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      data: {
+        agents,
+        groups,
+        chats,
+      }
+    };
+
+    return JSON.stringify(exportData, null, 2);
+  }
+
+  async importLocalData(jsonData: string): Promise<{
+    success: boolean;
+    imported: { agents: number; groups: number; chats: number };
+    error?: string;
+  }> {
+    try {
+      const importData = JSON.parse(jsonData);
+
+      if (!importData.version || !importData.data) {
+        throw new Error('Invalid export file format');
+      }
+
+      const { agents = [], groups = [], chats = {} } = importData.data;
+
+      // Import agents
+      for (const agent of agents) {
+        await dbService.put(STORES_ENUM.AGENTS, agent);
+      }
+
+      // Import groups
+      for (const group of groups) {
+        await dbService.put(STORES_ENUM.GROUPS, group);
+      }
+
+      // Import chats (merge with existing)
+      const existingChats = await dbService.get<Record<string, Message[]>>(STORES_ENUM.CHATS, 'history') || {};
+      for (const [chatId, messages] of Object.entries(chats as Record<string, Message[]>)) {
+        const existing = existingChats[chatId] || [];
+        existingChats[chatId] = this.mergeMessages(existing, messages);
+      }
+      await dbService.put(STORES_ENUM.CHATS, existingChats, 'history');
+
+      logger.info('Local data import completed', { agents: agents.length, groups: groups.length, chats: Object.keys(chats).length });
+
+      return {
+        success: true,
+        imported: {
+          agents: agents.length,
+          groups: groups.length,
+          chats: Object.keys(chats).length,
+        }
+      };
+    } catch (error) {
+      logger.error('Local data import failed', error);
+      return {
+        success: false,
+        imported: { agents: 0, groups: 0, chats: 0 },
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
   }
 
   // ============================================

@@ -21,11 +21,11 @@ import {
 } from './components/auth';
 import { useScatter } from './hooks/useScatter';
 import { AIModelProfile } from './types';
-import { MODEL_LIBRARY, DEFAULT_CONFIG } from './constants';
+import { MODEL_LIBRARY, DEFAULT_CONFIG, DEFAULT_MODEL_ID } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
 import { getUserFriendlyErrorMessage } from './utils/authErrors';
 import { cloudStorageService } from './services/cloudStorageService';
-import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion, TeamSuggestion } from './prism/prismConfig';
+import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion } from './prism/prismConfig';
 import { invokeBedrockModel } from './services/bedrockService';
 
 // Initialize Amplify Auth
@@ -310,7 +310,7 @@ const AppContent: React.FC = () => {
 
       const response = await invokeBedrockModel({
         prompt: message,
-        model: 'us.anthropic.claude-3-5-sonnet-20241022-v2:0',
+        model: DEFAULT_MODEL_ID,
         systemPrompt: PRISM_SYSTEM_INSTRUCTION + teamContext + groupContext,
         temperature: 0.7,
         maxTokens: 4096,
@@ -349,11 +349,6 @@ const AppContent: React.FC = () => {
     });
     setShowAgentConfigModal(true);
     showToast(`Prism suggests hiring: ${suggestion.roleName}`, 'info');
-  };
-
-  // Handle team creation from Prism
-  const handlePrismCreateTeam = (suggestion: TeamSuggestion) => {
-    showToast(`Team suggestion: ${suggestion.name} - Please create agents first, then group them`, 'info');
   };
 
   const isUserAuthenticated = !!currentUser;
@@ -461,7 +456,6 @@ const AppContent: React.FC = () => {
         <ChatList
           agents={employees}
           groups={groups}
-          unassignedAgents={getUnassignedAgents()}
           activeId={activeChatId}
           onSelect={setActiveChatId}
           onNewChat={() => setShowAgentConfigModal(true)}
@@ -526,7 +520,7 @@ const AppContent: React.FC = () => {
             onSendMessage={handlePrismMessage}
             isProcessing={prismProcessing}
             onHireAgent={handlePrismHireAgent}
-            onCreateTeam={handlePrismCreateTeam}
+            onAddAgent={() => setShowAgentConfigModal(true)}
           />
         ) : activeChatId && (currentAgent || currentGroup) ? (
           <ChatWindow
@@ -560,10 +554,10 @@ const AppContent: React.FC = () => {
                   strokeWidth="4"
                   strokeLinecap="round"
                 />
-                {/* Light rays emanating from right side - spectrum effect */}
+                {/* Light rays emanating from right side */}
                 <path
                   d="M80 56L116 32"
-                  stroke="#58A6FF"
+                  stroke="#F0F6FC"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -575,7 +569,7 @@ const AppContent: React.FC = () => {
                 />
                 <path
                   d="M80 72L116 96"
-                  stroke="#7C3AED"
+                  stroke="#F0F6FC"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -605,6 +599,7 @@ const AppContent: React.FC = () => {
               onEdit={updateEmployee}
               onDelete={handleDeleteAgent}
               messageCount={messages.length}
+              groups={groups}
             />
           )}
           {currentGroup && (

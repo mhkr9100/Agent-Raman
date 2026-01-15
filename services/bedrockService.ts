@@ -1,20 +1,21 @@
-// services/bedrockService.ts - AWS Bedrock API Bridge
+// services/bedrockService.ts - AI Model Service (Local + Cloud)
 import { fetchAuthSession } from 'aws-amplify/auth';
+import { isLocalModel, invokeLocalModel } from './localModelService';
 
-// Get API endpoint from environment - no hardcoded fallback for security
+// Get API endpoint from environment - returns empty string if not configured
 const getApiEndpoint = (): string => {
   const endpoint = (import.meta as any).env?.VITE_BEDROCK_API_ENDPOINT;
   if (!endpoint) {
-    console.error('Missing VITE_BEDROCK_API_ENDPOINT environment variable');
-    if ((import.meta as any).env?.DEV) {
-      throw new Error('VITE_BEDROCK_API_ENDPOINT is required');
-    }
+    console.log('Running in local-only mode (no VITE_BEDROCK_API_ENDPOINT)');
     return '';
   }
   return endpoint;
 };
 
 const API_ENDPOINT = getApiEndpoint();
+
+// Check if we're in local-only mode
+export const isLocalOnlyMode = (): boolean => !API_ENDPOINT;
 
 export interface BedrockRequest {
   prompt: string;
@@ -44,25 +45,44 @@ export function generateSessionId(): string {
 }
 
 /**
- * Invokes the AWS Lambda function via API Gateway bridge
+ * Invokes an AI model - routes to local or cloud based on model ID
  */
 export async function invokeBedrockModel(request: BedrockRequest): Promise<BedrockResponse> {
-  const { 
-    prompt, 
-    model, 
-    systemPrompt, 
-    maxTokens = 2048, 
+  const {
+    prompt,
+    model,
+    systemPrompt,
+    maxTokens = 2048,
     temperature = 0.7,
     userId,
     sessionId
   } = request;
 
+  // Route local models to local service
+  if (isLocalModel(model)) {
+    return invokeLocalModel({
+      prompt,
+      model,
+      systemPrompt,
+      maxTokens,
+      temperature
+    });
+  }
+
+  // Check if Bedrock is configured
+  if (!API_ENDPOINT) {
+    return {
+      success: false,
+      error: 'Cloud models require VITE_BEDROCK_API_ENDPOINT. Use a local model or configure Bedrock.'
+    };
+  }
+
   try {
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
     };
-    
-    // Get Amplify JWT Token from Auth Session
+
+    // Get Amplify JWT Token from Auth Session (optional in local mode)
     try {
       const session = await fetchAuthSession();
       const token = session.tokens?.idToken?.toString();
@@ -88,10 +108,10 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     });
 
     if (response.status === 401) {
-      return { 
-        success: false, 
-        error: 'Cloud Identity verification failed. Please sign in to proceed.', 
-        isUnauthorized: true 
+      return {
+        success: false,
+        error: 'Cloud Identity verification failed. Please sign in to proceed.',
+        isUnauthorized: true
       };
     }
 
@@ -101,7 +121,7 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     }
 
     const rawData = await response.json();
-    
+
     // Handle Lambda response format
     let data;
     if (rawData.body && typeof rawData.body === 'string') {

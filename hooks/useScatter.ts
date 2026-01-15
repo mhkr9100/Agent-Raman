@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel } from '../services/bedrockService';
@@ -7,6 +7,16 @@ import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
 import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { logger } from '../utils/logger';
+import { isLocalOnlyMode } from '../auth/cognitoConfig';
+import { cloudStorageService } from '../services/cloudStorageService';
+
+// Local user profile for local-only mode
+const LOCAL_USER: UserProfile = {
+  id: 'local-user',
+  email: 'local@localhost',
+  name: 'Local User',
+  theme: 'dark'
+};
 
 export function useScatter() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -14,19 +24,38 @@ export function useScatter() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [activeChatId, setActiveChatId] = useState<string>('welcome');
   const [chatHistory, setChatHistory] = useState<Record<string, Message[]>>({});
-  const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setTheme] = useState<Theme>('dark');
   const [usageStats, setUsageStats] = useState<any[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [typingAgent, setTypingAgent] = useState<Agent | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSyncTime, setLastSyncTime] = useState<number | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Sync user state with Cognito
+  // Check if running in local-only mode
+  const localMode = isLocalOnlyMode();
+
+  // Check if cloud sync is configured
+  const cloudSyncEnabled = cloudStorageService.isConfigured() && !localMode;
+
+  // Sync user state with Cognito (or use local user)
   const checkUser = useCallback(async () => {
     // Add timeout to prevent infinite loading
     const timeoutId = setTimeout(() => {
       logger.debug('Auth check timeout - setting loading to false');
       setIsAuthLoading(false);
     }, 5000);
+
+    // In local-only mode, use local user immediately
+    if (localMode) {
+      logger.debug('Local-only mode: using local user');
+      setCurrentUser(LOCAL_USER);
+      clearTimeout(timeoutId);
+      setIsAuthLoading(false);
+      return;
+    }
 
     try {
       const user = await getCurrentUser();
@@ -47,11 +76,14 @@ export function useScatter() {
       clearTimeout(timeoutId);
       setIsAuthLoading(false);
     }
-  }, [theme]);
+  }, [theme, localMode]);
 
-  // 1. AMPLIFY AUTH LISTENER
+  // 1. AMPLIFY AUTH LISTENER (skip in local mode)
   useEffect(() => {
     checkUser();
+
+    // Skip Hub listener in local mode
+    if (localMode) return;
 
     const unsubscribe = Hub.listen('auth', ({ payload }) => {
       switch (payload.event) {
@@ -67,7 +99,58 @@ export function useScatter() {
     });
 
     return () => unsubscribe();
-  }, [checkUser]);
+  }, [checkUser, localMode]);
+
+  // Cloud sync function
+  const syncWithCloud = useCallback(async () => {
+    if (!cloudSyncEnabled || isSyncing) return;
+
+    setIsSyncing(true);
+    setSyncError(null);
+
+    try {
+      const result = await cloudStorageService.sync();
+      if (result.success) {
+        setLastSyncTime(Date.now());
+        // Reload local data after sync
+        const updatedAgents = await dbService.getAll<Agent>(STORES_ENUM.AGENTS);
+        const updatedGroups = await dbService.getAll<Group>(STORES_ENUM.GROUPS);
+        const updatedChats = await dbService.get<Record<string, Message[]>>(STORES_ENUM.CHATS, 'history') || {};
+        setEmployees(updatedAgents);
+        setGroups(updatedGroups);
+        setChatHistory(updatedChats);
+        logger.info('Cloud sync completed', result);
+      } else {
+        setSyncError(result.error || 'Sync failed');
+        logger.warn('Cloud sync failed', result.error);
+      }
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+      setSyncError(errorMsg);
+      logger.error('Cloud sync error', error);
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [cloudSyncEnabled, isSyncing]);
+
+  // Schedule auto-sync (every 5 minutes when enabled)
+  useEffect(() => {
+    if (!cloudSyncEnabled || !currentUser) return;
+
+    // Initial sync after login
+    syncWithCloud();
+
+    // Set up periodic sync
+    syncTimeoutRef.current = setInterval(() => {
+      syncWithCloud();
+    }, 5 * 60 * 1000); // 5 minutes
+
+    return () => {
+      if (syncTimeoutRef.current) {
+        clearInterval(syncTimeoutRef.current);
+      }
+    };
+  }, [cloudSyncEnabled, currentUser]);
 
   // 2. DATA LOAD
   useEffect(() => {
@@ -104,8 +187,12 @@ export function useScatter() {
     await dbService.put(STORES_ENUM.CHATS, history, 'history');
   }, []);
 
-  // 3. AUTH ACTIONS (Email/Password)
+  // 3. AUTH ACTIONS (Email/Password) - No-op in local mode
   const login = async (email: string, password: string) => {
+    if (localMode) {
+      logger.debug('Local mode: skipping login');
+      return;
+    }
     await signIn({
       username: email,
       password: password
@@ -114,6 +201,10 @@ export function useScatter() {
   };
 
   const signUp = async (email: string, password: string, name: string) => {
+    if (localMode) {
+      logger.debug('Local mode: skipping signUp');
+      return;
+    }
     await amplifySignUp({
       username: email,
       password: password,
@@ -128,6 +219,10 @@ export function useScatter() {
   };
 
   const confirmSignUpCode = async (email: string, code: string) => {
+    if (localMode) {
+      logger.debug('Local mode: skipping confirmSignUp');
+      return;
+    }
     await confirmSignUp({
       username: email,
       confirmationCode: code
@@ -137,18 +232,34 @@ export function useScatter() {
   };
 
   const resendConfirmationCode = async (email: string) => {
+    if (localMode) {
+      logger.debug('Local mode: skipping resendCode');
+      return;
+    }
     await resendSignUpCode({ username: email });
   };
 
   const logout = async () => {
+    if (localMode) {
+      logger.debug('Local mode: skipping logout');
+      return;
+    }
     await signOut();
   };
 
   const forgotPassword = async (email: string) => {
+    if (localMode) {
+      logger.debug('Local mode: skipping forgotPassword');
+      return;
+    }
     await resetPassword({ username: email });
   };
 
   const confirmForgotPassword = async (email: string, code: string, newPassword: string) => {
+    if (localMode) {
+      logger.debug('Local mode: skipping confirmForgotPassword');
+      return;
+    }
     await confirmResetPassword({
       username: email,
       confirmationCode: code,
@@ -167,7 +278,7 @@ export function useScatter() {
   };
 
   // 4. AGENT & GROUP MANAGEMENT
-  const hireAgent = (agentData: Omit<Agent, 'id' | 'userId' | 'createdAt'>) => {
+  const hireAgent = async (agentData: Omit<Agent, 'id' | 'userId' | 'createdAt'>) => {
     const newAgent: Agent = {
       ...agentData,
       id: crypto.randomUUID(),
@@ -176,7 +287,13 @@ export function useScatter() {
     };
     const updated = [...employees, newAgent];
     setEmployees(updated);
-    dbService.put(STORES_ENUM.AGENTS, newAgent);
+    await dbService.put(STORES_ENUM.AGENTS, newAgent);
+
+    // Sync to cloud if enabled
+    if (cloudSyncEnabled) {
+      cloudStorageService.createCloudAgent(newAgent).catch(err => logger.warn('Cloud agent create failed', err));
+    }
+
     return newAgent;
   };
 
@@ -184,6 +301,13 @@ export function useScatter() {
     const updated = employees.filter(e => e.id !== id);
     setEmployees(updated);
     await dbService.delete(STORES_ENUM.AGENTS, id);
+
+    // Track deletion for sync
+    if (cloudSyncEnabled) {
+      cloudStorageService.trackChange({ type: 'delete', entity: 'agent', id });
+      cloudStorageService.deleteCloudAgent(id).catch(err => logger.warn('Cloud agent delete failed', err));
+    }
+
     if (activeChatId === id) setActiveChatId('welcome');
   };
 
@@ -191,9 +315,14 @@ export function useScatter() {
     const updated = employees.map(e => e.id === agent.id ? agent : e);
     setEmployees(updated);
     await dbService.put(STORES_ENUM.AGENTS, agent);
+
+    // Sync to cloud if enabled
+    if (cloudSyncEnabled) {
+      cloudStorageService.updateCloudAgent(agent.id, agent).catch(err => logger.warn('Cloud agent update failed', err));
+    }
   };
 
-  const createGroup = (groupData: { name: string, agentIds: string[], description?: string }) => {
+  const createGroup = async (groupData: { name: string, agentIds: string[], description?: string }) => {
     // Get the actual agent objects from employees list
     const groupAgents: Agent[] = groupData.agentIds
       .map(id => employees.find(e => e.id === id))
@@ -213,7 +342,13 @@ export function useScatter() {
 
     const updated = [...groups, newGroup];
     setGroups(updated);
-    dbService.put(STORES_ENUM.GROUPS, newGroup);
+    await dbService.put(STORES_ENUM.GROUPS, newGroup);
+
+    // Sync to cloud if enabled
+    if (cloudSyncEnabled) {
+      cloudStorageService.createCloudGroup(newGroup).catch(err => logger.warn('Cloud group create failed', err));
+    }
+
     setActiveChatId(newGroup.id);
   };
 
@@ -234,6 +369,11 @@ export function useScatter() {
     const updatedGroups = groups.map(g => g.id === groupId ? updatedGroup : g);
     setGroups(updatedGroups);
     await dbService.put(STORES_ENUM.GROUPS, updatedGroup);
+
+    // Sync to cloud if enabled
+    if (cloudSyncEnabled) {
+      cloudStorageService.updateCloudGroup(groupId, updatedGroup).catch(err => logger.warn('Cloud group update failed', err));
+    }
   };
 
   const removeAgentFromGroup = async (groupId: string, agentId: string) => {
@@ -249,6 +389,11 @@ export function useScatter() {
     const updatedGroups = groups.map(g => g.id === groupId ? updatedGroup : g);
     setGroups(updatedGroups);
     await dbService.put(STORES_ENUM.GROUPS, updatedGroup);
+
+    // Sync to cloud if enabled
+    if (cloudSyncEnabled) {
+      cloudStorageService.updateCloudGroup(groupId, updatedGroup).catch(err => logger.warn('Cloud group update failed', err));
+    }
   };
 
   // Get agents that are not in any group
@@ -261,6 +406,13 @@ export function useScatter() {
     const updated = groups.filter(g => g.id !== id);
     setGroups(updated);
     await dbService.delete(STORES_ENUM.GROUPS, id);
+
+    // Track deletion for sync
+    if (cloudSyncEnabled) {
+      cloudStorageService.trackChange({ type: 'delete', entity: 'group', id });
+      cloudStorageService.deleteCloudGroup(id).catch(err => logger.warn('Cloud group delete failed', err));
+    }
+
     if (activeChatId === id) setActiveChatId('welcome');
   };
 
@@ -368,6 +520,25 @@ export function useScatter() {
     }
   };
 
+  // Export/Import functions for offline data transfer
+  const exportData = async (): Promise<string> => {
+    return cloudStorageService.exportLocalData();
+  };
+
+  const importData = async (jsonData: string) => {
+    const result = await cloudStorageService.importLocalData(jsonData);
+    if (result.success) {
+      // Reload data after import
+      const updatedAgents = await dbService.getAll<Agent>(STORES_ENUM.AGENTS);
+      const updatedGroups = await dbService.getAll<Group>(STORES_ENUM.GROUPS);
+      const updatedChats = await dbService.get<Record<string, Message[]>>(STORES_ENUM.CHATS, 'history') || {};
+      setEmployees(updatedAgents);
+      setGroups(updatedGroups);
+      setChatHistory(updatedChats);
+    }
+    return result;
+  };
+
   return {
     currentUser, login, signUp, confirmSignUpCode, resendConfirmationCode, logout,
     forgotPassword, confirmForgotPassword,
@@ -377,6 +548,15 @@ export function useScatter() {
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
-    usageStats, isProcessing, typingAgent
+    usageStats, isProcessing, typingAgent,
+    // Cloud sync
+    cloudSyncEnabled,
+    isSyncing,
+    lastSyncTime,
+    syncError,
+    syncWithCloud,
+    // Export/Import
+    exportData,
+    importData,
   };
 }

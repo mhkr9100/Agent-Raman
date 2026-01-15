@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { AIModelProfile } from '../types';
 
-type CategoryFilter = 'all' | 'flagship' | 'balanced' | 'efficient';
-type ProviderFilter = 'all' | 'anthropic' | 'meta' | 'mistral' | 'amazon' | 'ai21';
+type CategoryFilter = 'all' | 'local' | 'flagship' | 'balanced' | 'efficient';
+type ProviderFilter = 'all' | 'local' | 'anthropic' | 'meta' | 'mistral' | 'amazon' | 'ai21';
 type CapabilityFilter = 'all' | 'vision' | 'coding' | 'math' | 'logic' | 'creative' | 'analysis' | 'conversation';
 
 interface ModelExplorerProps {
@@ -21,6 +21,7 @@ const CAPABILITY_ICONS: Record<string, { icon: string; color: string; label: str
 };
 
 const PROVIDER_COLORS: Record<string, string> = {
+  local: '#10B981',
   anthropic: '#8B5CF6',
   meta: '#0668E1',
   mistral: '#FF7000',
@@ -49,6 +50,7 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
 
   const categories: { id: CategoryFilter; label: string; icon: string }[] = [
     { id: 'all', label: 'All Models', icon: '✨' },
+    { id: 'local', label: 'Local', icon: '🏠' },
     { id: 'flagship', label: 'Flagship', icon: '👑' },
     { id: 'balanced', label: 'Balanced', icon: '⚖️' },
     { id: 'efficient', label: 'Efficient', icon: '⚡' }
@@ -66,6 +68,7 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
 
   const providers: { id: ProviderFilter; label: string; color: string }[] = [
     { id: 'all', label: 'All', color: '#8B949E' },
+    { id: 'local', label: 'Local', color: '#10B981' },
     { id: 'anthropic', label: 'Anthropic', color: '#8B5CF6' },
     { id: 'meta', label: 'Meta', color: '#0668E1' },
     { id: 'mistral', label: 'Mistral', color: '#FF7000' },

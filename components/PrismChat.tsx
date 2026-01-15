@@ -3,15 +3,8 @@ import { Agent, Message } from '../types';
 import { InputBar } from './InputBar';
 import { LoadingSpinner } from './LoadingSpinner';
 import {
-  PRISM_SYSTEM_INSTRUCTION,
   parseAgentSuggestion,
-  parseTeamSuggestion,
-  parseExecutionPlan,
-  classifyComplexity,
-  Complexity,
-  AgentSuggestion,
-  TeamSuggestion,
-  ExecutionPlan
+  AgentSuggestion
 } from '../prism/prismConfig';
 
 interface PrismChatProps {
@@ -19,7 +12,7 @@ interface PrismChatProps {
   onSendMessage: (message: string) => void;
   isProcessing: boolean;
   onHireAgent?: (suggestion: AgentSuggestion) => void;
-  onCreateTeam?: (suggestion: TeamSuggestion) => void;
+  onAddAgent?: () => void;
 }
 
 export const PrismChat: React.FC<PrismChatProps> = ({
@@ -27,7 +20,7 @@ export const PrismChat: React.FC<PrismChatProps> = ({
   onSendMessage,
   isProcessing,
   onHireAgent,
-  onCreateTeam
+  onAddAgent
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showWelcome, setShowWelcome] = useState(messages.length === 0);
@@ -48,10 +41,7 @@ export const PrismChat: React.FC<PrismChatProps> = ({
   // Parse special commands from Prism responses
   const parseCommands = (content: string) => {
     const agentSuggestion = parseAgentSuggestion(content);
-    const teamSuggestion = parseTeamSuggestion(content);
-    const executionPlan = parseExecutionPlan(content);
-
-    return { agentSuggestion, teamSuggestion, executionPlan };
+    return { agentSuggestion };
   };
 
   // Remove command syntax from display text
@@ -77,9 +67,17 @@ export const PrismChat: React.FC<PrismChatProps> = ({
           <p className="text-[10px] text-[#8B949E]">Intelligent Orchestrator</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-[10px] text-[#8B949E] bg-[#21262D] px-2 py-1 rounded-full">
-            v2.0
-          </span>
+          {onAddAgent && (
+            <button
+              onClick={onAddAgent}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#F0F6FC] bg-[#21262D] hover:bg-[#30363D] border border-[#30363D] rounded-lg transition-colors"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Add Agent
+            </button>
+          )}
         </div>
       </header>
 
@@ -94,7 +92,6 @@ export const PrismChat: React.FC<PrismChatProps> = ({
                 key={msg.id}
                 message={msg}
                 onHireAgent={onHireAgent}
-                onCreateTeam={onCreateTeam}
                 parseCommands={parseCommands}
                 cleanDisplayText={cleanDisplayText}
               />
@@ -118,7 +115,7 @@ export const PrismChat: React.FC<PrismChatProps> = ({
       </div>
 
       {/* Input */}
-      <div className="border-t border-[#30363D] bg-[#161B22]">
+      <div className="flex-shrink-0 border-t border-[#30363D] bg-[#161B22]">
         <div className="max-w-3xl mx-auto">
           <InputBar
             onSend={handleSend}
@@ -133,23 +130,17 @@ export const PrismChat: React.FC<PrismChatProps> = ({
 
 // Welcome Screen Component
 const WelcomeScreen: React.FC<{ onQuickAction: (message: string) => void }> = ({ onQuickAction }) => (
-  <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto px-4">
+  <div className="flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto px-4">
     {/* Animated Prism Logo */}
     <div className="w-24 h-24 mb-6 relative">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#58A6FF]/20 to-[#7C3AED]/20 rounded-2xl animate-pulse" />
+      <div className="absolute inset-0 bg-[#21262D] rounded-2xl animate-pulse" />
       <div className="absolute inset-0 flex items-center justify-center">
         <svg viewBox="0 0 64 64" className="w-16 h-16">
-          <path d="M12 52L32 12L52 52H12Z" stroke="url(#prismGrad)" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M12 52L32 12L52 52H12Z" stroke="#F0F6FC" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M4 32H18" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
-          <path d="M42 24L58 16" stroke="#EC4899" strokeWidth="2" strokeLinecap="round" />
-          <path d="M44 32H60" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
-          <path d="M42 40L58 48" stroke="#10B981" strokeWidth="2" strokeLinecap="round" />
-          <defs>
-            <linearGradient id="prismGrad" x1="12" y1="52" x2="52" y2="12">
-              <stop stopColor="#58A6FF" />
-              <stop offset="1" stopColor="#7C3AED" />
-            </linearGradient>
-          </defs>
+          <path d="M42 24L58 16" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
+          <path d="M44 32H60" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
+          <path d="M42 40L58 48" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </div>
     </div>
@@ -220,14 +211,11 @@ const CapabilityCard: React.FC<{
 const MessageBubble: React.FC<{
   message: Message;
   onHireAgent?: (suggestion: AgentSuggestion) => void;
-  onCreateTeam?: (suggestion: TeamSuggestion) => void;
   parseCommands: (content: string) => {
     agentSuggestion: AgentSuggestion | null;
-    teamSuggestion: TeamSuggestion | null;
-    executionPlan: ExecutionPlan | null;
   };
   cleanDisplayText: (text: string) => string;
-}> = ({ message, onHireAgent, onCreateTeam, parseCommands, cleanDisplayText }) => {
+}> = ({ message, onHireAgent, parseCommands, cleanDisplayText }) => {
   const isUser = message.role === 'user';
   const content = typeof message.content === 'string' ? message.content : message.content.text || '';
 
@@ -257,19 +245,6 @@ const MessageBubble: React.FC<{
             suggestion={commands.agentSuggestion}
             onHire={() => onHireAgent(commands.agentSuggestion!)}
           />
-        )}
-
-        {/* Team Suggestion Card */}
-        {commands?.teamSuggestion && onCreateTeam && (
-          <TeamSuggestionCard
-            suggestion={commands.teamSuggestion}
-            onCreate={() => onCreateTeam(commands.teamSuggestion!)}
-          />
-        )}
-
-        {/* Execution Plan Card */}
-        {commands?.executionPlan && (
-          <ExecutionPlanCard plan={commands.executionPlan} />
         )}
 
         <p className={`text-[10px] mt-1 ${isUser ? 'text-right' : 'text-left'} text-[#8B949E]`}>
@@ -314,77 +289,6 @@ const AgentSuggestionCard: React.FC<{
       >
         Hire Agent
       </button>
-    </div>
-  </div>
-);
-
-// Team Suggestion Card
-const TeamSuggestionCard: React.FC<{
-  suggestion: TeamSuggestion;
-  onCreate: () => void;
-}> = ({ suggestion, onCreate }) => (
-  <div className="mt-3 p-4 bg-[#21262D] border border-[#30363D] rounded-xl">
-    <div className="flex items-center gap-2 mb-2">
-      <div className="w-6 h-6 rounded-lg bg-[#7C3AED]/20 flex items-center justify-center">
-        <svg className="w-4 h-4 text-[#7C3AED]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-      </div>
-      <span className="text-xs font-medium text-[#7C3AED]">Team Suggestion</span>
-    </div>
-    <h4 className="text-sm font-medium text-[#F0F6FC] mb-1">{suggestion.name}</h4>
-    <p className="text-xs text-[#8B949E] mb-3">{suggestion.description}</p>
-    <div className="space-y-2 mb-3">
-      {suggestion.roles.map((role, idx) => (
-        <div key={idx} className="flex items-center gap-2 text-xs">
-          <span className="text-[#F0F6FC]">{role.role}</span>
-          <span className="text-[#8B949E]">-</span>
-          <span className="text-[#8B949E] bg-[#0D1117] px-1.5 py-0.5 rounded">{role.modelId}</span>
-        </div>
-      ))}
-    </div>
-    <button
-      onClick={onCreate}
-      className="w-full text-xs font-medium text-white bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] px-3 py-2 rounded-lg hover:opacity-90 transition"
-    >
-      Create Team
-    </button>
-  </div>
-);
-
-// Execution Plan Card
-const ExecutionPlanCard: React.FC<{
-  plan: ExecutionPlan;
-}> = ({ plan }) => (
-  <div className="mt-3 p-4 bg-[#21262D] border border-[#30363D] rounded-xl">
-    <div className="flex items-center gap-2 mb-3">
-      <div className="w-6 h-6 rounded-lg bg-[#10B981]/20 flex items-center justify-center">
-        <svg className="w-4 h-4 text-[#10B981]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-        </svg>
-      </div>
-      <span className="text-xs font-medium text-[#10B981]">Execution Plan</span>
-      <span className={`ml-auto text-[10px] px-2 py-0.5 rounded ${
-        plan.complexity === Complexity.SIMPLE ? 'bg-green-500/20 text-green-400' :
-        plan.complexity === Complexity.MODERATE ? 'bg-yellow-500/20 text-yellow-400' :
-        plan.complexity === Complexity.COMPLEX ? 'bg-orange-500/20 text-orange-400' :
-        'bg-red-500/20 text-red-400'
-      }`}>
-        {plan.complexity}
-      </span>
-    </div>
-    <div className="space-y-2">
-      {plan.subtasks.map((task) => (
-        <div key={task.id} className="flex items-start gap-2 p-2 bg-[#0D1117] rounded-lg">
-          <span className="text-[10px] font-medium text-[#8B949E] bg-[#161B22] px-1.5 py-0.5 rounded">
-            {task.id}
-          </span>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs text-[#F0F6FC]">{task.task}</p>
-            <p className="text-[10px] text-[#8B949E] mt-0.5">{task.specialist}</p>
-          </div>
-        </div>
-      ))}
     </div>
   </div>
 );

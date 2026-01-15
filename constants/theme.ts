@@ -84,6 +84,7 @@ export const themeClasses = {
 
 // Provider colors for AI models
 export const providerColors: Record<string, string> = {
+  local: '#10B981',
   anthropic: '#D97706',
   amazon: '#FF9900',
   meta: '#0668E1',

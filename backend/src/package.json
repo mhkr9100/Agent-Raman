@@ -1,0 +1,15 @@
+{
+  "name": "raman-ai-backend",
+  "version": "1.0.0",
+  "description": "Raman AI Cloud Storage Backend Lambda Functions",
+  "author": "Raman AI Team",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.540.0",
+    "@aws-sdk/lib-dynamodb": "^3.540.0",
+    "uuid": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -6,12 +6,26 @@ import { LoadingSpinner } from './LoadingSpinner';
 import { Agent } from '../types';
 
 interface InputBarProps {
-  onSubmit: (prompt: string, file?: { data: string, mimeType: string }) => void;
-  isLoading: boolean;
+  // Support both prop patterns for compatibility
+  onSubmit?: (prompt: string, file?: { data: string, mimeType: string } | null) => void;
+  onSend?: (prompt: string) => void;
+  isLoading?: boolean;
+  disabled?: boolean;
   mentionCandidates?: Agent[];
+  placeholder?: string;
 }
 
-export const InputBar: React.FC<InputBarProps> = ({ onSubmit, isLoading, mentionCandidates = [] }) => {
+export const InputBar: React.FC<InputBarProps> = ({
+  onSubmit,
+  onSend,
+  isLoading = false,
+  disabled = false,
+  mentionCandidates = [],
+  placeholder = "Type a message..."
+}) => {
+  // Support both prop patterns
+  const loading = isLoading || disabled;
+
   const [prompt, setPrompt] = useState('');
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [fileData, setFileData] = useState<{ data: string; mimeType: string } | null>(null);
@@ -23,14 +37,19 @@ export const InputBar: React.FC<InputBarProps> = ({ onSubmit, isLoading, mention
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const filteredCandidates = mentionCandidates.filter(c => 
+  const filteredCandidates = mentionCandidates.filter(c =>
     c.name.toLowerCase().includes(mentionFilter.toLowerCase())
   );
 
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (prompt.trim() || fileData) {
-      onSubmit(prompt, fileData);
+      // Call whichever handler is provided
+      if (onSend) {
+        onSend(prompt);
+      } else if (onSubmit) {
+        onSubmit(prompt, fileData);
+      }
       setPrompt('');
       setFileData(null);
       setFilePreview(null);
@@ -39,7 +58,7 @@ export const InputBar: React.FC<InputBarProps> = ({ onSubmit, isLoading, mention
       setShowMentions(false);
     }
   };
-  
+
   useEffect(() => {
     const textarea = textareaRef.current;
     if (textarea) {
@@ -119,25 +138,25 @@ export const InputBar: React.FC<InputBarProps> = ({ onSubmit, isLoading, mention
   };
 
   return (
-    <div className="w-full pb-6 pt-2 bg-transparent relative border-t border-black/5">
-      <div className="mx-2 md:mx-4 lg:mx-auto lg:max-w-3xl relative">
-        
+    <div className="w-full p-3 bg-transparent relative">
+      <div className="mx-auto relative">
+
         {showMentions && filteredCandidates.length > 0 && (
-            <div className="absolute bottom-full left-0 mb-2 w-64 bg-white border border-black/10 rounded-lg shadow-2xl overflow-hidden z-50">
-                <div className="p-2 text-xs text-slate-500 border-b border-black/5 font-bold bg-slate-50">
+            <div className="absolute bottom-full left-0 mb-2 w-64 bg-[#161B22] border border-[#30363D] rounded-lg shadow-2xl overflow-hidden z-50">
+                <div className="p-2 text-xs text-[#8B949E] border-b border-[#30363D] font-medium bg-[#21262D]">
                     Mention Agent
                 </div>
-                <ul className="max-h-48 overflow-y-auto custom-scrollbar">
+                <ul className="max-h-48 overflow-y-auto">
                     {filteredCandidates.map((agent, idx) => (
-                        <li 
+                        <li
                             key={agent.id}
                             onClick={() => selectMention(agent)}
-                            className={`flex items-center gap-2 p-2 cursor-pointer transition ${idx === selectedMentionIndex ? 'bg-orange-50 text-orange-900' : 'hover:bg-slate-50 text-slate-700'}`}
+                            className={`flex items-center gap-2 p-2 cursor-pointer transition ${idx === selectedMentionIndex ? 'bg-[#58A6FF]/10 text-[#58A6FF]' : 'hover:bg-[#21262D] text-[#F0F6FC]'}`}
                         >
                             <span className="text-lg">{agent.icon}</span>
                             <div className="flex flex-col">
-                                <span className="text-sm font-bold">{agent.name}</span>
-                                <span className="text-[10px] opacity-70">{agent.role}</span>
+                                <span className="text-sm font-medium">{agent.name}</span>
+                                <span className="text-[10px] text-[#8B949E]">{agent.role}</span>
                             </div>
                         </li>
                     ))}
@@ -146,21 +165,21 @@ export const InputBar: React.FC<InputBarProps> = ({ onSubmit, isLoading, mention
         )}
 
         {filePreview && (
-            <div className='relative w-16 h-16 rounded-lg overflow-hidden border border-black/10 mb-2 ml-1 shadow-lg'>
+            <div className='relative w-16 h-16 rounded-lg overflow-hidden border border-[#30363D] mb-2 ml-1'>
                 <img src={filePreview} alt="attachment preview" className='w-full h-full object-cover' />
-                <button 
-                    onClick={() => { setFilePreview(null); setFileData(null); }} 
-                    className='absolute top-0.5 right-0.5 bg-black/50 rounded-full p-0.5 text-white hover:bg-black'
+                <button
+                    onClick={() => { setFilePreview(null); setFileData(null); }}
+                    className='absolute top-0.5 right-0.5 bg-black/70 rounded-full p-0.5 text-white hover:bg-black'
                 >
                     <XMarkIcon />
                 </button>
             </div>
         )}
-        
-        <form onSubmit={handleSubmit} className="w-full flex items-center gap-2 bg-white/60 backdrop-blur-md p-2 rounded-xl shadow-lg border border-black/5 focus-within:border-orange-400 transition-all">
-            <input 
-                type="file" 
-                ref={fileInputRef} 
+
+        <form onSubmit={handleSubmit} className="w-full flex items-center gap-2 bg-[#0D1117] p-2 rounded-xl border border-[#30363D] focus-within:border-[#58A6FF] transition-all">
+            <input
+                type="file"
+                ref={fileInputRef}
                 onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) {
@@ -171,16 +190,16 @@ export const InputBar: React.FC<InputBarProps> = ({ onSubmit, isLoading, mention
                         };
                         reader.readAsDataURL(file);
                     }
-                }} 
-                accept="image/*" 
+                }}
+                accept="image/*"
                 className="hidden"
             />
-            
+
             <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="p-2 text-slate-500 hover:text-slate-900 hover:bg-black/5 rounded-lg transition-colors flex-shrink-0 self-end"
-                disabled={isLoading}
+                className="p-2 text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#21262D] rounded-lg transition-colors flex-shrink-0 self-end"
+                disabled={loading}
             >
                 <PaperClipIcon />
             </button>
@@ -190,22 +209,22 @@ export const InputBar: React.FC<InputBarProps> = ({ onSubmit, isLoading, mention
                 value={prompt}
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Message Prism or @mention..."
-                className="flex-1 bg-transparent text-base text-slate-900 placeholder-slate-400 focus:outline-none max-h-[120px] overflow-y-auto py-2"
+                placeholder={placeholder}
+                className="flex-1 bg-transparent text-sm text-[#F0F6FC] placeholder-[#6E7681] focus:outline-none max-h-[120px] overflow-y-auto py-2 resize-none"
                 rows={1}
-                disabled={isLoading}
+                disabled={loading}
             />
 
             <button
                 type="submit"
-                disabled={isLoading || (!prompt.trim() && !fileData)}
+                disabled={loading || (!prompt.trim() && !fileData)}
                 className={`p-2 rounded-lg transition-all duration-200 flex-shrink-0 self-end ${
-                    (prompt.trim() || fileData) && !isLoading
-                    ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-md' 
-                    : 'bg-transparent text-slate-300 cursor-not-allowed'
+                    (prompt.trim() || fileData) && !loading
+                    ? 'bg-[#58A6FF] text-white hover:bg-[#58A6FF]/80'
+                    : 'bg-transparent text-[#6E7681] cursor-not-allowed'
                 }`}
             >
-                {isLoading ? (
+                {loading ? (
                   <LoadingSpinner width={24} height={12} />
                 ) : (
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">

@@ -1,35 +1,39 @@
 import { Amplify } from 'aws-amplify';
 
-// Validate required environment variables at runtime
-const validateEnvVars = () => {
+// Check if running in local-only mode (no auth required)
+export const isLocalOnlyMode = (): boolean => {
+  const userPoolId = (import.meta as any).env?.VITE_COGNITO_USER_POOL_ID;
+  const userPoolClientId = (import.meta as any).env?.VITE_COGNITO_CLIENT_ID;
+  return !userPoolId || !userPoolClientId;
+};
+
+// Check for auth environment variables (optional in local mode)
+const getAuthConfig = () => {
   const userPoolId = (import.meta as any).env?.VITE_COGNITO_USER_POOL_ID;
   const userPoolClientId = (import.meta as any).env?.VITE_COGNITO_CLIENT_ID;
 
   if (!userPoolId || !userPoolClientId) {
-    const missing = [];
-    if (!userPoolId) missing.push('VITE_COGNITO_USER_POOL_ID');
-    if (!userPoolClientId) missing.push('VITE_COGNITO_CLIENT_ID');
-
-    console.error(`Missing required environment variables: ${missing.join(', ')}`);
-    console.error('Please ensure these are set in your .env file or hosting environment.');
-
-    // In development, throw error. In production, this will be caught by error boundary.
-    if ((import.meta as any).env?.DEV) {
-      throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
-    }
+    console.log('Running in local-only mode (no Cognito auth configured)');
+    console.log('To enable cloud features, set VITE_COGNITO_USER_POOL_ID and VITE_COGNITO_CLIENT_ID');
+    return null;
   }
 
   return { userPoolId, userPoolClientId };
 };
 
 const createCognitoConfig = () => {
-  const { userPoolId, userPoolClientId } = validateEnvVars();
+  const authConfig = getAuthConfig();
+
+  // Return minimal config if no auth configured
+  if (!authConfig) {
+    return null;
+  }
 
   return {
     Auth: {
       Cognito: {
-        userPoolId: userPoolId || '',
-        userPoolClientId: userPoolClientId || '',
+        userPoolId: authConfig.userPoolId,
+        userPoolClientId: authConfig.userPoolClientId,
         signUpVerificationMethod: 'code' as const,
         loginWith: {
           email: true,
@@ -42,5 +46,10 @@ const createCognitoConfig = () => {
 
 export const configureAmplify = () => {
   const config = createCognitoConfig();
-  Amplify.configure(config);
+  if (config) {
+    Amplify.configure(config);
+    console.log('Amplify configured with Cognito auth');
+  } else {
+    console.log('Amplify not configured - running in local-only mode');
+  }
 };

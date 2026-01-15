@@ -1,0 +1,477 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Raman AI Cloud Storage Backend - DynamoDB + API Gateway
+
+Parameters:
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+  CognitoUserPoolId:
+    Type: String
+    Description: Cognito User Pool ID for authentication
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: nodejs20.x
+    MemorySize: 256
+    Environment:
+      Variables:
+        AGENTS_TABLE: !Ref AgentsTable
+        GROUPS_TABLE: !Ref GroupsTable
+        CHATS_TABLE: !Ref ChatsTable
+        MESSAGES_TABLE: !Ref MessagesTable
+        ENVIRONMENT: !Ref Environment
+    Tracing: Active
+
+Resources:
+  # ============================================
+  # DynamoDB Tables
+  # ============================================
+
+  AgentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub raman-ai-agents-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: agentId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: agentId
+          KeyType: RANGE
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+
+  GroupsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub raman-ai-groups-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: groupId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: groupId
+          KeyType: RANGE
+
+  ChatsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub raman-ai-chats-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: chatId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: chatId
+          KeyType: RANGE
+
+  MessagesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub raman-ai-messages-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: chatId
+          AttributeType: S
+        - AttributeName: messageId
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: N
+      KeySchema:
+        - AttributeName: chatId
+          KeyType: HASH
+        - AttributeName: messageId
+          KeyType: RANGE
+      LocalSecondaryIndexes:
+        - IndexName: timestamp-index
+          KeySchema:
+            - AttributeName: chatId
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ============================================
+  # API Gateway
+  # ============================================
+
+  RamanApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref Environment
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+          - X-Amz-Date
+          - X-Api-Key
+        AllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+      Auth:
+        Authorizers:
+          CognitoAuthorizer:
+            AuthorizationScopes:
+              - email
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${CognitoUserPoolId}
+              audience:
+                - !Ref CognitoUserPoolId
+        DefaultAuthorizer: CognitoAuthorizer
+
+  # ============================================
+  # Lambda Functions - Agents
+  # ============================================
+
+  GetAgentsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: agents.getAgents
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AgentsTable
+      Events:
+        GetAgents:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/agents
+            Method: GET
+
+  CreateAgentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: agents.createAgent
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AgentsTable
+      Events:
+        CreateAgent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/agents
+            Method: POST
+
+  UpdateAgentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: agents.updateAgent
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AgentsTable
+      Events:
+        UpdateAgent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/agents/{agentId}
+            Method: PUT
+
+  DeleteAgentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: agents.deleteAgent
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AgentsTable
+      Events:
+        DeleteAgent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/agents/{agentId}
+            Method: DELETE
+
+  # ============================================
+  # Lambda Functions - Groups
+  # ============================================
+
+  GetGroupsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: groups.getGroups
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GroupsTable
+      Events:
+        GetGroups:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/groups
+            Method: GET
+
+  CreateGroupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: groups.createGroup
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GroupsTable
+      Events:
+        CreateGroup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/groups
+            Method: POST
+
+  UpdateGroupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: groups.updateGroup
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GroupsTable
+      Events:
+        UpdateGroup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/groups/{groupId}
+            Method: PUT
+
+  DeleteGroupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: groups.deleteGroup
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GroupsTable
+      Events:
+        DeleteGroup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/groups/{groupId}
+            Method: DELETE
+
+  # ============================================
+  # Lambda Functions - Chats & Messages
+  # ============================================
+
+  GetChatsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: chats.getChats
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChatsTable
+      Events:
+        GetChats:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/chats
+            Method: GET
+
+  GetMessagesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: chats.getMessages
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        GetMessages:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/chats/{chatId}/messages
+            Method: GET
+
+  SendMessageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: chats.sendMessage
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChatsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        SendMessage:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/chats/{chatId}/messages
+            Method: POST
+
+  DeleteChatFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: chats.deleteChat
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChatsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        DeleteChat:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/chats/{chatId}
+            Method: DELETE
+
+  # ============================================
+  # Lambda Functions - Sync
+  # ============================================
+
+  SyncFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: sync.sync
+      Timeout: 60
+      MemorySize: 512
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AgentsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GroupsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChatsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        Sync:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/sync
+            Method: POST
+
+  # ============================================
+  # Lambda Functions - User Management
+  # ============================================
+
+  GetPrivacyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: user.getPrivacy
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AgentsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref GroupsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref ChatsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        GetPrivacy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/user/privacy
+            Method: GET
+
+  ExportUserDataFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: user.exportData
+      Timeout: 60
+      MemorySize: 512
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AgentsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref GroupsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref ChatsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        ExportData:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/user/export
+            Method: GET
+
+  DeleteUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: user.deleteUser
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AgentsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GroupsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChatsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        DeleteUser:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamanApi
+            Path: /api/user
+            Method: DELETE
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub https://${RamanApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}
+    Export:
+      Name: !Sub ${AWS::StackName}-ApiEndpoint
+
+  AgentsTableName:
+    Description: Agents DynamoDB Table
+    Value: !Ref AgentsTable
+
+  GroupsTableName:
+    Description: Groups DynamoDB Table
+    Value: !Ref GroupsTable
+
+  ChatsTableName:
+    Description: Chats DynamoDB Table
+    Value: !Ref ChatsTable
+
+  MessagesTableName:
+    Description: Messages DynamoDB Table
+    Value: !Ref MessagesTable

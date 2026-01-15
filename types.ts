@@ -1,5 +1,5 @@
 export type Theme = 'light' | 'dark';
-export type Provider = 'google' | 'openai' | 'anthropic' | 'meta' | 'mistral' | 'deepseek' | 'ollama' | 'groq' | 'openrouter' | 'amazon' | 'ai21';
+export type Provider = 'google' | 'openai' | 'anthropic' | 'meta' | 'mistral' | 'deepseek' | 'ollama' | 'groq' | 'openrouter' | 'amazon' | 'ai21' | 'local';
 
 export interface UserProfile {
   id: string;
@@ -26,6 +26,7 @@ export interface AIModelProfile {
   tags: string[];
   stats: ModelStats;
   isVision?: boolean;
+  isLocal?: boolean;
   version: string;
   pricing: string;
   tagline: string;
@@ -35,6 +36,9 @@ export interface AIModelProfile {
   bestFor: string[];
   cons: string[];
   defaultApiKey?: string;
+  capabilities?: string[];
+  systemInstruction?: string;
+  category?: string;
 }
 
 export interface GenerationConfig {

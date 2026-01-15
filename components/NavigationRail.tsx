@@ -233,9 +233,9 @@ const RamanAILogo: React.FC = () => (
   <svg className="w-6 h-6" viewBox="0 0 32 32" fill="none">
     <path d="M6 24L16 6L26 24H6Z" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     <path d="M1 16H10" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M20 14L29 8" stroke="#58A6FF" strokeWidth="2" strokeLinecap="round" />
+    <path d="M20 14L29 8" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
     <path d="M21 16H29" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
-    <path d="M20 18L29 24" stroke="#7C3AED" strokeWidth="2" strokeLinecap="round" />
+    <path d="M20 18L29 24" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
@@ -272,10 +272,10 @@ const GroupIcon: React.FC<{ className?: string }> = ({ className }) => (
 const PrismIcon: React.FC = () => (
   <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
     <path d="M4 16L10 4L16 16H4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M1 10H5" stroke="#58A6FF" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M13 8L18 5" stroke="#EC4899" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M14 10H19" stroke="#F59E0B" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M13 12L18 15" stroke="#10B981" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M1 10H5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M13 8L18 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M14 10H19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M13 12L18 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
@@ -291,11 +291,11 @@ const ConversationIcon: React.FC = () => (
 // Spectrum Icon - Rainbow/spectrum effect
 const SpectrumIcon: React.FC = () => (
   <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
-    <path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="#EC4899" strokeWidth="2" strokeLinecap="round" />
-    <path d="M5 14C5 10.134 8.13401 7 12 7" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
-    <path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="#10B981" strokeWidth="2" strokeLinecap="round" />
-    <path d="M9 14C9 12.3431 10.3431 11 12 11" stroke="#58A6FF" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="12" cy="14" r="2" fill="#7C3AED" />
+    <path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <path d="M5 14C5 10.134 8.13401 7 12 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <path d="M9 14C9 12.3431 10.3431 11 12 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="12" cy="14" r="2" fill="currentColor" />
   </svg>
 );
 

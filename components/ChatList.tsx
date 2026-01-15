@@ -14,7 +14,6 @@ interface ChatListProps {
   chatHistory: Record<string, Message[]>;
   onOpenModels: () => void;
   typingAgentId?: string | null;
-  unassignedAgents?: Agent[]; // Agents not in any group
 }
 
 const formatTime = (timestamp: number) => {
@@ -42,13 +41,24 @@ export const ChatList: React.FC<ChatListProps> = ({
   onNewGroup,
   chatHistory,
   onOpenModels,
-  typingAgentId,
-  unassignedAgents
+  typingAgentId
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
   const [showMenu, setShowMenu] = useState(false);
-  const [teamExpanded, setTeamExpanded] = useState(true);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+
+  const toggleGroupExpanded = (groupId: string) => {
+    setExpandedGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(groupId)) {
+        next.delete(groupId);
+      } else {
+        next.add(groupId);
+      }
+      return next;
+    });
+  };
 
   const getLastMessage = (id: string): { text: string; timestamp: number; sender?: string } | null => {
     const messages = chatHistory[id];
@@ -62,19 +72,17 @@ export const ChatList: React.FC<ChatListProps> = ({
     };
   };
 
-  // Calculate filter counts
+  // Calculate filter counts - all agents and all groups
   const filterCounts = useMemo(() => {
-    const individualAgents = unassignedAgents || agents.filter(a => !groups.some(g => g.agents.some(ga => ga.id === a.id)));
     return {
-      chats: individualAgents.length,
+      chats: agents.length,
       groups: groups.length
     };
-  }, [agents, groups, unassignedAgents]);
+  }, [agents, groups]);
 
-  // Sort individual (unassigned) agents
-  const sortedIndividualAgents = useMemo(() => {
-    const individualAgents = unassignedAgents || agents.filter(a => !groups.some(g => g.agents.some(ga => ga.id === a.id)));
-    let items = individualAgents.map(a => ({
+  // Sort all agents by latest chat
+  const sortedAgents = useMemo(() => {
+    let items = agents.map(a => ({
       type: 'agent' as const,
       item: a,
       lastMsg: getLastMessage(a.id),
@@ -91,7 +99,7 @@ export const ChatList: React.FC<ChatListProps> = ({
       const timeB = b.lastMsg?.timestamp || 0;
       return timeB - timeA;
     });
-  }, [agents, groups, unassignedAgents, searchQuery, chatHistory]);
+  }, [agents, searchQuery, chatHistory]);
 
   // Sort groups with their agents
   const sortedGroupsWithAgents = useMemo(() => {
@@ -107,7 +115,6 @@ export const ChatList: React.FC<ChatListProps> = ({
         group: g,
         agents: sortedAgents,
         lastMsg: getLastMessage(g.id),
-        // Also consider latest agent activity for group sorting
         latestActivity: Math.max(
           getLastMessage(g.id)?.timestamp || 0,
           ...sortedAgents.map(a => getLastMessage(a.id)?.timestamp || 0)
@@ -126,10 +133,10 @@ export const ChatList: React.FC<ChatListProps> = ({
     return groupItems.sort((a, b) => b.latestActivity - a.latestActivity);
   }, [groups, searchQuery, chatHistory]);
 
-  // Legacy sorted items for compatibility with filters
+  // For filter tabs
   const sortedItems = useMemo(() => {
     if (activeFilter === 'chats') {
-      return sortedIndividualAgents;
+      return sortedAgents;
     }
     if (activeFilter === 'groups') {
       return sortedGroupsWithAgents.map(g => ({
@@ -139,8 +146,8 @@ export const ChatList: React.FC<ChatListProps> = ({
         isOnline: false
       }));
     }
-    return []; // 'all' filter handled separately in render
-  }, [activeFilter, sortedIndividualAgents, sortedGroupsWithAgents]);
+    return [];
+  }, [activeFilter, sortedAgents, sortedGroupsWithAgents]);
 
   return (
     <div className="h-full flex flex-col bg-[#0D1117]">
@@ -190,126 +197,128 @@ export const ChatList: React.FC<ChatListProps> = ({
       <div className="flex-1 overflow-y-auto">
         {activeFilter === 'all' ? (
           <>
-            {/* Individual Agents Section */}
-            {sortedIndividualAgents.map(({ type, item, lastMsg, isOnline }) => (
-              <ChatListItem
-                key={item.id}
-                id={item.id}
-                type={type}
-                name={item.name}
-                lastMessage={lastMsg ? {
-                  text: lastMsg.text,
-                  sender: lastMsg.sender,
-                  timestamp: formatTime(lastMsg.timestamp),
-                  type: 'text'
-                } : undefined}
-                unreadCount={0}
-                isMuted={false}
-                isPinned={false}
-                isOnline={isOnline}
-                isActive={activeId === item.id}
-                isTyping={typingAgentId === item.id}
-                onClick={() => onSelect(item.id)}
-              />
-            ))}
+            {/* All Agents Section */}
+            {sortedAgents.length > 0 && (
+              <div className="py-1">
+                <div className="px-4 py-2">
+                  <span className="text-[10px] font-semibold text-[#8B949E] uppercase tracking-wider">Agents</span>
+                </div>
+                {sortedAgents.map(({ item, lastMsg, isOnline }) => (
+                  <ChatListItem
+                    key={item.id}
+                    id={item.id}
+                    type="agent"
+                    name={item.name}
+                    lastMessage={lastMsg ? {
+                      text: lastMsg.text,
+                      sender: lastMsg.sender,
+                      timestamp: formatTime(lastMsg.timestamp),
+                      type: 'text'
+                    } : undefined}
+                    unreadCount={0}
+                    isMuted={false}
+                    isPinned={false}
+                    isOnline={isOnline}
+                    isActive={activeId === item.id}
+                    isTyping={typingAgentId === item.id}
+                    onClick={() => onSelect(item.id)}
+                  />
+                ))}
+              </div>
+            )}
 
-            {/* Team Dropdown Section */}
+            {/* Teams Section - Each group as separate expandable item */}
             {sortedGroupsWithAgents.length > 0 && (
-              <div className="border-t border-[#30363D]">
-                <button
-                  onClick={() => setTeamExpanded(!teamExpanded)}
-                  className="w-full px-4 py-3 flex items-center justify-between hover:bg-[#161B22] transition-colors"
-                >
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center">
-                      <TeamIcon />
-                    </div>
-                    <span className="text-sm font-semibold text-[#F0F6FC]">Teams</span>
-                    <span className="text-xs text-[#8B949E] bg-[#21262D] px-2 py-0.5 rounded-full">
-                      {sortedGroupsWithAgents.length}
-                    </span>
-                  </div>
-                  <svg
-                    className={`w-4 h-4 text-[#8B949E] transition-transform duration-200 ${teamExpanded ? 'rotate-180' : ''}`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {teamExpanded && (
-                  <div className="bg-[#0D1117]">
-                    {sortedGroupsWithAgents.map(({ group, agents, lastMsg }) => (
-                      <div key={group.id}>
-                        {/* Group Header */}
-                        <div
-                          onClick={() => onSelect(group.id)}
-                          className={`px-4 py-2 flex items-center gap-3 cursor-pointer transition-colors border-l-2 ${
-                            activeId === group.id
-                              ? 'bg-[#161B22] border-[#58A6FF]'
-                              : 'hover:bg-[#161B22] border-transparent'
-                          }`}
+              <div className="border-t border-[#30363D] py-1">
+                <div className="px-4 py-2">
+                  <span className="text-[10px] font-semibold text-[#8B949E] uppercase tracking-wider">Teams</span>
+                </div>
+                {sortedGroupsWithAgents.map(({ group, agents, lastMsg }) => {
+                  const isExpanded = expandedGroups.has(group.id);
+                  return (
+                    <div key={group.id} className="mb-1">
+                      {/* Group Header - Clickable to expand */}
+                      <div
+                        className={`px-4 py-2.5 flex items-center gap-3 cursor-pointer transition-colors ${
+                          activeId === group.id
+                            ? 'bg-[#161B22]'
+                            : 'hover:bg-[#161B22]'
+                        }`}
+                      >
+                        <button
+                          onClick={(e) => { e.stopPropagation(); toggleGroupExpanded(group.id); }}
+                          className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center flex-shrink-0"
                         >
-                          <div className="w-7 h-7 rounded-lg bg-[#21262D] flex items-center justify-center">
-                            <svg className="w-4 h-4 text-[#8B949E]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-[#F0F6FC] truncate">{group.name}</p>
-                            <p className="text-xs text-[#8B949E] truncate">
-                              {agents.length} agent{agents.length !== 1 ? 's' : ''}
-                            </p>
-                          </div>
-                          {lastMsg && (
-                            <span className="text-[10px] text-[#8B949E]">
-                              {formatTime(lastMsg.timestamp)}
-                            </span>
-                          )}
+                          <svg
+                            className={`w-3.5 h-3.5 text-white transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                          </svg>
+                        </button>
+                        <div
+                          className="flex-1 min-w-0"
+                          onClick={() => onSelect(group.id)}
+                        >
+                          <p className="text-sm font-medium text-[#F0F6FC] truncate">{group.name}</p>
+                          <p className="text-xs text-[#8B949E] truncate">
+                            {agents.length} member{agents.length !== 1 ? 's' : ''}
+                          </p>
                         </div>
+                        {lastMsg && (
+                          <span className="text-[10px] text-[#8B949E]">
+                            {formatTime(lastMsg.timestamp)}
+                          </span>
+                        )}
+                      </div>
 
-                        {/* Agents in Group */}
-                        {agents.map(agent => {
-                          const agentLastMsg = getLastMessage(agent.id);
-                          return (
-                            <div
-                              key={agent.id}
-                              onClick={() => onSelect(agent.id)}
-                              className={`pl-10 pr-4 py-2 flex items-center gap-3 cursor-pointer transition-colors border-l-2 ${
-                                activeId === agent.id
-                                  ? 'bg-[#161B22] border-[#58A6FF]'
-                                  : 'hover:bg-[#161B22] border-transparent'
-                              }`}
-                            >
-                              <span className="text-lg">{agent.icon}</span>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm text-[#F0F6FC] truncate">{agent.name}</p>
+                      {/* Expanded Group Members */}
+                      {isExpanded && (
+                        <div className="bg-[#0D1117]/50">
+                          {agents.map(agent => {
+                            const agentLastMsg = getLastMessage(agent.id);
+                            return (
+                              <div
+                                key={`${group.id}-${agent.id}`}
+                                onClick={() => onSelect(agent.id)}
+                                className={`pl-12 pr-4 py-2 flex items-center gap-3 cursor-pointer transition-colors ${
+                                  activeId === agent.id
+                                    ? 'bg-[#161B22]'
+                                    : 'hover:bg-[#161B22]'
+                                }`}
+                              >
+                                <div className="w-6 h-6 rounded-full bg-[#21262D] flex items-center justify-center text-sm">
+                                  {agent.icon || '🤖'}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm text-[#F0F6FC] truncate">{agent.name}</p>
+                                  {agentLastMsg && (
+                                    <p className="text-xs text-[#8B949E] truncate">{agentLastMsg.text}</p>
+                                  )}
+                                </div>
                                 {agentLastMsg && (
-                                  <p className="text-xs text-[#8B949E] truncate">{agentLastMsg.text}</p>
+                                  <span className="text-[10px] text-[#8B949E]">
+                                    {formatTime(agentLastMsg.timestamp)}
+                                  </span>
+                                )}
+                                {typingAgentId === agent.id && (
+                                  <span className="text-xs text-[#58A6FF]">typing...</span>
                                 )}
                               </div>
-                              {agentLastMsg && (
-                                <span className="text-[10px] text-[#8B949E]">
-                                  {formatTime(agentLastMsg.timestamp)}
-                                </span>
-                              )}
-                              {typingAgentId === agent.id && (
-                                <span className="text-xs text-[#58A6FF]">typing...</span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
 
             {/* Empty State */}
-            {sortedIndividualAgents.length === 0 && sortedGroupsWithAgents.length === 0 && (
+            {sortedAgents.length === 0 && sortedGroupsWithAgents.length === 0 && (
               <EmptyState
                 searchQuery={searchQuery}
                 activeFilter={activeFilter}
@@ -462,8 +471,3 @@ const ChatEmptyIcon = () => (
   </svg>
 );
 
-const TeamIcon = () => (
-  <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM12 7a4 4 0 11-8 0 4 4 0 018 0z" />
-  </svg>
-);
