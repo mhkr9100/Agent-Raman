@@ -1,6 +1,6 @@
 import React from 'react';
 import { Message, MessageContent } from '../types';
-import { getProviderColor } from '../constants/theme';
+import { getProviderColor, themeClasses } from '../constants/theme';
 
 interface ChatBubbleProps {
   message: Message;
@@ -28,8 +28,8 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
         // Handle code content
         if (idx % 3 === 2) {
           return (
-            <pre key={idx} className="bg-[#0D1117] rounded-lg p-3 overflow-x-auto text-sm border border-[#30363D]">
-              <code className="text-[#F0F6FC]">{part}</code>
+            <pre key={idx} className={`${themeClasses.bgPrimary} rounded-lg p-3 overflow-x-auto text-sm border ${themeClasses.borderDefault}`}>
+              <code className={themeClasses.textPrimary}>{part}</code>
             </pre>
           );
         }
@@ -45,7 +45,7 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
               // Bold text
               const boldProcessed = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
               // Inline code
-              const codeProcessed = boldProcessed.replace(/`([^`]+)`/g, '<code class="bg-[#0D1117] px-1.5 py-0.5 rounded text-sm border border-[#30363D]">$1</code>');
+              const codeProcessed = boldProcessed.replace(/`([^`]+)`/g, `<code class="${themeClasses.bgPrimary} px-1.5 py-0.5 rounded text-sm border ${themeClasses.borderDefault}">$1</code>`);
               // Bullet points
               const isBullet = line.trim().startsWith('- ') || line.trim().startsWith('* ');
 
@@ -55,7 +55,7 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
                   className={`leading-relaxed ${isBullet ? 'pl-4 relative' : ''}`}
                 >
                   {isBullet && (
-                    <span className="absolute left-0 text-[#8B949E]">•</span>
+                    <span className={`absolute left-0 ${themeClasses.textSecondary}`}>•</span>
                   )}
                   <span dangerouslySetInnerHTML={{
                     __html: isBullet ? codeProcessed.replace(/^[-*]\s/, '') : codeProcessed
@@ -89,8 +89,8 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
       <div
         className={`relative max-w-[85%] lg:max-w-[65%] px-4 py-2.5 rounded-2xl ${
           isUser
-            ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] rounded-br-md'
-            : 'bg-[#21262D] border border-[#30363D] rounded-bl-md'
+            ? `${themeClasses.buttonPrimary} rounded-br-md`
+            : `${themeClasses.bgSurface} border ${themeClasses.borderDefault} rounded-bl-md`
         }`}
       >
         {/* Agent name for group chats */}
@@ -114,14 +114,14 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
 
         {/* Text content */}
         {content.text && (
-          <div className={`text-sm leading-relaxed ${isUser ? 'text-white' : 'text-[#F0F6FC]'}`}>
+          <div className={`text-sm leading-relaxed ${isUser ? 'text-white' : themeClasses.textPrimary}`}>
             <SimpleMarkdown text={content.text} />
           </div>
         )}
 
         {/* Timestamp */}
         <div className="flex items-center justify-end mt-1.5 gap-1">
-          <span className={`text-[10px] ${isUser ? 'text-white/70' : 'text-[#8B949E]'}`}>
+          <span className={`text-[10px] ${isUser ? 'text-white/70' : themeClasses.textSecondary}`}>
             {formatTime(message.timestamp)}
           </span>
           {isUser && (

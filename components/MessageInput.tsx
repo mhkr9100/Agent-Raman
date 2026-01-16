@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Agent } from '../types';
+import { themeClasses } from '../constants/theme';
 
 interface MessageInputProps {
   onSend: (message: string) => void;
@@ -128,10 +129,10 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return (
-    <div className="bg-[#161B22] px-4 py-3 border-t border-[#30363D] relative">
+    <div className={`${themeClasses.bgSecondary} px-4 py-3 border-t ${themeClasses.borderDefault} relative`}>
       {showMentions && filteredMentions.length > 0 && (
-        <div className="absolute bottom-full left-4 mb-2 w-64 bg-[#1C2128] rounded-xl border border-[#30363D] shadow-2xl overflow-hidden z-50 animate-scale-in">
-          <div className="px-3 py-2 text-xs text-[#8B949E] border-b border-[#30363D] bg-[#161B22]">
+        <div className={`absolute bottom-full left-4 mb-2 w-64 ${themeClasses.bgTertiary} rounded-xl border ${themeClasses.borderDefault} shadow-2xl overflow-hidden z-50 animate-scale-in`}>
+          <div className={`px-3 py-2 text-xs ${themeClasses.textSecondary} border-b ${themeClasses.borderDefault} ${themeClasses.bgSecondary}`}>
             Mention an agent
           </div>
           <div className="max-h-48 overflow-y-auto">
@@ -141,14 +142,14 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 onClick={() => insertMention(agent)}
                 className={`w-full px-3 py-2.5 text-left transition-colors flex items-center gap-3 ${
                   i === mentionIndex
-                    ? 'bg-[#58A6FF]/15 text-[#58A6FF]'
-                    : 'hover:bg-[#272B33] text-[#F0F6FC]'
+                    ? `${themeClasses.activeBg} ${themeClasses.accentPrimary}`
+                    : `${themeClasses.hoverBg} ${themeClasses.textPrimary}`
                 }`}
               >
                 <span className="text-lg">{agent.icon || '🤖'}</span>
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{agent.name}</span>
-                  <span className="text-[10px] text-[#8B949E]">{agent.model}</span>
+                  <span className={`text-[10px] ${themeClasses.textSecondary}`}>{agent.model}</span>
                 </div>
               </button>
             ))}
@@ -160,7 +161,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setShowAttachMenu(!showAttachMenu)}
-            className="p-2.5 rounded-xl hover:bg-[#21262D] transition-all duration-200 active-scale text-[#8B949E] hover:text-[#F0F6FC]"
+            className={`p-2.5 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${themeClasses.textSecondary} hover:${themeClasses.textPrimary}`}
             title="Attach"
           >
             <PlusIcon />
@@ -169,7 +170,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           {showAttachMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowAttachMenu(false)} />
-              <div className="absolute bottom-full left-0 mb-2 bg-[#1C2128] rounded-xl shadow-2xl z-50 py-2 border border-[#30363D] w-[180px] animate-scale-in">
+              <div className={`absolute bottom-full left-0 mb-2 ${themeClasses.bgTertiary} rounded-xl shadow-2xl z-50 py-2 border ${themeClasses.borderDefault} w-[180px] animate-scale-in`}>
                 <AttachMenuItem icon={<DocumentIcon />} color="#58A6FF" onClick={() => setShowAttachMenu(false)}>
                   Document
                 </AttachMenuItem>
@@ -181,7 +182,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           )}
         </div>
 
-        <div className="flex-1 bg-[#21262D] rounded-xl px-4 py-2.5 flex items-center border border-[#30363D] focus-within:border-[#58A6FF] focus-within:ring-1 focus-within:ring-[#58A6FF]/30 transition-all">
+        <div className={`flex-1 ${themeClasses.bgSurface} rounded-xl px-4 py-2.5 flex items-center border ${themeClasses.borderDefault} focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/30 transition-all`}>
           <textarea
             ref={textareaRef}
             value={message}
@@ -190,7 +191,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             placeholder={placeholder}
             disabled={disabled || isLoading}
             rows={1}
-            className="flex-1 bg-transparent text-[#F0F6FC] text-[15px] placeholder-[#8B949E] outline-none resize-none max-h-[150px] leading-5"
+            className={`flex-1 bg-transparent ${themeClasses.textPrimary} text-[15px] placeholder-gray-500 outline-none resize-none max-h-[150px] leading-5`}
           />
         </div>
 
@@ -199,8 +200,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           disabled={isLoading || disabled}
           className={`p-2.5 rounded-xl transition-all duration-200 active-scale ${
             hasText
-              ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white hover:opacity-90 shadow-lg shadow-[#58A6FF]/25'
-              : 'text-[#8B949E] hover:bg-[#21262D] hover:text-[#F0F6FC]'
+              ? `${themeClasses.buttonPrimary} text-white hover:opacity-90 shadow-lg shadow-blue-500/25`
+              : `${themeClasses.textSecondary} ${themeClasses.hoverBgLight} hover:${themeClasses.textPrimary}`
           }
           disabled:opacity-50 disabled:cursor-not-allowed`}
           title={hasText ? 'Send message' : 'Voice message'}
@@ -226,7 +227,7 @@ const AttachMenuItem: React.FC<{
 }> = ({ icon, color, children, onClick }) => (
   <button
     onClick={onClick}
-    className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#3B4A54] transition-colors text-left"
+    className={`w-full px-4 py-2.5 flex items-center gap-3 ${themeClasses.hoverBg} transition-colors text-left`}
   >
     <span
       className="w-10 h-10 rounded-xl flex items-center justify-center"
@@ -234,7 +235,7 @@ const AttachMenuItem: React.FC<{
     >
       {icon}
     </span>
-    <span className="text-[#E9EDEF] text-sm">{children}</span>
+    <span className={`${themeClasses.textPrimary} text-sm`}>{children}</span>
   </button>
 );
 

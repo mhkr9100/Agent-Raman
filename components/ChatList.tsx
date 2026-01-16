@@ -3,6 +3,7 @@ import { Agent, Group, Message } from '../types';
 import { SearchBar } from './SearchBar';
 import { FilterTabs, FilterType } from './FilterTabs';
 import { ChatListItem } from './ChatListItem';
+import { themeClasses } from '../constants/theme';
 
 interface ChatListProps {
   agents: Agent[];
@@ -125,19 +126,19 @@ export const ChatList: React.FC<ChatListProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col bg-[#0D1117]">
+    <div className={`h-full flex flex-col ${themeClasses.bgPrimary}`}>
       {/* Header */}
-      <div className="h-14 px-4 flex items-center justify-between bg-[#161B22] flex-shrink-0 border-b border-[#30363D]">
+      <div className={`h-14 px-4 flex items-center justify-between ${themeClasses.bgSecondary} flex-shrink-0 border-b ${themeClasses.borderDefault}`}>
         <div className="flex items-center gap-2">
-          <h1 className="text-[#F0F6FC] text-base font-semibold">Chats</h1>
-          <span className="px-2 py-0.5 bg-[#58A6FF]/15 text-[#58A6FF] text-xs font-medium rounded-full">
+          <h1 className={`${themeClasses.textPrimary} text-base font-semibold`}>Chats</h1>
+          <span className={`px-2 py-0.5 bg-blue-500/15 text-blue-400 text-xs font-medium rounded-full`}>
             {agents.length + groups.length}
           </span>
         </div>
         <div className="relative">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="p-2 rounded-lg hover:bg-[#21262D] transition-all duration-200 active-scale"
+            className={`p-2 rounded-lg ${themeClasses.hoverBgLight} transition-all duration-200 active-scale`}
             title="More options"
           >
             <MoreIcon />
@@ -146,17 +147,17 @@ export const ChatList: React.FC<ChatListProps> = ({
           {showMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
-              <div className="absolute right-0 top-full mt-2 w-56 bg-[#1C2128] rounded-xl shadow-2xl z-50 py-2 border border-[#30363D] animate-scale-in">
+              <div className={`absolute right-0 top-full mt-2 w-56 ${themeClasses.bgTertiary} rounded-xl shadow-2xl z-50 py-2 border ${themeClasses.borderDefault} animate-scale-in`}>
                 <MenuItem icon={<BookmarkIcon />} onClick={() => { setShowMenu(false); }}>
                   <div>
-                    <span className="text-sm font-medium text-[#F0F6FC] block">Saved messages</span>
-                    <span className="text-xs text-[#8B949E]">Quick access</span>
+                    <span className="text-sm font-medium text-white block">Saved messages</span>
+                    <span className={`text-xs ${themeClasses.textSecondary}`}>Quick access</span>
                   </div>
                 </MenuItem>
                 <MenuItem icon={<ArchiveIcon />} onClick={() => { setShowMenu(false); }}>
                   <div>
-                    <span className="text-sm font-medium text-[#F0F6FC] block">Archived</span>
-                    <span className="text-xs text-[#8B949E]">Hidden chats</span>
+                    <span className="text-sm font-medium text-white block">Archived</span>
+                    <span className={`text-xs ${themeClasses.textSecondary}`}>Hidden chats</span>
                   </div>
                 </MenuItem>
               </div>
@@ -230,11 +231,11 @@ const MenuItem: React.FC<{
 }> = ({ icon, children, onClick, danger }) => (
   <button
     onClick={onClick}
-    className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-[#272B33] transition-colors text-left ${
-      danger ? 'text-[#F85149]' : 'text-[#F0F6FC]'
+    className={`w-full px-4 py-3 flex items-center gap-3 ${themeClasses.hoverBg} transition-colors text-left ${
+      danger ? themeClasses.accentDanger : themeClasses.textPrimary
     }`}
   >
-    <span className="w-10 h-10 flex items-center justify-center rounded-lg bg-[#21262D] text-[#8B949E]">
+    <span className={`w-10 h-10 flex items-center justify-center rounded-lg ${themeClasses.bgSurface} ${themeClasses.textSecondary}`}>
       {icon}
     </span>
     {children}
@@ -251,10 +252,10 @@ const EmptyState: React.FC<{
   if (searchQuery) {
     return (
       <div className="flex flex-col items-center justify-center h-64 px-8 text-center animate-fade-in">
-        <div className="w-16 h-16 rounded-2xl bg-[#21262D] flex items-center justify-center mb-4 animate-float">
+        <div className={`w-16 h-16 rounded-2xl ${themeClasses.bgSurface} flex items-center justify-center mb-4 animate-float`}>
           <SearchEmptyIcon />
         </div>
-        <p className="text-[#8B949E] text-sm">No results found for "{searchQuery}"</p>
+        <p className={`${themeClasses.textSecondary} text-sm`}>No results found for "{searchQuery}"</p>
       </div>
     );
   }
@@ -262,15 +263,15 @@ const EmptyState: React.FC<{
   if (activeFilter === 'groups') {
     return (
       <div className="flex flex-col items-center justify-center h-64 px-8 text-center animate-fade-in">
-        <div className="w-16 h-16 rounded-2xl bg-[#21262D] flex items-center justify-center mb-4 animate-float">
+        <div className={`w-16 h-16 rounded-2xl ${themeClasses.bgSurface} flex items-center justify-center mb-4 animate-float`}>
           <GroupEmptyIcon />
         </div>
-        <h3 className="text-[#F0F6FC] font-medium mb-2">No groups yet</h3>
-        <p className="text-[#8B949E] text-sm mb-4">Create a group to organize your chats</p>
+        <h3 className={`${themeClasses.textPrimary} font-medium mb-2`}>No groups yet</h3>
+        <p className={`${themeClasses.textSecondary} text-sm mb-4`}>Create a group to organize your chats</p>
         {onNewGroup && (
           <button
             onClick={onNewGroup}
-            className="bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white px-6 py-2.5 rounded-xl text-sm font-medium hover:opacity-90 transition-all hover-lift shadow-lg shadow-[#58A6FF]/20"
+            className={`${themeClasses.buttonPrimary} text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-all hover-lift shadow-lg shadow-blue-500/20`}
           >
             New Group
           </button>
@@ -281,14 +282,14 @@ const EmptyState: React.FC<{
 
   return (
     <div className="flex flex-col items-center justify-center h-64 px-8 text-center animate-fade-in">
-      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#58A6FF]/20 to-[#7C3AED]/20 border border-[#30363D] flex items-center justify-center mb-4 animate-float">
+      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border ${themeClasses.borderDefault} flex items-center justify-center mb-4 animate-float`}>
         <ChatEmptyIcon />
       </div>
-      <h3 className="text-[#F0F6FC] font-medium mb-2">No chats yet</h3>
-      <p className="text-[#8B949E] text-sm mb-4">Create an AI agent to start chatting</p>
+      <h3 className={`${themeClasses.textPrimary} font-medium mb-2`}>No chats yet</h3>
+      <p className={`${themeClasses.textSecondary} text-sm mb-4`}>Create an AI agent to start chatting</p>
       <button
         onClick={onNewChat}
-        className="bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white px-6 py-2.5 rounded-xl text-sm font-medium hover:opacity-90 transition-all hover-lift shadow-lg shadow-[#58A6FF]/20"
+        className={`${themeClasses.buttonPrimary} text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-all hover-lift shadow-lg shadow-blue-500/20`}
       >
         New AI Agent
       </button>
@@ -299,7 +300,7 @@ const EmptyState: React.FC<{
 // ==================== ICONS ====================
 
 const MoreIcon = () => (
-  <svg className="w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="currentColor">
+  <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="currentColor">
     <circle cx="10" cy="4" r="1.5" />
     <circle cx="10" cy="10" r="1.5" />
     <circle cx="10" cy="16" r="1.5" />
@@ -321,7 +322,7 @@ const ArchiveIcon = () => (
 );
 
 const SearchEmptyIcon = () => (
-  <svg className="w-10 h-10 text-[#8B949E]" viewBox="0 0 24 24" fill="none">
+  <svg className={`w-10 h-10 ${themeClasses.textSecondary}`} viewBox="0 0 24 24" fill="none">
     <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.5" />
     <path d="M16 16L20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     <path d="M8 11H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -329,7 +330,7 @@ const SearchEmptyIcon = () => (
 );
 
 const GroupEmptyIcon = () => (
-  <svg className="w-8 h-8 text-[#8B949E]" viewBox="0 0 24 24" fill="none">
+  <svg className={`w-8 h-8 ${themeClasses.textSecondary}`} viewBox="0 0 24 24" fill="none">
     <circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" />
     <path d="M4 18C4 15.2386 6.23858 13 9 13H15C17.7614 13 20 15.2386 20 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -337,7 +338,7 @@ const GroupEmptyIcon = () => (
 );
 
 const ChatEmptyIcon = () => (
-  <svg className="w-8 h-8 text-[#58A6FF]" viewBox="0 0 24 24" fill="none">
+  <svg className={`w-8 h-8 ${themeClasses.accentPrimary}`} viewBox="0 0 24 24" fill="none">
     <path d="M4 6C4 4.89543 4.89543 4 6 4H18C19.1046 4 20 4.89543 20 6V14C20 15.1046 19.1046 16 18 16H8L4 20V6Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
     <circle cx="8" cy="10" r="1" fill="currentColor" />
     <circle cx="12" cy="10" r="1" fill="currentColor" />

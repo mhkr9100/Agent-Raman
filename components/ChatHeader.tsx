@@ -1,6 +1,6 @@
 import React from 'react';
 import { Agent, Group } from '../types';
-import { getProviderColor } from '../constants/theme';
+import { getProviderColor, themeClasses } from '../constants/theme';
 
 interface ChatHeaderProps {
   agent: Agent | null;
@@ -38,14 +38,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   };
 
   return (
-    <header className="h-[60px] px-4 flex items-center gap-3 bg-[#161B22] border-b border-[#30363D]">
+    <header className={`h-[60px] px-4 flex items-center gap-3 ${themeClasses.bgSecondary} border-b ${themeClasses.borderDefault}`}>
       {/* Back button (mobile) */}
       {onBack && (
         <button
           onClick={onBack}
-          className="p-2 -ml-2 rounded-full hover:bg-[#21262D] transition-colors lg:hidden"
+          className={`p-2 -ml-2 rounded-full ${themeClasses.hoverBgLight} transition-colors lg:hidden`}
         >
-          <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -71,8 +71,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         onClick={onViewInfo}
         className="flex-1 text-left min-w-0 hover:opacity-80 transition-opacity"
       >
-        <h2 className="text-[#F0F6FC] font-medium truncate">{name}</h2>
-        <p className={`text-sm truncate ${isProcessing ? 'text-[#58A6FF]' : 'text-[#8B949E]'}`}>
+        <h2 className={`${themeClasses.textPrimary} font-medium truncate`}>{name}</h2>
+        <p className={`text-sm truncate ${isProcessing ? themeClasses.accentPrimary : themeClasses.textSecondary}`}>
           {subtitle}
         </p>
       </button>
@@ -82,10 +82,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         {/* Info */}
         <button
           onClick={onViewInfo}
-          className="p-2 rounded-full hover:bg-[#21262D] transition-colors"
+          className={`p-2 rounded-full ${themeClasses.hoverBgLight} transition-colors`}
           title="View info"
         >
-          <svg className="w-5 h-5 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </button>

@@ -11,6 +11,7 @@ import { ConfirmationModal } from './components/ConfirmationModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { PrismChat } from './components/PrismChat';
 import { ToastProvider, useToast } from './components/Toast';
+import { themeClasses, THEME } from './constants/theme';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import {
   SignInPage,
@@ -356,10 +357,10 @@ const AppContent: React.FC = () => {
   // Loading state
   if (isAuthLoading) {
     return (
-      <div className="h-screen bg-[#0D1117] flex items-center justify-center">
+      <div className={`${themeClasses.bgPrimary} flex h-screen items-center justify-center`}>
         <div className="text-center">
           <LoadingSpinner width={120} height={60} className="mb-4" />
-          <p className="text-[#8B949E]">Loading...</p>
+          <p className={themeClasses.textSecondary}>Loading...</p>
         </div>
       </div>
     );
@@ -421,7 +422,7 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="h-screen bg-[#0D1117] flex overflow-hidden">
+    <div className={`h-screen ${themeClasses.bgPrimary} flex overflow-hidden`}>
       {/* Navigation Rail (Desktop Only) */}
       <div className="hidden lg:block">
         <NavigationRail
@@ -450,9 +451,9 @@ const AppContent: React.FC = () => {
       </div>
 
       {/* Left Panel - Chat List */}
-      <div className={`w-full lg:w-[280px] flex-shrink-0 border-r border-[#30363D] ${
+      <div className={`w-full lg:w-[280px] flex-shrink-0 border-r ${themeClasses.borderDefault} ${
         mobileView !== 'list' ? 'hidden lg:flex' : 'flex'
-      } flex-col bg-[#0D1117]`}>
+      } flex-col ${themeClasses.bgPrimary}`}>
         <ChatList
           agents={employees}
           groups={groups}
@@ -474,30 +475,30 @@ const AppContent: React.FC = () => {
         mobileView !== 'chat' && !showModelsView ? 'hidden lg:flex' : 'flex'
       }`}>
         {showModelsView ? (
-          <div className="flex-1 flex flex-col bg-[#0D1117]">
-            <header className="h-11 px-3 flex items-center justify-between bg-[#161B22] border-b border-[#30363D]">
+          <div className={`flex-1 flex flex-col ${themeClasses.bgPrimary}`}>
+            <header className={`h-11 px-3 flex items-center justify-between ${themeClasses.bgSecondary} border-b ${themeClasses.borderDefault}`}>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
                     setShowModelsView(false);
                     setActiveNav('chats');
                   }}
-                  className="p-1.5 rounded-lg hover:bg-[#30363D] transition-colors lg:hidden"
+                  className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors lg:hidden`}
                 >
-                  <svg className="w-4 h-4 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
-                <h1 className="text-[#F0F6FC] text-sm font-medium">Spectrum</h1>
+                <h1 className={`${themeClasses.textPrimary} text-sm font-medium`}>Spectrum</h1>
               </div>
               <button
                 onClick={() => {
                   setShowModelsView(false);
                   setActiveNav('chats');
                 }}
-                className="p-1.5 rounded-lg hover:bg-[#30363D] transition-colors hidden lg:block"
+                className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors hidden lg:block`}
               >
-                <svg className="w-4 h-4 text-[#8B949E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -534,14 +535,14 @@ const AppContent: React.FC = () => {
             typingAgent={typingAgent}
           />
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center bg-[#0D1117] px-8 text-center">
+          <div className={`flex-1 flex flex-col items-center justify-center ${themeClasses.bgPrimary} px-8 text-center`}>
             {/* Raman AI Prism Logo */}
             <div className="w-32 h-32 mb-8">
               <svg viewBox="0 0 128 128" fill="none" className="w-full h-full">
                 {/* Prism/Triangle */}
                 <path
                   d="M24 96L64 24L104 96H24Z"
-                  stroke="#F0F6FC"
+                  stroke={THEME.text.primary}
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -550,38 +551,38 @@ const AppContent: React.FC = () => {
                 {/* Light ray entering from left */}
                 <path
                   d="M4 64H40"
-                  stroke="#F0F6FC"
+                  stroke={THEME.text.primary}
                   strokeWidth="4"
                   strokeLinecap="round"
                 />
                 {/* Light rays emanating from right side */}
                 <path
                   d="M80 56L116 32"
-                  stroke="#F0F6FC"
+                  stroke={THEME.text.primary}
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
                 <path
                   d="M84 64H120"
-                  stroke="#F0F6FC"
+                  stroke={THEME.text.primary}
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
                 <path
                   d="M80 72L116 96"
-                  stroke="#F0F6FC"
+                  stroke={THEME.text.primary}
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
               </svg>
             </div>
-            <h2 className="text-[#F0F6FC] text-2xl font-semibold mb-3">Raman AI</h2>
-            <p className="text-[#8B949E] max-w-md mb-8">
+            <h2 className={`${themeClasses.textPrimary} text-2xl font-semibold mb-3`}>Raman AI</h2>
+            <p className={`${themeClasses.textSecondary} max-w-md mb-8`}>
               Your intelligent AI workspace. Select a chat or create a new AI agent to get started.
             </p>
             <button
               onClick={() => setShowAgentConfigModal(true)}
-              className="bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] hover:opacity-90 text-white px-8 py-3 rounded-lg font-medium transition-opacity"
+              className={`${themeClasses.buttonPrimary} px-8 py-3 rounded-lg font-medium transition-opacity`}
             >
               Create AI Agent
             </button>
@@ -591,7 +592,7 @@ const AppContent: React.FC = () => {
 
       {/* Right Panel - Info Panel */}
       {showInfoPanel && (currentAgent || currentGroup) && (
-        <div className="w-full lg:w-[320px] flex-shrink-0 border-l border-[#30363D] bg-[#0D1117] animate-in slide-in-from-right duration-200">
+        <div className={`w-full lg:w-[320px] flex-shrink-0 border-l ${themeClasses.borderDefault} ${themeClasses.bgPrimary} animate-in slide-in-from-right duration-200`}>
           {currentAgent && (
             <AgentProfile
               agent={currentAgent}
@@ -641,11 +642,11 @@ const AppContent: React.FC = () => {
       )}
 
       {showGroupModal && (
-        <div className="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-xl shadow-2xl p-8 border bg-[#161B22] border-[#30363D]">
+        <div className={`fixed inset-0 ${themeClasses.bgOverlay} z-[100] flex items-center justify-center p-4 backdrop-blur-sm`}>
+          <div className={`w-full max-w-md rounded-xl shadow-2xl p-8 border ${themeClasses.bgSecondary} ${themeClasses.borderDefault}`}>
             <div className="flex justify-between items-center mb-8">
-              <h2 className="text-xl font-bold text-[#F0F6FC]">Create Group</h2>
-              <button onClick={() => setShowGroupModal(false)} className="text-[#8B949E] hover:text-[#F0F6FC] transition">
+              <h2 className={`text-xl font-bold ${themeClasses.textPrimary}`}>Create Group</h2>
+              <button onClick={() => setShowGroupModal(false)} className={`${themeClasses.textSecondary} hover:${themeClasses.textPrimary} transition`}>
                 <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
                   <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
@@ -666,18 +667,18 @@ const AppContent: React.FC = () => {
 
       {/* Profile Menu Modal */}
       {showProfileMenu && (
-        <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4" onClick={() => setShowProfileMenu(false)}>
-          <div className="bg-[#161B22] rounded-xl max-w-sm w-full p-6 border border-[#30363D]" onClick={e => e.stopPropagation()}>
+        <div className={`fixed inset-0 ${themeClasses.bgOverlay} z-[100] flex items-center justify-center p-4`} onClick={() => setShowProfileMenu(false)}>
+          <div className={`${themeClasses.bgSecondary} rounded-xl max-w-sm w-full p-6 border ${themeClasses.borderDefault}`} onClick={e => e.stopPropagation()}>
             <div className="flex flex-col items-center mb-6">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center text-white text-2xl font-medium mb-3">
+              <div className={`w-20 h-20 rounded-full bg-gradient-to-br ${THEME.gradients.primary} flex items-center justify-center text-white text-2xl font-medium mb-3`}>
                 {currentUser?.name?.charAt(0).toUpperCase() || 'U'}
               </div>
-              <h3 className="text-[#F0F6FC] text-lg font-medium">{currentUser?.name}</h3>
-              <p className="text-[#8B949E] text-sm">{currentUser?.email}</p>
+              <h3 className={`${themeClasses.textPrimary} text-lg font-medium`}>{currentUser?.name}</h3>
+              <p className={`${themeClasses.textSecondary} text-sm`}>{currentUser?.email}</p>
             </div>
             <button
               onClick={handleLogout}
-              className="w-full py-3 px-4 text-left text-[#F85149] hover:bg-[#30363D] rounded-lg transition-colors flex items-center gap-3"
+              className={`w-full py-3 px-4 text-left ${themeClasses.accentDanger} ${themeClasses.hoverBgLight} rounded-lg transition-colors flex items-center gap-3`}
             >
               <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
                 <path d="M7 3H4C3.44772 3 3 3.44772 3 4V16C3 16.5523 3.44772 17 4 17H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

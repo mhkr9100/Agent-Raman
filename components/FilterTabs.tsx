@@ -1,4 +1,5 @@
 import React from 'react';
+import { themeClasses } from '../constants/theme';
 
 export type FilterType = 'all' | 'chats' | 'groups';
 
@@ -23,7 +24,7 @@ export const FilterTabs: React.FC<FilterTabsProps> = ({
   ];
 
   return (
-    <div className="px-2 py-1.5 bg-[#0D1117]">
+    <div className={`px-2 py-1.5 ${themeClasses.bgPrimary}`}>
       <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
         {tabs.map((tab) => (
           <button
@@ -32,8 +33,8 @@ export const FilterTabs: React.FC<FilterTabsProps> = ({
             className={`
               flex-shrink-0 px-2.5 py-1 rounded-md text-xs font-medium transition-all
               ${activeFilter === tab.id
-                ? 'bg-[#58A6FF]/15 text-[#58A6FF] border border-[#58A6FF]/30'
-                : 'bg-transparent border border-[#30363D] text-[#8B949E] hover:bg-[#21262D] hover:text-[#F0F6FC] hover:border-[#484F58]'
+                ? `${themeClasses.activeBg} ${themeClasses.accentPrimary} border border-blue-500/30`
+                : `bg-transparent border ${themeClasses.borderDefault} ${themeClasses.textSecondary} ${themeClasses.hoverBg} hover:${themeClasses.textPrimary} hover:border-gray-700`
               }
             `}
           >

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { themeClasses } from '../constants/theme';
 
 interface SearchBarProps {
   value: string;
@@ -31,11 +32,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <div className="px-3 py-2 bg-[#0D1117]">
+    <div className={`px-3 py-2 ${themeClasses.bgPrimary}`}>
       <div
         className={`
-          flex items-center gap-3 bg-[#21262D] rounded-lg px-3 h-[38px] transition-all border
-          ${isFocused ? 'border-[#58A6FF]' : 'border-[#30363D]'}
+          flex items-center gap-3 ${themeClasses.bgSurface} rounded-lg px-3 h-[38px] transition-all border
+          ${isFocused ? 'border-blue-500' : themeClasses.borderDefault}
         `}
       >
         {/* Search Icon */}
@@ -46,7 +47,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 setIsFocused(false);
                 inputRef.current?.blur();
               }}
-              className="text-[#58A6FF] hover:text-[#58A6FF]/80 transition-colors"
+              className={`${themeClasses.accentPrimary} hover:text-blue-400 transition-colors`}
             >
               <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
                 <path
@@ -59,7 +60,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               </svg>
             </button>
           ) : (
-            <svg className="w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+            <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
               <path
                 d="M17 17L13 13M15 9C15 12.3137 12.3137 15 9 15C5.68629 15 3 12.3137 3 9C3 5.68629 5.68629 3 9 3C12.3137 3 15 5.68629 15 9Z"
                 stroke="currentColor"
@@ -80,14 +81,14 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           onBlur={() => !value && setIsFocused(false)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="flex-1 bg-transparent text-[#F0F6FC] text-sm placeholder-[#8B949E] outline-none"
+          className={`flex-1 bg-transparent ${themeClasses.textPrimary} text-sm placeholder-gray-500 outline-none`}
         />
 
         {/* Clear Button */}
         {value && (
           <button
             onClick={handleClear}
-            className="flex-shrink-0 text-[#8B949E] hover:text-[#F0F6FC] transition-colors"
+            className={`flex-shrink-0 ${themeClasses.textSecondary} hover:${themeClasses.textPrimary} transition-colors`}
           >
             <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
               <path

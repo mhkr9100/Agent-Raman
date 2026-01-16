@@ -1,5 +1,5 @@
 import React from 'react';
-import { getProviderColor } from '../constants/theme';
+import { getProviderColor, themeClasses } from '../constants/theme';
 
 interface ChatListItemProps {
   id: string;
@@ -38,7 +38,7 @@ export const ChatListItem: React.FC<ChatListItemProps> = ({
 }) => {
   const getMessagePreview = () => {
     if (isTyping) {
-      return <span className="text-[#58A6FF]">typing...</span>;
+      return <span className={themeClasses.accentPrimary}>typing...</span>;
     }
     if (!lastMessage) return 'No messages yet';
 
@@ -89,7 +89,7 @@ export const ChatListItem: React.FC<ChatListItemProps> = ({
       onClick={onClick}
       className={`
         w-full flex items-center gap-3 px-3 py-3 transition-colors text-left
-        ${isActive ? 'bg-[#21262D]' : 'hover:bg-[#161B22]'}
+        ${isActive ? themeClasses.bgSurface : themeClasses.hoverBg}
       `}
     >
       {/* Avatar */}
@@ -110,21 +110,21 @@ export const ChatListItem: React.FC<ChatListItemProps> = ({
         )}
         {/* Online indicator */}
         {isOnline && (
-          <div className="absolute bottom-0 right-0 w-3 h-3 bg-[#3FB950] rounded-full border-2 border-[#0D1117]" />
+          <div className={`absolute bottom-0 right-0 w-3 h-3 ${themeClasses.bgAccentSuccess} rounded-full border-2 ${themeClasses.bgPrimary}`} />
         )}
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-w-0 border-b border-[#21262D] py-1">
+      <div className={`flex-1 min-w-0 border-b ${themeClasses.borderSubtle} py-1`}>
         <div className="flex items-center justify-between mb-0.5">
           {/* Name */}
-          <h3 className="text-[#F0F6FC] font-medium text-[15px] truncate pr-2">
+          <h3 className={`${themeClasses.textPrimary} font-medium text-[15px] truncate pr-2`}>
             {name}
           </h3>
           {/* Timestamp */}
           <span className={`
             text-xs flex-shrink-0
-            ${unreadCount > 0 ? 'text-[#58A6FF]' : 'text-[#8B949E]'}
+            ${unreadCount > 0 ? themeClasses.accentPrimary : themeClasses.textSecondary}
           `}>
             {lastMessage?.timestamp || ''}
           </span>
@@ -132,7 +132,7 @@ export const ChatListItem: React.FC<ChatListItemProps> = ({
 
         <div className="flex items-center justify-between">
           {/* Message Preview */}
-          <p className="text-[#8B949E] text-sm truncate pr-2 flex items-center">
+          <p className={`${themeClasses.textSecondary} text-sm truncate pr-2 flex items-center`}>
             {getMessagePreview()}
           </p>
 
@@ -141,7 +141,7 @@ export const ChatListItem: React.FC<ChatListItemProps> = ({
             {isMuted && <MuteIcon />}
             {isPinned && <PinIcon />}
             {unreadCount > 0 && (
-              <span className="min-w-[20px] h-5 bg-[#58A6FF] text-[#0D1117] text-xs font-bold rounded-full flex items-center justify-center px-1.5">
+              <span className={`min-w-[20px] h-5 ${themeClasses.bgAccentPrimary} ${themeClasses.textInverse} text-xs font-bold rounded-full flex items-center justify-center px-1.5`}>
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -162,14 +162,14 @@ const GroupIcon = () => (
 );
 
 const MuteIcon = () => (
-  <svg className="w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
     <path d="M14 8.5C14 10.5 12.5 12 10.5 12V14L7 10.5H4V7.5H7L10.5 4V6C12.5 6 14 7.5 14 8.5Z" stroke="currentColor" strokeWidth="1.5" />
     <path d="M3 17L17 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
 const PinIcon = () => (
-  <svg className="w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
     <path d="M10 2V11M10 11L7 8M10 11L13 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M5 14H15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     <path d="M10 14V18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -177,7 +177,7 @@ const PinIcon = () => (
 );
 
 const PhotoIcon = () => (
-  <svg className="w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
     <rect x="2" y="3" width="16" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" />
     <circle cx="7" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
     <path d="M2 14L6 10L9 13L13 9L18 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -185,14 +185,14 @@ const PhotoIcon = () => (
 );
 
 const VideoIcon = () => (
-  <svg className="w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
     <rect x="2" y="4" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
     <path d="M14 8L18 5V15L14 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 const VoiceIcon = () => (
-  <svg className="w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
     <rect x="7" y="2" width="6" height="10" rx="3" stroke="currentColor" strokeWidth="1.5" />
     <path d="M4 9C4 12.3137 6.68629 15 10 15C13.3137 15 16 12.3137 16 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     <path d="M10 15V18M7 18H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -200,7 +200,7 @@ const VoiceIcon = () => (
 );
 
 const DocumentIcon = () => (
-  <svg className="w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
     <path d="M4 4C4 2.89543 4.89543 2 6 2H11L16 7V16C16 17.1046 15.1046 18 14 18H6C4.89543 18 4 17.1046 4 16V4Z" stroke="currentColor" strokeWidth="1.5" />
     <path d="M11 2V7H16" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
     <path d="M7 11H13M7 14H10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
