@@ -22,6 +22,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const [mentionFilter, setMentionFilter] = useState('');
   const [mentionIndex, setMentionIndex] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const filteredMentions = mentionCandidates.filter(a =>
     a.name.toLowerCase().includes(mentionFilter.toLowerCase())
@@ -29,13 +30,22 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 
   const hasText = message.trim().length > 0;
 
-  // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 150)}px`;
     }
   }, [message]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowAttachMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleSubmit = () => {
     if (hasText && !isLoading && !disabled) {
@@ -51,7 +61,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     const value = e.target.value;
     setMessage(value);
 
-    // Check for @ mentions
     if (mentionCandidates.length > 0) {
       const cursorPos = e.target.selectionStart;
       const textBeforeCursor = value.substring(0, cursorPos);
@@ -90,7 +99,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    // Handle mention navigation
     if (showMentions && filteredMentions.length > 0) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -120,10 +128,9 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return (
-    <div className="bg-[#161B22] px-4 py-2 border-t border-[#30363D] relative">
-      {/* Mention Dropdown */}
+    <div className="bg-[#161B22] px-4 py-3 border-t border-[#30363D] relative">
       {showMentions && filteredMentions.length > 0 && (
-        <div className="absolute bottom-full left-4 mb-2 w-64 bg-[#21262D] rounded-lg border border-[#30363D] shadow-xl overflow-hidden z-50">
+        <div className="absolute bottom-full left-4 mb-2 w-64 bg-[#1C2128] rounded-xl border border-[#30363D] shadow-2xl overflow-hidden z-50 animate-scale-in">
           <div className="px-3 py-2 text-xs text-[#8B949E] border-b border-[#30363D] bg-[#161B22]">
             Mention an agent
           </div>
@@ -134,8 +141,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 onClick={() => insertMention(agent)}
                 className={`w-full px-3 py-2.5 text-left transition-colors flex items-center gap-3 ${
                   i === mentionIndex
-                    ? 'bg-[#58A6FF]/10 text-[#58A6FF]'
-                    : 'hover:bg-[#30363D] text-[#F0F6FC]'
+                    ? 'bg-[#58A6FF]/15 text-[#58A6FF]'
+                    : 'hover:bg-[#272B33] text-[#F0F6FC]'
                 }`}
               >
                 <span className="text-lg">{agent.icon || '🤖'}</span>
@@ -150,21 +157,19 @@ export const MessageInput: React.FC<MessageInputProps> = ({
       )}
 
       <div className="flex items-end gap-2">
-        {/* Attachment Button */}
-        <div className="relative">
+        <div className="relative" ref={menuRef}>
           <button
             onClick={() => setShowAttachMenu(!showAttachMenu)}
-            className="p-2.5 rounded-full hover:bg-[#30363D] transition-all duration-200 text-[#8B949E] hover:text-[#F0F6FC] active:scale-95"
+            className="p-2.5 rounded-xl hover:bg-[#21262D] transition-all duration-200 active-scale text-[#8B949E] hover:text-[#F0F6FC]"
             title="Attach"
           >
             <PlusIcon />
           </button>
 
-          {/* Attachment Menu */}
           {showAttachMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowAttachMenu(false)} />
-              <div className="absolute bottom-full left-0 mb-2 bg-[#21262D] rounded-xl shadow-xl z-50 py-2 border border-[#30363D] w-[180px] animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="absolute bottom-full left-0 mb-2 bg-[#1C2128] rounded-xl shadow-2xl z-50 py-2 border border-[#30363D] w-[180px] animate-scale-in">
                 <AttachMenuItem icon={<DocumentIcon />} color="#58A6FF" onClick={() => setShowAttachMenu(false)}>
                   Document
                 </AttachMenuItem>
@@ -176,8 +181,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           )}
         </div>
 
-        {/* Input Field */}
-        <div className="flex-1 bg-[#21262D] rounded-lg px-4 py-2 flex items-center border border-[#30363D] focus-within:border-[#58A6FF]">
+        <div className="flex-1 bg-[#21262D] rounded-xl px-4 py-2.5 flex items-center border border-[#30363D] focus-within:border-[#58A6FF] focus-within:ring-1 focus-within:ring-[#58A6FF]/30 transition-all">
           <textarea
             ref={textareaRef}
             value={message}
@@ -190,18 +194,15 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           />
         </div>
 
-        {/* Send / Voice Button */}
         <button
           onClick={hasText ? handleSubmit : undefined}
           disabled={isLoading || disabled}
-          className={`
-            p-2.5 rounded-full transition-all duration-200 active:scale-95
-            ${hasText
-              ? 'bg-[#58A6FF] text-white hover:bg-[#58A6FF]/90'
-              : 'text-[#8B949E] hover:bg-[#30363D] hover:text-[#F0F6FC]'
-            }
-            disabled:opacity-50 disabled:cursor-not-allowed
-          `}
+          className={`p-2.5 rounded-xl transition-all duration-200 active-scale ${
+            hasText
+              ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white hover:opacity-90 shadow-lg shadow-[#58A6FF]/25'
+              : 'text-[#8B949E] hover:bg-[#21262D] hover:text-[#F0F6FC]'
+          }
+          disabled:opacity-50 disabled:cursor-not-allowed`}
           title={hasText ? 'Send message' : 'Voice message'}
         >
           {isLoading ? (
@@ -217,7 +218,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   );
 };
 
-// Attachment Menu Item
 const AttachMenuItem: React.FC<{
   icon: React.ReactNode;
   color: string;
@@ -229,7 +229,7 @@ const AttachMenuItem: React.FC<{
     className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-[#3B4A54] transition-colors text-left"
   >
     <span
-      className="w-10 h-10 rounded-full flex items-center justify-center"
+      className="w-10 h-10 rounded-xl flex items-center justify-center"
       style={{ backgroundColor: color }}
     >
       {icon}
@@ -238,21 +238,20 @@ const AttachMenuItem: React.FC<{
   </button>
 );
 
-// Icons
 const PlusIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
     <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
 const SendIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
     <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" />
   </svg>
 );
 
 const MicIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
     <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.5" />
     <path d="M5 11C5 14.866 8.13401 18 12 18C15.866 18 19 14.866 19 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     <line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -283,3 +282,5 @@ const PhotoIcon = () => (
     <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z" />
   </svg>
 );
+
+export default MessageInput;

@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Agent, Group } from '../types';
 import { getProviderColor } from '../constants/theme';
+import { getModelDisplayName, getProviderDisplayName } from '../constants';
 
 interface AgentProfileProps {
   agent: Agent;
   onClose: () => void;
   onDelete?: () => void;
   onUpdateSystemPrompt?: (agentId: string, systemPrompt: string) => void;
+  onUpdateName?: (agentId: string, name: string) => void;
   onEdit?: (agent: Agent) => void;
   messageCount?: number;
   creditsUsed?: number;
@@ -18,6 +20,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   onClose,
   onDelete,
   onUpdateSystemPrompt,
+  onUpdateName,
   onEdit,
   messageCount = 0,
   creditsUsed = 0,
@@ -26,10 +29,23 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [systemPrompt, setSystemPrompt] = useState(agent.config.systemInstruction || '');
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [agentName, setAgentName] = useState(agent.name);
 
   useEffect(() => {
     setSystemPrompt(agent.config.systemInstruction || '');
   }, [agent.config.systemInstruction]);
+
+  useEffect(() => {
+    setAgentName(agent.name);
+  }, [agent.name]);
+
+  const handleSaveName = () => {
+    if (agentName.trim() && agentName !== agent.name) {
+      onUpdateName?.(agent.id, agentName.trim());
+    }
+    setIsEditingName(false);
+  };
 
   const handleSavePrompt = () => {
     onUpdateSystemPrompt?.(agent.id, systemPrompt);
@@ -68,9 +84,53 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
             className="w-[160px] h-[160px] rounded-full flex items-center justify-center text-white text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105"
             style={{ backgroundColor: getProviderColor(agent.provider) }}
           >
-            {getInitials(agent.name)}
+            {getInitials(agentName)}
           </div>
-          <h3 className="text-[#F0F6FC] text-2xl font-semibold mb-2">{agent.name}</h3>
+          {isEditingName ? (
+            <div className="flex flex-col items-center gap-2 w-full max-w-[280px]">
+              <input
+                type="text"
+                value={agentName}
+                onChange={(e) => setAgentName(e.target.value)}
+                className="w-full text-center text-2xl font-semibold bg-[#161B22] text-[#F0F6FC] border border-[#30363D] rounded-lg px-3 py-2 focus:border-[#58A6FF] focus:outline-none"
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSaveName();
+                  if (e.key === 'Escape') {
+                    setAgentName(agent.name);
+                    setIsEditingName(false);
+                  }
+                }}
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={handleSaveName}
+                  className="px-4 py-1.5 bg-[#58A6FF] text-white rounded-lg text-sm font-medium hover:bg-[#58A6FF]/90 transition-all"
+                >
+                  Save
+                </button>
+                <button
+                  onClick={() => {
+                    setAgentName(agent.name);
+                    setIsEditingName(false);
+                  }}
+                  className="px-4 py-1.5 bg-[#21262D] text-[#F0F6FC] rounded-lg text-sm font-medium hover:bg-[#30363D] transition-all"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              onClick={() => setIsEditingName(true)}
+              className="group flex items-center gap-2 mb-2"
+            >
+              <h3 className="text-[#F0F6FC] text-2xl font-semibold group-hover:text-[#58A6FF] transition-colors">
+                {agent.name}
+              </h3>
+              <EditPencilIcon className="w-4 h-4 text-[#8B949E] opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
+          )}
           <div className="flex items-center gap-3 text-sm">
             <div className="flex items-center gap-1.5 text-[#8B949E]">
               <CreditIcon />
@@ -82,8 +142,8 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
         {/* Model Info Section */}
         <Section title="Model">
           <div className="px-4 py-3">
-            <p className="text-[#F0F6FC] text-sm mb-1">{agent.model}</p>
-            <p className="text-[#8B949E] text-xs capitalize">{agent.provider}</p>
+            <p className="text-[#F0F6FC] text-sm mb-1">{getModelDisplayName(agent.model)}</p>
+            <p className="text-[#8B949E] text-xs">{getProviderDisplayName(agent.model, agent.provider)}</p>
           </div>
         </Section>
 
@@ -286,5 +346,17 @@ const CreditIcon = () => (
 const TeamIcon = () => (
   <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+  </svg>
+);
+
+const EditPencilIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 20 20" fill="none">
+    <path
+      d="M14.5 2.5L17.5 5.5L6.5 16.5H3.5V13.5L14.5 2.5Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );

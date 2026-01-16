@@ -558,3 +558,81 @@ export const PROVIDERS = {
   amazon: { name: 'Amazon', color: '#FF9900', description: 'Titan & Cohere models' },
   cohere: { name: 'Cohere', color: '#39594D', description: 'Command models' }
 };
+
+/**
+ * Get friendly display name for a model ID
+ * Returns user-friendly name like "Claude 3.5 Sonnet" instead of raw model ID
+ */
+export const getModelDisplayName = (modelId: string): string => {
+  const model = ALL_MODELS[modelId];
+  if (model) return model.name;
+
+  // Fallback: try to extract a friendly name from the model ID
+  if (modelId.includes('claude')) {
+    if (modelId.includes('sonnet-4')) return 'Claude Sonnet 4';
+    if (modelId.includes('3-5-sonnet')) return 'Claude 3.5 Sonnet';
+    if (modelId.includes('3-5-haiku')) return 'Claude 3.5 Haiku';
+    if (modelId.includes('opus')) return 'Claude 3 Opus';
+    if (modelId.includes('3-sonnet')) return 'Claude 3 Sonnet';
+    if (modelId.includes('3-haiku')) return 'Claude 3 Haiku';
+    return 'Claude';
+  }
+  if (modelId.includes('llama')) {
+    if (modelId.includes('3-2-90b')) return 'Llama 3.2 90B';
+    if (modelId.includes('3-2-11b')) return 'Llama 3.2 11B';
+    if (modelId.includes('3-2-3b') || modelId.includes('3.2:3b')) return 'Llama 3.2 3B';
+    if (modelId.includes('3-2-1b') || modelId.includes('3.2:1b')) return 'Llama 3.2 1B';
+    if (modelId.includes('3-1-405b')) return 'Llama 3.1 405B';
+    if (modelId.includes('3-1-70b')) return 'Llama 3.1 70B';
+    if (modelId.includes('3-1-8b') || modelId.includes('3.1:8b')) return 'Llama 3.1 8B';
+    return 'Llama';
+  }
+  if (modelId.includes('mistral')) {
+    if (modelId.includes('large')) return 'Mistral Large';
+    if (modelId.includes('small')) return 'Mistral Small';
+    if (modelId.includes('7b')) return 'Mistral 7B';
+    return 'Mistral';
+  }
+  if (modelId.includes('titan')) {
+    if (modelId.includes('premier')) return 'Titan Premier';
+    if (modelId.includes('express')) return 'Titan Express';
+    if (modelId.includes('lite')) return 'Titan Lite';
+    return 'Titan';
+  }
+  if (modelId.includes('command-r-plus')) return 'Command R+';
+  if (modelId.includes('command-r')) return 'Command R';
+  if (modelId.includes('qwen')) {
+    if (modelId.includes('coder')) return 'Qwen 2.5 Coder';
+    if (modelId.includes('7b')) return 'Qwen 2.5 7B';
+    if (modelId.includes('3b')) return 'Qwen 2.5 3B';
+    return 'Qwen';
+  }
+  if (modelId.includes('gemma')) {
+    if (modelId.includes('9b')) return 'Gemma 2 9B';
+    if (modelId.includes('2b')) return 'Gemma 2 2B';
+    return 'Gemma';
+  }
+  if (modelId.includes('deepseek')) return 'DeepSeek Coder';
+  if (modelId.includes('codellama')) return 'Code Llama';
+
+  // Last resort: return the model ID as-is
+  return modelId;
+};
+
+/**
+ * Get provider display name from model ID
+ */
+export const getProviderDisplayName = (modelId: string, provider?: string): string => {
+  if (provider && PROVIDERS[provider as keyof typeof PROVIDERS]) {
+    return PROVIDERS[provider as keyof typeof PROVIDERS].name;
+  }
+
+  if (modelId.includes('anthropic') || modelId.includes('claude')) return 'Anthropic';
+  if (modelId.includes('meta') || modelId.includes('llama')) return 'Meta';
+  if (modelId.includes('mistral')) return 'Mistral AI';
+  if (modelId.includes('amazon') || modelId.includes('titan')) return 'Amazon';
+  if (modelId.includes('cohere') || modelId.includes('command')) return 'Cohere';
+  if (modelId.startsWith('local.')) return 'Local (Ollama)';
+
+  return provider || 'Unknown';
+};

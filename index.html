@@ -4,16 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Raman AI</title>
+    <title>Raman AI - Your Intelligent Multi-Agent Workspace</title>
+    <meta name="description" content="Raman AI is your intelligent multi-agent workspace powered by AWS Bedrock. Create custom AI agents, collaborate with multiple models, and orchestrate complex tasks.">
 
     <!-- Content Security Policy -->
     <meta http-equiv="Content-Security-Policy" content="
       default-src 'self';
       script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://aistudiocdn.com https://esm.sh;
-      style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com;
+      style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com;
       connect-src 'self' https://*.amazonaws.com https://*.amazoncognito.com https://*.execute-api.*.amazonaws.com wss://*.amazonaws.com;
       img-src 'self' data: https: blob:;
-      font-src 'self' data:;
+      font-src 'self' data: https://fonts.gstatic.com;
       object-src 'none';
       base-uri 'self';
       form-action 'self';
@@ -25,7 +26,435 @@
     <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Enhanced CSS Animations & Styles -->
+    <style>
+      /* Base Styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      html, body, #root {
+        height: 100%;
+        width: 100%;
+      }
+      
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: #0D1117;
+        color: #F0F6FC;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      
+      ::-webkit-scrollbar-track {
+        background: #0D1117;
+      }
+      
+      ::-webkit-scrollbar-thumb {
+        background: #30363D;
+        border-radius: 4px;
+      }
+      
+      ::-webkit-scrollbar-thumb:hover {
+        background: #484F58;
+      }
+      
+      /* Hide scrollbar for horizontal scrolling */
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      
+      /* Animation Keyframes */
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      
+      @keyframes fade-out {
+        from { opacity: 1; }
+        to { opacity: 0; }
+      }
+      
+      @keyframes slide-in-up {
+        from { 
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to { 
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      @keyframes slide-in-down {
+        from { 
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+        to { 
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      @keyframes slide-in-left {
+        from { 
+          opacity: 0;
+          transform: translateX(12px);
+        }
+        to { 
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      
+      @keyframes slide-in-right {
+        from { 
+          opacity: 0;
+          transform: translateX(-12px);
+        }
+        to { 
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      
+      @keyframes scale-in {
+        from { 
+          opacity: 0;
+          transform: scale(0.96);
+        }
+        to { 
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      
+      @keyframes scale-out {
+        from { 
+          opacity: 1;
+          transform: scale(1);
+        }
+        to { 
+          opacity: 0;
+          transform: scale(0.96);
+        }
+      }
+      
+      @keyframes pulse-subtle {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.65; }
+      }
+      
+      @keyframes glow-blue {
+        0%, 100% {
+          box-shadow: 0 0 20px rgba(88, 166, 255, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 35px rgba(88, 166, 255, 0.35);
+        }
+      }
+      
+      @keyframes glow-purple {
+        0%, 100% {
+          box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 35px rgba(124, 58, 237, 0.35);
+        }
+      }
+      
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+      
+      @keyframes float {
+        0%, 100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      
+      @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      
+      @keyframes bounce-subtle {
+        0%, 100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
+      
+      @keyframes ring {
+        0%, 100% {
+          transform: rotate(0deg);
+        }
+        20%, 60% {
+          transform: rotate(15deg);
+        }
+        40%, 80% {
+          transform: rotate(-15deg);
+        }
+      }
+      
+      /* Animation Classes */
+      .animate-fade-in {
+        animation: fade-in 0.3s ease-out forwards;
+      }
+      
+      .animate-fade-out {
+        animation: fade-out 0.2s ease-in forwards;
+      }
+      
+      .animate-slide-in-up {
+        animation: slide-in-up 0.3s ease-out forwards;
+      }
+      
+      .animate-slide-in-down {
+        animation: slide-in-down 0.3s ease-out forwards;
+      }
+      
+      .animate-slide-in-left {
+        animation: slide-in-left 0.3s ease-out forwards;
+      }
+      
+      .animate-slide-in-right {
+        animation: slide-in-right 0.3s ease-out forwards;
+      }
+      
+      .animate-scale-in {
+        animation: scale-in 0.2s ease-out forwards;
+      }
+      
+      .animate-scale-out {
+        animation: scale-out 0.2s ease-in forwards;
+      }
+      
+      .animate-pulse-subtle {
+        animation: pulse-subtle 3s ease-in-out infinite;
+      }
+      
+      .animate-glow-blue {
+        animation: glow-blue 2.5s ease-in-out infinite;
+      }
+      
+      .animate-glow-purple {
+        animation: glow-purple 2.5s ease-in-out infinite;
+      }
+      
+      .animate-float {
+        animation: float 4s ease-in-out infinite;
+      }
+      
+      .animate-spin-slow {
+        animation: spin-slow 12s linear infinite;
+      }
+      
+      .animate-bounce-subtle {
+        animation: bounce-subtle 2s ease-in-out infinite;
+      }
+      
+      .animate-ring {
+        animation: ring 0.5s ease-in-out;
+      }
+      
+      /* Staggered Animation Delays */
+      .animation-delay-75 { animation-delay: 75ms; }
+      .animation-delay-100 { animation-delay: 100ms; }
+      .animation-delay-150 { animation-delay: 150ms; }
+      .animation-delay-200 { animation-delay: 200ms; }
+      .animation-delay-250 { animation-delay: 250ms; }
+      .animation-delay-300 { animation-delay: 300ms; }
+      .animation-delay-400 { animation-delay: 400ms; }
+      .animation-delay-500 { animation-delay: 500ms; }
+      
+      /* Shimmer Effect for Loading */
+      .shimmer {
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.06) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.8s infinite;
+      }
+      
+      /* Gradient Text */
+      .gradient-text {
+        background: linear-gradient(135deg, #58A6FF 0%, #7C3AED 50%, #A855F7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      .gradient-text-subtle {
+        background: linear-gradient(135deg, #58A6FF 0%, #7C3AED 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      /* Gradient Border */
+      .gradient-border {
+        position: relative;
+        background: #161B22;
+        border-radius: inherit;
+      }
+      
+      .gradient-border::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, #58A6FF, #7C3AED, #A855F7);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+      }
+      
+      /* Gradient Backgrounds */
+      .gradient-bg-primary {
+        background: linear-gradient(135deg, rgba(88, 166, 255, 0.12) 0%, rgba(124, 58, 237, 0.08) 100%);
+      }
+      
+      .gradient-bg-mesh {
+        background-image: 
+          radial-gradient(at 40% 20%, rgba(88, 166, 255, 0.1) 0px, transparent 50%),
+          radial-gradient(at 80% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
+          radial-gradient(at 0% 50%, rgba(88, 166, 255, 0.06) 0px, transparent 50%),
+          radial-gradient(at 80% 50%, rgba(124, 58, 237, 0.05) 0px, transparent 50%);
+      }
+      
+      /* Glass Effect */
+      .glass {
+        background: rgba(22, 27, 34, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(48, 54, 61, 0.5);
+      }
+      
+      .glass-strong {
+        background: rgba(13, 17, 23, 0.92);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border: 1px solid rgba(48, 54, 61, 0.35);
+      }
+      
+      .glass-light {
+        background: rgba(48, 54, 61, 0.4);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      
+      /* Focus Styles */
+      *:focus-visible {
+        outline: 2px solid rgba(88, 166, 255, 0.6);
+        outline-offset: 2px;
+      }
+      
+      /* Selection */
+      ::selection {
+        background: rgba(88, 166, 255, 0.25);
+        color: #F0F6FC;
+      }
+      
+      /* Line Clamp */
+      .line-clamp-1 {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      
+      .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      
+      /* Smooth transitions for interactive elements */
+      .transition-smooth {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .transition-smooth-fast {
+        transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      /* Hover lift effect */
+      .hover-lift {
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .hover-lift:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+      
+      /* Glow effect on hover */
+      .hover-glow-blue:hover {
+        box-shadow: 0 0 24px rgba(88, 166, 255, 0.3);
+      }
+      
+      .hover-glow-purple:hover {
+        box-shadow: 0 0 24px rgba(124, 58, 237, 0.3);
+      }
+      
+      /* Active scale effect */
+      .active-scale {
+        transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .active-scale:active {
+        transform: scale(0.97);
+      }
+    </style>
+  </head>
+  
   <script type="importmap">
 {
   "imports": {
@@ -43,8 +472,8 @@
   }
 }
 </script>
-</head>
-  <body class="bg-[#0B141A] text-[#E9EDEF] selection:bg-[#25D366]/20">
+
+  <body class="bg-[#0D1117] text-[#E9EDEF] selection:bg-[#58A6FF]/25">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

@@ -9,6 +9,7 @@ region = "us-east-1"
 confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
 resolve_s3 = true
+parameter_overrides = "CognitoUserPoolId=us-east-1_R2j2oAqLJ CognitoClientId=77205lmtu8fg6t1s3sgcidf7p9"
 
 [default.build.parameters]
 use_container = false

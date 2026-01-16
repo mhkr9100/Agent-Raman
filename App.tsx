@@ -598,6 +598,20 @@ const AppContent: React.FC = () => {
               onClose={() => setShowInfoPanel(false)}
               onEdit={updateEmployee}
               onDelete={handleDeleteAgent}
+              onUpdateName={(agentId, name) => {
+                const agent = employees.find(e => e.id === agentId);
+                if (agent) {
+                  updateEmployee({ ...agent, name });
+                  showToast('Agent name updated!', 'success');
+                }
+              }}
+              onUpdateSystemPrompt={(agentId, systemPrompt) => {
+                const agent = employees.find(e => e.id === agentId);
+                if (agent) {
+                  updateEmployee({ ...agent, config: { ...agent.config, systemInstruction: systemPrompt } });
+                  showToast('System prompt updated!', 'success');
+                }
+              }}
               messageCount={messages.length}
               groups={groups}
             />

@@ -13,6 +13,9 @@ Parameters:
   CognitoUserPoolId:
     Type: String
     Description: Cognito User Pool ID for authentication
+  CognitoClientId:
+    Type: String
+    Description: Cognito App Client ID for JWT audience
 
 Globals:
   Function:
@@ -141,7 +144,7 @@ Resources:
             JwtConfiguration:
               issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${CognitoUserPoolId}
               audience:
-                - !Ref CognitoUserPoolId
+                - !Ref CognitoClientId
         DefaultAuthorizer: CognitoAuthorizer
 
   # ============================================
