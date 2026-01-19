@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavigationRail } from './components/NavigationRail';
-import { ChatList } from './components/ChatList';
+import { UnifiedSidebar } from './components/UnifiedSidebar';
 import { ChatWindow } from './components/ChatWindow';
 import { ModelExplorer } from './components/ModelExplorer';
 import { AgentProfile } from './components/AgentProfile';
@@ -32,7 +31,7 @@ import { invokeBedrockModel } from './services/bedrockService';
 // Initialize Amplify Auth
 configureAmplify();
 
-type NavTab = 'prism' | 'chats' | 'models' | 'media' | 'settings';
+type NavSection = 'prism' | 'spectrum' | 'chats';
 type AuthView = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
 
 // Inner component that uses toast
@@ -57,11 +56,10 @@ const AppContent: React.FC = () => {
   const [pendingPassword, setPendingPassword] = useState<string>('');
 
   // App state
-  const [activeNav, setActiveNav] = useState<NavTab>('chats');
+  const [activeSection, setActiveSection] = useState<NavSection>('chats');
   const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
   const [showInfoPanel, setShowInfoPanel] = useState(false);
   const [showGroupModal, setShowGroupModal] = useState(false);
-  const [showModelsView, setShowModelsView] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -87,17 +85,9 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     if (activeChatId) {
       setMobileView('chat');
-      setShowModelsView(false);
-      setActiveNav('chats');
+      setActiveSection('chats');
     }
   }, [activeChatId]);
-
-  // Handle navigation tab changes
-  useEffect(() => {
-    if (activeNav === 'models') {
-      setShowModelsView(true);
-    }
-  }, [activeNav]);
 
   const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
     if (!currentUser) {
@@ -423,99 +413,80 @@ const AppContent: React.FC = () => {
 
   return (
     <div className={`h-screen ${themeClasses.bgPrimary} flex overflow-hidden`}>
-      {/* Navigation Rail (Desktop Only) */}
-      <div className="hidden lg:block">
-        <NavigationRail
-          activeTab={activeNav}
-          onTabChange={(tab) => {
-            setActiveNav(tab);
-            if (tab === 'models') {
-              setShowModelsView(true);
-            } else if (tab === 'chats') {
-              setShowModelsView(false);
-            } else if (tab === 'prism') {
-              setShowModelsView(false);
-              setActiveChatId(''); // Clear active chat to show Prism
+      {/* Unified Sidebar */}
+      <div className={`${mobileView !== 'list' ? 'hidden lg:block' : 'block'}`}>
+        <UnifiedSidebar
+          activeSection={activeSection}
+          onSectionChange={(section) => {
+            setActiveSection(section);
+            if (section === 'prism') {
+              setActiveChatId('');
             }
           }}
-          unreadCount={unreadCount}
-          userName={currentUser?.name}
-          onProfileClick={() => setShowProfileMenu(true)}
-          onLogout={handleLogout}
-          onNewAgent={() => setShowAgentConfigModal(true)}
-          onNewGroup={() => setShowGroupModal(true)}
-          isCollapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-          onFeedbackClick={() => setShowFeedbackModal(true)}
-        />
-      </div>
-
-      {/* Left Panel - Chat List */}
-      <div className={`w-full lg:w-[280px] flex-shrink-0 border-r ${themeClasses.borderDefault} ${
-        mobileView !== 'list' ? 'hidden lg:flex' : 'flex'
-      } flex-col ${themeClasses.bgPrimary}`}>
-        <ChatList
           agents={employees}
           groups={groups}
           activeId={activeChatId}
-          onSelect={setActiveChatId}
-          onNewChat={() => setShowAgentConfigModal(true)}
-          onNewGroup={() => setShowGroupModal(true)}
-          chatHistory={chatHistory}
-          onOpenModels={() => {
-            setShowModelsView(true);
-            setActiveNav('models');
+          onSelect={(id) => {
+            setActiveChatId(id);
+            setActiveSection('chats');
           }}
+          chatHistory={chatHistory}
           typingAgentId={typingAgent?.id}
+          onNewAgent={() => setShowAgentConfigModal(true)}
+          onNewGroup={() => setShowGroupModal(true)}
+          onOpenMedia={() => {}}
+          onFeedbackClick={() => setShowFeedbackModal(true)}
+          userName={currentUser?.name}
+          onProfileClick={() => setShowProfileMenu(true)}
+          onSettingsClick={() => setShowProfileMenu(true)}
+          onLogout={handleLogout}
+          isCollapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         />
       </div>
 
       {/* Middle Panel - Chat Window or Models */}
       <div className={`flex-1 flex flex-col min-w-0 ${
-        mobileView !== 'chat' && !showModelsView ? 'hidden lg:flex' : 'flex'
+        mobileView !== 'chat' && activeSection !== 'spectrum' ? 'hidden lg:flex' : 'flex'
       }`}>
-        {showModelsView ? (
+        {activeSection === 'spectrum' ? (
           <div className={`flex-1 flex flex-col ${themeClasses.bgPrimary}`}>
-            <header className={`h-11 px-3 flex items-center justify-between ${themeClasses.bgSecondary} border-b ${themeClasses.borderDefault}`}>
-              <div className="flex items-center gap-2">
+            <header className={`h-14 px-4 flex items-center justify-between ${themeClasses.bgSecondary} border-b ${themeClasses.borderDefault}`}>
+              <div className="flex items-center gap-3">
                 <button
-                  onClick={() => {
-                    setShowModelsView(false);
-                    setActiveNav('chats');
-                  }}
-                  className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors lg:hidden`}
+                  onClick={() => setActiveSection('chats')}
+                  className={`p-2 rounded-lg ${themeClasses.hoverBgLight} transition-colors lg:hidden`}
                 >
-                  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
-                <h1 className={`${themeClasses.textPrimary} text-sm font-medium`}>Spectrum</h1>
+                <div>
+                  <h1 className={`${themeClasses.textPrimary} text-lg font-semibold`}>Spectrum</h1>
+                  <p className={`${themeClasses.textSecondary} text-xs`}>Explore AI Models</p>
+                </div>
               </div>
               <button
-                onClick={() => {
-                  setShowModelsView(false);
-                  setActiveNav('chats');
-                }}
-                className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors hidden lg:block`}
+                onClick={() => setActiveSection('chats')}
+                className={`p-2 rounded-lg ${themeClasses.hoverBgLight} transition-colors hidden lg:block`}
               >
-                <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </header>
-            <div className="flex-1 overflow-y-auto p-3">
+            <div className="flex-1 overflow-y-auto p-4">
               <ModelExplorer
                 models={MODEL_LIBRARY}
                 onSelectModel={(m) => {
                   setSelectedProfileForNewAgent(m);
                   setShowAgentConfigModal(true);
-                  setShowModelsView(false);
-                  setActiveNav('chats');
+                  setActiveSection('chats');
                 }}
               />
             </div>
           </div>
-        ) : activeNav === 'prism' ? (
+        ) : activeSection === 'prism' ? (
           <PrismChat
             messages={prismMessages}
             onSendMessage={handlePrismMessage}

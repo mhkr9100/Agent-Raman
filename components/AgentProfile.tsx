@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Agent, Group } from '../types';
-import { getProviderColor } from '../constants/theme';
+import { getProviderColor, themeClasses } from '../constants/theme';
 import { getModelDisplayName, getProviderDisplayName } from '../constants';
 
 interface AgentProfileProps {
@@ -62,24 +62,24 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col bg-[#0D1117]">
+    <div className={`h-full flex flex-col ${themeClasses.bgPrimary}`}>
       {/* Header */}
-      <div className="h-14 px-4 flex items-center gap-4 bg-[#161B22] flex-shrink-0 border-b border-[#30363D]">
+      <div className={`h-14 px-4 flex items-center gap-4 ${themeClasses.bgSecondary} flex-shrink-0 border-b ${themeClasses.borderDefault}`}>
         <button
           onClick={onClose}
-          className="p-1.5 rounded-lg hover:bg-[#30363D] transition-colors"
+          className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors`}
         >
-          <svg className="w-5 h-5 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+          <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
             <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
-        <h2 className="text-[#F0F6FC] text-lg font-medium">Agent Info</h2>
+        <h2 className={`${themeClasses.textPrimary} text-lg font-medium`}>Agent Info</h2>
       </div>
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto">
         {/* Avatar & Name Section */}
-        <div className="flex flex-col items-center py-8 bg-[#0D1117]">
+        <div className={`flex flex-col items-center py-8 ${themeClasses.bgPrimary}`}>
           <div
             className="w-[160px] h-[160px] rounded-full flex items-center justify-center text-white text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105"
             style={{ backgroundColor: getProviderColor(agent.provider) }}
@@ -92,7 +92,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                 type="text"
                 value={agentName}
                 onChange={(e) => setAgentName(e.target.value)}
-                className="w-full text-center text-2xl font-semibold bg-[#161B22] text-[#F0F6FC] border border-[#30363D] rounded-lg px-3 py-2 focus:border-[#58A6FF] focus:outline-none"
+                className={`w-full text-center text-2xl font-semibold ${themeClasses.bgSecondary} ${themeClasses.textPrimary} border ${themeClasses.borderDefault} rounded-lg px-3 py-2 focus:border-blue-500 focus:outline-none`}
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSaveName();
@@ -105,7 +105,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
               <div className="flex gap-2">
                 <button
                   onClick={handleSaveName}
-                  className="px-4 py-1.5 bg-[#58A6FF] text-white rounded-lg text-sm font-medium hover:bg-[#58A6FF]/90 transition-all"
+                  className={`px-4 py-1.5 ${themeClasses.bgAccentPrimary} text-white rounded-lg text-sm font-medium hover:bg-blue-500/90 transition-all`}
                 >
                   Save
                 </button>
@@ -114,7 +114,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                     setAgentName(agent.name);
                     setIsEditingName(false);
                   }}
-                  className="px-4 py-1.5 bg-[#21262D] text-[#F0F6FC] rounded-lg text-sm font-medium hover:bg-[#30363D] transition-all"
+                  className={`px-4 py-1.5 ${themeClasses.bgSurface} ${themeClasses.textPrimary} rounded-lg text-sm font-medium ${themeClasses.hoverBgLight} transition-all`}
                 >
                   Cancel
                 </button>
@@ -125,14 +125,14 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
               onClick={() => setIsEditingName(true)}
               className="group flex items-center gap-2 mb-2"
             >
-              <h3 className="text-[#F0F6FC] text-2xl font-semibold group-hover:text-[#58A6FF] transition-colors">
+              <h3 className={`${themeClasses.textPrimary} text-2xl font-semibold group-hover:${themeClasses.accentPrimary} transition-colors`}>
                 {agent.name}
               </h3>
-              <EditPencilIcon className="w-4 h-4 text-[#8B949E] opacity-0 group-hover:opacity-100 transition-opacity" />
+              <EditPencilIcon className={`w-4 h-4 ${themeClasses.textSecondary} opacity-0 group-hover:opacity-100 transition-opacity`} />
             </button>
           )}
           <div className="flex items-center gap-3 text-sm">
-            <div className="flex items-center gap-1.5 text-[#8B949E]">
+            <div className={`flex items-center gap-1.5 ${themeClasses.textSecondary}`}>
               <CreditIcon />
               <span>{creditsUsed.toLocaleString()} credits used</span>
             </div>
@@ -142,8 +142,8 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
         {/* Model Info Section */}
         <Section title="Model">
           <div className="px-4 py-3">
-            <p className="text-[#F0F6FC] text-sm mb-1">{getModelDisplayName(agent.model)}</p>
-            <p className="text-[#8B949E] text-xs">{getProviderDisplayName(agent.model, agent.provider)}</p>
+            <p className={`${themeClasses.textPrimary} text-sm mb-1`}>{getModelDisplayName(agent.model)}</p>
+            <p className={`${themeClasses.textSecondary} text-xs`}>{getProviderDisplayName(agent.model, agent.provider)}</p>
           </div>
         </Section>
 
@@ -157,14 +157,14 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                 {agentGroups.map(group => (
                   <div
                     key={group.id}
-                    className="flex items-center gap-3 p-2 rounded-lg bg-[#161B22] border border-[#30363D]"
+                    className={`flex items-center gap-3 p-2 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.borderDefault}`}
                   >
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center flex-shrink-0">
+                    <div className={`w-8 h-8 rounded-lg ${themeClasses.buttonPrimary} flex items-center justify-center flex-shrink-0`}>
                       <TeamIcon />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[#F0F6FC] text-sm font-medium truncate">{group.name}</p>
-                      <p className="text-[#8B949E] text-xs">
+                      <p className={`${themeClasses.textPrimary} text-sm font-medium truncate`}>{group.name}</p>
+                      <p className={`${themeClasses.textSecondary} text-xs`}>
                         {group.agents.length} member{group.agents.length !== 1 ? 's' : ''}
                       </p>
                     </div>
@@ -183,13 +183,13 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                 <textarea
                   value={systemPrompt}
                   onChange={(e) => setSystemPrompt(e.target.value)}
-                  className="w-full h-32 bg-[#0D1117] text-[#F0F6FC] text-sm rounded-lg p-3 border border-[#30363D] focus:border-[#58A6FF] focus:outline-none resize-none transition-colors duration-200"
+                  className={`w-full h-32 ${themeClasses.bgPrimary} ${themeClasses.textPrimary} text-sm rounded-lg p-3 border ${themeClasses.borderDefault} focus:border-blue-500 focus:outline-none resize-none transition-colors duration-200`}
                   placeholder="Enter system instructions for this agent..."
                 />
                 <div className="flex gap-2">
                   <button
                     onClick={handleSavePrompt}
-                    className="flex-1 py-2 bg-[#58A6FF] text-white rounded-lg text-sm font-medium hover:bg-[#58A6FF]/90 transition-all duration-200 active:scale-[0.98]"
+                    className={`flex-1 py-2 ${themeClasses.bgAccentPrimary} text-white rounded-lg text-sm font-medium hover:bg-blue-500/90 transition-all duration-200 active:scale-[0.98]`}
                   >
                     Save
                   </button>
@@ -198,7 +198,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                       setSystemPrompt(agent.config.systemInstruction || '');
                       setIsEditingPrompt(false);
                     }}
-                    className="flex-1 py-2 bg-[#21262D] text-[#F0F6FC] rounded-lg text-sm font-medium hover:bg-[#30363D] transition-all duration-200 active:scale-[0.98]"
+                    className={`flex-1 py-2 ${themeClasses.bgSurface} ${themeClasses.textPrimary} rounded-lg text-sm font-medium ${themeClasses.hoverBgLight} transition-all duration-200 active:scale-[0.98]`}
                   >
                     Cancel
                   </button>
@@ -209,10 +209,10 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                 onClick={() => setIsEditingPrompt(true)}
                 className="cursor-pointer group"
               >
-                <p className="text-[#F0F6FC] text-sm whitespace-pre-wrap group-hover:text-[#58A6FF] transition-colors duration-200">
+                <p className={`text-sm whitespace-pre-wrap group-hover:${themeClasses.accentPrimary} transition-colors duration-200 ${themeClasses.textPrimary}`}>
                   {agent.config.systemInstruction || 'Click to add system instructions...'}
                 </p>
-                <p className="text-[#8B949E] text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <p className={`${themeClasses.textSecondary} text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200`}>
                   Click to edit
                 </p>
               </div>
@@ -249,15 +249,15 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#161B22] rounded-xl max-w-sm w-full p-6 border border-[#30363D]">
-            <h3 className="text-[#F0F6FC] text-lg font-medium mb-2">Delete "{agent.name}"?</h3>
-            <p className="text-[#8B949E] text-sm mb-6">
+          <div className={`${themeClasses.bgSecondary} rounded-xl max-w-sm w-full p-6 border ${themeClasses.borderDefault}`}>
+            <h3 className={`${themeClasses.textPrimary} text-lg font-medium mb-2`}>Delete "{agent.name}"?</h3>
+            <p className={`${themeClasses.textSecondary} text-sm mb-6`}>
               This will permanently delete this AI agent and all its chat history. This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 py-2.5 rounded-lg bg-[#21262D] text-[#F0F6FC] hover:bg-[#30363D] transition-colors"
+                className={`flex-1 py-2.5 rounded-lg ${themeClasses.bgSurface} ${themeClasses.textPrimary} ${themeClasses.hoverBgLight} transition-colors`}
               >
                 Cancel
               </button>
@@ -266,7 +266,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                   onDelete?.();
                   setShowDeleteConfirm(false);
                 }}
-                className="flex-1 py-2.5 rounded-lg bg-[#F85149] text-white hover:bg-[#F85149]/90 transition-colors"
+                className={`flex-1 py-2.5 rounded-lg ${themeClasses.bgAccentDanger} text-white hover:bg-red-500/90 transition-colors`}
               >
                 Delete
               </button>
@@ -280,10 +280,10 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
 
 // Section Component
 const Section: React.FC<{ title?: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="border-t border-[#21262D]">
+  <div className={`border-t ${themeClasses.borderSubtle}`}>
     {title && (
       <div className="px-4 py-3">
-        <h4 className="text-[#58A6FF] text-sm font-medium">{title}</h4>
+        <h4 className={`${themeClasses.accentPrimary} text-sm font-medium`}>{title}</h4>
       </div>
     )}
     {children}
@@ -293,8 +293,8 @@ const Section: React.FC<{ title?: string; children: React.ReactNode }> = ({ titl
 // Config Item
 const ConfigItem: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="px-4 py-2 flex justify-between">
-    <span className="text-[#8B949E] text-sm">{label}</span>
-    <span className="text-[#F0F6FC] text-sm">{value}</span>
+    <span className={`${themeClasses.textSecondary} text-sm`}>{label}</span>
+    <span className={`${themeClasses.textPrimary} text-sm`}>{value}</span>
   </div>
 );
 
@@ -307,11 +307,11 @@ const ActionButton: React.FC<{
 }> = ({ children, icon, onClick, danger }) => (
   <button
     onClick={onClick}
-    className={`w-full px-4 py-3 flex items-center gap-4 hover:bg-[#161B22] transition-colors
-      ${danger ? 'text-[#F85149]' : 'text-[#F0F6FC]'}
+    className={`w-full px-4 py-3 flex items-center gap-4 ${themeClasses.hoverBg} transition-colors
+      ${danger ? themeClasses.accentDanger : themeClasses.textPrimary}
     `}
   >
-    <span className={danger ? 'text-[#F85149]' : 'text-[#8B949E]'}>{icon}</span>
+    <span className={danger ? themeClasses.accentDanger : themeClasses.textSecondary}>{icon}</span>
     <span>{children}</span>
   </button>
 );

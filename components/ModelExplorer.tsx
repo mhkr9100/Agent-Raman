@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { AIModelProfile } from '../types';
+import { themeClasses } from '../constants/theme';
 
 type ProviderFilter = 'all' | 'local' | 'anthropic' | 'meta' | 'mistral' | 'amazon';
 type TaskFilter = 'all' | 'text' | 'vision' | 'coding' | 'analysis';
@@ -68,25 +69,25 @@ const Dropdown: React.FC<{
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <label className="text-[10px] text-[#8B949E] uppercase tracking-wider mb-1 block">{label}</label>
+      <label className={`text-[10px] ${themeClasses.textSecondary} uppercase tracking-wider mb-1 block`}>{label}</label>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#21262D] border border-[#30363D] hover:border-[#58A6FF] transition-colors text-sm"
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg ${themeClasses.bgSurface} border ${themeClasses.borderDefault} hover:border-blue-500 transition-colors text-sm`}
       >
         <div className="flex items-center gap-2">
           {selectedOption?.color && (
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: selectedOption.color }} />
           )}
           {selectedOption?.icon && <span>{selectedOption.icon}</span>}
-          <span className="text-[#F0F6FC]">{selectedOption?.label}</span>
+          <span className={themeClasses.textPrimary}>{selectedOption?.label}</span>
         </div>
-        <svg className={`w-4 h-4 text-[#8B949E] transition-transform ${isOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none">
+        <svg className={`w-4 h-4 ${themeClasses.textSecondary} transition-transform ${isOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none">
           <path d="M5 8L10 13L15 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-[#21262D] border border-[#30363D] rounded-lg shadow-xl z-50 py-1 animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className={`absolute top-full left-0 right-0 mt-1 ${themeClasses.bgSurface} border ${themeClasses.borderDefault} rounded-lg shadow-xl z-50 py-1 animate-in fade-in slide-in-from-top-2 duration-150`}>
           {options.map(option => (
             <button
               key={option.id}
@@ -96,8 +97,8 @@ const Dropdown: React.FC<{
               }}
               className={`w-full flex items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
                 value === option.id
-                  ? 'bg-[#58A6FF]/10 text-[#58A6FF]'
-                  : 'text-[#F0F6FC] hover:bg-[#30363D]'
+                  ? `${themeClasses.activeBg} ${themeClasses.accentPrimary}`
+                  : `${themeClasses.textPrimary} ${themeClasses.hoverBgLight}`
               }`}
             >
               {option.color && (
@@ -148,12 +149,12 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
   const hasActiveFilters = search || providerFilter !== 'all' || taskFilter !== 'all';
 
   return (
-    <div className="h-full flex flex-col bg-[#0D1117]">
+    <div className={`h-full flex flex-col ${themeClasses.bgPrimary}`}>
       {/* Static Filter Section */}
-      <div className="flex-shrink-0 pb-4 border-b border-[#30363D]">
+      <div className={`flex-shrink-0 pb-4 border-b ${themeClasses.borderDefault}`}>
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58A6FF] via-[#A855F7] to-[#EC4899] flex items-center justify-center">
+          <div className={`w-10 h-10 rounded-xl ${themeClasses.buttonPrimary} flex items-center justify-center`}>
             <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
               <path d="M6 18L12 6L18 18H6Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
               <path d="M2 12H6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -163,8 +164,8 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-[#F0F6FC]">Spectrum</h2>
-            <p className="text-xs text-[#8B949E]">AI Model Library</p>
+            <h2 className={`text-xl font-bold ${themeClasses.textPrimary}`}>Spectrum</h2>
+            <p className={`text-xs ${themeClasses.textSecondary}`}>AI Model Library</p>
           </div>
         </div>
 
@@ -175,9 +176,9 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
             placeholder="Search models..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full p-3 pl-10 rounded-lg border outline-none transition-all bg-[#161B22] border-[#30363D] focus:border-[#58A6FF] text-[#F0F6FC] placeholder-[#8B949E] text-sm"
+            className={`w-full p-3 pl-10 rounded-lg border outline-none transition-all ${themeClasses.bgSecondary} ${themeClasses.borderDefault} focus:border-blue-500 ${themeClasses.textPrimary} placeholder-gray-500 text-sm`}
           />
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8B949E]" viewBox="0 0 20 20" fill="none">
+          <svg className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
             <path d="M17 17L13 13M15 9C15 12.3137 12.3137 15 9 15C5.68629 15 3 12.3137 3 9C3 5.68629 5.68629 3 9 3C12.3137 3 15 5.68629 15 9Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </div>
@@ -200,11 +201,11 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
 
         {/* Results count & clear */}
         <div className="flex items-center justify-between">
-          <p className="text-[#8B949E] text-xs">{filtered.length} models available</p>
+          <p className={`${themeClasses.textSecondary} text-xs`}>{filtered.length} models available</p>
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="text-xs text-[#58A6FF] hover:text-[#79B8FF] transition-colors"
+              className={`text-xs ${themeClasses.accentPrimary} hover:text-blue-400 transition-colors`}
             >
               Clear filters
             </button>
@@ -219,7 +220,7 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
             <div
               key={model.id}
               onClick={() => onSelectModel(model)}
-              className="group relative p-4 rounded-xl border transition-all cursor-pointer bg-[#161B22] border-[#30363D] hover:border-[#58A6FF] hover:bg-[#1C2128] hover:shadow-lg hover:shadow-[#58A6FF]/10"
+              className={`group relative p-4 rounded-xl border transition-all cursor-pointer ${themeClasses.bgSecondary} ${themeClasses.borderDefault} hover:border-blue-500 ${themeClasses.hoverBg} hover:shadow-lg hover:shadow-blue-500/10`}
             >
               {/* Provider accent */}
               <div
@@ -230,23 +231,23 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
               {/* Header */}
               <div className="flex justify-between items-start mb-2 pl-3">
                 <div>
-                  <h3 className="font-semibold text-[#F0F6FC] text-sm group-hover:text-white transition-colors">{model.name}</h3>
-                  <p className="text-[10px] text-[#8B949E] capitalize">{model.provider}</p>
+                  <h3 className={`font-semibold ${themeClasses.textPrimary} text-sm group-hover:text-white transition-colors`}>{model.name}</h3>
+                  <p className={`text-[10px] ${themeClasses.textSecondary} capitalize`}>{model.provider}</p>
                 </div>
                 {model.isVision && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#EC4899]/20 text-[#EC4899] border border-[#EC4899]/30">
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-pink-500/20 text-pink-400 border border-pink-500/30">
                     Vision
                   </span>
                 )}
                 {model.isLocal && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/30">
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-green-500/20 text-green-400 border border-green-500/30">
                     Local
                   </span>
                 )}
               </div>
 
               {/* Description */}
-              <p className="text-xs text-[#8B949E] mb-3 pl-3 line-clamp-2">{model.description}</p>
+              <p className={`text-xs ${themeClasses.textSecondary} mb-3 pl-3 line-clamp-2`}>{model.description}</p>
 
               {/* Capabilities */}
               <div className="flex flex-wrap gap-1 mb-3 pl-3">
@@ -270,12 +271,12 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
               </div>
 
               {/* Stats */}
-              <div className="flex items-center justify-between pl-3 pt-2 border-t border-[#21262D]">
+              <div className={`flex items-center justify-between pl-3 pt-2 border-t ${themeClasses.borderSubtle}`}>
                 <div className="text-[10px]">
-                  <span className="text-[#8B949E]">Context: </span>
-                  <span className="text-[#F0F6FC] font-medium">{model.contextLength}</span>
+                  <span className={themeClasses.textSecondary}>Context: </span>
+                  <span className={`${themeClasses.textPrimary} font-medium`}>{model.contextLength}</span>
                 </div>
-                <button className="text-[10px] text-[#58A6FF] opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                <button className={`text-[10px] ${themeClasses.accentPrimary} opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1`}>
                   Select
                   <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none">
                     <path d="M4 2L8 6L4 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -289,13 +290,13 @@ export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectMo
         {/* Empty State */}
         {filtered.length === 0 && (
           <div className="flex flex-col items-center justify-center h-48 text-center">
-            <div className="w-12 h-12 rounded-full bg-[#21262D] flex items-center justify-center mb-3">
-              <svg className="w-6 h-6 text-[#8B949E]" viewBox="0 0 24 24" fill="none">
+            <div className={`${themeClasses.bgSurface} w-12 h-12 rounded-full flex items-center justify-center mb-3`}>
+              <svg className={`w-6 h-6 ${themeClasses.textSecondary}`} viewBox="0 0 24 24" fill="none">
                 <path d="M21 21L16.5 16.5M19 11C19 15.4183 15.4183 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </div>
-            <h3 className="text-[#F0F6FC] font-medium text-sm mb-1">No models found</h3>
-            <p className="text-[#8B949E] text-xs max-w-xs">
+            <h3 className={`${themeClasses.textPrimary} font-medium text-sm mb-1`}>No models found</h3>
+            <p className={`${themeClasses.textSecondary} text-xs max-w-xs`}>
               Try adjusting your filters or search query.
             </p>
           </div>

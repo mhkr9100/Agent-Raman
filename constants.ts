@@ -184,16 +184,423 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
 };
 
 // ============================================
-// AWS BEDROCK MODELS - DISABLED
-// Removed due to AWS Marketplace permission requirements
+// AWS BEDROCK MODELS - us-east-1 / us-west-2
+// These regions have the most comprehensive model availability
+// Note: Claude models removed due to permission issues
 // ============================================
 
-export const BEDROCK_MODELS: Record<string, ModelInfo> = {};
+export const BEDROCK_MODELS: Record<string, ModelInfo> = {
+  // ==========================================
+  // ANTHROPIC CLAUDE MODELS - Research & Flagship
+  // ==========================================
+  'anthropic.claude-sonnet-4-20250514-v1:0': {
+    id: 'anthropic.claude-sonnet-4-20250514-v1:0',
+    name: 'Claude Sonnet 4',
+    provider: 'anthropic',
+    description: 'Latest Claude Sonnet - excellent for research, coding, and complex analysis.',
+    category: 'flagship',
+    icon: '🔬',
+    color: '#8B5CF6',
+    maxTokens: 8192,
+    contextWindow: 200000,
+    inputCostPer1K: 0.003,
+    outputCostPer1K: 0.015,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
+  },
+  'anthropic.claude-3-5-sonnet-20241022-v2:0': {
+    id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
+    name: 'Claude 3.5 Sonnet V2',
+    provider: 'anthropic',
+    description: 'Advanced research model with strong reasoning and analysis capabilities.',
+    category: 'flagship',
+    icon: '🧪',
+    color: '#7C3AED',
+    maxTokens: 8192,
+    contextWindow: 200000,
+    inputCostPer1K: 0.003,
+    outputCostPer1K: 0.015,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
+  },
+  'anthropic.claude-3-opus-20240229-v1:0': {
+    id: 'anthropic.claude-3-opus-20240229-v1:0',
+    name: 'Claude 3 Opus',
+    provider: 'anthropic',
+    description: 'Most powerful Claude - best for complex research and nuanced tasks.',
+    category: 'flagship',
+    icon: '🎭',
+    color: '#6D28D9',
+    maxTokens: 4096,
+    contextWindow: 200000,
+    inputCostPer1K: 0.015,
+    outputCostPer1K: 0.075,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
+  },
+  'anthropic.claude-3-5-haiku-20241022-v1:0': {
+    id: 'anthropic.claude-3-5-haiku-20241022-v1:0',
+    name: 'Claude 3.5 Haiku',
+    provider: 'anthropic',
+    description: 'Fast and efficient Claude model for quick tasks.',
+    category: 'efficient',
+    icon: '⚡',
+    color: '#A78BFA',
+    maxTokens: 8192,
+    contextWindow: 200000,
+    inputCostPer1K: 0.0008,
+    outputCostPer1K: 0.004,
+    capabilities: ['coding', 'conversation', 'analysis']
+  },
+
+  // ==========================================
+  // META LLAMA MODELS - Working in us-east-1
+  // ==========================================
+  'us.meta.llama3-2-90b-instruct-v1:0': {
+    id: 'us.meta.llama3-2-90b-instruct-v1:0',
+    name: 'Llama 3.2 90B Vision',
+    provider: 'meta',
+    description: 'Largest Llama 3.2 with vision capabilities.',
+    category: 'flagship',
+    icon: '🦙',
+    color: '#0668E1',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    supportsVision: true,
+    capabilities: ['coding', 'math', 'logic', 'analysis']
+  },
+  'us.meta.llama3-2-11b-instruct-v1:0': {
+    id: 'us.meta.llama3-2-11b-instruct-v1:0',
+    name: 'Llama 3.2 11B Vision',
+    provider: 'meta',
+    description: 'Efficient Llama 3.2 with vision support.',
+    category: 'balanced',
+    icon: '🦙',
+    color: '#0668E1',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    supportsVision: true,
+    capabilities: ['conversation', 'analysis']
+  },
+  'us.meta.llama3-2-3b-instruct-v1:0': {
+    id: 'us.meta.llama3-2-3b-instruct-v1:0',
+    name: 'Llama 3.2 3B',
+    provider: 'meta',
+    description: 'Ultra-efficient Llama for edge and fast inference.',
+    category: 'efficient',
+    icon: '🐏',
+    color: '#60A5FA',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    capabilities: ['conversation']
+  },
+  'us.meta.llama3-2-1b-instruct-v1:0': {
+    id: 'us.meta.llama3-2-1b-instruct-v1:0',
+    name: 'Llama 3.2 1B',
+    provider: 'meta',
+    description: 'Smallest Llama - fastest responses, great for simple tasks.',
+    category: 'efficient',
+    icon: '🐑',
+    color: '#93C5FD',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    capabilities: ['conversation']
+  },
+  'us.meta.llama3-1-405b-instruct-v1:0': {
+    id: 'us.meta.llama3-1-405b-instruct-v1:0',
+    name: 'Llama 3.1 405B',
+    provider: 'meta',
+    description: 'Massive 405B parameter model - rivals GPT-4 class.',
+    category: 'flagship',
+    icon: '🦣',
+    color: '#1D4ED8',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
+  },
+  'us.meta.llama3-1-70b-instruct-v1:0': {
+    id: 'us.meta.llama3-1-70b-instruct-v1:0',
+    name: 'Llama 3.1 70B',
+    provider: 'meta',
+    description: 'Large-scale Llama with strong reasoning capabilities.',
+    category: 'flagship',
+    icon: '🦙',
+    color: '#3B82F6',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    capabilities: ['coding', 'math', 'logic', 'analysis']
+  },
+  'us.meta.llama3-1-8b-instruct-v1:0': {
+    id: 'us.meta.llama3-1-8b-instruct-v1:0',
+    name: 'Llama 3.1 8B',
+    provider: 'meta',
+    description: 'Efficient Llama 3.1 for quick responses.',
+    category: 'efficient',
+    icon: '🐏',
+    color: '#60A5FA',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    capabilities: ['conversation', 'coding']
+  },
+
+  // ==========================================
+  // MISTRAL MODELS - Working models only
+  // ==========================================
+  'mistral.mistral-large-2407-v1:0': {
+    id: 'mistral.mistral-large-2407-v1:0',
+    name: 'Mistral Large 2',
+    provider: 'mistral',
+    description: 'Flagship Mistral model with 128K context and function calling.',
+    category: 'flagship',
+    icon: '🌊',
+    color: '#FF7000',
+    maxTokens: 8192,
+    contextWindow: 128000,
+    capabilities: ['coding', 'math', 'logic', 'analysis']
+  },
+  'mistral.mistral-small-2402-v1:0': {
+    id: 'mistral.mistral-small-2402-v1:0',
+    name: 'Mistral Small',
+    provider: 'mistral',
+    description: 'Cost-effective Mistral for everyday tasks.',
+    category: 'balanced',
+    icon: '💨',
+    color: '#FF9500',
+    maxTokens: 8192,
+    contextWindow: 32000,
+    capabilities: ['conversation', 'coding']
+  },
+
+  // ==========================================
+  // AMAZON TITAN MODELS
+  // ==========================================
+  'amazon.titan-text-premier-v1:0': {
+    id: 'amazon.titan-text-premier-v1:0',
+    name: 'Titan Text Premier',
+    provider: 'amazon',
+    description: 'Amazon flagship text model with advanced capabilities.',
+    category: 'flagship',
+    icon: '🏛️',
+    color: '#FF9900',
+    maxTokens: 4096,
+    contextWindow: 32000,
+    capabilities: ['analysis', 'conversation', 'creative']
+  },
+  'amazon.titan-text-express-v1': {
+    id: 'amazon.titan-text-express-v1',
+    name: 'Titan Text Express',
+    provider: 'amazon',
+    description: 'Fast Amazon Titan for general text tasks.',
+    category: 'balanced',
+    icon: '🚀',
+    color: '#FF9900',
+    maxTokens: 4096,
+    contextWindow: 8000,
+    capabilities: ['conversation', 'creative']
+  },
+  'amazon.titan-text-lite-v1': {
+    id: 'amazon.titan-text-lite-v1',
+    name: 'Titan Text Lite',
+    provider: 'amazon',
+    description: 'Lightweight Titan for simple tasks and low latency.',
+    category: 'efficient',
+    icon: '💫',
+    color: '#FFB84D',
+    maxTokens: 4096,
+    contextWindow: 4000,
+    capabilities: ['conversation']
+  },
+
+  // ==========================================
+  // COHERE MODELS - Working models only
+  // ==========================================
+  'cohere.command-r-plus-v1:0': {
+    id: 'cohere.command-r-plus-v1:0',
+    name: 'Command R+',
+    provider: 'amazon',
+    description: 'Cohere flagship for enterprise RAG and complex reasoning.',
+    category: 'flagship',
+    icon: '🎯',
+    color: '#39594D',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    capabilities: ['analysis', 'logic', 'conversation']
+  },
+  'cohere.command-r-v1:0': {
+    id: 'cohere.command-r-v1:0',
+    name: 'Command R',
+    provider: 'amazon',
+    description: 'Balanced Cohere model optimized for RAG applications.',
+    category: 'balanced',
+    icon: '📍',
+    color: '#4A6F5E',
+    maxTokens: 4096,
+    contextWindow: 128000,
+    capabilities: ['analysis', 'conversation']
+  },
+};
+
+// ============================================
+// AWS BEDROCK IMAGE GENERATION MODELS
+// ============================================
+
+export const IMAGE_MODELS: Record<string, ModelInfo> = {
+  // ==========================================
+  // AMAZON TITAN IMAGE GENERATOR
+  // ==========================================
+  'amazon.titan-image-generator-v2:0': {
+    id: 'amazon.titan-image-generator-v2:0',
+    name: 'Titan Image Generator V2',
+    provider: 'amazon',
+    description: 'Amazon latest image generation model with advanced capabilities.',
+    category: 'specialized',
+    icon: '🎨',
+    color: '#FF9900',
+    maxTokens: 0,
+    capabilities: ['creative']
+  },
+  'amazon.titan-image-generator-v1': {
+    id: 'amazon.titan-image-generator-v1',
+    name: 'Titan Image Generator V1',
+    provider: 'amazon',
+    description: 'Amazon image generation model for creating images from text.',
+    category: 'specialized',
+    icon: '🖼️',
+    color: '#FF9900',
+    maxTokens: 0,
+    capabilities: ['creative']
+  },
+
+  // ==========================================
+  // STABILITY AI - Stable Diffusion
+  // ==========================================
+  'stability.stable-diffusion-xl-v1': {
+    id: 'stability.stable-diffusion-xl-v1',
+    name: 'Stable Diffusion XL',
+    provider: 'stability',
+    description: 'Stability AI flagship model - high quality image generation.',
+    category: 'specialized',
+    icon: '🌟',
+    color: '#7C3AED',
+    maxTokens: 0,
+    capabilities: ['creative']
+  },
+  'stability.sd3-large-v1:0': {
+    id: 'stability.sd3-large-v1:0',
+    name: 'Stable Diffusion 3 Large',
+    provider: 'stability',
+    description: 'Latest SD3 model - exceptional quality and prompt following.',
+    category: 'specialized',
+    icon: '✨',
+    color: '#8B5CF6',
+    maxTokens: 0,
+    capabilities: ['creative']
+  },
+  'stability.stable-image-core-v1:0': {
+    id: 'stability.stable-image-core-v1:0',
+    name: 'Stable Image Core',
+    provider: 'stability',
+    description: 'Fast and efficient image generation for everyday use.',
+    category: 'specialized',
+    icon: '⚡',
+    color: '#A78BFA',
+    maxTokens: 0,
+    capabilities: ['creative']
+  },
+  'stability.stable-image-ultra-v1:0': {
+    id: 'stability.stable-image-ultra-v1:0',
+    name: 'Stable Image Ultra',
+    provider: 'stability',
+    description: 'Premium quality image generation with highest fidelity.',
+    category: 'specialized',
+    icon: '💎',
+    color: '#6366F1',
+    maxTokens: 0,
+    capabilities: ['creative']
+  },
+};
+
+// ============================================
+// AWS SAGEMAKER MODELS - JumpStart Foundation Models
+// ============================================
+
+export const SAGEMAKER_MODELS: Record<string, ModelInfo> = {
+  // ==========================================
+  // FALCON MODELS - TII's Open Source LLMs
+  // ==========================================
+  'sagemaker.falcon-40b-instruct': {
+    id: 'sagemaker.falcon-40b-instruct',
+    name: 'Falcon 40B Instruct',
+    provider: 'sagemaker',
+    description: 'TII Falcon 40B - powerful open-source model for instruction following.',
+    category: 'flagship',
+    icon: '🦅',
+    color: '#059669',
+    maxTokens: 2048,
+    contextWindow: 2048,
+    capabilities: ['coding', 'logic', 'conversation', 'analysis']
+  },
+  'sagemaker.falcon-7b-instruct': {
+    id: 'sagemaker.falcon-7b-instruct',
+    name: 'Falcon 7B Instruct',
+    provider: 'sagemaker',
+    description: 'Efficient Falcon model for quick inference tasks.',
+    category: 'efficient',
+    icon: '🐦',
+    color: '#10B981',
+    maxTokens: 2048,
+    contextWindow: 2048,
+    capabilities: ['conversation', 'coding']
+  },
+
+  // ==========================================
+  // FLAN-T5 MODELS - Google Research Models
+  // ==========================================
+  'sagemaker.flan-t5-xxl': {
+    id: 'sagemaker.flan-t5-xxl',
+    name: 'Flan-T5 XXL',
+    provider: 'sagemaker',
+    description: 'Google Flan-T5 XXL - excellent for research and instruction tasks.',
+    category: 'flagship',
+    icon: '🔬',
+    color: '#4285F4',
+    maxTokens: 512,
+    contextWindow: 2048,
+    capabilities: ['logic', 'analysis', 'conversation']
+  },
+  'sagemaker.flan-t5-xl': {
+    id: 'sagemaker.flan-t5-xl',
+    name: 'Flan-T5 XL',
+    provider: 'sagemaker',
+    description: 'Balanced Flan-T5 for research and general tasks.',
+    category: 'balanced',
+    icon: '🧬',
+    color: '#34A853',
+    maxTokens: 512,
+    contextWindow: 2048,
+    capabilities: ['logic', 'analysis']
+  },
+
+  // ==========================================
+  // BLOOM MODELS - BigScience Multilingual
+  // ==========================================
+  'sagemaker.bloom-7b1': {
+    id: 'sagemaker.bloom-7b1',
+    name: 'BLOOM 7B',
+    provider: 'sagemaker',
+    description: 'BigScience BLOOM - multilingual model supporting 46+ languages.',
+    category: 'balanced',
+    icon: '🌸',
+    color: '#EC4899',
+    maxTokens: 2048,
+    contextWindow: 2048,
+    capabilities: ['conversation', 'creative']
+  },
+};
 
 // Combine all models
 export const ALL_MODELS: Record<string, ModelInfo> = {
   ...LOCAL_MODELS,
-  ...BEDROCK_MODELS
+  ...BEDROCK_MODELS,
+  ...IMAGE_MODELS,
+  ...SAGEMAKER_MODELS
 };
 
 // Helper to convert ModelInfo to AIModelProfile
@@ -233,7 +640,9 @@ const modelInfoToProfile = (m: ModelInfo): AIModelProfile => ({
 // Build MODEL_LIBRARY from all models (local first for better discoverability)
 export const LOCAL_MODEL_LIBRARY: AIModelProfile[] = Object.values(LOCAL_MODELS).map(modelInfoToProfile);
 export const BEDROCK_MODEL_LIBRARY: AIModelProfile[] = Object.values(BEDROCK_MODELS).map(modelInfoToProfile);
-export const MODEL_LIBRARY: AIModelProfile[] = [...LOCAL_MODEL_LIBRARY, ...BEDROCK_MODEL_LIBRARY];
+export const IMAGE_MODEL_LIBRARY: AIModelProfile[] = Object.values(IMAGE_MODELS).map(modelInfoToProfile);
+export const SAGEMAKER_MODEL_LIBRARY: AIModelProfile[] = Object.values(SAGEMAKER_MODELS).map(modelInfoToProfile);
+export const MODEL_LIBRARY: AIModelProfile[] = [...LOCAL_MODEL_LIBRARY, ...BEDROCK_MODEL_LIBRARY, ...IMAGE_MODEL_LIBRARY, ...SAGEMAKER_MODEL_LIBRARY];
 
 export const AI_RESUMES = MODEL_LIBRARY;
 
@@ -256,7 +665,9 @@ export const MODEL_CATEGORIES = {
   flagship: { label: 'Flagship', description: 'Most powerful models for complex tasks' },
   balanced: { label: 'Balanced', description: 'Good balance of speed and capability' },
   efficient: { label: 'Efficient', description: 'Fast and cost-effective' },
-  vision: { label: 'Vision', description: 'Models with image understanding' }
+  vision: { label: 'Vision', description: 'Models with image understanding' },
+  specialized: { label: 'Image Gen', description: 'Image generation models' },
+  research: { label: 'Research', description: 'Models optimized for research and analysis' }
 };
 
 // Provider info for UI
@@ -266,7 +677,9 @@ export const PROVIDERS = {
   meta: { name: 'Meta', color: '#0668E1', description: 'Llama models' },
   mistral: { name: 'Mistral AI', color: '#FF7000', description: 'Mistral models' },
   amazon: { name: 'Amazon', color: '#FF9900', description: 'Titan & Cohere models' },
-  cohere: { name: 'Cohere', color: '#39594D', description: 'Command models' }
+  cohere: { name: 'Cohere', color: '#39594D', description: 'Command models' },
+  stability: { name: 'Stability AI', color: '#7C3AED', description: 'Stable Diffusion image models' },
+  sagemaker: { name: 'SageMaker', color: '#059669', description: 'AWS JumpStart foundation models' }
 };
 
 /**
@@ -324,6 +737,17 @@ export const getModelDisplayName = (modelId: string): string => {
   }
   if (modelId.includes('deepseek')) return 'DeepSeek Coder';
   if (modelId.includes('codellama')) return 'Code Llama';
+  if (modelId.includes('falcon')) {
+    if (modelId.includes('40b')) return 'Falcon 40B';
+    if (modelId.includes('7b')) return 'Falcon 7B';
+    return 'Falcon';
+  }
+  if (modelId.includes('flan-t5')) {
+    if (modelId.includes('xxl')) return 'Flan-T5 XXL';
+    if (modelId.includes('xl')) return 'Flan-T5 XL';
+    return 'Flan-T5';
+  }
+  if (modelId.includes('bloom')) return 'BLOOM';
 
   // Last resort: return the model ID as-is
   return modelId;
@@ -343,6 +767,7 @@ export const getProviderDisplayName = (modelId: string, provider?: string): stri
   if (modelId.includes('amazon') || modelId.includes('titan')) return 'Amazon';
   if (modelId.includes('cohere') || modelId.includes('command')) return 'Cohere';
   if (modelId.startsWith('local.')) return 'Local (Ollama)';
+  if (modelId.startsWith('sagemaker.')) return 'SageMaker';
 
   return provider || 'Unknown';
 };
