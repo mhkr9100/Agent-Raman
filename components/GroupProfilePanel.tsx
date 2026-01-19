@@ -8,6 +8,8 @@ interface GroupProfilePanelProps {
   onSave?: (group: Group) => void;
   onEditAgent?: (agent: Agent) => void;
   onRemoveAgent?: (agentId: string) => void;
+  onDeleteGroup?: (groupId: string) => void;
+  onArchiveGroup?: (groupId: string) => void;
   creditsUsed?: number;
 }
 
@@ -16,6 +18,8 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
   onClose,
   onEditAgent,
   onRemoveAgent,
+  onDeleteGroup,
+  onArchiveGroup,
   creditsUsed = 0
 }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -108,10 +112,13 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
           </div>
         </Section>
 
-        {/* Danger Zone */}
+        {/* Actions */}
         <Section>
+          <ActionButton onClick={() => onArchiveGroup?.(group.id)} icon={<ArchiveIcon />}>
+            Archive group
+          </ActionButton>
           <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<ExitIcon />} danger>
-            Leave group
+            Delete group
           </ActionButton>
         </Section>
 
@@ -122,10 +129,10 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#161B22] rounded-xl max-w-sm w-full p-6 border border-[#30363D] animate-in fade-in zoom-in-95 duration-200">
-            <h3 className="text-[#F0F6FC] text-lg font-medium mb-2">Leave "{group.name}"?</h3>
+          <div className="bg-[#161B22] rounded-xl max-w-sm w-full p-6 animate-in fade-in zoom-in-95 duration-200">
+            <h3 className="text-[#F0F6FC] text-lg font-medium mb-2">Delete "{group.name}"?</h3>
             <p className="text-[#8B949E] text-sm mb-6">
-              You will no longer receive messages from this group. You can rejoin later if needed.
+              This will permanently delete the group and all its data. This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
@@ -135,10 +142,14 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
                 Cancel
               </button>
               <button
-                onClick={() => setShowDeleteConfirm(false)}
+                onClick={() => {
+                  onDeleteGroup?.(group.id);
+                  setShowDeleteConfirm(false);
+                  onClose();
+                }}
                 className="flex-1 py-2.5 rounded-lg bg-[#F85149] text-white hover:bg-[#F85149]/90 transition-all duration-200 active:scale-[0.98]"
               >
-                Leave
+                Delete
               </button>
             </div>
           </div>
@@ -196,8 +207,17 @@ const CreditIcon = () => (
 
 const ExitIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <path d="M12 4H16C17.1046 4 18 4.89543 18 6V14C18 15.1046 17.1046 16 16 16H12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M8 10H2M2 10L5 7M2 10L5 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M4 4H16V6H4V4Z" fill="currentColor" />
+    <path d="M5 6V16H15V6" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M8 9V13M12 9V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+const ArchiveIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+    <rect x="2" y="3" width="16" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M4 7V15C4 16.1046 4.89543 17 6 17H14C15.1046 17 16 16.1046 16 15V7" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M8 11H12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 

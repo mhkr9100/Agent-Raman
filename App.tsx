@@ -450,32 +450,32 @@ const AppContent: React.FC = () => {
         mobileView !== 'chat' && activeSection !== 'spectrum' ? 'hidden lg:flex' : 'flex'
       }`}>
         {activeSection === 'spectrum' ? (
-          <div className={`flex-1 flex flex-col ${themeClasses.bgPrimary}`}>
-            <header className={`h-14 px-4 flex items-center justify-between ${themeClasses.bgSecondary} border-b ${themeClasses.borderDefault}`}>
-              <div className="flex items-center gap-3">
+          <div className={`flex-1 flex flex-col ${themeClasses.bgPrimary} h-full overflow-hidden`}>
+            <header className={`h-12 px-3 flex items-center justify-between ${themeClasses.bgSecondary} flex-shrink-0`}>
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => setActiveSection('chats')}
-                  className={`p-2 rounded-lg ${themeClasses.hoverBgLight} transition-colors lg:hidden`}
+                  className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors lg:hidden`}
                 >
-                  <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
                 <div>
-                  <h1 className={`${themeClasses.textPrimary} text-lg font-semibold`}>Spectrum</h1>
-                  <p className={`${themeClasses.textSecondary} text-xs`}>Explore AI Models</p>
+                  <h1 className={`${themeClasses.textPrimary} text-sm font-semibold`}>Spectrum</h1>
+                  <p className={`${themeClasses.textSecondary} text-[10px]`}>Explore AI Models</p>
                 </div>
               </div>
               <button
                 onClick={() => setActiveSection('chats')}
-                className={`p-2 rounded-lg ${themeClasses.hoverBgLight} transition-colors hidden lg:block`}
+                className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors hidden lg:block`}
               >
-                <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={`w-4 h-4 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </header>
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto p-3 min-h-0">
               <ModelExplorer
                 models={MODEL_LIBRARY}
                 onSelectModel={(m) => {
@@ -594,6 +594,15 @@ const AppContent: React.FC = () => {
               onClose={() => setShowInfoPanel(false)}
               onSave={() => {}}
               onEditAgent={() => {}}
+              onDeleteGroup={(groupId) => {
+                deleteGroup(groupId);
+                setShowInfoPanel(false);
+                setActiveChatId('');
+                showToast('Group deleted successfully', 'success');
+              }}
+              onArchiveGroup={(groupId) => {
+                showToast('Group archived', 'success');
+              }}
             />
           )}
         </div>

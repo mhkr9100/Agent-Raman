@@ -191,66 +191,6 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
 
 export const BEDROCK_MODELS: Record<string, ModelInfo> = {
   // ==========================================
-  // ANTHROPIC CLAUDE MODELS - Research & Flagship
-  // ==========================================
-  'anthropic.claude-sonnet-4-20250514-v1:0': {
-    id: 'anthropic.claude-sonnet-4-20250514-v1:0',
-    name: 'Claude Sonnet 4',
-    provider: 'anthropic',
-    description: 'Latest Claude Sonnet - excellent for research, coding, and complex analysis.',
-    category: 'flagship',
-    icon: '🔬',
-    color: '#8B5CF6',
-    maxTokens: 8192,
-    contextWindow: 200000,
-    inputCostPer1K: 0.003,
-    outputCostPer1K: 0.015,
-    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
-  },
-  'anthropic.claude-3-5-sonnet-20241022-v2:0': {
-    id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
-    name: 'Claude 3.5 Sonnet V2',
-    provider: 'anthropic',
-    description: 'Advanced research model with strong reasoning and analysis capabilities.',
-    category: 'flagship',
-    icon: '🧪',
-    color: '#7C3AED',
-    maxTokens: 8192,
-    contextWindow: 200000,
-    inputCostPer1K: 0.003,
-    outputCostPer1K: 0.015,
-    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
-  },
-  'anthropic.claude-3-opus-20240229-v1:0': {
-    id: 'anthropic.claude-3-opus-20240229-v1:0',
-    name: 'Claude 3 Opus',
-    provider: 'anthropic',
-    description: 'Most powerful Claude - best for complex research and nuanced tasks.',
-    category: 'flagship',
-    icon: '🎭',
-    color: '#6D28D9',
-    maxTokens: 4096,
-    contextWindow: 200000,
-    inputCostPer1K: 0.015,
-    outputCostPer1K: 0.075,
-    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
-  },
-  'anthropic.claude-3-5-haiku-20241022-v1:0': {
-    id: 'anthropic.claude-3-5-haiku-20241022-v1:0',
-    name: 'Claude 3.5 Haiku',
-    provider: 'anthropic',
-    description: 'Fast and efficient Claude model for quick tasks.',
-    category: 'efficient',
-    icon: '⚡',
-    color: '#A78BFA',
-    maxTokens: 8192,
-    contextWindow: 200000,
-    inputCostPer1K: 0.0008,
-    outputCostPer1K: 0.004,
-    capabilities: ['coding', 'conversation', 'analysis']
-  },
-
-  // ==========================================
   // META LLAMA MODELS - Working in us-east-1
   // ==========================================
   'us.meta.llama3-2-90b-instruct-v1:0': {
@@ -443,26 +383,15 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
 
 export const IMAGE_MODELS: Record<string, ModelInfo> = {
   // ==========================================
-  // AMAZON TITAN IMAGE GENERATOR
+  // AMAZON NOVA CANVAS - Latest Image Gen
   // ==========================================
-  'amazon.titan-image-generator-v2:0': {
-    id: 'amazon.titan-image-generator-v2:0',
-    name: 'Titan Image Generator V2',
+  'amazon.nova-canvas-v1:0': {
+    id: 'amazon.nova-canvas-v1:0',
+    name: 'Nova Canvas',
     provider: 'amazon',
-    description: 'Amazon latest image generation model with advanced capabilities.',
+    description: 'Amazon Nova Canvas - state-of-the-art image generation with exceptional quality.',
     category: 'specialized',
     icon: '🎨',
-    color: '#FF9900',
-    maxTokens: 0,
-    capabilities: ['creative']
-  },
-  'amazon.titan-image-generator-v1': {
-    id: 'amazon.titan-image-generator-v1',
-    name: 'Titan Image Generator V1',
-    provider: 'amazon',
-    description: 'Amazon image generation model for creating images from text.',
-    category: 'specialized',
-    icon: '🖼️',
     color: '#FF9900',
     maxTokens: 0,
     capabilities: ['creative']
@@ -475,7 +404,7 @@ export const IMAGE_MODELS: Record<string, ModelInfo> = {
     id: 'stability.stable-diffusion-xl-v1',
     name: 'Stable Diffusion XL',
     provider: 'stability',
-    description: 'Stability AI flagship model - high quality image generation.',
+    description: 'Stability AI flagship - high quality 1024x1024 image generation.',
     category: 'specialized',
     icon: '🌟',
     color: '#7C3AED',
