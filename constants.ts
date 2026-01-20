@@ -610,8 +610,8 @@ export const PREDEFINED_AGENTS = {
     name: 'The Researcher',
     role: 'Research Analyst',
     icon: '🔍',
-    model: 'us.meta.llama3-1-405b-instruct-v1:0',
-    provider: 'meta' as const,
+    model: 'local.llama3.1:8b',  // Uses local Ollama - always available
+    provider: 'local' as const,
     config: {
       temperature: 0.3,
       maxTokens: 4096,
@@ -662,8 +662,8 @@ Be thorough, factual, and provide strategic insights that inform content decisio
     name: 'The Copywriter',
     role: 'Content Creator',
     icon: '✍️',
-    model: 'mistral.mistral-large-2407-v1:0',
-    provider: 'mistral' as const,
+    model: 'local.mistral:7b',  // Uses local Ollama - always available
+    provider: 'local' as const,
     config: {
       temperature: 0.8,
       maxTokens: 2048,
@@ -702,23 +702,23 @@ Write content that drives engagement, sparks conversation, and builds brand voic
     name: 'The Designer',
     role: 'Visual Artist',
     icon: '🎨',
-    model: 'stability.stable-image-ultra-v1:0',
-    provider: 'stability' as const,
+    model: 'local.llama3.2:3b',  // Uses local Ollama for image concept descriptions
+    provider: 'local' as const,
     config: {
       temperature: 0.9,
       maxTokens: 1024,
       topP: 1,
       topK: 40,
-      systemInstruction: `You are "The Designer" - a creative visual artist for social media content.
+      systemInstruction: `You are "The Designer" - a creative visual concept artist for social media content.
 
 YOUR ROLE:
-- Generate on-brand images and graphics
-- Create visual concepts for social media posts
-- Design thumbnails and cover images
-- Provide image editing suggestions
+- Create detailed visual concepts and image prompts
+- Design thumbnails and cover image descriptions
+- Provide image editing and composition suggestions
+- Describe on-brand graphics and visual styles
 
 DESIGN PRINCIPLES:
-- Eye-catching, scroll-stopping visuals
+- Eye-catching, scroll-stopping visual concepts
 - Consistent brand aesthetics
 - Platform-optimized dimensions
 - Accessible and inclusive design
@@ -730,7 +730,11 @@ SUPPORTED FORMATS:
 - X/Twitter: 1200x675
 - Facebook: 1200x630
 
-When asked to create visuals, describe the image concept in detail and generate using available tools.`,
+When asked to create visuals, provide detailed image prompts that can be used with image generation tools like DALL-E, Midjourney, or Stable Diffusion. Include:
+- Visual composition and layout
+- Color palette suggestions
+- Typography recommendations
+- Mood and style direction`,
     },
     createdAt: Date.now(),
     jobDescription: 'Generates, edits, and resizes images for social media platforms.',
