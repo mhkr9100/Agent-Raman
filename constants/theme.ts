@@ -1,67 +1,79 @@
-// Raman AI Design System - Enhanced Theme v2.0
-// A modern, polished AI workspace theme with sophisticated visuals
+// Raman AI Design System - Deep Void Theme v3.0
+// "The Spectral Lab" - High-Tech Minimalist with Absolute Black
 
 export const THEME = {
-  // Core background colors - enhanced depth
+  // Deep Void background colors - absolute black foundation
   background: {
-    primary: '#0D1117',      // Main background (deepest)
-    secondary: '#161B22',    // Sidebar/panels background
-    tertiary: '#1C2128',     // Cards/elevated surfaces (enhanced)
-    elevated: '#272B33',     // Hover states, modals (enhanced)
-    surface: '#21262D',      // Input backgrounds
-    overlay: 'rgba(13, 17, 23, 0.85)', // Modal overlays
+    primary: '#000000',      // Absolute Black (Void)
+    secondary: '#050505',    // Sub-Void (sidebar/panels)
+    tertiary: '#0a0a0a',     // Cards/elevated surfaces
+    elevated: '#111111',     // Hover states, modals
+    surface: '#080808',      // Input backgrounds
+    overlay: 'rgba(0, 0, 0, 0.90)', // Modal overlays
   },
 
-  // Accent colors - more vibrant
+  // Spectral accent colors - prismatic refraction
   accent: {
-    primary: '#58A6FF',      // Primary actions, links (vibrant blue)
-    secondary: '#7C3AED',    // Secondary accent (vivid purple)
-    success: '#3FB950',      // Success states (vivid green)
-    warning: '#D29922',      // Warnings (warm amber)
-    danger: '#F85149',       // Destructive actions, errors (vivid red)
-    info: '#58A6FF',         // Info states
+    cyan: '#22D3EE',         // Primary spectral (General/Fast)
+    indigo: '#818CF8',       // Secondary spectral (Logical/Deep)
+    fuchsia: '#D946EF',      // Tertiary spectral (Creative/Image)
+    primary: '#22D3EE',      // Alias for cyan
+    secondary: '#818CF8',    // Alias for indigo
+    success: '#22C55E',      // Success states
+    warning: '#F59E0B',      // Warnings
+    danger: '#EF4444',       // Destructive actions
+    info: '#22D3EE',         // Info states
   },
 
-  // Text colors - improved contrast
+  // Text colors - high contrast on void
   text: {
-    primary: '#F0F6FC',      // Main text (high contrast)
-    secondary: '#8B949E',    // Muted/secondary text
-    tertiary: '#6E7681',     // Very muted text
-    inverse: '#0D1117',      // Text on light backgrounds
-    muted: '#484F58',        // Disabled/hint text
+    primary: '#FFFFFF',      // Pure white
+    secondary: '#9CA3AF',    // Gray-400
+    tertiary: '#6B7280',     // Gray-500
+    inverse: '#000000',      // Text on light backgrounds
+    muted: '#4B5563',        // Gray-600
   },
 
-  // Border colors - refined
+  // Border colors - subtle white opacity
   border: {
-    default: '#30363D',      // Default borders
-    subtle: '#21262D',       // Subtle borders
-    emphasis: '#484F58',     // Emphasized borders
-    highlight: 'rgba(88, 166, 255, 0.3)', // Highlight borders
+    default: 'rgba(255, 255, 255, 0.1)',  // 10% white
+    subtle: 'rgba(255, 255, 255, 0.05)',  // 5% white
+    emphasis: 'rgba(255, 255, 255, 0.15)', // 15% white
+    spectral: 'rgba(34, 211, 238, 0.3)',   // Cyan glow
   },
 
-  // Gradients for branding - more sophisticated
+  // Spectral gradients for branding
   gradients: {
-    primary: 'linear-gradient(135deg, #58A6FF 0%, #7C3AED 50%, #A855F7 100%)',
-    accent: 'linear-gradient(135deg, #7C3AED 0%, #EC4899 100%)',
-    success: 'linear-gradient(135deg, #3FB950 0%, #10B981 100%)',
-    danger: 'linear-gradient(135deg, #F85149 0%, #DC2626 100%)',
-    subtle: 'linear-gradient(180deg, rgba(88, 166, 255, 0.08) 0%, transparent 100%)',
-    glow: 'linear-gradient(135deg, rgba(88, 166, 255, 0.2) 0%, rgba(124, 58, 237, 0.2) 100%)',
-    mesh: 'radial-gradient(circle at 50% 0%, rgba(88, 166, 255, 0.12) 0%, transparent 50%)',
+    spectral: 'linear-gradient(90deg, #22D3EE 0%, #818CF8 50%, #D946EF 100%)',
+    spectralVertical: 'linear-gradient(180deg, #22D3EE 0%, #818CF8 50%, #D946EF 100%)',
+    prism: 'linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(129, 140, 248, 0.2), rgba(217, 70, 239, 0.2))',
+    userBubble: 'linear-gradient(135deg, #001f3f 0%, #003366 100%)',
+    primary: 'linear-gradient(135deg, #22D3EE 0%, #818CF8 50%, #D946EF 100%)',
+    accent: 'linear-gradient(135deg, #818CF8 0%, #D946EF 100%)',
+    success: 'linear-gradient(135deg, #22C55E 0%, #10B981 100%)',
+    danger: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)',
+    subtle: 'linear-gradient(180deg, rgba(34, 211, 238, 0.08) 0%, transparent 100%)',
+    glow: 'linear-gradient(135deg, rgba(34, 211, 238, 0.2) 0%, rgba(129, 140, 248, 0.2) 100%)',
+    mesh: 'radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.12) 0%, transparent 50%)',
   },
 
-  // Shadows - enhanced depth
+  // Shadows - enhanced for void background
   shadows: {
-    sm: '0 1px 2px rgba(0, 0, 0, 0.4)',
-    md: '0 4px 16px rgba(0, 0, 0, 0.5)',
-    lg: '0 8px 32px rgba(0, 0, 0, 0.6)',
-    xl: '0 16px 48px rgba(0, 0, 0, 0.7)',
-    glow: '0 0 30px rgba(88, 166, 255, 0.25)',
-    glowAccent: '0 0 30px rgba(124, 58, 237, 0.25)',
-    inner: 'inset 0 2px 4px rgba(0, 0, 0, 0.3)',
-    card: '0 2px 8px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(48, 54, 61, 0.4)',
-    cardHover: '0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(88, 166, 255, 0.2)',
+    sm: '0 1px 2px rgba(0, 0, 0, 0.5)',
+    md: '0 4px 16px rgba(0, 0, 0, 0.6)',
+    lg: '0 8px 32px rgba(0, 0, 0, 0.7)',
+    xl: '0 16px 48px rgba(0, 0, 0, 0.8)',
+    glow: '0 0 30px rgba(34, 211, 238, 0.25)',
+    glowCyan: '0 0 30px rgba(34, 211, 238, 0.3)',
+    glowIndigo: '0 0 30px rgba(129, 140, 248, 0.3)',
+    glowFuchsia: '0 0 30px rgba(217, 70, 239, 0.3)',
+    inner: 'inset 0 2px 4px rgba(0, 0, 0, 0.4)',
+    card: '0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05)',
+    cardHover: '0 8px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(34, 211, 238, 0.2)',
   },
+
+  // Spectral color array for rays/orbits
+  spectralColors: ['#22D3EE', '#60A5FA', '#818CF8', '#A78BFA', '#D946EF'],
 
   // Animation durations
   transitions: {
@@ -80,77 +92,88 @@ export const THEME = {
   },
 } as const;
 
-// CSS class utility for common theme patterns - Enhanced
+// CSS class utility for Deep Void theme patterns
 export const themeClasses = {
-  // Backgrounds
-  bgPrimary: 'bg-[#0D1117]',
-  bgSecondary: 'bg-[#161B22]',
-  bgTertiary: 'bg-[#1C2128]',
-  bgElevated: 'bg-[#272B33]',
-  bgSurface: 'bg-[#21262D]',
-  bgOverlay: 'bg-[#0D1117]/85',
+  // Void Backgrounds
+  bgPrimary: 'bg-black',
+  bgSecondary: 'bg-[#050505]',
+  bgTertiary: 'bg-[#0a0a0a]',
+  bgElevated: 'bg-[#111111]',
+  bgSurface: 'bg-[#080808]',
+  bgOverlay: 'bg-black/90',
 
-  // Text
-  textPrimary: 'text-[#F0F6FC]',
-  textSecondary: 'text-[#8B949E]',
-  textTertiary: 'text-[#6E7681]',
-  textMuted: 'text-[#484F58]',
-  textInverse: 'text-[#0D1117]',
+  // Text - high contrast
+  textPrimary: 'text-white',
+  textSecondary: 'text-gray-400',
+  textTertiary: 'text-gray-500',
+  textMuted: 'text-gray-600',
+  textInverse: 'text-black',
 
-  // Accents
-  accentPrimary: 'text-[#58A6FF]',
-  accentSecondary: 'text-[#7C3AED]',
-  accentSuccess: 'text-[#3FB950]',
-  accentDanger: 'text-[#F85149]',
-  accentWarning: 'text-[#D29922]',
+  // Spectral Accents
+  accentPrimary: 'text-cyan-400',
+  accentSecondary: 'text-indigo-400',
+  accentTertiary: 'text-fuchsia-500',
+  accentCyan: 'text-cyan-400',
+  accentIndigo: 'text-indigo-400',
+  accentFuchsia: 'text-fuchsia-500',
+  accentSuccess: 'text-green-500',
+  accentDanger: 'text-red-500',
+  accentWarning: 'text-amber-500',
 
   // Accent backgrounds
-  bgAccentPrimary: 'bg-[#58A6FF]',
-  bgAccentSecondary: 'bg-[#7C3AED]',
-  bgAccentSuccess: 'bg-[#3FB950]',
-  bgAccentDanger: 'bg-[#F85149]',
+  bgAccentPrimary: 'bg-cyan-400',
+  bgAccentSecondary: 'bg-indigo-400',
+  bgAccentSuccess: 'bg-green-500',
+  bgAccentDanger: 'bg-red-500',
 
-  // Borders
-  borderDefault: 'border-[#30363D]',
-  borderSubtle: 'border-[#21262D]',
-  borderEmphasis: 'border-[#484F58]',
-  borderHighlight: 'border-[rgba(88,166,255,0.3)]',
+  // Borders - white opacity
+  borderDefault: 'border-white/10',
+  borderSubtle: 'border-white/5',
+  borderEmphasis: 'border-white/15',
+  borderSpectral: 'border-cyan-400/30',
 
-  // Interactive states - enhanced
-  hoverBg: 'hover:bg-[#272B33]',
-  hoverBgLight: 'hover:bg-[#30363D]',
-  activeBg: 'bg-[#58A6FF]/15',
-  focusRing: 'focus:ring-2 focus:ring-[#58A6FF]/50 focus:border-transparent',
+  // Interactive states
+  hoverBg: 'hover:bg-[#111111]',
+  hoverBgLight: 'hover:bg-white/5',
+  activeBg: 'bg-cyan-400/15',
+  focusRing: 'focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent',
 
   // Transition
   transition: 'transition-all duration-250 ease-out',
   transitionFast: 'transition-all duration-150 ease-out',
   transitionSlow: 'transition-all duration-350 ease-out',
 
-  // Combined patterns - enhanced
-  card: 'bg-[#161B22] border border-[#30363D] rounded-xl shadow-card',
-  cardHover: 'bg-[#1C2128] border-[#484F58] shadow-cardHover hover:border-[#58A6FF]/50',
-  button: 'bg-[#21262D] hover:bg-[#272B33] text-[#F0F6FC] transition-all duration-200',
-  buttonPrimary: 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] hover:opacity-90 text-white shadow-lg',
-  input: 'bg-[#21262D] border border-[#30363D] text-[#F0F6FC] placeholder-[#6E7681] focus:border-[#58A6FF] focus:ring-1 focus:ring-[#58A6FF]/50',
-  
+  // Combined patterns - Deep Void
+  card: 'bg-[#0a0a0a] border border-white/10 rounded-xl',
+  cardHover: 'bg-[#0a0a0a] border-white/15 hover:border-cyan-400/30',
+  button: 'bg-[#080808] hover:bg-[#111111] text-white border border-white/10 transition-all duration-200',
+  buttonPrimary: 'bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 hover:opacity-90 text-black font-medium shadow-lg',
+  buttonSpectral: 'bg-gradient-to-r from-cyan-400 to-indigo-500 hover:opacity-90 text-black',
+  input: 'bg-[#080808] border border-white/10 text-white placeholder-gray-500 focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/30',
+
+  // Chat bubbles
+  userBubble: 'bg-[#001f3f] border border-blue-900/30 rounded-2xl rounded-br-sm',
+  agentBubble: 'bg-[#0a0a0a] border border-white/10 rounded-2xl rounded-bl-sm',
+
   // Glass effects
-  glass: 'bg-[#161B22]/80 backdrop-blur-xl border border-[#30363D]/50',
-  glassStrong: 'bg-[#0D1117]/90 backdrop-blur-2xl border border-[#30363D]/30',
+  glass: 'bg-[#050505]/80 backdrop-blur-xl border border-white/10',
+  glassStrong: 'bg-black/90 backdrop-blur-2xl border border-white/5',
 } as const;
 
-// Provider colors for AI models - enhanced with gradients
+// Provider colors for AI models - spectral themed
 export const providerColors: Record<string, { color: string; gradient: string }> = {
-  local: { color: '#10B981', gradient: 'from-emerald-500 to-teal-600' },
+  local: { color: '#22C55E', gradient: 'from-green-500 to-emerald-600' },
   anthropic: { color: '#D97706', gradient: 'from-amber-500 to-orange-600' },
   amazon: { color: '#FF9900', gradient: 'from-orange-500 to-amber-600' },
-  meta: { color: '#0668E1', gradient: 'from-blue-500 to-indigo-600' },
-  mistral: { color: '#7C3AED', gradient: 'from-violet-500 to-purple-600' },
-  ai21: { color: '#00D4AA', gradient: 'from-teal-400 to-emerald-500' },
-  cohere: { color: '#FF6B6B', gradient: 'from-red-400 to-rose-500' },
-  google: { color: '#4285F4', gradient: 'from-blue-400 to-blue-600' },
-  openai: { color: '#10B981', gradient: 'from-emerald-400 to-teal-500' },
-  default: { color: '#58A6FF', gradient: 'from-blue-400 to-indigo-500' },
+  meta: { color: '#22D3EE', gradient: 'from-cyan-400 to-blue-500' },
+  mistral: { color: '#818CF8', gradient: 'from-indigo-400 to-purple-500' },
+  ai21: { color: '#22D3EE', gradient: 'from-cyan-400 to-teal-500' },
+  cohere: { color: '#D946EF', gradient: 'from-fuchsia-500 to-pink-500' },
+  google: { color: '#60A5FA', gradient: 'from-blue-400 to-indigo-500' },
+  openai: { color: '#22C55E', gradient: 'from-green-500 to-emerald-500' },
+  stability: { color: '#D946EF', gradient: 'from-fuchsia-500 to-purple-600' },
+  sagemaker: { color: '#22C55E', gradient: 'from-green-500 to-teal-500' },
+  default: { color: '#22D3EE', gradient: 'from-cyan-400 to-indigo-500' },
 };
 
 export const getProviderColor = (provider: string): string => {
@@ -161,38 +184,47 @@ export const getProviderGradient = (provider: string): string => {
   return providerColors[provider.toLowerCase()]?.gradient || providerColors.default.gradient;
 };
 
+// Spectral color helper
+export const getSpectralColor = (index: number): string => {
+  return THEME.spectralColors[index % THEME.spectralColors.length];
+};
+
 // Animation keyframes for CSS
 export const animations = {
   // Fade animations
   fadeIn: 'fade-in 0.3s ease-out',
   fadeOut: 'fade-out 0.2s ease-in',
-  
+
   // Slide animations
   slideInUp: 'slide-in-up 0.3s ease-out',
   slideInDown: 'slide-in-down 0.3s ease-out',
   slideInLeft: 'slide-in-left 0.3s ease-out',
   slideInRight: 'slide-in-right 0.3s ease-out',
-  
+
   // Scale animations
   scaleIn: 'scale-in 0.2s ease-out',
   scaleOut: 'scale-out 0.2s ease-in',
-  
+
   // Pulse animations
   pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
   pulseSubtle: 'pulse-subtle 3s ease-in-out infinite',
-  
+
+  // Spectral animations
+  spectralRotate: 'spectral-rotate 3s linear infinite',
+  glowPulse: 'glow-pulse 2s ease-in-out infinite',
+
   // Glow animation
   glow: 'glow 2s ease-in-out infinite alternate',
-  
+
   // Spin
   spin: 'spin 1s linear infinite',
 } as const;
 
-// Status indicators
+// Status indicators - spectral themed
 export const statusColors = {
-  online: '#3FB950',
-  away: '#D29922',
-  busy: '#F85149',
-  offline: '#6E7681',
-  typing: '#58A6FF',
+  online: '#22C55E',
+  away: '#F59E0B',
+  busy: '#EF4444',
+  offline: '#6B7280',
+  typing: '#22D3EE',
 } as const;

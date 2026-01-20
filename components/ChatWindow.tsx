@@ -89,18 +89,18 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       {/* Messages Area with Background */}
       <ChatBackground>
         <div className="h-full overflow-y-auto px-4 py-2 lg:px-16">
-          {/* Empty State */}
+          {/* Empty State - Spectral themed */}
           {messages.length === 0 && !isProcessing && (
             <div className="h-full flex flex-col items-center justify-center text-center px-8">
-              <div className={`w-24 h-24 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 border ${themeClasses.borderDefault} flex items-center justify-center mb-6`}>
-                <svg className={`w-12 h-12 ${themeClasses.accentPrimary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-400/10 via-indigo-400/10 to-fuchsia-500/10 border border-white/10 flex items-center justify-center mb-6">
+                <svg className="w-12 h-12 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
               </div>
-              <h3 className={`${themeClasses.textPrimary} text-xl font-light mb-2`}>
+              <h3 className="text-white text-xl font-light mb-2">
                 Start chatting with {name}
               </h3>
-              <p className={`${themeClasses.textSecondary} text-sm max-w-sm`}>
+              <p className="text-gray-400 text-sm max-w-sm">
                 {isGroup
                   ? 'Send a message and mention @agents to get responses from specific AI models.'
                   : 'Send a message to begin your conversation with this AI agent.'
@@ -112,9 +112,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           {/* Messages grouped by date */}
           {messageGroups.map((group, groupIndex) => (
             <div key={groupIndex}>
-              {/* Date Separator */}
+              {/* Date Separator - Deep Void */}
               <div className="flex justify-center my-4">
-                <span className={`${themeClasses.bgSecondary} ${themeClasses.textSecondary} text-xs px-3 py-1.5 rounded-lg border ${themeClasses.borderDefault}`}>
+                <span className="bg-[#050505] text-gray-400 text-xs px-3 py-1.5 rounded-lg border border-white/10">
                   {group.date}
                 </span>
               </div>

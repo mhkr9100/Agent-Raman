@@ -29,12 +29,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     ? 'typing...'
     : agent?.model || 'online';
 
-  // Get avatar color based on provider or fallback
+  // Get avatar color based on provider or fallback - spectral gradient
   const getAvatarStyle = () => {
     if (agent?.provider) {
       return { backgroundColor: getProviderColor(agent.provider) };
     }
-    return { background: 'linear-gradient(135deg, #58A6FF 0%, #7C3AED 100%)' };
+    return { background: 'linear-gradient(135deg, #22D3EE 0%, #818CF8 50%, #D946EF 100%)' };
   };
 
   return (

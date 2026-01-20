@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Agent, Group, Message } from '../types';
 import { ProviderLogo, GroupLogos } from './ProviderLogos';
+import { SpectralPrismLogoCompact } from './icons/SpectralPrismLogo';
 
 type NavSection = 'prism' | 'spectrum' | 'chats';
 type FilterType = 'all' | 'chats' | 'groups';
@@ -102,21 +103,21 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
   const filterCounts = { chats: agents.length, groups: groups.length };
 
   return (
-    <div className={`h-full flex flex-col bg-[#161B22] transition-all duration-300 ${isCollapsed ? 'w-14' : 'w-64'}`}>
+    <div className={`h-full flex flex-col bg-[#050505] border-r border-white/10 transition-all duration-300 ${isCollapsed ? 'w-14' : 'w-72'}`}>
       {/* Header - Logo */}
-      <div className="h-11 px-2 flex items-center gap-2 flex-shrink-0">
+      <div className="h-12 px-3 flex items-center gap-2 flex-shrink-0 border-b border-white/5">
         <div className={`flex items-center gap-2 ${isCollapsed ? 'justify-center w-full' : ''}`}>
-          <RamanAILogo />
-          {!isCollapsed && <span className="text-[#F0F6FC] font-semibold text-sm">Raman AI</span>}
+          <SpectralPrismLogoCompact size={24} />
+          {!isCollapsed && <span className="text-white font-semibold text-sm tracking-tight">Scatter AI</span>}
         </div>
       </div>
 
       {/* Create Button */}
-      <div className="px-1.5 py-1.5 flex-shrink-0">
+      <div className="px-2 py-2 flex-shrink-0">
         <div className="relative">
           <button
             onClick={() => setShowCreateMenu(!showCreateMenu)}
-            className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white font-medium text-xs transition-all hover:opacity-90 active:scale-[0.98] ${isCollapsed ? 'justify-center' : ''}`}
+            className={`w-full flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 text-black font-medium text-xs transition-all hover:opacity-90 active:scale-[0.98] ${isCollapsed ? 'justify-center' : ''}`}
           >
             <PlusIcon />
             {!isCollapsed && <span>Create</span>}
@@ -124,11 +125,11 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
           {showCreateMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowCreateMenu(false)} />
-              <div className={`absolute z-50 mt-1 bg-[#21262D] rounded-lg shadow-xl py-1 ${isCollapsed ? 'left-full ml-1 top-0' : 'left-0 right-0'}`} style={{ minWidth: '140px' }}>
-                <button onClick={() => { onNewAgent(); setShowCreateMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-[#F0F6FC] hover:bg-[#30363D] text-xs">
+              <div className={`absolute z-50 mt-1 bg-[#0a0a0a] border border-white/10 rounded-lg shadow-xl py-1 ${isCollapsed ? 'left-full ml-1 top-0' : 'left-0 right-0'}`} style={{ minWidth: '140px' }}>
+                <button onClick={() => { onNewAgent(); setShowCreateMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-white hover:bg-white/5 text-xs">
                   <AgentIcon /><span>New Agent</span>
                 </button>
-                <button onClick={() => { onNewGroup(); setShowCreateMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-[#F0F6FC] hover:bg-[#30363D] text-xs">
+                <button onClick={() => { onNewGroup(); setShowCreateMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-white hover:bg-white/5 text-xs">
                   <GroupIcon /><span>New Group</span>
                 </button>
               </div>
@@ -138,7 +139,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
       </div>
 
       {/* Nav Items */}
-      <nav className="px-1.5 py-1 space-y-0.5 flex-shrink-0">
+      <nav className="px-2 py-1 space-y-0.5 flex-shrink-0">
         <NavItem icon={<PrismIcon />} label="Prism" isActive={activeSection === 'prism'} collapsed={isCollapsed} onClick={() => onSectionChange('prism')} />
         <NavItem icon={<SpectrumIcon />} label="Spectrum" isActive={activeSection === 'spectrum'} collapsed={isCollapsed} onClick={() => onSectionChange('spectrum')} />
       </nav>
@@ -147,13 +148,13 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
       <div className="flex-1 flex flex-col min-h-0">
         <button
           onClick={() => { if (!isCollapsed) setChatsExpanded(!chatsExpanded); onSectionChange('chats'); }}
-          className={`w-full flex items-center gap-1.5 px-2 py-1.5 transition-all ${activeSection === 'chats' ? 'bg-[#21262D]' : 'hover:bg-[#21262D]'} ${isCollapsed ? 'justify-center' : ''}`}
+          className={`w-full flex items-center gap-1.5 px-3 py-2 transition-all ${activeSection === 'chats' ? 'bg-white/5' : 'hover:bg-white/5'} ${isCollapsed ? 'justify-center' : ''}`}
         >
           <ConversationIcon active={activeSection === 'chats'} />
           {!isCollapsed && (
             <>
-              <span className={`text-xs font-medium flex-1 text-left ${activeSection === 'chats' ? 'text-[#F0F6FC]' : 'text-[#8B949E]'}`}>Chats</span>
-              <span className="px-1 py-0.5 bg-[#58A6FF]/20 text-[#58A6FF] text-[10px] font-medium rounded">{agents.length + groups.length}</span>
+              <span className={`text-xs font-medium flex-1 text-left ${activeSection === 'chats' ? 'text-white' : 'text-gray-400'}`}>Chats</span>
+              <span className="px-1.5 py-0.5 bg-cyan-400/20 text-cyan-400 text-[10px] font-medium rounded">{agents.length + groups.length}</span>
               <ChevronIcon expanded={chatsExpanded} />
             </>
           )}
@@ -162,7 +163,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
         {!isCollapsed && chatsExpanded && (
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             {/* Search */}
-            <div className="px-1.5 py-1">
+            <div className="px-2 py-1.5">
               <div className="relative">
                 <SearchIcon />
                 <input
@@ -170,31 +171,31 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-7 pr-2 py-1 bg-[#21262D] rounded-md text-xs text-[#F0F6FC] placeholder-[#6E7681] focus:outline-none"
+                  className="w-full pl-8 pr-3 py-1.5 bg-[#080808] border border-white/10 rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400/50"
                 />
               </div>
             </div>
 
             {/* Filters */}
-            <div className="px-1.5 pb-1 flex gap-0.5">
+            <div className="px-2 pb-1.5 flex gap-1">
               {(['all', 'chats', 'groups'] as FilterType[]).map((filter) => (
                 <button
                   key={filter}
                   onClick={() => setActiveFilter(filter)}
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition-all ${
-                    activeFilter === filter ? 'bg-[#58A6FF]/20 text-[#58A6FF]' : 'text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#21262D]'
+                  className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${
+                    activeFilter === filter ? 'bg-cyan-400/20 text-cyan-400' : 'text-gray-400 hover:text-white hover:bg-white/5'
                   }`}
                 >
                   {filter.charAt(0).toUpperCase() + filter.slice(1)}
-                  {filter !== 'all' && <span className="ml-0.5 opacity-70">{filter === 'chats' ? filterCounts.chats : filterCounts.groups}</span>}
+                  {filter !== 'all' && <span className="ml-1 opacity-70">{filter === 'chats' ? filterCounts.chats : filterCounts.groups}</span>}
                 </button>
               ))}
             </div>
 
             {/* Chat List */}
-            <div className="flex-1 overflow-y-auto px-1.5 space-y-0.5">
+            <div className="flex-1 overflow-y-auto px-2 space-y-0.5">
               {sortedItems.length === 0 ? (
-                <div className="py-6 text-center"><p className="text-[#6E7681] text-xs">No chats yet</p></div>
+                <div className="py-8 text-center"><p className="text-gray-500 text-xs">No chats yet</p></div>
               ) : (
                 sortedItems.map(({ type, item, lastMsg }) => (
                   <ChatItem
@@ -217,34 +218,34 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
       </div>
 
       {/* Bottom Section */}
-      <div className="px-1.5 py-1 space-y-0.5 flex-shrink-0">
+      <div className="px-2 py-2 space-y-0.5 flex-shrink-0 border-t border-white/5">
         <NavItem icon={<MediaIcon />} label="Media" isActive={false} collapsed={isCollapsed} onClick={onOpenMedia} />
         <NavItem icon={<FeedbackIcon />} label="Feedback" isActive={false} collapsed={isCollapsed} onClick={onFeedbackClick} />
 
         {/* User */}
-        <div className="relative pt-0.5">
+        <div className="relative pt-1">
           <button
             onClick={() => setShowUserMenu(!showUserMenu)}
-            className={`w-full flex items-center gap-1.5 px-1.5 py-1 rounded-lg hover:bg-[#30363D] transition-all ${isCollapsed ? 'justify-center' : ''}`}
+            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-all ${isCollapsed ? 'justify-center' : ''}`}
           >
             {userAvatar ? (
-              <img src={userAvatar} alt={userName} className="w-6 h-6 rounded-full object-cover" />
+              <img src={userAvatar} alt={userName} className="w-7 h-7 rounded-full object-cover" />
             ) : (
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center text-white text-[10px] font-medium">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-400 to-fuchsia-500 flex items-center justify-center text-black text-[10px] font-bold">
                 {userName?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
-            {!isCollapsed && <span className="text-[#F0F6FC] text-xs font-medium truncate flex-1 text-left">{userName || 'User'}</span>}
+            {!isCollapsed && <span className="text-white text-xs font-medium truncate flex-1 text-left">{userName || 'User'}</span>}
           </button>
 
           {showUserMenu && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowUserMenu(false)} />
-              <div className={`absolute z-50 bg-[#21262D] rounded-lg shadow-xl py-1 ${isCollapsed ? 'left-full ml-1 bottom-0' : 'left-0 right-0 bottom-full mb-1'}`} style={{ minWidth: '140px' }}>
-                <button onClick={() => { onSettingsClick(); setShowUserMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-[#F0F6FC] hover:bg-[#30363D] text-xs">
+              <div className={`absolute z-50 bg-[#0a0a0a] border border-white/10 rounded-lg shadow-xl py-1 ${isCollapsed ? 'left-full ml-1 bottom-0' : 'left-0 right-0 bottom-full mb-1'}`} style={{ minWidth: '140px' }}>
+                <button onClick={() => { onSettingsClick(); setShowUserMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-white hover:bg-white/5 text-xs">
                   <SettingsIcon /><span>Settings</span>
                 </button>
-                <button onClick={() => { onLogout(); setShowUserMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-[#F85149] hover:bg-[#F85149]/10 text-xs">
+                <button onClick={() => { onLogout(); setShowUserMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-red-500 hover:bg-red-500/10 text-xs">
                   <LogoutIcon /><span>Log Out</span>
                 </button>
               </div>
@@ -252,10 +253,10 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
           )}
         </div>
 
-        {/* Collapse Toggle - Always at bottom */}
+        {/* Collapse Toggle */}
         <button
           onClick={onToggleCollapse}
-          className={`w-full flex items-center gap-1.5 px-1.5 py-1 rounded-lg text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#30363D] transition-colors ${isCollapsed ? 'justify-center' : ''}`}
+          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors ${isCollapsed ? 'justify-center' : ''}`}
           title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           <CollapseIcon collapsed={isCollapsed} />
@@ -266,12 +267,12 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
   );
 };
 
-// Nav Item
+// Nav Item - Deep Void styled
 const NavItem: React.FC<{ icon: React.ReactNode; label: string; isActive: boolean; collapsed: boolean; onClick: () => void }> = ({ icon, label, isActive, collapsed, onClick }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${
-      isActive ? 'bg-[#21262D] text-[#F0F6FC]' : 'text-[#8B949E] hover:bg-[#21262D] hover:text-[#F0F6FC]'
+    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${
+      isActive ? 'bg-white/5 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
     }`}
     title={collapsed ? label : undefined}
   >
@@ -280,60 +281,50 @@ const NavItem: React.FC<{ icon: React.ReactNode; label: string; isActive: boolea
   </button>
 );
 
-// Chat Item
+// Chat Item - Deep Void styled
 const ChatItem: React.FC<{
   name: string; type: 'agent' | 'group'; provider?: string; groupProviders?: string[];
   lastMessage: string; timestamp: string; isActive: boolean; isTyping?: boolean; onClick: () => void;
 }> = ({ name, type, provider, groupProviders, lastMessage, timestamp, isActive, isTyping, onClick }) => {
   return (
-    <button onClick={onClick} className={`w-full flex items-center gap-2 px-1.5 py-1.5 rounded-lg transition-all ${isActive ? 'bg-[#21262D]' : 'hover:bg-[#21262D]/50'}`}>
+    <button onClick={onClick} className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg transition-all ${isActive ? 'bg-white/5 border border-cyan-400/20' : 'hover:bg-white/5 border border-transparent'}`}>
       <div className="relative flex-shrink-0">
         {type === 'group' && groupProviders ? (
           <GroupLogos providers={groupProviders} size={32} />
         ) : (
           <ProviderLogo provider={provider || 'local'} size={32} className="rounded-full" />
         )}
-        {type === 'agent' && <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#3FB950] rounded-full border border-[#161B22]" />}
+        {type === 'agent' && <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#050505]" />}
       </div>
       <div className="flex-1 min-w-0 text-left">
         <div className="flex items-center justify-between">
-          <h4 className="text-[#F0F6FC] text-xs font-medium truncate">{name}</h4>
-          {timestamp && <span className="text-[#6E7681] text-[9px] ml-1 flex-shrink-0">{timestamp}</span>}
+          <h4 className="text-white text-xs font-medium truncate">{name}</h4>
+          {timestamp && <span className="text-gray-500 text-[9px] ml-1 flex-shrink-0">{timestamp}</span>}
         </div>
-        <p className="text-[#8B949E] text-[10px] truncate">{isTyping ? <span className="text-[#58A6FF]">typing...</span> : lastMessage}</p>
+        <p className="text-gray-400 text-[10px] truncate">{isTyping ? <span className="text-cyan-400">typing...</span> : lastMessage}</p>
       </div>
     </button>
   );
 };
 
-// Icons
-const RamanAILogo = () => (
-  <svg className="w-6 h-6" viewBox="0 0 32 32" fill="none">
-    <path d="M6 24L16 6L26 24H6Z" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <path d="M1 16H10" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M20 14L29 8" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
-    <path d="M21 16H29" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
-    <path d="M20 18L29 24" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-);
-
+// Icons - Spectral themed
 const CollapseIcon: React.FC<{ collapsed: boolean }> = ({ collapsed }) => (
-  <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none">
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
     <path d={collapsed ? "M7 4L13 10L7 16" : "M13 4L7 10L13 16"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
-const PlusIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>);
-const AgentIcon = () => (<svg className="w-3.5 h-3.5 text-[#58A6FF]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const GroupIcon = () => (<svg className="w-3.5 h-3.5 text-[#7C3AED]" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M21 18C21 15.2386 18.3137 13 15 13C14.3 13 13.6 13.1 13 13.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const PrismIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M4 16L10 4L16 16H4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M1 10H5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 8L18 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M14 10H19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 12L18 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const SpectrumIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M5 14C5 10.134 8.13401 7 12 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="14" r="2" fill="currentColor" /></svg>);
-const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-3.5 h-3.5 ${active ? 'text-[#F0F6FC]' : 'text-[#8B949E]'}`} viewBox="0 0 20 20" fill="none"><path d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="7" cy="7.5" r="1" fill="currentColor" /><circle cx="10" cy="7.5" r="1" fill="currentColor" /><circle cx="13" cy="7.5" r="1" fill="currentColor" /></svg>);
-const ChevronIcon: React.FC<{ expanded: boolean }> = ({ expanded }) => (<svg className={`w-2.5 h-2.5 text-[#6E7681] transition-transform ${expanded ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none"><path d="M5 8L10 13L15 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
-const SearchIcon = () => (<svg className="w-3.5 h-3.5 text-[#6E7681] absolute left-2 top-1/2 -translate-y-1/2" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" /><path d="M14 14L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const MediaIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" /><path d="M2 13L6 8L9 11L12 7L18 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="14" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /></svg>);
-const FeedbackIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M3 3H17V13H7L3 17V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M7 7H13M7 10H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const SettingsIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const LogoutIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M7 3H4C3.44772 3 3 3.44772 3 4V16C3 16.5523 3.44772 17 4 17H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
+const PlusIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>);
+const AgentIcon = () => (<svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const GroupIcon = () => (<svg className="w-4 h-4 text-fuchsia-500" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M21 18C21 15.2386 18.3137 13 15 13C14.3 13 13.6 13.1 13 13.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const PrismIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><defs><linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#22D3EE" /><stop offset="50%" stopColor="#818CF8" /><stop offset="100%" stopColor="#D946EF" /></linearGradient></defs><path d="M4 16L10 4L16 16H4Z" stroke="url(#prismGrad)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M1 10H5" stroke="white" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 8L18 5" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" /><path d="M14 10H19" stroke="#818CF8" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 12L18 15" stroke="#D946EF" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const SpectrumIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" /><path d="M5 14C5 10.134 8.13401 7 12 7" stroke="#818CF8" strokeWidth="2" strokeLinecap="round" /><path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="#D946EF" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="14" r="2" fill="white" /></svg>);
+const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-4 h-4 ${active ? 'text-white' : 'text-gray-400'}`} viewBox="0 0 20 20" fill="none"><path d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="7" cy="7.5" r="1" fill="currentColor" /><circle cx="10" cy="7.5" r="1" fill="currentColor" /><circle cx="13" cy="7.5" r="1" fill="currentColor" /></svg>);
+const ChevronIcon: React.FC<{ expanded: boolean }> = ({ expanded }) => (<svg className={`w-3 h-3 text-gray-500 transition-transform ${expanded ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none"><path d="M5 8L10 13L15 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
+const SearchIcon = () => (<svg className="w-4 h-4 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" /><path d="M14 14L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const MediaIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" /><path d="M2 13L6 8L9 11L12 7L18 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="14" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /></svg>);
+const FeedbackIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M3 3H17V13H7L3 17V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M7 7H13M7 10H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const SettingsIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const LogoutIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M7 3H4C3.44772 3 3 3.44772 3 4V16C3 16.5523 3.44772 17 4 17H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 
 export default UnifiedSidebar;

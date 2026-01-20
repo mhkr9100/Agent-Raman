@@ -142,8 +142,8 @@ export const InputBar: React.FC<InputBarProps> = ({
       <div className="mx-auto relative">
 
         {showMentions && filteredCandidates.length > 0 && (
-            <div className="absolute bottom-full left-0 mb-2 w-64 bg-[#161B22] border border-[#30363D] rounded-lg shadow-2xl overflow-hidden z-50">
-                <div className="p-2 text-xs text-[#8B949E] border-b border-[#30363D] font-medium bg-[#21262D]">
+            <div className="absolute bottom-full left-0 mb-2 w-64 bg-[#0a0a0a] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
+                <div className="p-2 text-xs text-gray-400 border-b border-white/5 font-medium bg-[#050505]">
                     Mention Agent
                 </div>
                 <ul className="max-h-48 overflow-y-auto">
@@ -151,12 +151,12 @@ export const InputBar: React.FC<InputBarProps> = ({
                         <li
                             key={agent.id}
                             onClick={() => selectMention(agent)}
-                            className={`flex items-center gap-2 p-2 cursor-pointer transition ${idx === selectedMentionIndex ? 'bg-[#58A6FF]/10 text-[#58A6FF]' : 'hover:bg-[#21262D] text-[#F0F6FC]'}`}
+                            className={`flex items-center gap-2 p-2 cursor-pointer transition ${idx === selectedMentionIndex ? 'bg-cyan-400/10 text-cyan-400' : 'hover:bg-[#111111] text-white'}`}
                         >
                             <span className="text-lg">{agent.icon}</span>
                             <div className="flex flex-col">
                                 <span className="text-sm font-medium">{agent.name}</span>
-                                <span className="text-[10px] text-[#8B949E]">{agent.role}</span>
+                                <span className="text-[10px] text-gray-500">{agent.role}</span>
                             </div>
                         </li>
                     ))}
@@ -165,18 +165,21 @@ export const InputBar: React.FC<InputBarProps> = ({
         )}
 
         {filePreview && (
-            <div className='relative w-16 h-16 rounded-lg overflow-hidden border border-[#30363D] mb-2 ml-1'>
+            <div className='relative w-16 h-16 rounded-lg overflow-hidden border border-white/10 mb-2 ml-1'>
                 <img src={filePreview} alt="attachment preview" className='w-full h-full object-cover' />
                 <button
                     onClick={() => { setFilePreview(null); setFileData(null); }}
-                    className='absolute top-0.5 right-0.5 bg-black/70 rounded-full p-0.5 text-white hover:bg-black'
+                    className='absolute top-0.5 right-0.5 bg-black/80 rounded-full p-0.5 text-white hover:bg-black'
                 >
                     <XMarkIcon />
                 </button>
             </div>
         )}
 
-        <form onSubmit={handleSubmit} className="w-full flex items-center gap-2 bg-[#0D1117] p-2 rounded-xl border border-[#30363D] focus-within:border-[#58A6FF] transition-all">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full flex items-center gap-2 bg-[#0a0a0a] p-3 rounded-2xl border border-white/10 focus-within:border-cyan-400/50 focus-within:shadow-[0_0_20px_rgba(34,211,238,0.15)] transition-all duration-300"
+        >
             <input
                 type="file"
                 ref={fileInputRef}
@@ -198,7 +201,7 @@ export const InputBar: React.FC<InputBarProps> = ({
             <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="p-2 text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#21262D] rounded-lg transition-colors flex-shrink-0 self-end"
+                className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex-shrink-0 self-end"
                 disabled={loading}
             >
                 <PaperClipIcon />
@@ -210,7 +213,7 @@ export const InputBar: React.FC<InputBarProps> = ({
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
-                className="flex-1 bg-transparent text-sm text-[#F0F6FC] placeholder-[#6E7681] focus:outline-none max-h-[120px] overflow-y-auto py-2 resize-none"
+                className="flex-1 bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none max-h-[120px] overflow-y-auto py-2 resize-none"
                 rows={1}
                 disabled={loading}
             />
@@ -218,10 +221,10 @@ export const InputBar: React.FC<InputBarProps> = ({
             <button
                 type="submit"
                 disabled={loading || (!prompt.trim() && !fileData)}
-                className={`p-2 rounded-lg transition-all duration-200 flex-shrink-0 self-end ${
+                className={`p-2 rounded-xl transition-all duration-200 flex-shrink-0 self-end ${
                     (prompt.trim() || fileData) && !loading
-                    ? 'bg-[#58A6FF] text-white hover:bg-[#58A6FF]/80'
-                    : 'bg-transparent text-[#6E7681] cursor-not-allowed'
+                    ? 'bg-gradient-to-r from-cyan-400 to-indigo-500 text-black hover:opacity-90 shadow-lg'
+                    : 'bg-transparent text-gray-600 cursor-not-allowed'
                 }`}
             >
                 {loading ? (
