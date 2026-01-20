@@ -49,6 +49,15 @@ export interface GenerationConfig {
   systemInstruction: string;
 }
 
+// Agent tool definitions for research, web search, etc.
+export interface AgentTool {
+  id: string;
+  name: string;
+  type: 'web_search' | 'code_execution' | 'image_generation' | 'file_read' | 'api_call';
+  enabled: boolean;
+  config?: Record<string, unknown>;
+}
+
 export interface Agent {
   id: string;
   userId: string;
@@ -62,9 +71,12 @@ export interface Agent {
   jobDescription?: string;
   profileImage?: string;
   isDeletable?: boolean;
+  isSystem?: boolean; // System agents cannot be deleted or modified
   apiKey?: string;
   // Added to resolve errors in ToolsDashboardModal and useScatter hook
   type?: 'agent' | 'user';
+  // Research agent capabilities
+  tools?: AgentTool[];
 }
 
 export interface MessageContent {
@@ -102,6 +114,7 @@ export interface Group {
   lastActivity: number;
   type: 'project' | 'rouge' | 'normal';
   description?: string;
+  isSystem?: boolean; // System groups cannot be deleted
 }
 
 // Added to resolve missing export error in ChatInterface and ChatView

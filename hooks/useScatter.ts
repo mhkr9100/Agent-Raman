@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel, generateImage, isImageGenerationModel } from '../services/bedrockService';
-import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
+import { DEFAULT_MODEL_ID, BEDROCK_MODELS, PREDEFINED_AGENTS, PREDEFINED_GROUPS, SYSTEM_AGENT_IDS, SYSTEM_GROUP_IDS } from '../constants';
 import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { logger } from '../utils/logger';
@@ -176,6 +176,50 @@ export function useScatter() {
         return emp;
       });
 
+      // Initialize predefined system agents if they don't exist
+      const systemAgentIds = Object.values(SYSTEM_AGENT_IDS);
+      const existingSystemAgentIds = savedEmployees.filter(e => e.isSystem).map(e => e.id);
+
+      for (const agentId of systemAgentIds) {
+        if (!existingSystemAgentIds.includes(agentId)) {
+          const predefinedAgent = PREDEFINED_AGENTS[agentId];
+          if (predefinedAgent) {
+            const newAgent: Agent = {
+              ...predefinedAgent,
+              createdAt: Date.now(),
+            };
+            savedEmployees.push(newAgent);
+            await dbService.put(STORES_ENUM.AGENTS, newAgent);
+            logger.info(`Initialized system agent: ${newAgent.name}`);
+          }
+        }
+      }
+
+      // Initialize predefined system groups if they don't exist
+      const systemGroupIds = Object.values(SYSTEM_GROUP_IDS);
+      const existingSystemGroupIds = savedGroups.filter(g => g.isSystem).map(g => g.id);
+
+      for (const groupId of systemGroupIds) {
+        if (!existingSystemGroupIds.includes(groupId)) {
+          const predefinedGroup = PREDEFINED_GROUPS[groupId];
+          if (predefinedGroup) {
+            // Get the actual agent objects from saved employees
+            const groupAgents = Object.values(SYSTEM_AGENT_IDS)
+              .map(id => savedEmployees.find(e => e.id === id))
+              .filter((a): a is Agent => a !== undefined);
+
+            const newGroup: Group = {
+              ...predefinedGroup,
+              agents: groupAgents,
+              lastActivity: Date.now(),
+            };
+            savedGroups.push(newGroup);
+            await dbService.put(STORES_ENUM.GROUPS, newGroup);
+            logger.info(`Initialized system group: ${newGroup.name}`);
+          }
+        }
+      }
+
       setEmployees(savedEmployees);
       setGroups(savedGroups);
       setChatHistory(savedChats);
@@ -298,6 +342,13 @@ export function useScatter() {
   };
 
   const deleteEmployee = async (id: string) => {
+    // Prevent deletion of system agents
+    const agent = employees.find(e => e.id === id);
+    if (agent?.isSystem) {
+      logger.warn(`Cannot delete system agent: ${agent.name}`);
+      return;
+    }
+
     const updated = employees.filter(e => e.id !== id);
     setEmployees(updated);
     await dbService.delete(STORES_ENUM.AGENTS, id);
@@ -380,6 +431,15 @@ export function useScatter() {
     const group = groups.find(g => g.id === groupId);
     if (!group) return;
 
+    // Prevent removing system agents from system groups
+    if (group.isSystem) {
+      const agent = group.agents.find(a => a.id === agentId);
+      if (agent?.isSystem) {
+        logger.warn(`Cannot remove system agent from system group: ${agent.name}`);
+        return;
+      }
+    }
+
     const updatedGroup: Group = {
       ...group,
       agents: group.agents.filter(a => a.id !== agentId),
@@ -403,6 +463,13 @@ export function useScatter() {
   }, [employees, groups]);
 
   const deleteGroup = async (id: string) => {
+    // Prevent deletion of system groups
+    const group = groups.find(g => g.id === id);
+    if (group?.isSystem) {
+      logger.warn(`Cannot delete system group: ${group.name}`);
+      return;
+    }
+
     const updated = groups.filter(g => g.id !== id);
     setGroups(updated);
     await dbService.delete(STORES_ENUM.GROUPS, id);

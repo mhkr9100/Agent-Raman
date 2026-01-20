@@ -233,14 +233,31 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
           />
         </Section>
 
-        {/* Danger Zone */}
-        <Section>
-          {onDelete && (
-            <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<DeleteIcon />} danger>
-              Delete agent
-            </ActionButton>
-          )}
-        </Section>
+        {/* Danger Zone - Hide for system agents */}
+        {!agent.isSystem && (
+          <Section>
+            {onDelete && (
+              <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<DeleteIcon />} danger>
+                Delete agent
+              </ActionButton>
+            )}
+          </Section>
+        )}
+
+        {/* System Agent Badge */}
+        {agent.isSystem && (
+          <Section>
+            <div className="px-4 py-3">
+              <div className="flex items-center gap-2 text-cyan-400">
+                <SystemBadgeIcon />
+                <span className="text-sm font-medium">System Agent</span>
+              </div>
+              <p className={`${themeClasses.textSecondary} text-xs mt-1`}>
+                This is a predefined system agent and cannot be deleted.
+              </p>
+            </div>
+          </Section>
+        )}
 
         {/* Bottom Padding */}
         <div className="h-8" />
@@ -353,6 +370,25 @@ const EditPencilIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 20 20" fill="none">
     <path
       d="M14.5 2.5L17.5 5.5L6.5 16.5H3.5V13.5L14.5 2.5Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const SystemBadgeIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path
+      d="M10 2L3 6V10C3 14.4183 6.13401 18 10 18C13.866 18 17 14.4183 17 10V6L10 2Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 10L9 12L13 8"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"

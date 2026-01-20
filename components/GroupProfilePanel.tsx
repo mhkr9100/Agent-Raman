@@ -112,15 +112,29 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
           </div>
         </Section>
 
-        {/* Actions */}
-        <Section>
-          <ActionButton onClick={() => onArchiveGroup?.(group.id)} icon={<ArchiveIcon />}>
-            Archive group
-          </ActionButton>
-          <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<ExitIcon />} danger>
-            Delete group
-          </ActionButton>
-        </Section>
+        {/* Actions - Hide delete for system groups */}
+        {!group.isSystem ? (
+          <Section>
+            <ActionButton onClick={() => onArchiveGroup?.(group.id)} icon={<ArchiveIcon />}>
+              Archive group
+            </ActionButton>
+            <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<ExitIcon />} danger>
+              Delete group
+            </ActionButton>
+          </Section>
+        ) : (
+          <Section>
+            <div className="px-4 py-3">
+              <div className="flex items-center gap-2 text-cyan-400">
+                <SystemBadgeIcon />
+                <span className="text-sm font-medium">System Group</span>
+              </div>
+              <p className="text-gray-500 text-xs mt-1">
+                This is a predefined system group and cannot be deleted.
+              </p>
+            </div>
+          </Section>
+        )}
 
         {/* Bottom Padding */}
         <div className="h-8" />
@@ -218,6 +232,25 @@ const ArchiveIcon = () => (
     <rect x="2" y="3" width="16" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" />
     <path d="M4 7V15C4 16.1046 4.89543 17 6 17H14C15.1046 17 16 16.1046 16 15V7" stroke="currentColor" strokeWidth="1.5" />
     <path d="M8 11H12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+const SystemBadgeIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path
+      d="M10 2L3 6V10C3 14.4183 6.13401 18 10 18C13.866 18 17 14.4183 17 10V6L10 2Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 10L9 12L13 8"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
