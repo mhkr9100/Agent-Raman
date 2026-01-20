@@ -583,8 +583,10 @@ export const DEFAULT_CONFIG: GenerationConfig = {
   systemInstruction: ""
 };
 
-// Default to local model (Bedrock models removed)
-export const DEFAULT_MODEL_ID = 'local.qwen2.5:7b';
+// Default to Llama 3.2 90B Vision for Prism orchestration (Bedrock)
+// Fallback: 'local.qwen2.5:7b' for local-only usage
+export const DEFAULT_MODEL_ID = 'us.meta.llama3-2-90b-instruct-v1:0';
+export const DEFAULT_LOCAL_MODEL_ID = 'local.qwen2.5:7b';
 
 export const AGENTS = {};
 
