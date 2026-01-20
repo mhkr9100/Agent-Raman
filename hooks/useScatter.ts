@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
-import { invokeBedrockModel } from '../services/bedrockService';
+import { invokeBedrockModel, generateImage, isImageGenerationModel } from '../services/bedrockService';
 import { DEFAULT_MODEL_ID, BEDROCK_MODELS } from '../constants';
 import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
@@ -454,62 +454,113 @@ export function useScatter() {
 
       for (const responder of responders) {
         setTypingAgent(responder);
-        
-        const response = await invokeBedrockModel({
-          prompt,
-          model: responder.model,
-          systemPrompt: responder.config.systemInstruction,
-          temperature: responder.config.temperature,
-          maxTokens: responder.config.maxTokens,
-          userId: currentUser?.id
-        });
 
-        if (response.success) {
-          const aiMsg: Message = {
-            id: crypto.randomUUID(),
-            agent: responder,
-            role: 'assistant',
-            content: {
-              type: 'text',
-              text: response.response,
-              meta: { model: responder.model, temp: responder.config.temperature }
-            },
-            timestamp: Date.now(),
-            type: 'agent'
-          };
-
-          setChatHistory(prev => {
-            const updated = {
-              ...prev,
-              [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
-            };
-            saveChats(updated);
-            return updated;
+        // Check if this is an image generation model
+        if (isImageGenerationModel(responder.model)) {
+          // Handle image generation
+          const imageResponse = await generateImage({
+            prompt,
+            model: responder.model,
+            width: 1024,
+            height: 1024,
+            numberOfImages: 1
           });
 
-          setUsageStats(prev => [{
-            id: crypto.randomUUID(),
-            timestamp: Date.now(),
-            model: responder.model,
-            tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
-            cost: 0 
-          }, ...prev]);
-        } else if (response.isUnauthorized) {
-          setCurrentUser(null);
-          return;
+          if (imageResponse.success && imageResponse.images && imageResponse.images.length > 0) {
+            const aiMsg: Message = {
+              id: crypto.randomUUID(),
+              agent: responder,
+              role: 'assistant',
+              content: {
+                type: 'image',
+                imageUrl: `data:image/png;base64,${imageResponse.images[0]}`,
+                text: `Generated image for: "${prompt}"`,
+                meta: { model: responder.model, temp: 0 }
+              },
+              timestamp: Date.now(),
+              type: 'agent'
+            };
+
+            setChatHistory(prev => {
+              const updated = {
+                ...prev,
+                [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
+              };
+              saveChats(updated);
+              return updated;
+            });
+          } else {
+            const errorMsg: Message = {
+              id: crypto.randomUUID(),
+              agent: responder,
+              role: 'system',
+              content: `⚠️ Image Generation Error: ${imageResponse.error || 'Failed to generate image'}`,
+              timestamp: Date.now(),
+              type: 'system'
+            };
+            setChatHistory(prev => ({
+              ...prev,
+              [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
+            }));
+          }
         } else {
-          const errorMsg: Message = {
-            id: crypto.randomUUID(),
-            agent: responder,
-            role: 'system',
-            content: `⚠️ Error: ${response.error}`,
-            timestamp: Date.now(),
-            type: 'system'
-          };
-          setChatHistory(prev => ({
-            ...prev,
-            [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
-          }));
+          // Handle text generation
+          const response = await invokeBedrockModel({
+            prompt,
+            model: responder.model,
+            systemPrompt: responder.config.systemInstruction,
+            temperature: responder.config.temperature,
+            maxTokens: responder.config.maxTokens,
+            userId: currentUser?.id
+          });
+
+          if (response.success) {
+            const aiMsg: Message = {
+              id: crypto.randomUUID(),
+              agent: responder,
+              role: 'assistant',
+              content: {
+                type: 'text',
+                text: response.response,
+                meta: { model: responder.model, temp: responder.config.temperature }
+              },
+              timestamp: Date.now(),
+              type: 'agent'
+            };
+
+            setChatHistory(prev => {
+              const updated = {
+                ...prev,
+                [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
+              };
+              saveChats(updated);
+              return updated;
+            });
+
+            setUsageStats(prev => [{
+              id: crypto.randomUUID(),
+              timestamp: Date.now(),
+              model: responder.model,
+              tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
+              cost: 0
+            }, ...prev]);
+          } else if (response.isUnauthorized) {
+            setCurrentUser(null);
+            return;
+          } else {
+            const errorMsg: Message = {
+              id: crypto.randomUUID(),
+              agent: responder,
+              role: 'system',
+              content: `⚠️ Error: ${response.error}`,
+              timestamp: Date.now(),
+              type: 'system'
+            };
+            setChatHistory(prev => ({
+              ...prev,
+              [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
+            }));
+          }
         }
       }
     } catch (err: any) {

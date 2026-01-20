@@ -35,6 +35,37 @@ export interface BedrockResponse {
   isUnauthorized?: boolean;
 }
 
+export interface ImageGenerationRequest {
+  prompt: string;
+  model: string;
+  negativePrompt?: string;
+  width?: number;
+  height?: number;
+  numberOfImages?: number;
+}
+
+export interface ImageGenerationResponse {
+  success: boolean;
+  images?: string[]; // Base64 encoded images
+  error?: string;
+}
+
+// Image generation model IDs
+const IMAGE_MODEL_IDS = [
+  'amazon.nova-canvas-v1:0',
+  'stability.stable-diffusion-xl-v1',
+  'stability.sd3-large-v1:0',
+  'stability.stable-image-core-v1:0',
+  'stability.stable-image-ultra-v1:0'
+];
+
+/**
+ * Check if a model is an image generation model
+ */
+export function isImageGenerationModel(modelId: string): boolean {
+  return IMAGE_MODEL_IDS.some(id => modelId.includes(id) || id.includes(modelId));
+}
+
 /**
  * Generates a unique session ID for tracking conversation flows
  */
@@ -152,6 +183,114 @@ export async function invokeBedrockModel(request: BedrockRequest): Promise<Bedro
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Infrastructure connection failed.'
+    };
+  }
+}
+
+/**
+ * Generates images using Bedrock image generation models
+ */
+export async function generateImage(request: ImageGenerationRequest): Promise<ImageGenerationResponse> {
+  const {
+    prompt,
+    model,
+    negativePrompt = '',
+    width = 1024,
+    height = 1024,
+    numberOfImages = 1
+  } = request;
+
+  // Check if Bedrock is configured
+  if (!API_ENDPOINT) {
+    return {
+      success: false,
+      error: 'Image generation requires cloud configuration. VITE_BEDROCK_API_ENDPOINT not set.'
+    };
+  }
+
+  try {
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    };
+
+    // Get Amplify JWT Token from Auth Session
+    try {
+      const session = await fetchAuthSession();
+      const token = session.tokens?.idToken?.toString();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+    } catch (authErr) {
+      console.warn('Image generation executing without cloud identity.');
+    }
+
+    // Use a separate endpoint for image generation
+    const imageEndpoint = API_ENDPOINT.replace('/invoke', '/generate-image');
+
+    const response = await fetch(imageEndpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        prompt,
+        model,
+        negativePrompt,
+        width,
+        height,
+        numberOfImages,
+        // Model-specific params
+        taskType: 'TEXT_IMAGE', // For Nova Canvas
+        imageGenerationConfig: {
+          numberOfImages,
+          width,
+          height,
+          quality: 'standard'
+        }
+      })
+    });
+
+    if (response.status === 401) {
+      return {
+        success: false,
+        error: 'Authentication required for image generation. Please sign in.'
+      };
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Image Generation Error [${response.status}]: ${errorText}`);
+    }
+
+    const rawData = await response.json();
+
+    // Handle Lambda response format
+    let data;
+    if (rawData.body && typeof rawData.body === 'string') {
+      try {
+        data = JSON.parse(rawData.body);
+      } catch {
+        data = { success: false, error: 'Image generation response malformed.' };
+      }
+    } else {
+      data = rawData.body || rawData;
+    }
+
+    if (data.success === false) {
+      return {
+        success: false,
+        error: data.error || 'Image generation failed.'
+      };
+    }
+
+    return {
+      success: true,
+      images: data.images || []
+    };
+
+  } catch (error) {
+    console.error('Image Generation Exception:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Image generation failed.'
     };
   }
 }

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Agent, Group, Message } from '../types';
-import { getProviderColor } from '../constants/theme';
+import { ProviderLogo, GroupLogos } from './ProviderLogos';
 
 type NavSection = 'prism' | 'spectrum' | 'chats';
 type FilterType = 'all' | 'chats' | 'groups';
@@ -201,8 +201,8 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
                     key={item.id}
                     name={item.name}
                     type={type}
-                    avatar={type === 'agent' ? (item as Agent).icon : undefined}
                     provider={type === 'agent' ? (item as Agent).provider : undefined}
+                    groupProviders={type === 'group' ? (item as Group).agents.map(a => a.provider) : undefined}
                     lastMessage={lastMsg ? lastMsg.text : 'No messages yet'}
                     timestamp={lastMsg ? formatTime(lastMsg.timestamp) : ''}
                     isActive={activeId === item.id}
@@ -282,21 +282,18 @@ const NavItem: React.FC<{ icon: React.ReactNode; label: string; isActive: boolea
 
 // Chat Item
 const ChatItem: React.FC<{
-  name: string; type: 'agent' | 'group'; avatar?: string; provider?: string;
+  name: string; type: 'agent' | 'group'; provider?: string; groupProviders?: string[];
   lastMessage: string; timestamp: string; isActive: boolean; isTyping?: boolean; onClick: () => void;
-}> = ({ name, type, avatar, provider, lastMessage, timestamp, isActive, isTyping, onClick }) => {
-  const avatarColor = provider ? getProviderColor(provider) : (type === 'group' ? '#7C3AED' : '#58A6FF');
+}> = ({ name, type, provider, groupProviders, lastMessage, timestamp, isActive, isTyping, onClick }) => {
   return (
     <button onClick={onClick} className={`w-full flex items-center gap-2 px-1.5 py-1.5 rounded-lg transition-all ${isActive ? 'bg-[#21262D]' : 'hover:bg-[#21262D]/50'}`}>
       <div className="relative flex-shrink-0">
-        {avatar ? (
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm">{avatar}</div>
+        {type === 'group' && groupProviders ? (
+          <GroupLogos providers={groupProviders} size={32} />
         ) : (
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ backgroundColor: avatarColor }}>
-            {type === 'group' ? <SmallGroupIcon /> : name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
-          </div>
+          <ProviderLogo provider={provider || 'local'} size={32} className="rounded-full" />
         )}
-        {type === 'agent' && <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#3FB950] rounded-full" />}
+        {type === 'agent' && <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#3FB950] rounded-full border border-[#161B22]" />}
       </div>
       <div className="flex-1 min-w-0 text-left">
         <div className="flex items-center justify-between">
@@ -329,7 +326,6 @@ const CollapseIcon: React.FC<{ collapsed: boolean }> = ({ collapsed }) => (
 const PlusIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>);
 const AgentIcon = () => (<svg className="w-3.5 h-3.5 text-[#58A6FF]" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
 const GroupIcon = () => (<svg className="w-3.5 h-3.5 text-[#7C3AED]" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M21 18C21 15.2386 18.3137 13 15 13C14.3 13 13.6 13.1 13 13.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const SmallGroupIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M4 18C4 15.2386 6.23858 13 9 13H15C17.7614 13 20 15.2386 20 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
 const PrismIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M4 16L10 4L16 16H4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M1 10H5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 8L18 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M14 10H19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 12L18 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
 const SpectrumIcon = () => (<svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M5 14C5 10.134 8.13401 7 12 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="14" r="2" fill="currentColor" /></svg>);
 const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-3.5 h-3.5 ${active ? 'text-[#F0F6FC]' : 'text-[#8B949E]'}`} viewBox="0 0 20 20" fill="none"><path d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="7" cy="7.5" r="1" fill="currentColor" /><circle cx="10" cy="7.5" r="1" fill="currentColor" /><circle cx="13" cy="7.5" r="1" fill="currentColor" /></svg>);

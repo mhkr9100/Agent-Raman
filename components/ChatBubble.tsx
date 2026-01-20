@@ -85,18 +85,12 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
   };
 
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-2`}>
-      <div
-        className={`relative max-w-[85%] lg:max-w-[65%] px-4 py-2.5 rounded-2xl ${
-          isUser
-            ? `${themeClasses.buttonPrimary} rounded-br-md`
-            : `${themeClasses.bgSurface} border ${themeClasses.borderDefault} rounded-bl-md`
-        }`}
-      >
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-3`}>
+      <div className={`relative max-w-[85%] lg:max-w-[70%] ${isUser ? 'text-right' : 'text-left'}`}>
         {/* Agent name for group chats */}
         {!isUser && showAgentName && message.agent && (
           <div
-            className="text-sm font-medium mb-1"
+            className="text-xs font-medium mb-1 px-1"
             style={{ color: getAgentColor() }}
           >
             {message.agent.name}
@@ -107,25 +101,25 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
         {content.type === 'image' && content.imageUrl && (
           <img
             src={content.imageUrl}
-            alt="Attached"
+            alt="Generated"
             className="rounded-lg mb-2 max-w-full"
           />
         )}
 
         {/* Text content */}
         {content.text && (
-          <div className={`text-sm leading-relaxed ${isUser ? 'text-white' : themeClasses.textPrimary}`}>
+          <div className={`text-sm leading-relaxed ${isUser ? themeClasses.textSecondary : themeClasses.textPrimary}`}>
             <SimpleMarkdown text={content.text} />
           </div>
         )}
 
         {/* Timestamp */}
-        <div className="flex items-center justify-end mt-1.5 gap-1">
-          <span className={`text-[10px] ${isUser ? 'text-white/70' : themeClasses.textSecondary}`}>
+        <div className={`flex items-center gap-1 mt-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
+          <span className={`text-[10px] ${themeClasses.textMuted}`}>
             {formatTime(message.timestamp)}
           </span>
           {isUser && (
-            <svg className="w-4 h-4 text-white/70" viewBox="0 0 16 16" fill="none">
+            <svg className={`w-3 h-3 ${themeClasses.textMuted}`} viewBox="0 0 16 16" fill="none">
               <path d="M3 8L6 11L13 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
