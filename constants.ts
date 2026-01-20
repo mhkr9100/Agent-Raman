@@ -610,8 +610,8 @@ export const PREDEFINED_AGENTS = {
     name: 'The Researcher',
     role: 'Research Analyst',
     icon: '🔍',
-    model: 'local.llama3.1:8b',  // Uses local Ollama - always available
-    provider: 'local' as const,
+    model: 'us.meta.llama3-2-11b-instruct-v1:0',  // Llama 3.2 11B - widely available
+    provider: 'meta' as const,
     config: {
       temperature: 0.3,
       maxTokens: 4096,
@@ -662,8 +662,8 @@ Be thorough, factual, and provide strategic insights that inform content decisio
     name: 'The Copywriter',
     role: 'Content Creator',
     icon: '✍️',
-    model: 'local.mistral:7b',  // Uses local Ollama - always available
-    provider: 'local' as const,
+    model: 'mistral.mistral-large-2407-v1:0',  // Mistral Large 2 - excellent for creative writing
+    provider: 'mistral' as const,
     config: {
       temperature: 0.8,
       maxTokens: 2048,
@@ -702,8 +702,8 @@ Write content that drives engagement, sparks conversation, and builds brand voic
     name: 'The Designer',
     role: 'Visual Artist',
     icon: '🎨',
-    model: 'local.llama3.2:3b',  // Uses local Ollama for image concept descriptions
-    provider: 'local' as const,
+    model: 'us.meta.llama3-2-11b-instruct-v1:0',  // Llama 3.2 11B - good for creative visual concepts
+    provider: 'meta' as const,
     config: {
       temperature: 0.9,
       maxTokens: 1024,
