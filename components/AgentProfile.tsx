@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Agent, Group } from '../types';
 import { getProviderColor, themeClasses } from '../constants/theme';
 import { getModelDisplayName, getProviderDisplayName } from '../constants';
+import { AllToolsDisplay, PowerBadges } from './PowerBadge';
 
 interface AgentProfileProps {
   agent: Agent;
@@ -144,6 +145,25 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
           <div className="px-4 py-3">
             <p className={`${themeClasses.textPrimary} text-sm mb-1`}>{getModelDisplayName(agent.model)}</p>
             <p className={`${themeClasses.textSecondary} text-xs`}>{getProviderDisplayName(agent.model, agent.provider)}</p>
+          </div>
+        </Section>
+
+        {/* Powers Section - Display agent's tools */}
+        <Section title="Powers">
+          <div className="px-4 py-3">
+            {agent.tools && agent.tools.length > 0 ? (
+              <AllToolsDisplay tools={agent.tools} />
+            ) : (
+              <div className="flex flex-col items-center py-4 text-center">
+                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
+                  <PowerIcon />
+                </div>
+                <p className={`${themeClasses.textSecondary} text-sm`}>No powers assigned</p>
+                <p className={`${themeClasses.textSecondary} text-xs mt-1`}>
+                  Ask Prism to create an agent with tools
+                </p>
+              </div>
+            )}
           </div>
         </Section>
 
@@ -389,6 +409,18 @@ const SystemBadgeIcon = () => (
     />
     <path
       d="M7 10L9 12L13 8"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const PowerIcon = () => (
+  <svg className="w-6 h-6 text-white/40" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M13 2L3 14H12L11 22L21 10H12L13 2Z"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"

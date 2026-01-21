@@ -49,13 +49,29 @@ export interface GenerationConfig {
   systemInstruction: string;
 }
 
-// Agent tool definitions for research, web search, etc.
+// Tool types that Prism can inject into agents
+export type ToolType =
+  | 'web_search'       // Search the web for information
+  | 'url_fetch'        // Fetch and parse web pages
+  | 'code_execution'   // Execute code snippets
+  | 'vision'           // Analyze images
+  | 'calculator'       // Mathematical computations
+  | 'json_parser'      // Parse and analyze JSON/data
+  | 'weather'          // Weather information
+  | 'news'             // News aggregation
+  | 'image_generation' // Generate images
+  | 'file_read'        // Read files
+  | 'api_call';        // Make API calls
+
+// Agent tool definitions - Powers that Prism grants to agents
 export interface AgentTool {
   id: string;
   name: string;
-  type: 'web_search' | 'code_execution' | 'image_generation' | 'file_read' | 'api_call';
+  type: ToolType;
   enabled: boolean;
   config?: Record<string, unknown>;
+  icon?: string;
+  color?: string;
 }
 
 export interface Agent {
