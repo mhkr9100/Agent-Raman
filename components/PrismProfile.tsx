@@ -1,5 +1,5 @@
 // components/PrismProfile.tsx
-// Prism Profile Panel - Shows Prism's identity, abilities, and available powers
+// Prism Profile Panel - Shows Prism's identity, abilities, and available tools
 
 import React, { useState } from 'react';
 import {
@@ -82,7 +82,7 @@ const PrismProfile: React.FC<PrismProfileProps> = ({ onClose, isOpen }) => {
             count={availableTools.length}
             badge="active"
           >
-            Available Powers
+            Available Tools
           </TabButton>
           <TabButton
             active={activeTab === 'coming_soon'}
@@ -106,7 +106,7 @@ const PrismProfile: React.FC<PrismProfileProps> = ({ onClose, isOpen }) => {
           {activeTab === 'tools' && (
             <div className="space-y-4">
               <p className="text-white/50 text-sm mb-4">
-                These powers can be injected into agents during creation. Prism automatically selects the right tools based on your requirements.
+                These tools can be injected into agents during creation. Prism automatically selects the right tools based on your requirements.
               </p>
               <div className="grid gap-3">
                 {availableTools.map(tool => (

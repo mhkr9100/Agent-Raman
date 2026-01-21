@@ -148,17 +148,17 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
           </div>
         </Section>
 
-        {/* Powers Section - Display agent's tools */}
-        <Section title="Powers">
+        {/* Tools Section - Display agent's tools */}
+        <Section title="Tools">
           <div className="px-4 py-3">
             {agent.tools && agent.tools.length > 0 ? (
               <AllToolsDisplay tools={agent.tools} />
             ) : (
               <div className="flex flex-col items-center py-4 text-center">
                 <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
-                  <PowerIcon />
+                  <ToolIcon />
                 </div>
-                <p className={`${themeClasses.textSecondary} text-sm`}>No powers assigned</p>
+                <p className={`${themeClasses.textSecondary} text-sm`}>No tools assigned</p>
                 <p className={`${themeClasses.textSecondary} text-xs mt-1`}>
                   Ask Prism to create an agent with tools
                 </p>
@@ -417,10 +417,10 @@ const SystemBadgeIcon = () => (
   </svg>
 );
 
-const PowerIcon = () => (
+const ToolIcon = () => (
   <svg className="w-6 h-6 text-white/40" viewBox="0 0 24 24" fill="none">
     <path
-      d="M13 2L3 14H12L11 22L21 10H12L13 2Z"
+      d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"

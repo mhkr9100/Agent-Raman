@@ -1,7 +1,7 @@
 // prism/capabilities.ts
 // Prism Capability Registry - The Fabricator's Toolbox
 // =====================================================
-// Defines all "Powers" that Prism can inject into agents during creation.
+// Defines all tools that Prism can inject into agents during creation.
 
 /**
  * Tool/Power types that Prism can grant to agents
@@ -452,7 +452,7 @@ export const PRISM_IDENTITY = {
     },
     {
       name: 'Tool Injection',
-      description: 'Equip agents with powers like web search, code execution, and vision',
+      description: 'Equip agents with tools like web search, code execution, and vision',
       icon: '⚡',
     },
     {
@@ -472,6 +472,6 @@ export const PRISM_IDENTITY = {
     },
   ],
 
-  poweredBy: 'Llama 3.2 90B Vision',
-  model: 'us.meta.llama3-2-90b-instruct-v1:0',
+  poweredBy: 'Amazon Titan Premier',
+  model: 'amazon.titan-text-premier-v1:0',
 };

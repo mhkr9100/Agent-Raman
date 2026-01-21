@@ -610,8 +610,8 @@ export const PREDEFINED_AGENTS = {
     name: 'The Researcher',
     role: 'Research Analyst',
     icon: '🔍',
-    model: 'us.meta.llama3-2-11b-instruct-v1:0',  // Llama 3.2 11B - widely available
-    provider: 'meta' as const,
+    model: 'amazon.titan-text-premier-v1:0',  // Amazon Titan Premier - widely available
+    provider: 'amazon' as const,
     config: {
       temperature: 0.3,
       maxTokens: 4096,
@@ -702,8 +702,8 @@ Write content that drives engagement, sparks conversation, and builds brand voic
     name: 'The Designer',
     role: 'Visual Artist',
     icon: '🎨',
-    model: 'us.meta.llama3-2-11b-instruct-v1:0',  // Llama 3.2 11B - good for creative visual concepts
-    provider: 'meta' as const,
+    model: 'amazon.titan-text-express-v1',  // Amazon Titan Express - fast creative responses
+    provider: 'amazon' as const,
     config: {
       temperature: 0.9,
       maxTokens: 1024,
