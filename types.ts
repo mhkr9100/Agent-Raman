@@ -146,3 +146,36 @@ export interface PostContent {
   hashtags: string[];
   imageUrl: string;
 }
+
+// Chat Intervals - Save/Archive conversations
+export interface ChatInterval {
+  id: string;
+  chatId: string;
+  name: string;
+  description?: string;
+  createdAt: number;
+  messageCount: number;
+  archived: boolean;
+}
+
+// Global Tasks - Scheduled agent directives
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
+export type TaskStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
+export type TaskRecurrence = 'none' | 'daily' | 'weekly' | 'monthly';
+
+export interface GlobalTask {
+  id: string;
+  userId: string;
+  title: string;
+  description?: string;
+  agentId?: string;
+  groupId?: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  dueDate?: number;
+  recurrence: TaskRecurrence;
+  createdAt: number;
+  updatedAt: number;
+  completedAt?: number;
+  tags?: string[];
+}

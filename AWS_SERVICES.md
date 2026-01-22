@@ -109,10 +109,8 @@
 **Purpose:** Cloud-based AI model inference for supported models
 
 **Models Used:**
-- Meta Llama 3.2 (90B, 11B, 3B, 1B variants)
-- Mistral Large 2, Mistral Small
-- Amazon Titan Text (Premier, Express, Lite)
-- Cohere Command R+, Command R
+- Amazon Titan Text (Premier, Express, Lite) - Always available
+- Cohere Command R+, Command R (requires access request)
 
 **Justification:**
 - Access to frontier AI models without infrastructure
@@ -127,6 +125,157 @@
 
 **Expected Usage:** < 100,000 input tokens, < 50,000 output tokens/month
 **Estimated Cost:** ~$0.50-2.00/month (depending on model usage)
+
+### 7. Amazon S3 (File Storage) - FREE TIER
+**Purpose:** Store chat exports, task outputs, media files, and interval backups
+
+**Use Cases:**
+- Chat interval exports (JSON/PDF)
+- Task execution outputs
+- User-uploaded media
+- Data export packages (GDPR)
+
+**Justification:**
+- Durable, scalable object storage
+- Pre-signed URLs for secure access
+- Lifecycle policies for auto-cleanup
+- Cost-effective for infrequent access
+
+**Free Tier:** 5 GB storage, 20,000 GET requests, 2,000 PUT requests
+**Expected Usage:** < 1 GB storage, < 5,000 requests/month
+**Monthly Cost:** $0.00
+
+### 8. Amazon SQS (Message Queue) - FREE TIER
+**Purpose:** Queue background tasks for async processing
+
+**Use Cases:**
+- Background agent task execution
+- Scheduled job processing
+- Export job queue
+- Notification delivery
+
+**Justification:**
+- Decouples frontend from long-running tasks
+- Automatic retry on failures
+- Dead-letter queue for failed messages
+- No server management
+
+**Free Tier:** 1 million requests/month
+**Expected Usage:** < 10,000 requests/month
+**Monthly Cost:** $0.00
+
+### 9. Amazon SNS (Notifications) - FREE TIER
+**Purpose:** Send notifications when tasks complete or schedules trigger
+
+**Use Cases:**
+- Task completion alerts
+- Scheduled job notifications
+- Error alerts to users
+- Webhook integrations
+
+**Justification:**
+- Multi-protocol support (email, SMS, HTTP)
+- Fan-out to multiple subscribers
+- No infrastructure to manage
+- Integrates with EventBridge
+
+**Free Tier:** 1 million publishes, 100,000 HTTP deliveries
+**Expected Usage:** < 1,000 notifications/month
+**Monthly Cost:** $0.00
+
+### 10. Amazon EventBridge (Scheduler) - FREE TIER
+**Purpose:** Schedule recurring tasks and agent jobs
+
+**Use Cases:**
+- Daily report generation
+- Weekly summary tasks
+- Periodic data cleanup
+- Scheduled agent workflows
+
+**Schedule Examples:**
+```
+rate(1 day)         → Every day
+rate(1 hour)        → Every hour
+cron(0 9 * * ? *)   → Daily at 9 AM UTC
+cron(0 9 ? * MON *) → Every Monday at 9 AM UTC
+```
+
+**Justification:**
+- Native AWS integration
+- Cron and rate expressions
+- No polling required
+- Triggers Lambda directly
+
+**Free Tier:** All custom events free, 14M scheduled invocations/month
+**Expected Usage:** < 1,000 scheduled events/month
+**Monthly Cost:** $0.00
+
+### 11. AWS Step Functions (Workflow Orchestration) - FREE TIER
+**Purpose:** Orchestrate multi-agent workflows with automatic retries
+
+**Use Cases:**
+- Content pipeline: Researcher → Copywriter → Designer
+- Research deep-dive: Multiple agents in parallel
+- Complex task chains with error handling
+- Approval workflows
+
+**Example Workflow:**
+```
+┌──────────┐     ┌───────────┐     ┌──────────┐
+│ Research │ ──▶ │ Copywrite │ ──▶ │  Design  │
+│  Agent   │     │   Agent   │     │  Agent   │
+└──────────┘     └───────────┘     └──────────┘
+     ↓                 ↓                 ↓
+  Data           Draft Post         Image Prompt
+```
+
+**Justification:**
+- Visual workflow designer
+- Built-in error handling and retries
+- Parallel and sequential execution
+- State persistence
+
+**Free Tier:** 4,000 state transitions/month
+**Expected Usage:** < 500 workflow executions/month
+**Monthly Cost:** $0.00
+
+### 12. Amazon CloudWatch (Logging) - FREE TIER
+**Purpose:** Centralized logging and monitoring
+
+**Use Cases:**
+- Lambda function logs
+- API Gateway access logs
+- Custom application metrics
+- Error tracking and alerts
+
+**Justification:**
+- Native AWS integration
+- Real-time log streaming
+- Metric dashboards
+- Alerting capabilities
+
+**Free Tier:** 5 GB log ingestion, 5 GB log storage, 3 dashboards
+**Expected Usage:** < 1 GB logs/month
+**Monthly Cost:** $0.00
+
+### 13. AWS Systems Manager Parameter Store - FREE TIER
+**Purpose:** Secure storage for configuration and API keys
+
+**Use Cases:**
+- API keys storage
+- Feature flags
+- Environment configuration
+- Secrets (alternative to Secrets Manager)
+
+**Justification:**
+- Free alternative to Secrets Manager
+- Versioning and history
+- IAM-based access control
+- Integration with Lambda
+
+**Free Tier:** 10,000 standard parameters, 10,000 API calls
+**Expected Usage:** < 50 parameters, < 1,000 calls/month
+**Monthly Cost:** $0.00
 
 ---
 
@@ -173,6 +322,13 @@
 | Lambda | 1M requests | < 50K requests | $0.00 |
 | API Gateway | 1M requests | < 100K requests | $0.00 |
 | Amplify | 1000 min, 15 GB | < 10 min, < 1 GB | $0.00 |
+| S3 | 5 GB, 20K GET | < 1 GB, < 5K requests | $0.00 |
+| SQS | 1M requests | < 10K requests | $0.00 |
+| SNS | 1M publishes | < 1K notifications | $0.00 |
+| EventBridge | 14M invocations | < 1K schedules | $0.00 |
+| Step Functions | 4K transitions | < 500 workflows | $0.00 |
+| CloudWatch | 5 GB logs | < 1 GB logs | $0.00 |
+| Parameter Store | 10K params | < 50 params | $0.00 |
 | Bedrock | N/A (pay-per-use) | Minimal | ~$0.50-2.00 |
 | **TOTAL** | | | **~$0.50-2.00/month** |
 
@@ -181,34 +337,80 @@
 ## Architecture Diagram
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        SCATTER AI ARCHITECTURE                  │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐      │
-│  │   FRONTEND   │    │     AUTH     │    │   STORAGE    │      │
-│  │              │    │              │    │              │      │
-│  │  React SPA   │───▶│   Cognito    │    │  DynamoDB    │      │
-│  │  (Amplify)   │    │  User Pool   │    │  (5 Tables)  │      │
-│  └──────┬───────┘    └──────────────┘    └──────▲───────┘      │
-│         │                                        │               │
-│         │ HTTPS                                  │               │
-│         ▼                                        │               │
-│  ┌──────────────┐    ┌──────────────┐           │               │
-│  │  API GATEWAY │───▶│    LAMBDA    │───────────┘               │
-│  │  (HTTP API)  │    │  (13 Funcs)  │                           │
-│  └──────────────┘    └──────┬───────┘                           │
-│                             │                                    │
-│         ┌───────────────────┼───────────────────┐               │
-│         │                   │                   │               │
-│         ▼                   ▼                   ▼               │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐      │
-│  │    LOCAL     │    │   BEDROCK    │    │    PRISM     │      │
-│  │   OLLAMA     │    │   (Cloud)    │    │ ORCHESTRATOR │      │
-│  │   (Free)     │    │  (Pay/Use)   │    │              │      │
-│  └──────────────┘    └──────────────┘    └──────────────┘      │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          SCATTER AI ARCHITECTURE                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐                   │
+│  │   FRONTEND   │    │     AUTH     │    │   DATABASE   │                   │
+│  │  React SPA   │───▶│   Cognito    │    │  DynamoDB    │                   │
+│  │  (Amplify)   │    │  User Pool   │    │  (5 Tables)  │                   │
+│  └──────┬───────┘    └──────────────┘    └──────▲───────┘                   │
+│         │                                        │                           │
+│         │ HTTPS                                  │                           │
+│         ▼                                        │                           │
+│  ┌──────────────┐    ┌──────────────┐           │      ┌──────────────┐     │
+│  │  API GATEWAY │───▶│    LAMBDA    │───────────┴─────▶│      S3      │     │
+│  │  (HTTP API)  │    │  (15+ Funcs) │                   │  (Exports)   │     │
+│  └──────────────┘    └──────┬───────┘                   └──────────────┘     │
+│                             │                                                 │
+│         ┌───────────────────┼───────────────────┬───────────────────┐        │
+│         │                   │                   │                   │        │
+│         ▼                   ▼                   ▼                   ▼        │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────┐   │
+│  │    LOCAL     │    │   BEDROCK    │    │     SQS      │    │   SNS    │   │
+│  │   OLLAMA     │    │   (Cloud)    │    │   (Queue)    │    │ (Notify) │   │
+│  │   (Free)     │    │  (Pay/Use)   │    │              │    │          │   │
+│  └──────────────┘    └──────────────┘    └──────┬───────┘    └──────────┘   │
+│                                                  │                           │
+│                      ┌───────────────────────────┘                           │
+│                      │                                                       │
+│         ┌────────────┼────────────────────────────┐                          │
+│         ▼            ▼                            ▼                          │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐                   │
+│  │    PRISM     │    │ EVENTBRIDGE  │    │    STEP      │                   │
+│  │ ORCHESTRATOR │    │ (Scheduler)  │    │  FUNCTIONS   │                   │
+│  │              │    │              │    │ (Workflows)  │                   │
+│  └──────────────┘    └──────────────┘    └──────────────┘                   │
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │                         MONITORING LAYER                              │   │
+│  │  CloudWatch Logs │ Parameter Store │ CloudWatch Metrics │ Budgets    │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Step Functions Workflow Example
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    CONTENT PIPELINE WORKFLOW                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   User Prompt: "Create a LinkedIn post about AI trends"                      │
+│         │                                                                    │
+│         ▼                                                                    │
+│   ┌──────────┐     ┌───────────┐     ┌──────────┐     ┌──────────┐         │
+│   │  START   │────▶│ Researcher│────▶│Copywriter│────▶│ Designer │         │
+│   └──────────┘     └───────────┘     └───────────┘     └──────────┘         │
+│                          │                 │                 │               │
+│                          ▼                 ▼                 ▼               │
+│                    ┌──────────┐     ┌──────────┐     ┌──────────┐           │
+│                    │ Research │     │  Draft   │     │  Image   │           │
+│                    │   Data   │     │   Post   │     │  Prompt  │           │
+│                    └──────────┘     └──────────┘     └──────────┘           │
+│                                                             │               │
+│                                                             ▼               │
+│                                                      ┌──────────┐           │
+│                                                      │   END    │           │
+│                                                      │ (Output) │           │
+│                                                      └──────────┘           │
+│                                                                              │
+│   Free Tier: 4,000 state transitions/month                                   │
+│   This workflow = 4 transitions → ~1,000 workflows/month free                │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -248,6 +450,7 @@ sam deploy --parameter-overrides \
 
 ## Free Tier Compliance Checklist
 
+### Core Services
 - [x] DynamoDB: Provisioned capacity mode (25 RCU/WCU)
 - [x] DynamoDB: Point-in-Time Recovery DISABLED
 - [x] DynamoDB: Streams DISABLED
@@ -256,9 +459,41 @@ sam deploy --parameter-overrides \
 - [x] API Gateway: HTTP API (not REST API)
 - [x] Cognito: Under 50,000 MAU
 - [x] Amplify: Under build/transfer limits
-- [x] Local models: Primary inference (Ollama)
+
+### New Services (All Free Tier)
+- [x] S3: Using Standard storage class (5 GB free)
+- [x] S3: Lifecycle rules for auto-cleanup
+- [x] SQS: Standard queue (not FIFO - costs extra)
+- [x] SNS: Standard topic (not SMS - costs extra)
+- [x] EventBridge: Custom event bus
+- [x] Step Functions: Standard workflows (not Express)
+- [x] CloudWatch: Basic monitoring (not detailed)
+- [x] Parameter Store: Standard parameters (not SecureString with KMS)
+
+### Cost Optimization
+- [x] Local models: Primary inference (Ollama) - FREE
+- [x] Bedrock: Amazon Titan only (always available)
+- [x] S3: Intelligent-Tiering for infrequent access
+- [x] Lambda: Provisioned concurrency DISABLED
+- [x] API Gateway: No usage plans/API keys
+
+---
+
+## Additional Free Tier Services to Consider
+
+| Service | Free Tier | Potential Use | Status |
+|---------|-----------|---------------|--------|
+| AWS WAF | N/A | API protection | Not needed for demo |
+| CloudFront | 1 TB/month | CDN for S3 | Optional |
+| SES | 62,000 emails/month | Email notifications | Pending |
+| Comprehend | 50K units/month | Sentiment analysis | Future |
+| Textract | 1,000 pages/month | Document parsing | Future |
+| Translate | 2M chars/month | Multi-language | Future |
+| Polly | 5M chars/month | Text-to-speech | Future |
+| Rekognition | 5,000 images/month | Image analysis | Future |
 
 ---
 
 *Document generated for AWS Competition Submission*
 *Last Updated: January 2026*
+*Total AWS Services Used: 13 (12 Free Tier + 1 Pay-per-use)*
