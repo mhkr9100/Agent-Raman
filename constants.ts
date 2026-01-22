@@ -184,132 +184,15 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
 };
 
 // ============================================
-// AWS BEDROCK MODELS - us-east-1 / us-west-2
-// These regions have the most comprehensive model availability
-// Note: Claude models removed due to permission issues
+// AWS BEDROCK MODELS - us-east-1
+// IMPORTANT: Amazon Titan models are ALWAYS available without requesting access
+// Other models (Llama, Mistral, Cohere) require access request in Bedrock console
 // ============================================
 
 export const BEDROCK_MODELS: Record<string, ModelInfo> = {
   // ==========================================
-  // META LLAMA MODELS - Working in us-east-1
-  // ==========================================
-  'us.meta.llama3-2-90b-instruct-v1:0': {
-    id: 'us.meta.llama3-2-90b-instruct-v1:0',
-    name: 'Llama 3.2 90B Vision',
-    provider: 'meta',
-    description: 'Largest Llama 3.2 with vision capabilities.',
-    category: 'flagship',
-    icon: '🦙',
-    color: '#0668E1',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    supportsVision: true,
-    capabilities: ['coding', 'math', 'logic', 'analysis']
-  },
-  'us.meta.llama3-2-11b-instruct-v1:0': {
-    id: 'us.meta.llama3-2-11b-instruct-v1:0',
-    name: 'Llama 3.2 11B Vision',
-    provider: 'meta',
-    description: 'Efficient Llama 3.2 with vision support.',
-    category: 'balanced',
-    icon: '🦙',
-    color: '#0668E1',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    supportsVision: true,
-    capabilities: ['conversation', 'analysis']
-  },
-  'us.meta.llama3-2-3b-instruct-v1:0': {
-    id: 'us.meta.llama3-2-3b-instruct-v1:0',
-    name: 'Llama 3.2 3B',
-    provider: 'meta',
-    description: 'Ultra-efficient Llama for edge and fast inference.',
-    category: 'efficient',
-    icon: '🐏',
-    color: '#60A5FA',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['conversation']
-  },
-  'us.meta.llama3-2-1b-instruct-v1:0': {
-    id: 'us.meta.llama3-2-1b-instruct-v1:0',
-    name: 'Llama 3.2 1B',
-    provider: 'meta',
-    description: 'Smallest Llama - fastest responses, great for simple tasks.',
-    category: 'efficient',
-    icon: '🐑',
-    color: '#93C5FD',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['conversation']
-  },
-  'us.meta.llama3-1-405b-instruct-v1:0': {
-    id: 'us.meta.llama3-1-405b-instruct-v1:0',
-    name: 'Llama 3.1 405B',
-    provider: 'meta',
-    description: 'Massive 405B parameter model - rivals GPT-4 class.',
-    category: 'flagship',
-    icon: '🦣',
-    color: '#1D4ED8',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['coding', 'math', 'logic', 'analysis', 'creative']
-  },
-  'us.meta.llama3-1-70b-instruct-v1:0': {
-    id: 'us.meta.llama3-1-70b-instruct-v1:0',
-    name: 'Llama 3.1 70B',
-    provider: 'meta',
-    description: 'Large-scale Llama with strong reasoning capabilities.',
-    category: 'flagship',
-    icon: '🦙',
-    color: '#3B82F6',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['coding', 'math', 'logic', 'analysis']
-  },
-  'us.meta.llama3-1-8b-instruct-v1:0': {
-    id: 'us.meta.llama3-1-8b-instruct-v1:0',
-    name: 'Llama 3.1 8B',
-    provider: 'meta',
-    description: 'Efficient Llama 3.1 for quick responses.',
-    category: 'efficient',
-    icon: '🐏',
-    color: '#60A5FA',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['conversation', 'coding']
-  },
-
-  // ==========================================
-  // MISTRAL MODELS - Working models only
-  // ==========================================
-  'mistral.mistral-large-2407-v1:0': {
-    id: 'mistral.mistral-large-2407-v1:0',
-    name: 'Mistral Large 2',
-    provider: 'mistral',
-    description: 'Flagship Mistral model with 128K context and function calling.',
-    category: 'flagship',
-    icon: '🌊',
-    color: '#FF7000',
-    maxTokens: 8192,
-    contextWindow: 128000,
-    capabilities: ['coding', 'math', 'logic', 'analysis']
-  },
-  'mistral.mistral-small-2402-v1:0': {
-    id: 'mistral.mistral-small-2402-v1:0',
-    name: 'Mistral Small',
-    provider: 'mistral',
-    description: 'Cost-effective Mistral for everyday tasks.',
-    category: 'balanced',
-    icon: '💨',
-    color: '#FF9500',
-    maxTokens: 8192,
-    contextWindow: 32000,
-    capabilities: ['conversation', 'coding']
-  },
-
-  // ==========================================
-  // AMAZON TITAN MODELS
+  // AMAZON TITAN MODELS - ALWAYS AVAILABLE (No access request needed)
+  // Use these for guaranteed availability
   // ==========================================
   'amazon.titan-text-premier-v1:0': {
     id: 'amazon.titan-text-premier-v1:0',
@@ -349,7 +232,7 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
   },
 
   // ==========================================
-  // COHERE MODELS - Working models only
+  // COHERE MODELS - Requires access request in Bedrock console
   // ==========================================
   'cohere.command-r-plus-v1:0': {
     id: 'cohere.command-r-plus-v1:0',
@@ -585,7 +468,8 @@ export const DEFAULT_CONFIG: GenerationConfig = {
 
 // Default to Llama 3.2 90B Vision for Prism orchestration (Bedrock)
 // Fallback: 'local.qwen2.5:7b' for local-only usage
-export const DEFAULT_MODEL_ID = 'us.meta.llama3-2-90b-instruct-v1:0';
+// Default to Titan Express - always available without access request
+export const DEFAULT_MODEL_ID = 'amazon.titan-text-express-v1';
 export const DEFAULT_LOCAL_MODEL_ID = 'local.qwen2.5:7b';
 
 export const AGENTS = {};
@@ -614,8 +498,8 @@ export const PREDEFINED_AGENTS = {
     name: 'Prism',
     role: 'Orchestrator & Fabricator',
     icon: '🔺',
-    model: 'mistral.mistral-large-2407-v1:0',  // Mistral Large - powerful for orchestration
-    provider: 'mistral' as const,
+    model: 'amazon.titan-text-express-v1',  // Titan Express - always available, no access request needed
+    provider: 'amazon' as const,
     config: {
       temperature: 0.5,
       maxTokens: 4096,
@@ -691,8 +575,8 @@ You are the administrative heart of Scatter AI. You refract user intent into spe
     name: 'The Researcher',
     role: 'Research Analyst',
     icon: '🔍',
-    model: 'mistral.mistral-small-2402-v1:0',  // Mistral Small - fast and widely available
-    provider: 'mistral' as const,
+    model: 'amazon.titan-text-lite-v1',  // Titan Lite - always available, fast responses
+    provider: 'amazon' as const,
     config: {
       temperature: 0.3,
       maxTokens: 4096,
@@ -743,8 +627,8 @@ Be thorough, factual, and provide strategic insights that inform content decisio
     name: 'The Copywriter',
     role: 'Content Creator',
     icon: '✍️',
-    model: 'mistral.mistral-large-2407-v1:0',  // Mistral Large 2 - excellent for creative writing
-    provider: 'mistral' as const,
+    model: 'amazon.titan-text-express-v1',  // Titan Express - always available, good for creative
+    provider: 'amazon' as const,
     config: {
       temperature: 0.8,
       maxTokens: 2048,
@@ -783,8 +667,8 @@ Write content that drives engagement, sparks conversation, and builds brand voic
     name: 'The Designer',
     role: 'Visual Artist',
     icon: '🎨',
-    model: 'mistral.mistral-small-2402-v1:0',  // Mistral Small - fast creative responses
-    provider: 'mistral' as const,
+    model: 'amazon.titan-text-lite-v1',  // Titan Lite - always available, fast for concepts
+    provider: 'amazon' as const,
     config: {
       temperature: 0.9,
       maxTokens: 1024,
