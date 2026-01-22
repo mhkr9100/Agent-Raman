@@ -109,8 +109,14 @@
 **Purpose:** Cloud-based AI model inference for supported models
 
 **Models Used:**
-- Amazon Titan Text (Premier, Express, Lite) - Always available
-- Cohere Command R+, Command R (requires access request)
+- Amazon Titan Text (Premier, Express, Lite)
+- Cohere Command R+, Command R
+- Meta Llama, Mistral (all auto-enabled)
+
+**Model Access (Jan 2025 Update):**
+> ⚡ **All serverless models are now AUTO-ENABLED on first invoke.**
+> No manual access request needed. The model access page has been retired.
+> Simply invoke a model and it activates automatically for your account.
 
 **Justification:**
 - Access to frontier AI models without infrastructure
@@ -118,7 +124,7 @@
 - Supports both text and image generation
 - Fallback when local models unavailable
 
-**Note:** Bedrock is NOT included in Free Tier. To minimize costs:
+**Cost Optimization:**
 - Primary inference uses local Ollama models (FREE)
 - Bedrock used only for cloud model requests
 - Frontend defaults to local models when available

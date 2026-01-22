@@ -185,14 +185,15 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
 
 // ============================================
 // AWS BEDROCK MODELS - us-east-1
-// IMPORTANT: Amazon Titan models are ALWAYS available without requesting access
-// Other models (Llama, Mistral, Cohere) require access request in Bedrock console
+// NOTE: As of Jan 2025, Bedrock models are AUTO-ENABLED on first invoke
+// No manual access request needed - just invoke and it activates
+// Model access page has been retired - all serverless models auto-enable
 // ============================================
 
 export const BEDROCK_MODELS: Record<string, ModelInfo> = {
   // ==========================================
-  // AMAZON TITAN MODELS - ALWAYS AVAILABLE (No access request needed)
-  // Use these for guaranteed availability
+  // AMAZON TITAN MODELS - Auto-enabled on first invoke
+  // Fast, reliable, and cost-effective for most tasks
   // ==========================================
   'amazon.titan-text-premier-v1:0': {
     id: 'amazon.titan-text-premier-v1:0',
