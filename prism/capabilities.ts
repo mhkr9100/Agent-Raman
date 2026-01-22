@@ -472,6 +472,6 @@ export const PRISM_IDENTITY = {
     },
   ],
 
-  poweredBy: 'Amazon Titan Premier',
-  model: 'amazon.titan-text-premier-v1:0',
+  poweredBy: 'Mistral Large',
+  model: 'mistral.mistral-large-2407-v1:0',
 };

@@ -50,27 +50,28 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
         {/* The Prism Glass (Triangle) */}
         <path
           d="M30 5 L40 25 H20 L30 5Z"
-          stroke="rgba(255,255,255,0.4)"
-          fill="rgba(255,255,255,0.05)"
+          stroke="#22D3EE"
+          fill="rgba(34,211,238,0.05)"
           strokeWidth="1"
+          opacity="0.6"
         />
 
         {/* Input Beam (White) */}
         <line x1="0" y1="18" x2="26" y2="18" stroke="white" strokeWidth="2" className="beam" />
 
         {/* Refraction Point Glint */}
-        <circle cx="28" cy="18" r="1.5" fill="white" className="ray" style={{ animationDelay: '0s', opacity: 0 }} />
+        <circle cx="28" cy="18" r="1.5" fill="#22D3EE" className="ray" style={{ animationDelay: '0s', opacity: 0 }} />
 
-        {/* Scattered Output Rays (Spectral Colors) */}
+        {/* Scattered Output Rays (Cyan with varying opacity) */}
 
-        {/* Top Ray - Cyan */}
+        {/* Top Ray */}
         <line x1="32" y1="16" x2="55" y2="8" stroke="#22D3EE" strokeWidth="1.5" className="ray" />
 
-        {/* Middle Ray - Indigo */}
-        <line x1="32" y1="18" x2="55" y2="18" stroke="#818CF8" strokeWidth="1.5" className="ray" />
+        {/* Middle Ray */}
+        <line x1="32" y1="18" x2="55" y2="18" stroke="#22D3EE" strokeWidth="1.5" className="ray" opacity="0.7" />
 
-        {/* Bottom Ray - Fuchsia */}
-        <line x1="32" y1="20" x2="55" y2="28" stroke="#D946EF" strokeWidth="1.5" className="ray" />
+        {/* Bottom Ray */}
+        <line x1="32" y1="20" x2="55" y2="28" stroke="#22D3EE" strokeWidth="1.5" className="ray" opacity="0.4" />
       </svg>
     </div>
   );

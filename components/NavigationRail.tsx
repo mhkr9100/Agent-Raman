@@ -225,11 +225,9 @@ const NavItem: React.FC<NavItemProps> = ({ icon, label, isActive, badge, collaps
 
 const RamanAILogo: React.FC = () => (
   <svg className="w-6 h-6" viewBox="0 0 32 32" fill="none">
-    <path d="M6 24L16 6L26 24H6Z" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <path d="M1 16H10" stroke="#F0F6FC" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M20 14L29 8" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
-    <path d="M21 16H29" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
-    <path d="M20 18L29 24" stroke="#F0F6FC" strokeWidth="2" strokeLinecap="round" />
+    {/* Simple cyan prism triangle */}
+    <path d="M6 26L16 6L26 26H6Z" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <path d="M9 23L16 10L23 23H9Z" fill="#22D3EE" opacity="0.1" />
   </svg>
 );
 

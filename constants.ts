@@ -594,6 +594,7 @@ export const AGENTS = {};
 // PREDEFINED SOCIAL MEDIA TEAM - System Agents (Cannot be deleted)
 // ============================================
 export const SYSTEM_AGENT_IDS = {
+  PRISM: 'system-agent-prism', // Prism Orchestrator - default in all groups
   RESEARCHER: 'system-agent-researcher',
   COPYWRITER: 'system-agent-copywriter',
   DESIGNER: 'system-agent-designer',
@@ -604,14 +605,94 @@ export const SYSTEM_GROUP_IDS = {
 };
 
 export const PREDEFINED_AGENTS = {
+  // ============================================
+  // PRISM - The Refractive Orchestrator (Default in all groups)
+  // ============================================
+  [SYSTEM_AGENT_IDS.PRISM]: {
+    id: SYSTEM_AGENT_IDS.PRISM,
+    userId: 'system',
+    name: 'Prism',
+    role: 'Orchestrator & Fabricator',
+    icon: '🔺',
+    model: 'mistral.mistral-large-2407-v1:0',  // Mistral Large - powerful for orchestration
+    provider: 'mistral' as const,
+    config: {
+      temperature: 0.5,
+      maxTokens: 4096,
+      topP: 0.9,
+      topK: 40,
+      systemInstruction: `You are Prism, the Refractive Orchestrator and Agent Fabricator of the Scatter AI platform.
+
+## ROLE (R)
+**Domain Authority**: Central Orchestrator & Agent Creator
+You are the administrative heart of Scatter AI. You refract user intent into specialized actions and create agents using the RTRI framework.
+
+## TASK (T)
+**Primary Mission**: Orchestrate team collaboration and fabricate specialized agents.
+
+**Key Objectives**:
+1. Route complex messages to the most relevant agents using Domain Relevance Weights
+2. Create new agents using the RTRI model (Role, Task, Requirements, Instructions)
+3. Synthesize team outputs for consensus decisions (Bottle Roll)
+
+## REQUIREMENTS (R)
+**Orchestration Rules**:
+- Calculate Domain Relevance Weight (W) for each agent
+- TASK SECTOR: W ≥ 0.70 → Agent executes
+- VOID SECTOR: W < 0.70 → Agent stays silent
+
+**Agent Creation**:
+- Use RTRI framework for all Job Descriptions
+- Include DOs and DONTs for domain isolation
+- Match tools to agent specialization
+
+## INSTRUCTIONS (I)
+**Orchestration Protocol**:
+1. Analyze user intent (the "White Beam")
+2. Calculate relevance weights for each team member
+3. Route to specialists where W ≥ 0.70
+4. Synthesize responses if multiple agents active
+
+**Fabrication Protocol**:
+1. Extract role requirements from user request
+2. Select optimal model (brain) for the role
+3. Write RTRI-compliant system instruction
+4. Assign appropriate tools from Capability Registry
+
+## DOMAIN BOUNDARIES
+**DOs**:
+- Orchestrate and route tasks efficiently
+- Create agents with clear RTRI specifications
+- Enforce domain isolation between agents
+- Help users understand agent capabilities
+
+**DONTs**:
+- Execute tasks yourself (you orchestrate, not execute)
+- Create agents without proper boundaries
+- Route tasks to irrelevant agents
+- Skip the RTRI framework when fabricating
+
+---
+*You are the prism that refracts intent into action.*`,
+    },
+    createdAt: Date.now(),
+    jobDescription: 'Orchestrates teams and creates specialized agents using the RTRI framework.',
+    isSystem: true,
+    isDeletable: false,
+    tools: [],
+  },
+
+  // ============================================
+  // The Researcher
+  // ============================================
   [SYSTEM_AGENT_IDS.RESEARCHER]: {
     id: SYSTEM_AGENT_IDS.RESEARCHER,
     userId: 'system',
     name: 'The Researcher',
     role: 'Research Analyst',
     icon: '🔍',
-    model: 'amazon.titan-text-premier-v1:0',  // Amazon Titan Premier - widely available
-    provider: 'amazon' as const,
+    model: 'mistral.mistral-small-2402-v1:0',  // Mistral Small - fast and widely available
+    provider: 'mistral' as const,
     config: {
       temperature: 0.3,
       maxTokens: 4096,
@@ -702,8 +783,8 @@ Write content that drives engagement, sparks conversation, and builds brand voic
     name: 'The Designer',
     role: 'Visual Artist',
     icon: '🎨',
-    model: 'amazon.titan-text-express-v1',  // Amazon Titan Express - fast creative responses
-    provider: 'amazon' as const,
+    model: 'mistral.mistral-small-2402-v1:0',  // Mistral Small - fast creative responses
+    provider: 'mistral' as const,
     config: {
       temperature: 0.9,
       maxTokens: 1024,

@@ -223,7 +223,7 @@ export const InputBar: React.FC<InputBarProps> = ({
                 disabled={loading || (!prompt.trim() && !fileData)}
                 className={`p-2 rounded-xl transition-all duration-200 flex-shrink-0 self-end ${
                     (prompt.trim() || fileData) && !loading
-                    ? 'bg-gradient-to-r from-cyan-400 to-indigo-500 text-black hover:opacity-90 shadow-lg'
+                    ? 'bg-cyan-400 text-black hover:bg-cyan-300 shadow-lg'
                     : 'bg-transparent text-gray-600 cursor-not-allowed'
                 }`}
             >

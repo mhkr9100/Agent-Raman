@@ -52,7 +52,7 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
       <div className="flex-1 overflow-y-auto">
         {/* Avatar & Name Section */}
         <div className="flex flex-col items-center py-8 bg-black">
-          <div className="w-[160px] h-[160px] rounded-full bg-gradient-to-br from-cyan-400 via-indigo-400 to-fuchsia-500 flex items-center justify-center text-white text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105 shadow-[0_0_40px_rgba(34,211,238,0.3)]">
+          <div className="w-[160px] h-[160px] rounded-full bg-cyan-400 flex items-center justify-center text-black text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105 shadow-[0_0_40px_rgba(34,211,238,0.3)]">
             <GroupAvatarIcon />
           </div>
           <h3 className="text-white text-2xl font-semibold mb-2">{group.name}</h3>

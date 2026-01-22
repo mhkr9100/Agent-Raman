@@ -25,7 +25,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ isAuthenticated = 
 
           <button
             onClick={onSignIn}
-            className="w-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 text-black px-8 py-4 rounded-xl text-sm font-bold uppercase tracking-wide hover:opacity-90 transition-all shadow-lg hover:shadow-[0_0_30px_rgba(34,211,238,0.3)] active:scale-95"
+            className="w-full bg-cyan-400 text-black px-8 py-4 rounded-xl text-sm font-bold uppercase tracking-wide hover:bg-cyan-300 transition-all shadow-lg hover:shadow-[0_0_30px_rgba(34,211,238,0.3)] active:scale-95"
           >
             Sign In to Continue
           </button>
@@ -38,11 +38,11 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ isAuthenticated = 
                 <span>Multiple AI models via local Ollama</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-indigo-400 font-bold">✓</span>
+                <span className="text-cyan-400 font-bold">✓</span>
                 <span>Create custom AI agents with unique personalities</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-fuchsia-500 font-bold">✓</span>
+                <span className="text-cyan-400 font-bold">✓</span>
                 <span>Multi-agent collaboration with @mentions</span>
               </li>
               <li className="flex items-start gap-3">
@@ -64,25 +64,25 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ isAuthenticated = 
         <SpectralPrismLogo size={140} animated />
       </div>
 
-      <h1 className="text-6xl font-black mb-16 text-white tracking-tighter uppercase bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 bg-clip-text text-transparent">Scatter AI</h1>
+      <h1 className="text-6xl font-black mb-16 text-cyan-400 tracking-tighter uppercase">Scatter AI</h1>
 
       <div className="bg-[#0a0a0a] border border-white/10 p-12 rounded-3xl max-w-2xl shadow-2xl relative overflow-hidden">
           <h3 className="font-black text-gray-400 mb-10 uppercase tracking-[0.4em] text-[10px] border-b border-white/10 pb-6 text-center">Multi-Agent Workspace</h3>
           <ul className="text-left space-y-8 text-sm text-gray-300 font-medium leading-relaxed">
              <li className="flex items-start gap-6">
-                <span className="text-cyan-400 font-black text-xl opacity-60">01</span>
+                <span className="text-cyan-400 font-black text-xl opacity-80">01</span>
                 <span>
                     <strong className="text-white">Foundation Models:</strong> Access Llama, Mistral, and other powerful AI models via local Ollama.
                 </span>
              </li>
              <li className="flex items-start gap-6">
-                <span className="text-indigo-400 font-black text-xl opacity-60">02</span>
+                <span className="text-cyan-400 font-black text-xl opacity-60">02</span>
                 <span>
                     <strong className="text-white">Smart Collaboration:</strong> Create multi-agent groups and use <strong className="text-cyan-400">@Mention</strong> to activate specific AI agents.
                 </span>
              </li>
              <li className="flex items-start gap-6">
-                <span className="text-fuchsia-500 font-black text-xl opacity-60">03</span>
+                <span className="text-cyan-400 font-black text-xl opacity-40">03</span>
                 <span>
                     <strong className="text-white">Private & Secure:</strong> All processing happens locally on your machine - your data never leaves.
                 </span>

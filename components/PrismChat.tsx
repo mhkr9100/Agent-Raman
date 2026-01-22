@@ -296,7 +296,8 @@ const AgentSuggestionCard: React.FC<{
 // Icons
 const PrismLogo: React.FC<{ size?: number }> = ({ size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <path d="M5 19L12 5L19 19H5Z" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M5 19L12 5L19 19H5Z" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <path d="M7 17L12 8L17 17H7Z" fill="#22D3EE" opacity="0.15" />
   </svg>
 );
 

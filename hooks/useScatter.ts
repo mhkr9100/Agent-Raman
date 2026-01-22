@@ -381,12 +381,18 @@ export function useScatter() {
 
     if (groupAgents.length === 0) return;
 
+    // Add Prism as default orchestrator in all groups
+    const prismAgent = employees.find(e => e.id === SYSTEM_AGENT_IDS.PRISM);
+    const allAgents = prismAgent && !groupAgents.some(a => a.id === SYSTEM_AGENT_IDS.PRISM)
+      ? [prismAgent, ...groupAgents]
+      : groupAgents;
+
     const newGroup: Group = {
       id: crypto.randomUUID(),
       userId: currentUser?.id || 'anon',
       name: groupData.name,
       description: groupData.description,
-      agents: groupAgents,
+      agents: allAgents,
       lastActivity: Date.now(),
       type: 'project'
     };

@@ -17,6 +17,99 @@ const API_ENDPOINT = getApiEndpoint();
 // Check if we're in local-only mode
 export const isLocalOnlyMode = (): boolean => !API_ENDPOINT;
 
+// API Health status
+export interface ApiHealthStatus {
+  isOnline: boolean;
+  lastChecked: Date | null;
+  error: string | null;
+  mode: 'cloud' | 'local' | 'offline';
+}
+
+let cachedHealthStatus: ApiHealthStatus = {
+  isOnline: false,
+  lastChecked: null,
+  error: null,
+  mode: API_ENDPOINT ? 'cloud' : 'local'
+};
+
+/**
+ * Check API health - verifies if the Bedrock API is reachable
+ */
+export async function checkApiHealth(): Promise<ApiHealthStatus> {
+  // If no API endpoint, we're in local-only mode
+  if (!API_ENDPOINT) {
+    // Check if Ollama is available for local models
+    try {
+      const ollamaResponse = await fetch('http://localhost:11434/api/tags', {
+        method: 'GET',
+        signal: AbortSignal.timeout(3000)
+      });
+
+      cachedHealthStatus = {
+        isOnline: ollamaResponse.ok,
+        lastChecked: new Date(),
+        error: ollamaResponse.ok ? null : 'Ollama not responding',
+        mode: 'local'
+      };
+    } catch {
+      cachedHealthStatus = {
+        isOnline: false,
+        lastChecked: new Date(),
+        error: 'Ollama not running. Start Ollama for local models.',
+        mode: 'offline'
+      };
+    }
+    return cachedHealthStatus;
+  }
+
+  // Check cloud API health
+  try {
+    const headers: HeadersInit = { 'Content-Type': 'application/json' };
+
+    // Try to get auth token
+    try {
+      const { fetchAuthSession } = await import('aws-amplify/auth');
+      const session = await fetchAuthSession();
+      const token = session.tokens?.idToken?.toString();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+    } catch {
+      // Continue without auth - might still work for health check
+    }
+
+    // Simple ping to the API
+    const response = await fetch(API_ENDPOINT, {
+      method: 'OPTIONS',
+      headers,
+      signal: AbortSignal.timeout(5000)
+    });
+
+    cachedHealthStatus = {
+      isOnline: response.ok || response.status === 405, // OPTIONS might return 405 but API is reachable
+      lastChecked: new Date(),
+      error: null,
+      mode: 'cloud'
+    };
+  } catch (error) {
+    cachedHealthStatus = {
+      isOnline: false,
+      lastChecked: new Date(),
+      error: error instanceof Error ? error.message : 'API unreachable',
+      mode: 'offline'
+    };
+  }
+
+  return cachedHealthStatus;
+}
+
+/**
+ * Get cached health status
+ */
+export function getCachedHealthStatus(): ApiHealthStatus {
+  return cachedHealthStatus;
+}
+
 export interface BedrockRequest {
   prompt: string;
   model: string;

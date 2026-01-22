@@ -282,7 +282,7 @@ const EmptyState: React.FC<{
 
   return (
     <div className="flex flex-col items-center justify-center h-64 px-8 text-center animate-fade-in">
-      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border ${themeClasses.borderDefault} flex items-center justify-center mb-4 animate-float`}>
+      <div className={`w-16 h-16 rounded-2xl bg-cyan-400/20 border ${themeClasses.borderDefault} flex items-center justify-center mb-4 animate-float`}>
         <ChatEmptyIcon />
       </div>
       <h3 className={`${themeClasses.textPrimary} font-medium mb-2`}>No chats yet</h3>

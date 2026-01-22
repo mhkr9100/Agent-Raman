@@ -31,7 +31,7 @@ const PrismProfile: React.FC<PrismProfileProps> = ({ onClose, isOpen }) => {
         {/* Header with Prism Identity */}
         <div className="relative overflow-hidden">
           {/* Spectral gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-fuchsia-500/20" />
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/20 to-cyan-500/5" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(34,211,238,0.3),transparent_50%)]" />
 
           <div className="relative p-6">
@@ -45,13 +45,13 @@ const PrismProfile: React.FC<PrismProfileProps> = ({ onClose, isOpen }) => {
             <div className="flex items-center gap-4">
               {/* Prism Logo */}
               <div className="relative">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 p-[2px]">
+                <div className="w-20 h-20 rounded-2xl bg-cyan-400 p-[2px]">
                   <div className="w-full h-full rounded-2xl bg-[#0a0a0a] flex items-center justify-center">
                     <PrismLogo className="w-12 h-12" />
                   </div>
                 </div>
                 {/* Glow effect */}
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-cyan-400/30 via-indigo-500/30 to-fuchsia-500/30 blur-xl -z-10" />
+                <div className="absolute inset-0 rounded-2xl bg-cyan-400/30 blur-xl -z-10" />
               </div>
 
               <div>
@@ -133,7 +133,7 @@ const PrismProfile: React.FC<PrismProfileProps> = ({ onClose, isOpen }) => {
               )}
 
               <h3 className="text-white/80 text-sm font-medium flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-indigo-400" />
+                <span className="w-2 h-2 rounded-full bg-cyan-400/50" />
                 Coming Soon
               </h3>
               <div className="grid gap-3">
@@ -150,8 +150,8 @@ const PrismProfile: React.FC<PrismProfileProps> = ({ onClose, isOpen }) => {
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-6">
               <Stat label="Active Tools" value={availableTools.length} color="cyan" />
-              <Stat label="Max Tools/Agent" value={PRISM_CAPABILITIES.maxToolsPerAgent} color="indigo" />
-              <Stat label="Max Team Size" value={PRISM_CAPABILITIES.maxAgentsPerTeam} color="fuchsia" />
+              <Stat label="Max Tools/Agent" value={PRISM_CAPABILITIES.maxToolsPerAgent} color="cyan" />
+              <Stat label="Max Team Size" value={PRISM_CAPABILITIES.maxAgentsPerTeam} color="cyan" />
             </div>
             <div className="text-white/40 text-xs">
               v3.0 Fabricator Edition
@@ -194,7 +194,7 @@ const TabButton: React.FC<{
 
 const AbilityCard: React.FC<{ ability: { name: string; description: string; icon: string } }> = ({ ability }) => (
   <div className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors">
-    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400/20 to-indigo-500/20 flex items-center justify-center text-xl">
+    <div className="w-10 h-10 rounded-lg bg-cyan-400/20 flex items-center justify-center text-xl">
       {ability.icon}
     </div>
     <div>
@@ -231,7 +231,7 @@ const ToolCard: React.FC<{
           </span>
         )}
         {comingSoon && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400">
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-400">
             Soon
           </span>
         )}
@@ -254,15 +254,13 @@ const ToolCard: React.FC<{
   </div>
 );
 
-const Stat: React.FC<{ label: string; value: number; color: 'cyan' | 'indigo' | 'fuchsia' }> = ({
+const Stat: React.FC<{ label: string; value: number; color: 'cyan' }> = ({
   label,
   value,
   color,
 }) => {
   const colorMap = {
     cyan: 'text-cyan-400',
-    indigo: 'text-indigo-400',
-    fuchsia: 'text-fuchsia-400',
   };
 
   return (
@@ -289,32 +287,19 @@ const ExternalLinkIcon = () => (
 
 const PrismLogo: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 100 100" fill="none">
-    {/* Triangle outline with gradient */}
-    <defs>
-      <linearGradient id="prism-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#22D3EE" />
-        <stop offset="50%" stopColor="#818CF8" />
-        <stop offset="100%" stopColor="#D946EF" />
-      </linearGradient>
-    </defs>
+    {/* Simple triangle prism - cyan stroke only */}
     <path
       d="M50 10 L90 80 L10 80 Z"
-      stroke="url(#prism-gradient)"
+      stroke="#22D3EE"
       strokeWidth="3"
       fill="none"
     />
-    {/* Inner glow */}
+    {/* Subtle inner fill */}
     <path
-      d="M50 25 L75 70 L25 70 Z"
-      fill="url(#prism-gradient)"
-      opacity="0.1"
+      d="M50 20 L80 75 L20 75 Z"
+      fill="#22D3EE"
+      opacity="0.08"
     />
-    {/* Light beam entering */}
-    <line x1="5" y1="45" x2="35" y2="45" stroke="#FFFFFF" strokeWidth="2" opacity="0.8" />
-    {/* Spectral rays exiting */}
-    <line x1="65" y1="60" x2="95" y2="35" stroke="#22D3EE" strokeWidth="1.5" opacity="0.9" />
-    <line x1="65" y1="60" x2="95" y2="50" stroke="#818CF8" strokeWidth="1.5" opacity="0.9" />
-    <line x1="65" y1="60" x2="95" y2="65" stroke="#D946EF" strokeWidth="1.5" opacity="0.9" />
   </svg>
 );
 

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Agent, Group, Message } from '../types';
 import { ProviderLogo, GroupLogos } from './ProviderLogos';
 import { SpectralPrismLogoCompact } from './icons/SpectralPrismLogo';
+import { useApiHealth } from '../hooks/useApiHealth';
 
 type NavSection = 'prism' | 'spectrum' | 'chats';
 type FilterType = 'all' | 'chats' | 'groups';
@@ -53,6 +54,9 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [chatsExpanded, setChatsExpanded] = useState(true);
+
+  // API health status for real online indicators
+  const { isOnline: apiOnline, mode: apiMode, error: apiError } = useApiHealth({ checkInterval: 30000 });
 
   const formatTime = (timestamp: number) => {
     const date = new Date(timestamp);
@@ -117,7 +121,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowCreateMenu(!showCreateMenu)}
-            className={`w-full flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 text-black font-medium text-xs transition-all hover:opacity-90 active:scale-[0.98] ${isCollapsed ? 'justify-center' : ''}`}
+            className={`w-full flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-400 text-black font-medium text-xs transition-all hover:bg-cyan-300 active:scale-[0.98] ${isCollapsed ? 'justify-center' : ''}`}
           >
             <PlusIcon />
             {!isCollapsed && <span>Create</span>}
@@ -209,6 +213,9 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
                     isActive={activeId === item.id}
                     isTyping={typingAgentId === item.id}
                     onClick={() => onSelect(item.id)}
+                    isOnline={apiOnline}
+                    apiMode={apiMode}
+                    apiError={apiError}
                   />
                 ))
               )}
@@ -231,7 +238,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
             {userAvatar ? (
               <img src={userAvatar} alt={userName} className="w-7 h-7 rounded-full object-cover" />
             ) : (
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-400 to-fuchsia-500 flex items-center justify-center text-black text-[10px] font-bold">
+              <div className="w-7 h-7 rounded-full bg-cyan-400 flex items-center justify-center text-black text-[10px] font-bold">
                 {userName?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
@@ -281,11 +288,41 @@ const NavItem: React.FC<{ icon: React.ReactNode; label: string; isActive: boolea
   </button>
 );
 
-// Chat Item - Deep Void styled
+// Chat Item - Deep Void styled with real status indicator
 const ChatItem: React.FC<{
   name: string; type: 'agent' | 'group'; provider?: string; groupProviders?: string[];
   lastMessage: string; timestamp: string; isActive: boolean; isTyping?: boolean; onClick: () => void;
-}> = ({ name, type, provider, groupProviders, lastMessage, timestamp, isActive, isTyping, onClick }) => {
+  isOnline?: boolean; apiMode?: 'cloud' | 'local' | 'offline'; apiError?: string | null;
+}> = ({ name, type, provider, groupProviders, lastMessage, timestamp, isActive, isTyping, onClick, isOnline, apiMode, apiError }) => {
+  // Determine status color based on actual API health
+  const getStatusIndicator = () => {
+    if (!isOnline) {
+      // Offline - red dot
+      return (
+        <div
+          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#050505]"
+          title={apiError || 'API Offline'}
+        />
+      );
+    }
+    if (apiMode === 'local') {
+      // Local mode - yellow dot
+      return (
+        <div
+          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-yellow-500 rounded-full border-2 border-[#050505]"
+          title="Local Mode (Ollama)"
+        />
+      );
+    }
+    // Online cloud mode - green dot
+    return (
+      <div
+        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#050505]"
+        title="Online"
+      />
+    );
+  };
+
   return (
     <button onClick={onClick} className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg transition-all ${isActive ? 'bg-white/5 border border-cyan-400/20' : 'hover:bg-white/5 border border-transparent'}`}>
       <div className="relative flex-shrink-0">
@@ -294,7 +331,7 @@ const ChatItem: React.FC<{
         ) : (
           <ProviderLogo provider={provider || 'local'} size={32} className="rounded-full" />
         )}
-        {type === 'agent' && <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#050505]" />}
+        {type === 'agent' && getStatusIndicator()}
       </div>
       <div className="flex-1 min-w-0 text-left">
         <div className="flex items-center justify-between">
@@ -316,9 +353,9 @@ const CollapseIcon: React.FC<{ collapsed: boolean }> = ({ collapsed }) => (
 
 const PlusIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>);
 const AgentIcon = () => (<svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const GroupIcon = () => (<svg className="w-4 h-4 text-fuchsia-500" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M21 18C21 15.2386 18.3137 13 15 13C14.3 13 13.6 13.1 13 13.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const PrismIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><defs><linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#22D3EE" /><stop offset="50%" stopColor="#818CF8" /><stop offset="100%" stopColor="#D946EF" /></linearGradient></defs><path d="M4 16L10 4L16 16H4Z" stroke="url(#prismGrad)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M1 10H5" stroke="white" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 8L18 5" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" /><path d="M14 10H19" stroke="#818CF8" strokeWidth="1.5" strokeLinecap="round" /><path d="M13 12L18 15" stroke="#D946EF" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const SpectrumIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" /><path d="M5 14C5 10.134 8.13401 7 12 7" stroke="#818CF8" strokeWidth="2" strokeLinecap="round" /><path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="#D946EF" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="14" r="2" fill="white" /></svg>);
+const GroupIcon = () => (<svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M21 18C21 15.2386 18.3137 13 15 13C14.3 13 13.6 13.1 13 13.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const PrismIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M4 16L10 4L16 16H4Z" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 14L10 7L14 14H6Z" fill="#22D3EE" opacity="0.15" /></svg>);
+const SpectrumIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" /><path d="M5 14C5 10.134 8.13401 7 12 7" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" opacity="0.7" /><path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" opacity="0.4" /><circle cx="12" cy="14" r="2" fill="#22D3EE" /></svg>);
 const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-4 h-4 ${active ? 'text-white' : 'text-gray-400'}`} viewBox="0 0 20 20" fill="none"><path d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="7" cy="7.5" r="1" fill="currentColor" /><circle cx="10" cy="7.5" r="1" fill="currentColor" /><circle cx="13" cy="7.5" r="1" fill="currentColor" /></svg>);
 const ChevronIcon: React.FC<{ expanded: boolean }> = ({ expanded }) => (<svg className={`w-3 h-3 text-gray-500 transition-transform ${expanded ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none"><path d="M5 8L10 13L15 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 const SearchIcon = () => (<svg className="w-4 h-4 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" /><path d="M14 14L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);

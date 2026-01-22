@@ -46,7 +46,7 @@ export const AgentConfigModal: React.FC<AgentConfigModalProps> = ({ initialProfi
 
   const bgClass = theme === 'dark' ? 'bg-[#0a0a0a]' : 'bg-white';
   const inputBg = theme === 'dark' ? 'bg-[#080808] border-white/10 text-white placeholder-gray-500 focus:border-cyan-400/50' : 'bg-slate-50 border-black/10 text-black';
-  const buttonClass = theme === 'dark' ? 'bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 text-black hover:opacity-90' : 'bg-black text-white hover:bg-black/90';
+  const buttonClass = theme === 'dark' ? 'bg-cyan-400 text-black hover:bg-cyan-300' : 'bg-black text-white hover:bg-black/90';
 
   return (
     <div className="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
