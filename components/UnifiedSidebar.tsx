@@ -3,6 +3,7 @@ import { Agent, Group, Message } from '../types';
 import { ProviderLogo, GroupLogos } from './ProviderLogos';
 import { SpectralPrismLogoCompact } from './icons/SpectralPrismLogo';
 import { useApiHealth } from '../hooks/useApiHealth';
+import { SYSTEM_AGENT_IDS } from '../constants';
 
 type NavSection = 'prism' | 'spectrum' | 'chats';
 type FilterType = 'all' | 'chats' | 'groups';
@@ -82,7 +83,9 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
   };
 
   const sortedItems = useMemo(() => {
-    const agentItems = agents.map(a => ({
+    // Filter out Prism from chat list - it has its own dedicated nav item
+    const filteredAgents = agents.filter(a => a.id !== SYSTEM_AGENT_IDS.PRISM);
+    const agentItems = filteredAgents.map(a => ({
       type: 'agent' as const,
       item: a,
       lastMsg: getLastMessage(a.id),
@@ -104,7 +107,9 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
     return items.sort((a, b) => b.sortTime - a.sortTime);
   }, [agents, groups, chatHistory, activeFilter, searchQuery]);
 
-  const filterCounts = { chats: agents.length, groups: groups.length };
+  // Exclude Prism from chat counts since it has its own nav
+  const chatAgentsCount = agents.filter(a => a.id !== SYSTEM_AGENT_IDS.PRISM).length;
+  const filterCounts = { chats: chatAgentsCount, groups: groups.length };
 
   return (
     <div className={`h-full flex flex-col bg-[#050505] border-r border-white/10 transition-all duration-300 ${isCollapsed ? 'w-14' : 'w-72'}`}>
@@ -158,7 +163,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
           {!isCollapsed && (
             <>
               <span className={`text-xs font-medium flex-1 text-left ${activeSection === 'chats' ? 'text-white' : 'text-gray-400'}`}>Chats</span>
-              <span className="px-1.5 py-0.5 bg-cyan-400/20 text-cyan-400 text-[10px] font-medium rounded">{agents.length + groups.length}</span>
+              <span className="px-1.5 py-0.5 bg-cyan-400/20 text-cyan-400 text-[10px] font-medium rounded">{chatAgentsCount + groups.length}</span>
               <ChevronIcon expanded={chatsExpanded} />
             </>
           )}
