@@ -20,7 +20,7 @@ Parameters:
 Globals:
   Function:
     Timeout: 30
-    Runtime: nodejs20.x
+    Runtime: nodejs22.x
     MemorySize: 256
     Environment:
       Variables:
@@ -29,18 +29,24 @@ Globals:
         CHATS_TABLE: !Ref ChatsTable
         MESSAGES_TABLE: !Ref MessagesTable
         ENVIRONMENT: !Ref Environment
-    Tracing: Active
+    # Tracing disabled for Free Tier compliance (X-Ray adds cost)
+    # Tracing: Active
 
 Resources:
   # ============================================
-  # DynamoDB Tables
+  # DynamoDB Tables - FREE TIER COMPLIANT
+  # Free Tier: 25 RCU + 25 WCU total
+  # Allocating ~6 RCU/WCU per table (4 tables)
   # ============================================
 
   AgentsTable:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Sub raman-ai-agents-${Environment}
-      BillingMode: PAY_PER_REQUEST
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 6
+        WriteCapacityUnits: 6
       AttributeDefinitions:
         - AttributeName: userId
           AttributeType: S
@@ -51,14 +57,18 @@ Resources:
           KeyType: HASH
         - AttributeName: agentId
           KeyType: RANGE
-      StreamSpecification:
-        StreamViewType: NEW_AND_OLD_IMAGES
+      # Streams disabled for Free Tier (adds cost)
+      # StreamSpecification:
+      #   StreamViewType: NEW_AND_OLD_IMAGES
 
   GroupsTable:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Sub raman-ai-groups-${Environment}
-      BillingMode: PAY_PER_REQUEST
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 6
+        WriteCapacityUnits: 6
       AttributeDefinitions:
         - AttributeName: userId
           AttributeType: S
@@ -74,7 +84,10 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Sub raman-ai-chats-${Environment}
-      BillingMode: PAY_PER_REQUEST
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 6
+        WriteCapacityUnits: 6
       AttributeDefinitions:
         - AttributeName: userId
           AttributeType: S
@@ -90,7 +103,10 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Sub raman-ai-messages-${Environment}
-      BillingMode: PAY_PER_REQUEST
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 7
+        WriteCapacityUnits: 7
       AttributeDefinitions:
         - AttributeName: chatId
           AttributeType: S
