@@ -4,7 +4,43 @@
  */
 const { BedrockRuntimeClient, InvokeModelCommand } = require('@aws-sdk/client-bedrock-runtime');
 
-const client = new BedrockRuntimeClient({ region: process.env.AWS_REGION || 'us-east-1' });
+const REGION = process.env.AWS_REGION || 'us-east-1';
+const client = new BedrockRuntimeClient({ region: REGION });
+
+/**
+ * Normalize model ID for Bedrock invocation
+ * Some models need specific formatting for cross-region inference
+ */
+function normalizeModelId(modelId) {
+  if (!modelId) return modelId;
+
+  // If already has region prefix, use as-is
+  if (modelId.startsWith('us.') || modelId.startsWith('eu.') || modelId.startsWith('ap.')) {
+    return modelId;
+  }
+
+  // Amazon Titan models - use as-is (available in us-east-1 directly)
+  if (modelId.includes('amazon.titan')) {
+    return modelId;
+  }
+
+  // Cohere models - use as-is
+  if (modelId.includes('cohere')) {
+    return modelId;
+  }
+
+  // Stability models - use as-is
+  if (modelId.includes('stability')) {
+    return modelId;
+  }
+
+  // For Anthropic, Meta, Mistral - add us. prefix for cross-region inference
+  if (modelId.includes('anthropic') || modelId.includes('meta') || modelId.includes('mistral')) {
+    return `us.${modelId}`;
+  }
+
+  return modelId;
+}
 
 // Helper for responses
 const response = (statusCode, body, headers = {}) => ({
@@ -155,9 +191,12 @@ exports.invoke = async (event) => {
     return response(200, '');
   }
 
+  let requestedModel = null;
+
   try {
     const body = JSON.parse(event.body || '{}');
     const { prompt, model, systemPrompt, maxTokens = 2048, temperature = 0.7 } = body;
+    requestedModel = model;
 
     if (!prompt) {
       return response(400, { success: false, error: 'Prompt is required' });
@@ -167,13 +206,16 @@ exports.invoke = async (event) => {
       return response(400, { success: false, error: 'Model ID is required' });
     }
 
-    // Build request body based on model type
-    const requestBody = buildRequestBody(model, prompt, systemPrompt, maxTokens, temperature);
+    // Normalize the model ID for Bedrock
+    const normalizedModelId = normalizeModelId(model);
 
-    console.log(`Invoking model: ${model}`);
+    // Build request body based on model type
+    const requestBody = buildRequestBody(normalizedModelId, prompt, systemPrompt, maxTokens, temperature);
+
+    console.log(`Invoking model: ${normalizedModelId} (original: ${model}, region: ${REGION})`);
 
     const command = new InvokeModelCommand({
-      modelId: model,
+      modelId: normalizedModelId,
       contentType: 'application/json',
       accept: 'application/json',
       body: JSON.stringify(requestBody),
@@ -183,28 +225,38 @@ exports.invoke = async (event) => {
     const responseBody = JSON.parse(new TextDecoder().decode(result.body));
 
     // Parse response based on model type
-    const text = parseResponse(model, responseBody);
+    const text = parseResponse(normalizedModelId, responseBody);
 
     return response(200, {
       success: true,
       response: text,
-      model: model,
+      model: normalizedModelId,
     });
   } catch (error) {
-    console.error('Bedrock invocation error:', error);
+    console.error('Bedrock invocation error:', {
+      name: error.name,
+      message: error.message,
+      model: requestedModel,
+      normalizedModel: normalizeModelId(requestedModel),
+      region: REGION
+    });
 
     // Handle specific Bedrock errors
     if (error.name === 'AccessDeniedException') {
       return response(403, {
         success: false,
-        error: 'Access denied. Ensure the model is enabled in your AWS account and region.',
+        error: `Access denied for model "${requestedModel}". Go to AWS Bedrock console → Model access → Request access to this model.`,
       });
     }
 
     if (error.name === 'ValidationException') {
+      // Check if it's a model identifier issue
+      const isModelError = error.message?.includes('model identifier');
       return response(400, {
         success: false,
-        error: `Validation error: ${error.message}`,
+        error: isModelError
+          ? `Invalid model: "${requestedModel}". Ensure the model ID is correct and available in ${REGION}. Check AWS Bedrock console for available models.`
+          : `Validation error: ${error.message}`,
       });
     }
 
@@ -219,6 +271,13 @@ exports.invoke = async (event) => {
       return response(503, {
         success: false,
         error: 'Model is not ready. Please try again in a moment.',
+      });
+    }
+
+    if (error.name === 'ResourceNotFoundException') {
+      return response(404, {
+        success: false,
+        error: `Model "${requestedModel}" not found in ${REGION}. Check if the model is available in your region.`,
       });
     }
 
