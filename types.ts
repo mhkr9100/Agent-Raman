@@ -179,3 +179,89 @@ export interface GlobalTask {
   completedAt?: number;
   tags?: string[];
 }
+
+// ============================================
+// ORCHESTRA v3.5 - Semantic Tri-State Router
+// ============================================
+
+/**
+ * Router States:
+ * - QUERY: Information retrieval, no side effects (Green)
+ * - SOLUTION: Research/analysis mode, read-only tools (Yellow)
+ * - TASK: Action mode, requires explicit approval (Red)
+ */
+export type RouterState = 'query' | 'solution' | 'task';
+
+/**
+ * Refraction Weight - Prism calculates relevance for each agent
+ * W >= 0.70 → Agent executes (Task Sector)
+ * W < 0.70 → Agent stays silent (Void Sector)
+ */
+export interface RefractionWeight {
+  agentId: string;
+  weight: number;
+  domains: string[];
+  inTaskSector: boolean;
+}
+
+/**
+ * Task Proposal - When agent wants to use an ACTION tool
+ * Requires explicit user approval before execution
+ */
+export interface TaskProposal {
+  id: string;
+  agentId: string;
+  agentName: string;
+  toolType: ToolType;
+  toolName: string;
+  description: string;
+  arguments: Record<string, unknown>;
+  status: 'pending' | 'approved' | 'rejected' | 'executed';
+  createdAt: number;
+  approvedAt?: number;
+  executedAt?: number;
+  result?: string;
+}
+
+/**
+ * Context Snapshot - Saved state of a conversation
+ * Used by Chat Intervals feature
+ */
+export interface ContextSnapshot {
+  id: string;
+  chatId: string;
+  name: string;
+  description?: string;
+  messages: Message[];
+  tokenCount: number;
+  createdAt: number;
+  restoredAt?: number;
+}
+
+/**
+ * Prism State - Orchestrator's current state
+ */
+export interface PrismState {
+  version: string;
+  routerState: RouterState;
+  activeAgents: string[];
+  refractionWeights: RefractionWeight[];
+  pendingProposals: TaskProposal[];
+  lastRefraction: number;
+}
+
+/**
+ * Agent Resume - RTRI-compliant agent definition
+ * Role, Task, Requirements, Instructions
+ */
+export interface AgentResume {
+  id: string;
+  role: string;
+  task: string;
+  requirements: string[];
+  instructions: string[];
+  dos: string[];
+  donts: string[];
+  missionStrategy: string;
+  deploymentReady: boolean;
+}
