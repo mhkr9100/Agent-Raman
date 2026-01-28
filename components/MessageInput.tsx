@@ -142,8 +142,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                   key={agent.id}
                   onClick={() => insertMention(agent)}
                   className={`w-full px-3 py-2.5 text-left transition-colors flex items-center gap-3 ${i === mentionIndex
-                    ? `${themeClasses.activeBg} ${themeClasses.accentPrimary}`
-                    : `${themeClasses.hoverBg} ${themeClasses.textPrimary}`
+                      ? `${themeClasses.activeBg} ${themeClasses.accentPrimary}`
+                      : `${themeClasses.hoverBg} ${themeClasses.textPrimary}`
                     }`}
                 >
                   <span className="text-lg">{agent.icon || '🤖'}</span>
@@ -199,8 +199,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             onClick={hasText ? handleSubmit : undefined}
             disabled={isLoading || disabled}
             className={`p-2.5 rounded-xl transition-all duration-200 active-scale ${hasText
-              ? `${themeClasses.buttonPrimary} text-white hover:opacity-90 shadow-lg shadow-blue-500/25`
-              : `${themeClasses.textSecondary} ${themeClasses.hoverBgLight} hover:${themeClasses.textPrimary}`
+                ? `${themeClasses.buttonPrimary} text-white hover:opacity-90 shadow-lg shadow-blue-500/25`
+                : `${themeClasses.textSecondary} ${themeClasses.hoverBgLight} hover:${themeClasses.textPrimary}`
               }
           disabled:opacity-50 disabled:cursor-not-allowed`}
             title={hasText ? 'Send message' : 'Voice message'}
@@ -215,72 +215,73 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           </button>
         </div>
       </div>
-      );
+    </div>
+  );
 };
 
-      const AttachMenuItem: React.FC<{
+const AttachMenuItem: React.FC<{
   icon: React.ReactNode;
-      color: string;
-      children: React.ReactNode;
+  color: string;
+  children: React.ReactNode;
   onClick: () => void;
-}> = ({icon, color, children, onClick}) => (
-      <button
-        onClick={onClick}
-        className={`w-full px-4 py-2.5 flex items-center gap-3 ${themeClasses.hoverBg} transition-colors text-left`}
-      >
-        <span
-          className="w-10 h-10 rounded-xl flex items-center justify-center"
-          style={{ backgroundColor: color }}
-        >
-          {icon}
-        </span>
-        <span className={`${themeClasses.textPrimary} text-sm`}>{children}</span>
-      </button>
-      );
+}> = ({ icon, color, children, onClick }) => (
+  <button
+    onClick={onClick}
+    className={`w-full px-4 py-2.5 flex items-center gap-3 ${themeClasses.hoverBg} transition-colors text-left`}
+  >
+    <span
+      className="w-10 h-10 rounded-xl flex items-center justify-center"
+      style={{ backgroundColor: color }}
+    >
+      {icon}
+    </span>
+    <span className={`${themeClasses.textPrimary} text-sm`}>{children}</span>
+  </button>
+);
 
 const PlusIcon = () => (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-        <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-      );
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+    <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
 
 const SendIcon = () => (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" />
-      </svg>
-      );
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" />
+  </svg>
+);
 
 const MicIcon = () => (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-        <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M5 11C5 14.866 8.13401 18 12 18C15.866 18 19 14.866 19 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="8" y1="22" x2="16" y2="22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-      );
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+    <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M5 11C5 14.866 8.13401 18 12 18C15.866 18 19 14.866 19 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <line x1="8" y1="22" x2="16" y2="22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
 
 const LoadingIcon = () => (
-      <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeOpacity="0.25" />
-        <path
-          d="M12 2C6.47715 2 2 6.47715 2 12C2 14.5261 2.89543 16.8359 4.40294 18.6034"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-      );
+  <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" strokeOpacity="0.25" />
+    <path
+      d="M12 2C6.47715 2 2 6.47715 2 12C2 14.5261 2.89543 16.8359 4.40294 18.6034"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
 
 const DocumentIcon = () => (
-      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM16 18H8V16H16V18ZM16 14H8V12H16V14ZM13 9V3.5L18.5 9H13Z" />
-      </svg>
-      );
+  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM16 18H8V16H16V18ZM16 14H8V12H16V14ZM13 9V3.5L18.5 9H13Z" />
+  </svg>
+);
 
 const PhotoIcon = () => (
-      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z" />
-      </svg>
-      );
+  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z" />
+  </svg>
+);
 
-      export default MessageInput;
+export default MessageInput;
