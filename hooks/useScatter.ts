@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel, generateImage, isImageGenerationModel } from '../services/bedrockService';
-import { DEFAULT_MODEL_ID, BEDROCK_MODELS, PREDEFINED_AGENTS, PREDEFINED_GROUPS, SYSTEM_AGENT_IDS, SYSTEM_GROUP_IDS } from '../constants';
+import { DEFAULT_MODEL_ID, PREDEFINED_AGENTS, PREDEFINED_GROUPS, SYSTEM_AGENT_IDS, SYSTEM_GROUP_IDS } from '../constants';
 import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { logger } from '../utils/logger';
@@ -771,7 +771,7 @@ export function useScatter() {
     forgotPassword, confirmForgotPassword,
     isAuthLoading,
     activeChatId, setActiveChatId,
-    chatHistory, handleSendMessage,
+    chatHistory, setChatHistory, handleSendMessage,
     clearChat, // New: for Intervals
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,

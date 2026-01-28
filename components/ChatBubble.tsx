@@ -84,51 +84,59 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
     return '#22D3EE'; // Default to spectral cyan
   };
 
-  // Deep Void bubble styles
-  const userBubbleStyle = "bg-gradient-to-br from-[#001f3f] to-[#003366] border border-blue-900/30 rounded-2xl rounded-br-sm";
-  const agentBubbleStyle = "bg-[#0a0a0a] border border-white/10 rounded-2xl rounded-bl-sm";
+  // Spectral Studio bubble styles
+  const userBubbleStyle = "bg-gradient-to-br from-[#06B6D4]/20 to-[#4F46E5]/20 border border-white/10 rounded-2xl rounded-br-sm backdrop-blur-md shadow-lg shadow-cyan-950/20";
+  const agentBubbleStyle = "bg-[#0A0A0A]/60 border border-white/5 rounded-2xl rounded-bl-sm backdrop-blur-md shadow-xl";
 
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}>
-      <div className={`relative max-w-[85%] lg:max-w-[70%]`}>
-        {/* Agent name for group chats - JetBrains Mono font */}
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-6 group`}>
+      <div className={`relative max-w-[85%] lg:max-w-[70%] transform transition-all duration-300 hover:scale-[1.01]`}>
+        {/* Agent name for group chats - Mono font */}
         {!isUser && showAgentName && message.agent && (
           <div
-            className="text-xs font-medium mb-1.5 px-1 font-mono tracking-tight"
+            className="text-[10px] font-semibold mb-1.5 px-2 font-mono tracking-wider uppercase opacity-60 flex items-center gap-1.5"
             style={{ color: getAgentColor() }}
           >
+            <span className="w-1 h-1 rounded-full animate-pulse" style={{ backgroundColor: getAgentColor() }} />
             {message.agent.name}
           </div>
         )}
 
         {/* Message bubble wrapper */}
-        <div className={`px-4 py-3 ${isUser ? userBubbleStyle : agentBubbleStyle}`}>
+        <div className={`px-5 py-4 ${isUser ? userBubbleStyle : agentBubbleStyle}`}>
           {/* Image content */}
           {content.type === 'image' && content.imageUrl && (
-            <img
-              src={content.imageUrl}
-              alt="Generated"
-              className="rounded-lg mb-2 max-w-full"
-            />
+            <div className="relative group/image mb-3 overflow-hidden rounded-xl border border-white/10 shadow-2xl">
+              <img
+                src={content.imageUrl}
+                alt="Generated"
+                className="max-w-full transition-transform duration-500 group-hover/image:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity flex items-end p-3">
+                <span className="text-[10px] text-white/70 font-mono tracking-tighter">SPECTRAL GENERATION</span>
+              </div>
+            </div>
           )}
 
           {/* Text content */}
           {content.text && (
-            <div className="text-sm leading-relaxed text-white">
+            <div className="text-[15px] leading-relaxed text-slate-200">
               <SimpleMarkdown text={content.text} />
             </div>
           )}
         </div>
 
-        {/* Timestamp */}
-        <div className={`flex items-center gap-1.5 mt-1.5 px-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
-          <span className="text-[10px] text-gray-500">
+        {/* Timestamp & Meta */}
+        <div className={`flex items-center gap-2.5 mt-2 px-2 transition-opacity duration-300 ${isUser ? 'justify-end' : 'justify-start'}`}>
+          <span className="text-[9px] font-mono tracking-widest text-slate-500/80 uppercase">
             {formatTime(message.timestamp)}
           </span>
           {isUser && (
-            <svg className="w-3 h-3 text-cyan-400/60" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8L6 11L13 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <div className="flex items-center">
+              <svg className="w-3 h-3 text-cyan-400/50" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8L6 11L13 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
           )}
         </div>
       </div>

@@ -210,237 +210,9 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
   },
 };
 
-// ============================================
-// AWS BEDROCK MODELS - us-east-1
-// NOTE: As of Jan 2025, Bedrock models are AUTO-ENABLED on first invoke
-// No manual access request needed - just invoke and it activates
-// Model access page has been retired - all serverless models auto-enable
-// ============================================
-
-export const BEDROCK_MODELS: Record<string, ModelInfo> = {
-  // ==========================================
-  // AMAZON TITAN MODELS - Auto-enabled on first invoke
-  // Fast, reliable, and cost-effective for most tasks
-  // ==========================================
-  'amazon.titan-text-premier-v1:0': {
-    id: 'amazon.titan-text-premier-v1:0',
-    name: 'Titan Text Premier',
-    provider: 'amazon',
-    description: 'Amazon flagship text model with advanced capabilities.',
-    category: 'flagship',
-    icon: '🏛️',
-    color: '#FF9900',
-    maxTokens: 4096,
-    contextWindow: 32000,
-    capabilities: ['analysis', 'conversation', 'creative']
-  },
-  'amazon.titan-text-express-v1:0': {
-    id: 'amazon.titan-text-express-v1:0',
-    name: 'Titan Text Express',
-    provider: 'amazon',
-    description: 'Fast Amazon Titan for general text tasks.',
-    category: 'balanced',
-    icon: '🚀',
-    color: '#FF9900',
-    maxTokens: 4096,
-    contextWindow: 8000,
-    capabilities: ['conversation', 'creative']
-  },
-  'amazon.titan-text-lite-v1:0': {
-    id: 'amazon.titan-text-lite-v1:0',
-    name: 'Titan Text Lite',
-    provider: 'amazon',
-    description: 'Lightweight Titan for simple tasks and low latency.',
-    category: 'efficient',
-    icon: '💫',
-    color: '#FFB84D',
-    maxTokens: 4096,
-    contextWindow: 4000,
-    capabilities: ['conversation']
-  },
-
-  // ==========================================
-  // COHERE MODELS - Requires access request in Bedrock console
-  // ==========================================
-  'cohere.command-r-plus-v1:0': {
-    id: 'cohere.command-r-plus-v1:0',
-    name: 'Command R+',
-    provider: 'amazon',
-    description: 'Cohere flagship for enterprise RAG and complex reasoning.',
-    category: 'flagship',
-    icon: '🎯',
-    color: '#39594D',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['analysis', 'logic', 'conversation']
-  },
-  'cohere.command-r-v1:0': {
-    id: 'cohere.command-r-v1:0',
-    name: 'Command R',
-    provider: 'amazon',
-    description: 'Balanced Cohere model optimized for RAG applications.',
-    category: 'balanced',
-    icon: '📍',
-    color: '#4A6F5E',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['analysis', 'conversation']
-  },
-};
-
-// ============================================
-// AWS BEDROCK IMAGE GENERATION MODELS
-// ============================================
-
-export const IMAGE_MODELS: Record<string, ModelInfo> = {
-  // ==========================================
-  // AMAZON NOVA CANVAS - Latest Image Gen
-  // ==========================================
-  'amazon.nova-canvas-v1:0': {
-    id: 'amazon.nova-canvas-v1:0',
-    name: 'Nova Canvas',
-    provider: 'amazon',
-    description: 'Amazon Nova Canvas - state-of-the-art image generation with exceptional quality.',
-    category: 'specialized',
-    icon: '🎨',
-    color: '#FF9900',
-    maxTokens: 0,
-    capabilities: ['creative']
-  },
-
-  // ==========================================
-  // STABILITY AI - Stable Diffusion
-  // ==========================================
-  'stability.stable-diffusion-xl-v1': {
-    id: 'stability.stable-diffusion-xl-v1',
-    name: 'Stable Diffusion XL',
-    provider: 'stability',
-    description: 'Stability AI flagship - high quality 1024x1024 image generation.',
-    category: 'specialized',
-    icon: '🌟',
-    color: '#7C3AED',
-    maxTokens: 0,
-    capabilities: ['creative']
-  },
-  'stability.sd3-large-v1:0': {
-    id: 'stability.sd3-large-v1:0',
-    name: 'Stable Diffusion 3 Large',
-    provider: 'stability',
-    description: 'Latest SD3 model - exceptional quality and prompt following.',
-    category: 'specialized',
-    icon: '✨',
-    color: '#8B5CF6',
-    maxTokens: 0,
-    capabilities: ['creative']
-  },
-  'stability.stable-image-core-v1:0': {
-    id: 'stability.stable-image-core-v1:0',
-    name: 'Stable Image Core',
-    provider: 'stability',
-    description: 'Fast and efficient image generation for everyday use.',
-    category: 'specialized',
-    icon: '⚡',
-    color: '#A78BFA',
-    maxTokens: 0,
-    capabilities: ['creative']
-  },
-  'stability.stable-image-ultra-v1:0': {
-    id: 'stability.stable-image-ultra-v1:0',
-    name: 'Stable Image Ultra',
-    provider: 'stability',
-    description: 'Premium quality image generation with highest fidelity.',
-    category: 'specialized',
-    icon: '💎',
-    color: '#6366F1',
-    maxTokens: 0,
-    capabilities: ['creative']
-  },
-};
-
-// ============================================
-// AWS SAGEMAKER MODELS - JumpStart Foundation Models
-// ============================================
-
-export const SAGEMAKER_MODELS: Record<string, ModelInfo> = {
-  // ==========================================
-  // FALCON MODELS - TII's Open Source LLMs
-  // ==========================================
-  'sagemaker.falcon-40b-instruct': {
-    id: 'sagemaker.falcon-40b-instruct',
-    name: 'Falcon 40B Instruct',
-    provider: 'sagemaker',
-    description: 'TII Falcon 40B - powerful open-source model for instruction following.',
-    category: 'flagship',
-    icon: '🦅',
-    color: '#059669',
-    maxTokens: 2048,
-    contextWindow: 2048,
-    capabilities: ['coding', 'logic', 'conversation', 'analysis']
-  },
-  'sagemaker.falcon-7b-instruct': {
-    id: 'sagemaker.falcon-7b-instruct',
-    name: 'Falcon 7B Instruct',
-    provider: 'sagemaker',
-    description: 'Efficient Falcon model for quick inference tasks.',
-    category: 'efficient',
-    icon: '🐦',
-    color: '#10B981',
-    maxTokens: 2048,
-    contextWindow: 2048,
-    capabilities: ['conversation', 'coding']
-  },
-
-  // ==========================================
-  // FLAN-T5 MODELS - Google Research Models
-  // ==========================================
-  'sagemaker.flan-t5-xxl': {
-    id: 'sagemaker.flan-t5-xxl',
-    name: 'Flan-T5 XXL',
-    provider: 'sagemaker',
-    description: 'Google Flan-T5 XXL - excellent for research and instruction tasks.',
-    category: 'flagship',
-    icon: '🔬',
-    color: '#4285F4',
-    maxTokens: 512,
-    contextWindow: 2048,
-    capabilities: ['logic', 'analysis', 'conversation']
-  },
-  'sagemaker.flan-t5-xl': {
-    id: 'sagemaker.flan-t5-xl',
-    name: 'Flan-T5 XL',
-    provider: 'sagemaker',
-    description: 'Balanced Flan-T5 for research and general tasks.',
-    category: 'balanced',
-    icon: '🧬',
-    color: '#34A853',
-    maxTokens: 512,
-    contextWindow: 2048,
-    capabilities: ['logic', 'analysis']
-  },
-
-  // ==========================================
-  // BLOOM MODELS - BigScience Multilingual
-  // ==========================================
-  'sagemaker.bloom-7b1': {
-    id: 'sagemaker.bloom-7b1',
-    name: 'BLOOM 7B',
-    provider: 'sagemaker',
-    description: 'BigScience BLOOM - multilingual model supporting 46+ languages.',
-    category: 'balanced',
-    icon: '🌸',
-    color: '#EC4899',
-    maxTokens: 2048,
-    contextWindow: 2048,
-    capabilities: ['conversation', 'creative']
-  },
-};
-
 // Combine all models
 export const ALL_MODELS: Record<string, ModelInfo> = {
-  ...LOCAL_MODELS,
-  ...BEDROCK_MODELS,
-  ...IMAGE_MODELS,
-  ...SAGEMAKER_MODELS
+  ...LOCAL_MODELS
 };
 
 // Helper to convert ModelInfo to AIModelProfile
@@ -479,10 +251,7 @@ const modelInfoToProfile = (m: ModelInfo): AIModelProfile => ({
 
 // Build MODEL_LIBRARY from all models (local first for better discoverability)
 export const LOCAL_MODEL_LIBRARY: AIModelProfile[] = Object.values(LOCAL_MODELS).map(modelInfoToProfile);
-export const BEDROCK_MODEL_LIBRARY: AIModelProfile[] = Object.values(BEDROCK_MODELS).map(modelInfoToProfile);
-export const IMAGE_MODEL_LIBRARY: AIModelProfile[] = Object.values(IMAGE_MODELS).map(modelInfoToProfile);
-export const SAGEMAKER_MODEL_LIBRARY: AIModelProfile[] = Object.values(SAGEMAKER_MODELS).map(modelInfoToProfile);
-export const MODEL_LIBRARY: AIModelProfile[] = [...LOCAL_MODEL_LIBRARY, ...BEDROCK_MODEL_LIBRARY, ...IMAGE_MODEL_LIBRARY, ...SAGEMAKER_MODEL_LIBRARY];
+export const MODEL_LIBRARY: AIModelProfile[] = [...LOCAL_MODEL_LIBRARY];
 
 export const AI_RESUMES = MODEL_LIBRARY;
 
@@ -494,10 +263,8 @@ export const DEFAULT_CONFIG: GenerationConfig = {
   systemInstruction: ""
 };
 
-// Default to Llama 3.2 90B Vision for Prism orchestration (Bedrock)
-// Fallback: 'local.qwen2.5:7b' for local-only usage
-// Default to Titan Express - always available without access request
-export const DEFAULT_MODEL_ID = 'amazon.titan-text-express-v1:0';
+// Default to local Qwen 2.5 7B
+export const DEFAULT_MODEL_ID = 'local.qwen2.5:7b';
 export const DEFAULT_LOCAL_MODEL_ID = 'local.qwen2.5:7b';
 
 export const AGENTS = {};
@@ -526,8 +293,8 @@ export const PREDEFINED_AGENTS = {
     name: 'Prism',
     role: 'Orchestrator & Fabricator',
     icon: '🔺',
-    model: 'amazon.titan-text-express-v1:0',  // Titan Express - always available, no access request needed
-    provider: 'amazon' as const,
+    model: 'local.qwen2.5:7b',
+    provider: 'local' as const,
     config: {
       temperature: 0.5,
       maxTokens: 4096,
@@ -603,8 +370,8 @@ You are the administrative heart of Scatter AI. You refract user intent into spe
     name: 'The Researcher',
     role: 'Research Analyst',
     icon: '🔍',
-    model: 'amazon.titan-text-lite-v1',  // Titan Lite - always available, fast responses
-    provider: 'amazon' as const,
+    model: 'local.qwen2.5:7b',
+    provider: 'local' as const,
     config: {
       temperature: 0.3,
       maxTokens: 4096,
@@ -655,8 +422,8 @@ Be thorough, factual, and provide strategic insights that inform content decisio
     name: 'The Copywriter',
     role: 'Content Creator',
     icon: '✍️',
-    model: 'amazon.titan-text-express-v1',  // Titan Express - always available, good for creative
-    provider: 'amazon' as const,
+    model: 'local.llama3.2:3b',
+    provider: 'local' as const,
     config: {
       temperature: 0.8,
       maxTokens: 2048,
@@ -695,8 +462,8 @@ Write content that drives engagement, sparks conversation, and builds brand voic
     name: 'The Designer',
     role: 'Visual Artist',
     icon: '🎨',
-    model: 'amazon.titan-text-lite-v1',  // Titan Lite - always available, fast for concepts
-    provider: 'amazon' as const,
+    model: 'local.llava:7b',
+    provider: 'local' as const,
     config: {
       temperature: 0.9,
       maxTokens: 1024,
@@ -764,13 +531,6 @@ export const MODEL_CATEGORIES = {
 // Provider info for UI
 export const PROVIDERS = {
   local: { name: 'Local (Ollama)', color: '#10B981', description: 'Run on your machine' },
-  anthropic: { name: 'Anthropic', color: '#8B5CF6', description: 'Claude models' },
-  meta: { name: 'Meta', color: '#0668E1', description: 'Llama models' },
-  mistral: { name: 'Mistral AI', color: '#FF7000', description: 'Mistral models' },
-  amazon: { name: 'Amazon', color: '#FF9900', description: 'Titan & Cohere models' },
-  cohere: { name: 'Cohere', color: '#39594D', description: 'Command models' },
-  stability: { name: 'Stability AI', color: '#7C3AED', description: 'Stable Diffusion image models' },
-  sagemaker: { name: 'SageMaker', color: '#059669', description: 'AWS JumpStart foundation models' }
 };
 
 /**

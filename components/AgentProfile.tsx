@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Agent, Group } from '../types';
+import { Agent, Group, ChatInterval } from '../types';
 import { getProviderColor, themeClasses } from '../constants/theme';
 import { getModelDisplayName, getProviderDisplayName } from '../constants';
 import { AllToolsDisplay, PowerBadges } from './PowerBadge';
+import { useChatIntervals } from '../hooks/useChatIntervals';
+import { useScatter } from '../hooks/useScatter';
 
 interface AgentProfileProps {
   agent: Agent;
@@ -27,11 +28,15 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   creditsUsed = 0,
   groups = []
 }) => {
+  const [activeTab, setActiveTab] = useState<'info' | 'history'>('info');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [systemPrompt, setSystemPrompt] = useState(agent.config.systemInstruction || '');
   const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [agentName, setAgentName] = useState(agent.name);
+
+  const { intervals, loading: intervalsLoading, deleteInterval } = useChatIntervals(agent.id);
+  const { setChatHistory } = useScatter();
 
   useEffect(() => {
     setSystemPrompt(agent.config.systemInstruction || '');
@@ -40,6 +45,14 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   useEffect(() => {
     setAgentName(agent.name);
   }, [agent.name]);
+
+  const handleRestore = (interval: ChatInterval) => {
+    setChatHistory(prev => ({
+      ...prev,
+      [agent.id]: [...interval.messages]
+    }));
+    onClose();
+  };
 
   const handleSaveName = () => {
     if (agentName.trim() && agentName !== agent.name) {
@@ -63,224 +76,229 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   };
 
   return (
-    <div className={`h-full flex flex-col ${themeClasses.bgPrimary}`}>
+    <div className={`h-full flex flex-col ${themeClasses.bgPrimary} border-l border-white/5 shadow-2xl overflow-hidden`}>
       {/* Header */}
-      <div className={`h-14 px-4 flex items-center gap-4 ${themeClasses.bgSecondary} flex-shrink-0 border-b ${themeClasses.borderDefault}`}>
+      <div className={`px-5 py-6 flex items-center justify-between flex-shrink-0`}>
+        <h2 className={`text-xl font-light text-white tracking-tight`}>Agent <span className="text-cyan-400 font-medium">Profile</span></h2>
         <button
           onClick={onClose}
-          className={`p-1.5 rounded-lg ${themeClasses.hoverBgLight} transition-colors`}
+          className={`p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-all text-gray-400 hover:text-white`}
         >
-          <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} viewBox="0 0 20 20" fill="none">
-            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </button>
-        <h2 className={`${themeClasses.textPrimary} text-lg font-medium`}>Agent Info</h2>
+      </div>
+
+      {/* Tab Switcher - Studio Style */}
+      <div className="px-5 mb-6">
+        <div className="flex p-1 bg-black/40 rounded-xl border border-white/5">
+          <button
+            onClick={() => setActiveTab('info')}
+            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${activeTab === 'info' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500 hover:text-gray-300'}`}
+          >
+            Info
+          </button>
+          <button
+            onClick={() => setActiveTab('history')}
+            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${activeTab === 'history' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500 hover:text-gray-300'}`}
+          >
+            History
+          </button>
+        </div>
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
-        {/* Avatar & Name Section */}
-        <div className={`flex flex-col items-center py-8 ${themeClasses.bgPrimary}`}>
-          <div
-            className="w-[160px] h-[160px] rounded-full flex items-center justify-center text-white text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105"
-            style={{ backgroundColor: getProviderColor(agent.provider) }}
-          >
-            {getInitials(agentName)}
-          </div>
-          {isEditingName ? (
-            <div className="flex flex-col items-center gap-2 w-full max-w-[280px]">
-              <input
-                type="text"
-                value={agentName}
-                onChange={(e) => setAgentName(e.target.value)}
-                className={`w-full text-center text-2xl font-semibold ${themeClasses.bgSecondary} ${themeClasses.textPrimary} border ${themeClasses.borderDefault} rounded-lg px-3 py-2 focus:border-blue-500 focus:outline-none`}
-                autoFocus
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleSaveName();
-                  if (e.key === 'Escape') {
-                    setAgentName(agent.name);
-                    setIsEditingName(false);
-                  }
-                }}
-              />
-              <div className="flex gap-2">
-                <button
-                  onClick={handleSaveName}
-                  className={`px-4 py-1.5 ${themeClasses.bgAccentPrimary} text-white rounded-lg text-sm font-medium hover:bg-blue-500/90 transition-all`}
-                >
-                  Save
-                </button>
-                <button
-                  onClick={() => {
-                    setAgentName(agent.name);
-                    setIsEditingName(false);
-                  }}
-                  className={`px-4 py-1.5 ${themeClasses.bgSurface} ${themeClasses.textPrimary} rounded-lg text-sm font-medium ${themeClasses.hoverBgLight} transition-all`}
-                >
-                  Cancel
-                </button>
+      <div className="flex-1 overflow-y-auto px-5 hidden-scrollbar">
+        {activeTab === 'info' ? (
+          <>
+            {/* Avatar & Name Section */}
+            <div className={`flex flex-col items-center py-6 mb-8 glass-panel rounded-3xl relative overflow-hidden group/avatar`}>
+              <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-transparent opacity-0 group-hover/avatar:opacity-100 transition-opacity" />
+              <div
+                className="w-[160px] h-[160px] rounded-full flex items-center justify-center text-white text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105"
+                style={{ backgroundColor: getProviderColor(agent.provider) }}
+              >
+                {getInitials(agentName)}
               </div>
-            </div>
-          ) : (
-            <button
-              onClick={() => setIsEditingName(true)}
-              className="group flex items-center gap-2 mb-2"
-            >
-              <h3 className={`${themeClasses.textPrimary} text-2xl font-semibold group-hover:${themeClasses.accentPrimary} transition-colors`}>
-                {agent.name}
-              </h3>
-              <EditPencilIcon className={`w-4 h-4 ${themeClasses.textSecondary} opacity-0 group-hover:opacity-100 transition-opacity`} />
-            </button>
-          )}
-          <div className="flex items-center gap-3 text-sm">
-            <div className={`flex items-center gap-1.5 ${themeClasses.textSecondary}`}>
-              <CreditIcon />
-              <span>{creditsUsed.toLocaleString()} credits used</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Model Info Section */}
-        <Section title="Model">
-          <div className="px-4 py-3">
-            <p className={`${themeClasses.textPrimary} text-sm mb-1`}>{getModelDisplayName(agent.model)}</p>
-            <p className={`${themeClasses.textSecondary} text-xs`}>{getProviderDisplayName(agent.model, agent.provider)}</p>
-          </div>
-        </Section>
-
-        {/* Tools Section - Display agent's tools */}
-        <Section title="Tools">
-          <div className="px-4 py-3">
-            {agent.tools && agent.tools.length > 0 ? (
-              <AllToolsDisplay tools={agent.tools} />
-            ) : (
-              <div className="flex flex-col items-center py-4 text-center">
-                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
-                  <ToolIcon />
+              {isEditingName ? (
+                <div className="flex flex-col items-center gap-2 w-full max-w-[280px]">
+                  <input
+                    type="text"
+                    value={agentName}
+                    onChange={(e) => setAgentName(e.target.value)}
+                    className={`w-full text-center text-2xl font-semibold ${themeClasses.bgSecondary} ${themeClasses.textPrimary} border ${themeClasses.borderDefault} rounded-lg px-3 py-2 focus:border-blue-500 focus:outline-none`}
+                    autoFocus
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleSaveName();
+                      if (e.key === 'Escape') {
+                        setAgentName(agent.name);
+                        setIsEditingName(false);
+                      }
+                    }}
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleSaveName}
+                      className={`px-4 py-1.5 ${themeClasses.bgAccentPrimary} text-white rounded-lg text-sm font-medium hover:bg-blue-500/90 transition-all`}
+                    >
+                      Save
+                    </button>
+                    <button
+                      onClick={() => {
+                        setAgentName(agent.name);
+                        setIsEditingName(false);
+                      }}
+                      className={`px-4 py-1.5 ${themeClasses.bgSurface} ${themeClasses.textPrimary} rounded-lg text-sm font-medium ${themeClasses.hoverBgLight} transition-all`}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
-                <p className={`${themeClasses.textSecondary} text-sm`}>No tools assigned</p>
-                <p className={`${themeClasses.textSecondary} text-xs mt-1`}>
-                  Ask Prism to create an agent with tools
-                </p>
+              ) : (
+                <button
+                  onClick={() => setIsEditingName(true)}
+                  className="group flex items-center gap-2 mb-2"
+                >
+                  <h3 className={`${themeClasses.textPrimary} text-2xl font-semibold group-hover:${themeClasses.accentPrimary} transition-colors`}>
+                    {agent.name}
+                  </h3>
+                  <EditPencilIcon className={`w-4 h-4 ${themeClasses.textSecondary} opacity-0 group-hover:opacity-100 transition-opacity`} />
+                </button>
+              )}
+              <div className="flex items-center gap-3 text-sm">
+                <div className={`flex items-center gap-1.5 ${themeClasses.textSecondary}`}>
+                  <CreditIcon />
+                  <span>{creditsUsed.toLocaleString()} credits used</span>
+                </div>
               </div>
-            )}
-          </div>
-        </Section>
+            </div>
 
-        {/* Teams Section - Show groups this agent belongs to */}
-        {(() => {
-          const agentGroups = groups.filter(g => g.agents.some(a => a.id === agent.id));
-          if (agentGroups.length === 0) return null;
-          return (
-            <Section title="Teams">
-              <div className="px-4 py-3 space-y-2">
-                {agentGroups.map(group => (
-                  <div
-                    key={group.id}
-                    className={`flex items-center gap-3 p-2 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.borderDefault}`}
-                  >
-                    <div className={`w-8 h-8 rounded-lg ${themeClasses.buttonPrimary} flex items-center justify-center flex-shrink-0`}>
-                      <TeamIcon />
+            {/* Model Info Section */}
+            <Section title="Model">
+              <div className="px-4 py-3">
+                <p className={`${themeClasses.textPrimary} text-sm mb-1`}>{getModelDisplayName(agent.model)}</p>
+                <p className={`${themeClasses.textSecondary} text-xs`}>{getProviderDisplayName(agent.model, agent.provider)}</p>
+              </div>
+            </Section>
+
+            {/* Tools Section - Display agent's tools */}
+            <Section title="Tools">
+              <div className="px-4 py-3">
+                {agent.tools && agent.tools.length > 0 ? (
+                  <AllToolsDisplay tools={agent.tools} />
+                ) : (
+                  <div className="flex flex-col items-center py-4 text-center">
+                    <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
+                      <ToolIcon />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`${themeClasses.textPrimary} text-sm font-medium truncate`}>{group.name}</p>
-                      <p className={`${themeClasses.textSecondary} text-xs`}>
-                        {group.agents.length} member{group.agents.length !== 1 ? 's' : ''}
+                    <p className={`${themeClasses.textSecondary} text-sm`}>No tools assigned</p>
+                    <p className={`${themeClasses.textSecondary} text-xs mt-1`}>
+                      Ask Prism to create an agent with tools
+                    </p>
+                  </div>
+                )}
+              </div>
+            </Section>
+
+            {/* Teams Section - Show groups this agent belongs to */}
+            {(() => {
+              const agentGroups = groups.filter(g => g.agents.some(a => a.id === agent.id));
+              if (agentGroups.length === 0) return null;
+              return (
+                <Section title="Teams">
+                  <div className="px-4 py-3 space-y-2">
+                    {agentGroups.map(group => (
+                      <div
+                        key={group.id}
+                        className={`flex items-center gap-3 p-2 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.borderDefault}`}
+                      >
+                        <div className={`w-8 h-8 rounded-lg ${themeClasses.buttonPrimary} flex items-center justify-center flex-shrink-0`}>
+                          <TeamIcon />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className={`${themeClasses.textPrimary} text-sm font-medium truncate`}>{group.name}</p>
+                          <p className={`${themeClasses.textSecondary} text-xs`}>
+                            {group.agents.length} member{group.agents.length !== 1 ? 's' : ''}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              );
+            })()}
+
+            {/* Bottom Padding */}
+            <div className="h-8" />
+          </>
+        ) : (
+          /* History View (Intervals) */
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="mb-4">
+              <h3 className="text-white font-medium mb-1">Intervals</h3>
+              <p className="text-xs text-gray-500 leading-relaxed">
+                Restore previous context snapshots to travel back in time.
+              </p>
+            </div>
+
+            {intervalsLoading ? (
+              <div className="py-20 flex flex-col items-center justify-center opacity-40">
+                <div className="w-8 h-8 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mb-4" />
+                <p className="text-sm">Recalling timelines...</p>
+              </div>
+            ) : intervals.length === 0 ? (
+              <div className="py-20 flex flex-col items-center justify-center text-center glass-panel rounded-2xl border-dashed">
+                <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mb-4 text-gray-600">
+                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <p className="text-gray-400 text-sm">No intervals archived yet</p>
+                <p className="text-gray-600 text-xs mt-1">Use the Archive tool in chat to save context.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {intervals.map(interval => (
+                  <div
+                    key={interval.id}
+                    className="group/interval p-4 glass-panel rounded-2xl border border-white/5 hover:border-cyan-500/30 transition-all"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-white font-medium text-sm group-hover/interval:text-cyan-400 transition-colors uppercase tracking-tight">
+                        {interval.name}
+                      </h4>
+                      <span className="text-[10px] text-gray-600 font-mono">
+                        {new Date(interval.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] text-gray-500">
+                        {interval.messages?.length || 0} messages
                       </p>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => deleteInterval(interval.id)}
+                          className="p-1.5 rounded-lg bg-red-500/5 hover:bg-red-500/20 text-red-400/50 hover:text-red-400 transition-all opacity-0 group-hover/interval:opacity-100"
+                          title="Delete snapshot"
+                        >
+                          <DeleteIcon />
+                        </button>
+                        <button
+                          onClick={() => handleRestore(interval)}
+                          className="px-3 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-xs font-medium transition-all"
+                        >
+                          Restore
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </Section>
-          );
-        })()}
-
-        {/* System Prompt Section - Editable */}
-        <Section title="System Prompt">
-          <div className="px-4 py-3">
-            {isEditingPrompt ? (
-              <div className="space-y-3">
-                <textarea
-                  value={systemPrompt}
-                  onChange={(e) => setSystemPrompt(e.target.value)}
-                  className={`w-full h-32 ${themeClasses.bgPrimary} ${themeClasses.textPrimary} text-sm rounded-lg p-3 border ${themeClasses.borderDefault} focus:border-blue-500 focus:outline-none resize-none transition-colors duration-200`}
-                  placeholder="Enter system instructions for this agent..."
-                />
-                <div className="flex gap-2">
-                  <button
-                    onClick={handleSavePrompt}
-                    className={`flex-1 py-2 ${themeClasses.bgAccentPrimary} text-white rounded-lg text-sm font-medium hover:bg-blue-500/90 transition-all duration-200 active:scale-[0.98]`}
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSystemPrompt(agent.config.systemInstruction || '');
-                      setIsEditingPrompt(false);
-                    }}
-                    className={`flex-1 py-2 ${themeClasses.bgSurface} ${themeClasses.textPrimary} rounded-lg text-sm font-medium ${themeClasses.hoverBgLight} transition-all duration-200 active:scale-[0.98]`}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div
-                onClick={() => setIsEditingPrompt(true)}
-                className="cursor-pointer group"
-              >
-                <p className={`text-sm whitespace-pre-wrap group-hover:${themeClasses.accentPrimary} transition-colors duration-200 ${themeClasses.textPrimary}`}>
-                  {agent.config.systemInstruction || 'Click to add system instructions...'}
-                </p>
-                <p className={`${themeClasses.textSecondary} text-xs mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200`}>
-                  Click to edit
-                </p>
-              </div>
             )}
+            <div className="h-8" />
           </div>
-        </Section>
-
-        {/* Stats Section */}
-        <Section title="Statistics">
-          <ConfigItem label="Messages Exchanged" value={messageCount.toString()} />
-          <ConfigItem
-            label="Created"
-            value={new Date(agent.createdAt).toLocaleDateString([], {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}
-          />
-        </Section>
-
-        {/* Danger Zone - Hide for system agents */}
-        {!agent.isSystem && (
-          <Section>
-            {onDelete && (
-              <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<DeleteIcon />} danger>
-                Delete agent
-              </ActionButton>
-            )}
-          </Section>
         )}
-
-        {/* System Agent Badge */}
-        {agent.isSystem && (
-          <Section>
-            <div className="px-4 py-3">
-              <div className="flex items-center gap-2 text-cyan-400">
-                <SystemBadgeIcon />
-                <span className="text-sm font-medium">System Agent</span>
-              </div>
-              <p className={`${themeClasses.textSecondary} text-xs mt-1`}>
-                This is a predefined system agent and cannot be deleted.
-              </p>
-            </div>
-          </Section>
-        )}
-
-        {/* Bottom Padding */}
-        <div className="h-8" />
       </div>
 
       {/* Delete Confirmation Modal */}
