@@ -234,8 +234,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     contextWindow: 32000,
     capabilities: ['analysis', 'conversation', 'creative']
   },
-  'amazon.titan-text-express-v1': {
-    id: 'amazon.titan-text-express-v1',
+  'amazon.titan-text-express-v1:0': {
+    id: 'amazon.titan-text-express-v1:0',
     name: 'Titan Text Express',
     provider: 'amazon',
     description: 'Fast Amazon Titan for general text tasks.',
@@ -246,8 +246,8 @@ export const BEDROCK_MODELS: Record<string, ModelInfo> = {
     contextWindow: 8000,
     capabilities: ['conversation', 'creative']
   },
-  'amazon.titan-text-lite-v1': {
-    id: 'amazon.titan-text-lite-v1',
+  'amazon.titan-text-lite-v1:0': {
+    id: 'amazon.titan-text-lite-v1:0',
     name: 'Titan Text Lite',
     provider: 'amazon',
     description: 'Lightweight Titan for simple tasks and low latency.',
@@ -470,10 +470,10 @@ const modelInfoToProfile = (m: ModelInfo): AIModelProfile => ({
   bestFor: m.isLocal
     ? ['Local development', 'Privacy-focused', 'No internet required']
     : m.category === 'flagship'
-    ? ['Complex reasoning', 'Code generation', 'Research']
-    : m.category === 'balanced'
-    ? ['General tasks', 'Conversations', 'Writing']
-    : ['Quick responses', 'Simple tasks', 'High volume'],
+      ? ['Complex reasoning', 'Code generation', 'Research']
+      : m.category === 'balanced'
+        ? ['General tasks', 'Conversations', 'Writing']
+        : ['Quick responses', 'Simple tasks', 'High volume'],
   cons: m.isLocal ? ['Requires Ollama running locally'] : ['Requires Bedrock access']
 });
 
@@ -497,7 +497,7 @@ export const DEFAULT_CONFIG: GenerationConfig = {
 // Default to Llama 3.2 90B Vision for Prism orchestration (Bedrock)
 // Fallback: 'local.qwen2.5:7b' for local-only usage
 // Default to Titan Express - always available without access request
-export const DEFAULT_MODEL_ID = 'amazon.titan-text-express-v1';
+export const DEFAULT_MODEL_ID = 'amazon.titan-text-express-v1:0';
 export const DEFAULT_LOCAL_MODEL_ID = 'local.qwen2.5:7b';
 
 export const AGENTS = {};
@@ -526,7 +526,7 @@ export const PREDEFINED_AGENTS = {
     name: 'Prism',
     role: 'Orchestrator & Fabricator',
     icon: '🔺',
-    model: 'amazon.titan-text-express-v1',  // Titan Express - always available, no access request needed
+    model: 'amazon.titan-text-express-v1:0',  // Titan Express - always available, no access request needed
     provider: 'amazon' as const,
     config: {
       temperature: 0.5,
