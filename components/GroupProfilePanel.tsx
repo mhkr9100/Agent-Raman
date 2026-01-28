@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Group, Agent } from '../types';
 import { getProviderColor } from '../constants/theme';
-import { RhombusIcon, GroupRhombusIcon } from './icons/SpectralIcons';
 
 interface GroupProfilePanelProps {
   group: Group;
@@ -23,8 +22,16 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
   onArchiveGroup,
   creditsUsed = 0
 }) => {
-  const [activeTab, setActiveTab] = useState<'info' | 'history'>('info');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  };
 
   return (
     <div className="h-full flex flex-col bg-black">
@@ -42,88 +49,95 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto px-5 hidden-scrollbar">
-        <div className="space-y-8 py-6">
-          {/* PROFILE SECTION */}
-          <section className="glass-panel p-6 rounded-3xl border border-white/5 relative overflow-hidden group/profile">
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover/profile:opacity-20 transition-opacity">
-              <GroupRhombusIcon className="w-12 h-12" color="#22D3EE" />
+      <div className="flex-1 overflow-y-auto">
+        {/* Avatar & Name Section */}
+        <div className="flex flex-col items-center py-8 bg-black">
+          <div className="w-[160px] h-[160px] rounded-full bg-cyan-400 flex items-center justify-center text-black text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105 shadow-[0_0_40px_rgba(34,211,238,0.3)]">
+            <GroupAvatarIcon />
+          </div>
+          <h3 className="text-white text-2xl font-semibold mb-2">{group.name}</h3>
+          <div className="flex items-center gap-3 text-sm">
+            <div className="flex items-center gap-1.5 text-gray-400">
+              <CreditIcon />
+              <span>{creditsUsed.toLocaleString()} credits used</span>
             </div>
+          </div>
+        </div>
 
-            <div className="mb-6">
-              <h3 className="text-[10px] text-cyan-400 font-mono tracking-widest uppercase mb-4">Collective Identity</h3>
-              <h3 className="text-2xl font-medium text-white group-hover/profile:text-cyan-400 transition-colors">{group.name}</h3>
-              <p className="text-gray-500 text-sm mt-1 line-clamp-2">{group.description}</p>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <h4 className="text-[9px] text-gray-500 font-mono uppercase tracking-tighter mb-1">Team Resonance</h4>
-                <div className="flex flex-wrap gap-2">
-                  {group.agents.map(agent => (
-                    <div key={agent.id} className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5 border border-white/5">
-                      <RhombusIcon className="w-3 h-3" color="#94A3B8" />
-                      <span className="text-[10px] text-gray-300">{agent.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-[9px] text-gray-500 font-mono uppercase tracking-tighter mb-1">Combined Toolkit</h4>
-                <div className="flex flex-wrap gap-2">
-                  {Array.from(new Set(group.agents.flatMap(a => a.tools || []).map(t => t.name))).map(toolName => (
-                    <span key={toolName} className="px-2 py-1 rounded-lg bg-indigo-500/5 text-indigo-400 text-[10px] border border-indigo-500/10">
-                      {toolName}
-                    </span>
-                  ))}
-                  {group.agents.flatMap(a => a.tools || []).length === 0 && (
-                    <span className="text-xs text-gray-600 italic">No collective tools active</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* WORK SECTION */}
-          <section className="space-y-6">
-            <div className="flex items-center justify-between px-2">
-              <h3 className="text-[10px] text-gray-500 font-mono tracking-widest uppercase">Collaborative Streams</h3>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setActiveTab('history')}
-                  className={`px-3 py-1 rounded-full text-[10px] font-medium transition-all ${activeTab === 'history' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/20' : 'bg-white/5 text-gray-500 hover:text-gray-300 border border-transparent'}`}
-                >
-                  History
-                </button>
-                <button
-                  onClick={() => setActiveTab('info')}
-                  className={`px-3 py-1 rounded-full text-[10px] font-medium transition-all ${activeTab === 'info' ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/20' : 'bg-white/5 text-gray-500 hover:text-gray-300 border border-transparent'}`}
-                >
-                  Tasks
-                </button>
-              </div>
-            </div>
-
-            <div className="p-8 text-center glass-panel rounded-2xl border-dashed border-white/5 opacity-50">
-              <p className="text-gray-500 text-[11px]">
-                {activeTab === 'history' ? 'No collaborative history snapshots' : 'No team background tasks'}
+        {/* Description Section */}
+        {group.description && (
+          <Section title="Description">
+            <div className="px-4 py-3">
+              <p className="text-white text-sm whitespace-pre-wrap">
+                {group.description}
               </p>
             </div>
-          </section>
+          </Section>
+        )}
 
-          {/* Actions */}
-          {!group.isSystem && (
-            <div className="pt-4 border-t border-white/5">
-              <button
-                onClick={() => setShowDeleteConfirm(true)}
-                className="w-full py-3 rounded-2xl bg-red-500/5 hover:bg-red-500/10 text-red-500/50 hover:text-red-500 transition-all text-xs font-medium border border-red-500/5 hover:border-red-500/20"
+        {/* Team Members Section */}
+        <Section title={`Team Members (${group.agents.length})`}>
+          <div className="py-2">
+            {group.agents.map((agent) => (
+              <div
+                key={agent.id}
+                className="px-4 py-3 flex items-center gap-3 hover:bg-[#111111] transition-colors duration-200 cursor-pointer group"
+                onClick={() => onEditAgent?.(agent)}
               >
-                Disband Group
-              </button>
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-medium transition-transform duration-200 group-hover:scale-105"
+                  style={{ backgroundColor: getProviderColor(agent.provider) }}
+                >
+                  {getInitials(agent.name)}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-white text-sm font-medium truncate">{agent.name}</p>
+                  <p className="text-gray-500 text-xs truncate capitalize">
+                    {agent.role} • {agent.model.split('/').pop()}
+                  </p>
+                </div>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemoveAgent?.(agent.id);
+                  }}
+                  className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-white/10 transition-all duration-200"
+                >
+                  <svg className="w-4 h-4 text-gray-400" viewBox="0 0 16 16" fill="none">
+                    <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        {/* Actions - Hide delete for system groups */}
+        {!group.isSystem ? (
+          <Section>
+            <ActionButton onClick={() => onArchiveGroup?.(group.id)} icon={<ArchiveIcon />}>
+              Archive group
+            </ActionButton>
+            <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<ExitIcon />} danger>
+              Delete group
+            </ActionButton>
+          </Section>
+        ) : (
+          <Section>
+            <div className="px-4 py-3">
+              <div className="flex items-center gap-2 text-cyan-400">
+                <SystemBadgeIcon />
+                <span className="text-sm font-medium">System Group</span>
+              </div>
+              <p className="text-gray-500 text-xs mt-1">
+                This is a predefined system group and cannot be deleted.
+              </p>
             </div>
-          )}
-        </div>
+          </Section>
+        )}
+
+        {/* Bottom Padding */}
+        <div className="h-8" />
       </div>
 
       {/* Delete Confirmation Modal */}

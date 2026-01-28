@@ -171,6 +171,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       {/* We need to ensure MessageInput sits on top if it's floating */}
       <MessageInput
         onSend={handleSend}
+        onAddTask={() => console.log('Add Task clicked')}
+        onArchive={() => setShowArchiveModal(true)}
         isLoading={isProcessing}
         placeholder={isGroup ? 'Message the team... (@ to mention)' : 'Type a message...'}
         mentionCandidates={groupAgents}

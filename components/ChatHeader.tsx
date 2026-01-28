@@ -1,6 +1,6 @@
 import React from 'react';
 import { Agent, Group } from '../types';
-import { getProviderColor, themeClasses } from '../constants/theme';
+import { themeClasses } from '../constants/theme';
 
 interface ChatHeaderProps {
   agent: Agent | null;
@@ -11,9 +11,26 @@ interface ChatHeaderProps {
   isProcessing?: boolean;
 }
 
-const getInitials = (name: string) => {
-  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-};
+// Rhombus icon for agents (diamond shape)
+const RhombusIcon = () => (
+  <div className="w-10 h-10 flex items-center justify-center">
+    <svg className="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.1" />
+    </svg>
+  </div>
+);
+
+// Group icon - multiple interlocking rhombuses
+const AudiGroupIcon = () => (
+  <div className="w-10 h-10 flex items-center justify-center">
+    <svg className="w-9 h-9 text-fuchsia-400" viewBox="0 0 24 24" fill="none">
+      <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, -2)" />
+      <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(4, 4)" />
+      <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(-4, 4)" />
+      <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, 10)" />
+    </svg>
+  </div>
+);
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   agent,
@@ -31,14 +48,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       ? 'typing...'
       : agent?.model || 'online';
 
-  // Get avatar color based on provider or fallback - spectral gradient
-  const getAvatarStyle = () => {
-    if (agent?.provider) {
-      return { backgroundColor: getProviderColor(agent.provider) };
-    }
-    return { background: 'linear-gradient(135deg, #22D3EE 0%, #818CF8 50%, #D946EF 100%)' };
-  };
-
   return (
     <header className={`h-[60px] px-4 flex items-center gap-3 ${themeClasses.bgSecondary} border-b ${themeClasses.borderDefault}`}>
       {/* Back button (mobile) */}
@@ -53,20 +62,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         </button>
       )}
 
-      {/* Avatar */}
-      <button
-        onClick={onViewInfo}
-        className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 hover:opacity-90 transition-opacity"
-        style={getAvatarStyle()}
-      >
-        {isGroup ? (
-          <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 000 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0020 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z" />
-          </svg>
-        ) : (
-          <span className="text-white font-semibold text-sm">{getInitials(name)}</span>
-        )}
-      </button>
+      {/* Rhombus Icon instead of Avatar */}
+      <div className="flex-shrink-0">
+        {isGroup ? <AudiGroupIcon /> : <RhombusIcon />}
+      </div>
 
       {/* Name and Status */}
       <button
@@ -107,3 +106,5 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     </header>
   );
 };
+
+export default ChatHeader;

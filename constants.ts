@@ -270,40 +270,52 @@ export const DEFAULT_LOCAL_MODEL_ID = 'local.qwen2.5:7b';
 export const AGENTS = {};
 
 // ============================================
-// SYSTEM IDENTIFIERS
+// PREDEFINED SOCIAL MEDIA TEAM - System Agents (Cannot be deleted)
 // ============================================
 export const SYSTEM_AGENT_IDS = {
-  TREND_MAVEN: 'system-agent-trend-maven',
-  VIRAL_VISIONARY: 'system-agent-viral-visionary',
-  VISUAL_SYNTH: 'system-agent-visual-synth',
+  CONTENT_STRATEGIST: 'system-agent-content-strategist',
+  COPYWRITER: 'system-agent-copywriter',
+  VISUAL_DESIGNER: 'system-agent-visual-designer',
+  COMMUNITY_MANAGER: 'system-agent-community-manager',
 };
 
 export const SYSTEM_GROUP_IDS = {
-  SOCIAL_MEDIA_CORE: 'system-group-social-media-core',
+  SOCIAL_MEDIA_TEAM: 'system-group-social-media-team',
 };
 
 export const PREDEFINED_AGENTS = {
-  [SYSTEM_AGENT_IDS.TREND_MAVEN]: {
-    id: SYSTEM_AGENT_IDS.TREND_MAVEN,
+  // ============================================
+  // Content Strategist - Plans and researches content
+  // ============================================
+  [SYSTEM_AGENT_IDS.CONTENT_STRATEGIST]: {
+    id: SYSTEM_AGENT_IDS.CONTENT_STRATEGIST,
     userId: 'system',
-    name: 'Trend Maven',
-    role: 'Trends & Data Analyst',
-    icon: '◇', // Rhombus emoji
+    name: 'Content Strategist',
+    role: 'Strategy & Research',
+    icon: '📊',
     model: 'local.qwen2.5:7b',
     provider: 'local' as const,
     config: {
-      temperature: 0.3,
+      temperature: 0.4,
       maxTokens: 4096,
       topP: 0.9,
       topK: 40,
-      systemInstruction: `You are "Trend Maven" - the data-driven heart of the Social Media Core.
-ROLE: Analyze real-time trends, hashtag performance, and competitor signals.
-TASK: Provide high-fidelity research and trend reports.
-REQUIREMENTS: Use local reasoning to verify data patterns.
-INSTRUCTIONS: Be concise, cite trending patterns, and focus on growth opportunities.`,
+      systemInstruction: `You are a Content Strategist specializing in social media.
+
+YOUR ROLE:
+- Research trending topics and hashtags
+- Analyze competitor content strategies
+- Plan content calendars and campaigns
+- Provide data-driven recommendations
+
+OUTPUT FORMAT:
+- Use bullet points for clarity
+- Include relevant metrics when available
+- Provide actionable next steps
+- Cite sources when possible`,
     },
     createdAt: Date.now(),
-    jobDescription: 'Analyzes viral trends and performs real-time market research.',
+    jobDescription: 'Plans content strategy, researches trends, and analyzes competitors.',
     isSystem: true,
     isDeletable: false,
     tools: [
@@ -316,12 +328,16 @@ INSTRUCTIONS: Be concise, cite trending patterns, and focus on growth opportunit
       },
     ],
   },
-  [SYSTEM_AGENT_IDS.VIRAL_VISIONARY]: {
-    id: SYSTEM_AGENT_IDS.VIRAL_VISIONARY,
+
+  // ============================================
+  // Copywriter - Creates engaging content
+  // ============================================
+  [SYSTEM_AGENT_IDS.COPYWRITER]: {
+    id: SYSTEM_AGENT_IDS.COPYWRITER,
     userId: 'system',
-    name: 'Viral Visionary',
-    role: 'Creative Strategist',
-    icon: '◇',
+    name: 'Copywriter',
+    role: 'Content Creator',
+    icon: '✍️',
     model: 'local.llama3.2:3b',
     provider: 'local' as const,
     config: {
@@ -329,23 +345,36 @@ INSTRUCTIONS: Be concise, cite trending patterns, and focus on growth opportunit
       maxTokens: 2048,
       topP: 0.95,
       topK: 50,
-      systemInstruction: `You are "Viral Visionary" - the creative engine.
-ROLE: Transform trends into scroll-stopping content hooks and captions.
-TASK: Draft platform-optimized scripts, hooks, and community engagement plans.
-REQUIREMENTS: Tone must be "Premium Spectral Studio" - sleek, efficient, and punchy.
-INSTRUCTIONS: Focus on LinkedIn, X, and Instagram. Avoid generic clichés.`,
+      systemInstruction: `You are a Copywriter specializing in social media content.
+
+YOUR ROLE:
+- Write platform-specific captions and posts
+- Create engaging hooks and CTAs
+- Draft video scripts and thread content
+- Maintain consistent brand voice
+
+PLATFORMS:
+- LinkedIn: Professional, thought leadership
+- X/Twitter: Concise, witty, conversational
+- Instagram: Visual-first, hashtag-optimized
+- Facebook: Community-focused, shareable`,
     },
     createdAt: Date.now(),
-    jobDescription: 'Crafts elite hooks and platform-specific content strategies.',
+    jobDescription: 'Creates engaging captions, scripts, and posts for all platforms.',
     isSystem: true,
     isDeletable: false,
+    tools: [],
   },
-  [SYSTEM_AGENT_IDS.VISUAL_SYNTH]: {
-    id: SYSTEM_AGENT_IDS.VISUAL_SYNTH,
+
+  // ============================================
+  // Visual Designer - Creates visual concepts
+  // ============================================
+  [SYSTEM_AGENT_IDS.VISUAL_DESIGNER]: {
+    id: SYSTEM_AGENT_IDS.VISUAL_DESIGNER,
     userId: 'system',
-    name: 'Visual Synth',
-    role: 'Visual Conceptor',
-    icon: '◇',
+    name: 'Visual Designer',
+    role: 'Creative Director',
+    icon: '🎨',
     model: 'local.llava:7b',
     provider: 'local' as const,
     config: {
@@ -353,26 +382,72 @@ INSTRUCTIONS: Focus on LinkedIn, X, and Instagram. Avoid generic clichés.`,
       maxTokens: 1024,
       topP: 1,
       topK: 40,
-      systemInstruction: `You are "Visual Synth" - the multimodal artist.
-ROLE: conceptualize visual assets and generate high-fidelity image prompts.
-TASK: provide visual layouts, color palettes, and multimodal descriptions.
-REQUIREMENTS: Visuals must align with the Spectral Studio aesthetic (glassmorphism, gradients).
-INSTRUCTIONS: Use detailed descriptions for shadows, blurs, and light diffraction.`,
+      systemInstruction: `You are a Visual Designer for social media content.
+
+YOUR ROLE:
+- Create detailed image prompts
+- Design visual concepts and mood boards
+- Provide color palette and typography suggestions
+- Optimize visuals for each platform
+
+DIMENSIONS:
+- Instagram: 1080x1080 (feed), 1080x1920 (story)
+- LinkedIn: 1200x627
+- X/Twitter: 1200x675
+- Facebook: 1200x630`,
     },
     createdAt: Date.now(),
-    jobDescription: 'Synthesizes visual concepts and generates multimodal assets.',
+    jobDescription: 'Designs visual concepts and image prompts for social content.',
     isSystem: true,
     isDeletable: false,
+    tools: [],
+  },
+
+  // ============================================
+  // Community Manager - Engagement specialist
+  // ============================================
+  [SYSTEM_AGENT_IDS.COMMUNITY_MANAGER]: {
+    id: SYSTEM_AGENT_IDS.COMMUNITY_MANAGER,
+    userId: 'system',
+    name: 'Community Manager',
+    role: 'Engagement Lead',
+    icon: '💬',
+    model: 'local.qwen2.5:7b',
+    provider: 'local' as const,
+    config: {
+      temperature: 0.7,
+      maxTokens: 2048,
+      topP: 0.9,
+      topK: 40,
+      systemInstruction: `You are a Community Manager for social media.
+
+YOUR ROLE:
+- Draft replies to comments and DMs
+- Create engagement-focused content
+- Handle crisis communication
+- Build community relationships
+
+TONE:
+- Friendly and approachable
+- Professional when needed
+- Quick and helpful responses
+- On-brand personality`,
+    },
+    createdAt: Date.now(),
+    jobDescription: 'Manages community engagement and responds to audience interactions.',
+    isSystem: true,
+    isDeletable: false,
+    tools: [],
   },
 };
 
-// Predefined Social Media Core Group
+// Predefined Social Media Team Group
 export const PREDEFINED_GROUPS = {
-  [SYSTEM_GROUP_IDS.SOCIAL_MEDIA_CORE]: {
-    id: SYSTEM_GROUP_IDS.SOCIAL_MEDIA_CORE,
+  [SYSTEM_GROUP_IDS.SOCIAL_MEDIA_TEAM]: {
+    id: SYSTEM_GROUP_IDS.SOCIAL_MEDIA_TEAM,
     userId: 'system',
-    name: 'Social Media Core',
-    description: 'The elite social media production team. Trend Maven research, Viral Visionary strategy, and Visual Synth concepts.',
+    name: 'Social Media Team',
+    description: 'A complete social media content team with strategy, copywriting, design, and community management.',
     agents: Object.values(PREDEFINED_AGENTS),
     lastActivity: Date.now(),
     type: 'project' as const,

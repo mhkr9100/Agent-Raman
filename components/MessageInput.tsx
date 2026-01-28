@@ -4,6 +4,8 @@ import { themeClasses } from '../constants/theme';
 
 interface MessageInputProps {
   onSend: (message: string) => void;
+  onAddTask?: () => void;
+  onArchive?: () => void;
   isLoading?: boolean;
   disabled?: boolean;
   placeholder?: string;
@@ -12,6 +14,8 @@ interface MessageInputProps {
 
 export const MessageInput: React.FC<MessageInputProps> = ({
   onSend,
+  onAddTask,
+  onArchive,
   isLoading = false,
   disabled = false,
   placeholder = 'Type a message',
@@ -142,8 +146,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                   key={agent.id}
                   onClick={() => insertMention(agent)}
                   className={`w-full px-3 py-2.5 text-left transition-colors flex items-center gap-3 ${i === mentionIndex
-                      ? `${themeClasses.activeBg} ${themeClasses.accentPrimary}`
-                      : `${themeClasses.hoverBg} ${themeClasses.textPrimary}`
+                    ? `${themeClasses.activeBg} ${themeClasses.accentPrimary}`
+                    : `${themeClasses.hoverBg} ${themeClasses.textPrimary}`
                     }`}
                 >
                   <span className="text-lg">{agent.icon || '🤖'}</span>
@@ -158,16 +162,27 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         )}
 
         <div className="flex items-end gap-2">
-          <div className="relative" ref={menuRef}>
+          {/* Action Buttons */}
+          <div className="flex items-center gap-1.5 mb-1">
+            {onAddTask && (
+              <button
+                onClick={onAddTask}
+                className={`p-2 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${themeClasses.textSecondary} hover:text-amber-400`}
+                title="Create Task"
+              >
+                <TaskActionIcon />
+              </button>
+            )}
+
             <button
-              onClick={() => setShowAttachMenu(!showAttachMenu)}
-              className={`p-2.5 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${themeClasses.textSecondary} hover:${themeClasses.textPrimary}`}
-              title="Attach"
+              onClick={onArchive || (() => setShowAttachMenu(!showAttachMenu))}
+              className={`p-2 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${themeClasses.textSecondary} hover:text-cyan-400`}
+              title={onArchive ? "Save Interval (+)" : "Attach"}
             >
               <PlusIcon />
             </button>
 
-            {showAttachMenu && (
+            {!onArchive && showAttachMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowAttachMenu(false)} />
                 <div className={`absolute bottom-full left-0 mb-2 ${themeClasses.bgTertiary} rounded-xl shadow-2xl z-50 py-2 border ${themeClasses.borderDefault} w-[180px] animate-scale-in`}>
@@ -199,8 +214,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             onClick={hasText ? handleSubmit : undefined}
             disabled={isLoading || disabled}
             className={`p-2.5 rounded-xl transition-all duration-200 active-scale ${hasText
-                ? `${themeClasses.buttonPrimary} text-white hover:opacity-90 shadow-lg shadow-blue-500/25`
-                : `${themeClasses.textSecondary} ${themeClasses.hoverBgLight} hover:${themeClasses.textPrimary}`
+              ? `${themeClasses.buttonPrimary} text-white hover:opacity-90 shadow-lg shadow-blue-500/25`
+              : `${themeClasses.textSecondary} ${themeClasses.hoverBgLight} hover:${themeClasses.textPrimary}`
               }
           disabled:opacity-50 disabled:cursor-not-allowed`}
             title={hasText ? 'Send message' : 'Voice message'}
@@ -281,6 +296,12 @@ const DocumentIcon = () => (
 const PhotoIcon = () => (
   <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
     <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z" />
+  </svg>
+);
+
+const TaskActionIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
