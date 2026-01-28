@@ -65,6 +65,19 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
     capabilities: ['coding', 'logic'],
     isLocal: true
   },
+  'local.qwen2:0.5b': {
+    id: 'local.qwen2:0.5b',
+    name: 'Qwen 2 0.5B',
+    provider: 'local',
+    description: 'Ultra-lightweight Qwen 2 - extremely fast and efficient for basic tasks.',
+    category: 'local',
+    icon: '🚀',
+    color: '#8B5CF6',
+    maxTokens: 2048,
+    contextWindow: 32768,
+    capabilities: ['conversation', 'logic'],
+    isLocal: true
+  },
 
   // ==========================================
   // LLAMA MODELS - Meta's open source models
@@ -179,6 +192,20 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
     maxTokens: 4096,
     contextWindow: 16384,
     capabilities: ['coding', 'logic'],
+    isLocal: true
+  },
+  'local.llava:7b': {
+    id: 'local.llava:7b',
+    name: 'LLaVA 7B (Vision)',
+    provider: 'local',
+    description: 'Multimodal model - can understand and describe images.',
+    category: 'local',
+    icon: '👁️',
+    color: '#F97316',
+    maxTokens: 4096,
+    contextWindow: 4096,
+    supportsVision: true,
+    capabilities: ['conversation', 'analysis'],
     isLocal: true
   },
 };

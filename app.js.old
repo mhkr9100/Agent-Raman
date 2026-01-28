@@ -1,0 +1,228 @@
+/**
+ * Spectrum - AI Model Configuration & Dynamic Card Rendering
+ */
+
+// Model Configurations with API details
+const AI_MODELS = [
+    {
+        id: 'gpt-5.2-pro',
+        modelId: 'openai/gpt-5.2-pro',
+        name: 'GPT-5.2 Pro',
+        provider: 'OpenAI',
+        icon: 'G',
+        accentColor: 'var(--accent-gpt)',
+        glowColor: 'rgba(16, 185, 129, 0.3)',
+        apiKey: 'REMOVED_KEY',
+        details: {
+            primaryUse: 'Complex problem-solving, strategic insights',
+            tone: 'Professional, structured, reliable',
+            strengths: 'Knowledge work (presentations, spreadsheets), complex tasks, agentic tool-calling',
+            performance: 'Performs at or above human expert level on knowledge work tasks (GDPval eval)',
+            accessibility: 'Available as a model selection for paid users'
+        }
+    },
+    {
+        id: 'claude-opus-4.5',
+        modelId: 'anthropic/claude-opus-4.5',
+        name: 'Claude Opus 4.5',
+        provider: 'Anthropic',
+        icon: 'C',
+        accentColor: 'var(--accent-claude)',
+        glowColor: 'rgba(249, 115, 22, 0.3)',
+        apiKey: 'REMOVED_KEY',
+        details: {
+            primaryUse: 'Creative writing, nuanced analysis, coding assistance',
+            tone: 'Thoughtful, articulate, collaborative',
+            strengths: 'Long-form content, careful reasoning, ethical considerations',
+            performance: 'State-of-the-art on reasoning benchmarks and creative tasks',
+            accessibility: 'Available via API and Claude Pro subscription'
+        }
+    },
+    {
+        id: 'qwen3-235b',
+        modelId: 'qwen/qwen3-235b-a22b-2507',
+        name: 'Qwen3-235B',
+        provider: 'Alibaba Cloud',
+        icon: 'Q',
+        accentColor: 'var(--accent-qwen)',
+        glowColor: 'rgba(139, 92, 246, 0.3)',
+        apiKey: 'REMOVED_KEY',
+        details: {
+            primaryUse: 'Multilingual tasks, code generation, data analysis',
+            tone: 'Precise, efficient, technically focused',
+            strengths: 'Massive 235B parameter model, excellent multilingual support, strong coding',
+            performance: 'Top-tier performance on MMLU and coding benchmarks',
+            accessibility: 'Available via OpenRouter API'
+        }
+    },
+    {
+        id: 'llama-3.3-70b',
+        modelId: 'meta-llama/llama-3.3-70b-instruct',
+        name: 'LLaMA 3.3-70B',
+        provider: 'Meta AI',
+        icon: 'L',
+        accentColor: 'var(--accent-llama)',
+        glowColor: 'rgba(6, 182, 212, 0.3)',
+        apiKey: 'REMOVED_KEY',
+        details: {
+            primaryUse: 'General-purpose AI, research, open-source applications',
+            tone: 'Balanced, informative, adaptable',
+            strengths: 'Open weights, strong instruction following, versatile deployment',
+            performance: 'Competitive with proprietary models on key benchmarks',
+            accessibility: 'Open-source, available via OpenRouter'
+        }
+    }
+];
+
+/**
+ * Create a model card element
+ */
+function createModelCard(model) {
+    const card = document.createElement('div');
+    card.className = 'model-card';
+    card.id = `card-${model.id}`;
+    card.style.setProperty('--card-accent', model.accentColor);
+    card.style.setProperty('--card-glow', model.glowColor);
+    
+    card.innerHTML = `
+        <div class="card-header">
+            <div class="model-icon">${model.icon}</div>
+            <div class="model-info">
+                <h3 class="model-name">${model.name}</h3>
+                <div class="model-provider">
+                    <span class="provider-badge">${model.provider}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-details">
+            <div class="detail-row">
+                <span class="detail-label">Primary Use</span>
+                <span class="detail-value">${model.details.primaryUse}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Tone</span>
+                <span class="detail-value">${model.details.tone}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Strengths</span>
+                <span class="detail-value">${model.details.strengths}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Performance</span>
+                <span class="detail-value">${model.details.performance}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Accessibility</span>
+                <span class="detail-value">${model.details.accessibility}</span>
+            </div>
+        </div>
+        
+        <div class="card-footer">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Online</span>
+            </div>
+            <button class="select-btn" data-model-id="${model.modelId}">Select Model</button>
+        </div>
+    `;
+    
+    // Add click event for the select button
+    const selectBtn = card.querySelector('.select-btn');
+    selectBtn.addEventListener('click', () => handleModelSelect(model));
+    
+    // Add entrance animation
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    
+    return card;
+}
+
+/**
+ * Handle model selection
+ */
+function handleModelSelect(model) {
+    console.log('Selected model:', model.name);
+    console.log('Model ID:', model.modelId);
+    
+    // Visual feedback
+    const btn = document.querySelector(`#card-${model.id} .select-btn`);
+    btn.textContent = 'Selected ✓';
+    btn.style.background = model.accentColor;
+    btn.style.color = 'white';
+    btn.style.borderColor = model.accentColor;
+    
+    // Reset other buttons
+    document.querySelectorAll('.select-btn').forEach(otherBtn => {
+        if (otherBtn !== btn) {
+            otherBtn.textContent = 'Select Model';
+            otherBtn.style.background = 'transparent';
+            otherBtn.style.color = '';
+            otherBtn.style.borderColor = '';
+        }
+    });
+    
+    // Store selection (for future chat functionality)
+    localStorage.setItem('selectedModel', JSON.stringify({
+        id: model.id,
+        modelId: model.modelId,
+        name: model.name,
+        apiKey: model.apiKey
+    }));
+}
+
+/**
+ * Animate cards entrance
+ */
+function animateCards() {
+    const cards = document.querySelectorAll('.model-card');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+}
+
+/**
+ * Initialize the application
+ */
+function init() {
+    const grid = document.getElementById('modelsGrid');
+    
+    if (!grid) {
+        console.error('Models grid container not found');
+        return;
+    }
+    
+    // Create and append model cards
+    AI_MODELS.forEach(model => {
+        const card = createModelCard(model);
+        grid.appendChild(card);
+    });
+    
+    // Trigger entrance animations
+    requestAnimationFrame(() => {
+        animateCards();
+    });
+    
+    // Restore previous selection if exists
+    const savedSelection = localStorage.getItem('selectedModel');
+    if (savedSelection) {
+        try {
+            const selection = JSON.parse(savedSelection);
+            const btn = document.querySelector(`#card-${selection.id} .select-btn`);
+            if (btn) {
+                btn.textContent = 'Selected ✓';
+                btn.style.background = `var(--accent-${selection.id.split('-')[0]})`;
+                btn.style.color = 'white';
+            }
+        } catch (e) {
+            console.log('No valid saved selection');
+        }
+    }
+}
+
+// Run when DOM is ready
+document.addEventListener('DOMContentLoaded', init);
