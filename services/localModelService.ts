@@ -36,6 +36,8 @@ const MODEL_MAPPING: Record<string, string> = {
   'local.mistral:7b': 'mistral:7b',
   'local.codellama:7b': 'codellama:7b',
   'local.deepseek-coder:6.7b': 'deepseek-coder:6.7b',
+  'local.qwen2:0.5b': 'qwen2:0.5b',
+  'local.llava:7b': 'llava:7b',
 };
 
 /**
