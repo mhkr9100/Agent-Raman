@@ -135,7 +135,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
             <div className="glass-panel p-4 rounded-2xl">
               <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Model</label>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 flex items-center justify-center text-cyan-400">
+                <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/10 flex items-center justify-center text-cyan-400">
                   <ModelIcon />
                 </div>
                 <div>

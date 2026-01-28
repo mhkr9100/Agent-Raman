@@ -23,7 +23,7 @@ const RhombusIcon = () => (
 // Group icon - multiple interlocking rhombuses
 const AudiGroupIcon = () => (
   <div className="w-10 h-10 flex items-center justify-center">
-    <svg className="w-9 h-9 text-fuchsia-400" viewBox="0 0 24 24" fill="none">
+    <svg className="w-9 h-9 text-slate-400" viewBox="0 0 24 24" fill="none">
       <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, -2)" />
       <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(4, 4)" />
       <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(-4, 4)" />

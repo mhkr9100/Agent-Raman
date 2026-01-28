@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Group, Agent } from '../types';
 import { getProviderColor } from '../constants/theme';
+import { getModelDisplayName, getProviderDisplayName } from '../constants';
+import { AllToolsDisplay } from './PowerBadge';
 
 interface GroupProfilePanelProps {
   group: Group;
@@ -33,6 +35,25 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
       .slice(0, 2);
   };
 
+  // Aggregate all unique tools from all agents in the group
+  const allTools = useMemo(() => {
+    const toolsMap = new Map();
+    group.agents.forEach(agent => {
+      agent.tools?.forEach(tool => {
+        if (!toolsMap.has(tool.id)) {
+          toolsMap.set(tool.id, tool);
+        }
+      });
+    });
+    return Array.from(toolsMap.values());
+  }, [group.agents]);
+
+  // Aggregate all unique models used in the group
+  const allModels = useMemo(() => {
+    const models = new Set(group.agents.map(a => a.model));
+    return Array.from(models);
+  }, [group.agents]);
+
   return (
     <div className="h-full flex flex-col bg-black">
       {/* Header */}
@@ -45,21 +66,20 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
             <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
-        <h2 className="text-white text-lg font-medium">Group Info</h2>
+        <h2 className="text-white text-lg font-medium">Group Details</h2>
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto hidden-scrollbar">
         {/* Avatar & Name Section */}
         <div className="flex flex-col items-center py-8 bg-black">
-          <div className="w-[160px] h-[160px] rounded-full bg-cyan-400 flex items-center justify-center text-black text-5xl font-medium mb-4 transition-transform duration-300 hover:scale-105 shadow-[0_0_40px_rgba(34,211,238,0.3)]">
-            <GroupAvatarIcon />
+          <div className="w-[120px] h-[120px] rounded-3xl bg-slate-500/10 border border-slate-500/20 flex items-center justify-center text-slate-400 mb-6 transition-transform duration-300 hover:scale-105 shadow-[0_0_30px_rgba(100,116,139,0.1)]">
+            <AudiGroupIcon />
           </div>
           <h3 className="text-white text-2xl font-semibold mb-2">{group.name}</h3>
           <div className="flex items-center gap-3 text-sm">
             <div className="flex items-center gap-1.5 text-gray-400">
-              <CreditIcon />
-              <span>{creditsUsed.toLocaleString()} credits used</span>
+              <span className="text-xs uppercase tracking-widest">{group.agents.length} Agents</span>
             </div>
           </div>
         </div>
@@ -67,8 +87,8 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
         {/* Description Section */}
         {group.description && (
           <Section title="Description">
-            <div className="px-4 py-3">
-              <p className="text-white text-sm whitespace-pre-wrap">
+            <div className="px-5 py-3">
+              <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
                 {group.description}
               </p>
             </div>
@@ -81,19 +101,19 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
             {group.agents.map((agent) => (
               <div
                 key={agent.id}
-                className="px-4 py-3 flex items-center gap-3 hover:bg-[#111111] transition-colors duration-200 cursor-pointer group"
+                className="px-5 py-3 flex items-center gap-3 hover:bg-white/5 transition-colors duration-200 cursor-pointer group"
                 onClick={() => onEditAgent?.(agent)}
               >
                 <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-medium transition-transform duration-200 group-hover:scale-105"
-                  style={{ backgroundColor: getProviderColor(agent.provider) }}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-xs font-bold transition-transform duration-200 group-hover:scale-105"
+                  style={{ backgroundColor: `${getProviderColor(agent.provider)}20`, border: `1px solid ${getProviderColor(agent.provider)}40`, color: getProviderColor(agent.provider) }}
                 >
                   {getInitials(agent.name)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm font-medium truncate">{agent.name}</p>
-                  <p className="text-gray-500 text-xs truncate capitalize">
-                    {agent.role} • {agent.model.split('/').pop()}
+                  <p className="text-white text-sm font-medium truncate group-hover:text-cyan-400 transition-colors">{agent.name}</p>
+                  <p className="text-gray-500 text-[11px] truncate capitalize">
+                    {agent.role} • {getModelDisplayName(agent.model)}
                   </p>
                 </div>
                 <button
@@ -103,7 +123,7 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
                   }}
                   className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-white/10 transition-all duration-200"
                 >
-                  <svg className="w-4 h-4 text-gray-400" viewBox="0 0 16 16" fill="none">
+                  <svg className="w-4 h-4 text-gray-500 hover:text-red-400" viewBox="0 0 16 16" fill="none">
                     <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
                 </button>
@@ -112,19 +132,49 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
           </div>
         </Section>
 
+        {/* Combined Models Section */}
+        <Section title="Models in Group">
+          <div className="px-5 py-3 flex flex-wrap gap-2">
+            {allModels.map(modelId => (
+              <div key={modelId} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 text-[11px] text-gray-400">
+                <span className="text-white font-medium">{getModelDisplayName(modelId)}</span>
+                <span className="mx-1 opacity-30">|</span>
+                <span className="opacity-70">{getProviderDisplayName(modelId)}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        {/* Combined Tools Section */}
+        <Section title="Tools in Group">
+          <div className="px-5 py-3">
+            {allTools.length > 0 ? (
+              <AllToolsDisplay tools={allTools} />
+            ) : (
+              <p className="text-gray-500 text-xs italic">No tools associated with this group.</p>
+            )}
+          </div>
+        </Section>
+
         {/* Actions - Hide delete for system groups */}
         {!group.isSystem ? (
-          <Section>
-            <ActionButton onClick={() => onArchiveGroup?.(group.id)} icon={<ArchiveIcon />}>
-              Archive group
-            </ActionButton>
-            <ActionButton onClick={() => setShowDeleteConfirm(true)} icon={<ExitIcon />} danger>
-              Delete group
-            </ActionButton>
-          </Section>
+          <div className="px-5 py-8 space-y-3">
+            <button
+              onClick={() => onArchiveGroup?.(group.id)}
+              className="w-full py-3 rounded-xl bg-white/5 text-gray-400 text-sm font-medium hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+            >
+              <ArchiveIcon /> Archive Group
+            </button>
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="w-full py-3 rounded-xl bg-red-500/10 text-red-400 text-sm font-medium hover:bg-red-500/20 border border-red-500/20 transition-all flex items-center justify-center gap-2"
+            >
+              <ExitIcon /> Delete Group
+            </button>
+          </div>
         ) : (
           <Section>
-            <div className="px-4 py-3">
+            <div className="px-5 py-4">
               <div className="flex items-center gap-2 text-cyan-400">
                 <SystemBadgeIcon />
                 <span className="text-sm font-medium">System Group</span>
@@ -142,16 +192,16 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-xl max-w-sm w-full p-6 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl max-w-sm w-full p-6 animate-in fade-in zoom-in-95 duration-200">
             <h3 className="text-white text-lg font-medium mb-2">Delete "{group.name}"?</h3>
             <p className="text-gray-400 text-sm mb-6">
-              This will permanently delete the group and all its data. This action cannot be undone.
+              This will permanently delete the group. This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 py-2.5 rounded-lg bg-[#111111] text-white border border-white/10 hover:bg-white/10 transition-all duration-200 active:scale-[0.98]"
+                className="flex-1 py-2.5 rounded-xl bg-[#111111] text-white border border-white/10 hover:bg-white/10 transition-all duration-200"
               >
                 Cancel
               </button>
@@ -161,7 +211,7 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
                   setShowDeleteConfirm(false);
                   onClose();
                 }}
-                className="flex-1 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-500/90 transition-all duration-200 active:scale-[0.98]"
+                className="flex-1 py-2.5 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all duration-200"
               >
                 Delete
               </button>
@@ -175,82 +225,42 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
 
 // Section Component
 const Section: React.FC<{ title?: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="border-t border-white/5">
+  <div className="py-4 border-b border-white/5">
     {title && (
-      <div className="px-4 py-3">
-        <h4 className="text-cyan-400 text-sm font-medium">{title}</h4>
+      <div className="px-5 mb-1">
+        <h4 className="text-[10px] text-gray-500 uppercase tracking-widest">{title}</h4>
       </div>
     )}
     {children}
   </div>
 );
 
-// Action Button
-const ActionButton: React.FC<{
-  children: React.ReactNode;
-  icon: React.ReactNode;
-  onClick: () => void;
-  danger?: boolean;
-}> = ({ children, icon, onClick, danger }) => (
-  <button
-    onClick={onClick}
-    className={`w-full px-4 py-3 flex items-center gap-4 hover:bg-[#111111] transition-all duration-200 active:scale-[0.99]
-      ${danger ? 'text-red-500' : 'text-white'}
-    `}
-  >
-    <span className={danger ? 'text-red-500' : 'text-gray-400'}>{icon}</span>
-    <span>{children}</span>
-  </button>
-);
-
 // Icons
-const GroupAvatarIcon = () => (
-  <svg className="w-20 h-20" viewBox="0 0 80 80" fill="none">
-    <circle cx="30" cy="28" r="10" stroke="currentColor" strokeWidth="3" />
-    <circle cx="50" cy="28" r="10" stroke="currentColor" strokeWidth="3" />
-    <path d="M15 58C15 48.059 23.059 40 33 40H47C56.941 40 65 48.059 65 58" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-  </svg>
-);
-
-const CreditIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-    <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M8 4V8L10.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+const AudiGroupIcon = () => (
+  <svg className="w-16 h-16" viewBox="0 0 24 24" fill="none">
+    <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, -2)" />
+    <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(4, 4)" />
+    <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(-4, 4)" />
+    <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, 10)" />
   </svg>
 );
 
 const ExitIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <path d="M4 4H16V6H4V4Z" fill="currentColor" />
-    <path d="M5 6V16H15V6" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M8 9V13M12 9V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <path d="M3 5h14M8 5v10M12 5v10M5 5v11a2 2 0 002 2h6a2 2 0 002-2V5M7 3h6a1 1 0 011 1v1H6V4a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 const ArchiveIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
-    <rect x="2" y="3" width="16" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M4 7V15C4 16.1046 4.89543 17 6 17H14C15.1046 17 16 16.1046 16 15V7" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M8 11H12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+    <rect x="3" y="4" width="14" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M4 8v8a2 2 0 002 2h8a2 2 0 002-2V8M8 12h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
 const SystemBadgeIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
-    <path
-      d="M10 2L3 6V10C3 14.4183 6.13401 18 10 18C13.866 18 17 14.4183 17 10V6L10 2Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M7 10L9 12L13 8"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <path d="M10 2l7 3v5c0 4.418-3.134 8-7 8s-7-3.582-7-8V5l7-3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 

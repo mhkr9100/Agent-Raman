@@ -125,12 +125,6 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
         {/* Top Nav Items */}
         <div className="flex-1 flex flex-col gap-3 w-full px-2">
           <RailItem
-            icon={<ConversationIcon active={activeSection === 'chats'} />}
-            label="Chats"
-            active={activeSection === 'chats'}
-            onClick={() => onSectionChange('chats')}
-          />
-          <RailItem
             icon={<PrismIcon />}
             label="Prism"
             active={activeSection === 'prism'}
@@ -143,6 +137,12 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
             onClick={() => onSectionChange('spectrum')}
           />
           <RailItem
+            icon={<ConversationIcon active={activeSection === 'chats'} />}
+            label="Chats"
+            active={activeSection === 'chats'}
+            onClick={() => onSectionChange('chats')}
+          />
+          <RailItem
             icon={<TasksIcon />}
             label="Tasks"
             active={activeSection === 'tasks'}
@@ -153,7 +153,16 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
 
         {/* Bottom Actions */}
         <div className="flex flex-col gap-3 w-full px-2 mb-2">
-          <RailItem icon={<MediaIcon />} label="Media" onClick={onOpenMedia} />
+          <RailItem
+            icon={<FeedbackIcon />}
+            label="Feedback"
+            onClick={onFeedbackClick}
+          />
+          <RailItem
+            icon={<MediaIcon />}
+            label="Media"
+            onClick={onOpenMedia}
+          />
 
           <div className="w-8 h-[1px] bg-white/10 mx-auto my-1" />
 
@@ -164,7 +173,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
             {userAvatar ? (
               <img src={userAvatar} className="w-8 h-8 rounded-lg object-cover" />
             ) : (
-              <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-bold border border-indigo-500/20">
+              <div className="w-8 h-8 rounded-lg bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs font-bold border border-white/10">
                 {userName?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
@@ -326,8 +335,8 @@ const ChatItem: React.FC<{
 
 // Simplified Icons
 const PlusIcon = () => (<svg className="w-5 h-5" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>);
-const AgentIcon = () => (<svg className="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const GroupIcon = () => (<svg className="w-5 h-5 text-fuchsia-400" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M23 21v-2a4 4 0 00-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M16 3.13a4 4 0 010 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
+const AgentIcon = () => (<svg className="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const GroupIcon = () => (<svg className="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M23 21v-2a4 4 0 00-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M16 3.13a4 4 0 010 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 const PrismIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 22H22L12 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M12 6L16 14H8L12 6Z" fill="currentColor" fillOpacity="0.2" /></svg>);
 const SpectrumIcon = () => (
   <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
@@ -354,7 +363,7 @@ const RhombusIcon = () => (
 // Audi-style interlocking circles with rhombus pattern for groups
 const AudiGroupIcon = () => (
   <div className="w-9 h-9 flex items-center justify-center">
-    <svg className="w-9 h-9 text-fuchsia-400" viewBox="0 0 24 24" fill="none">
+    <svg className="w-9 h-9 text-slate-400" viewBox="0 0 24 24" fill="none">
       {/* Four rhombuses arranged in a circle, slightly interlocking */}
       <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, -2)" />
       <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(4, 4)" />
@@ -362,6 +371,12 @@ const AudiGroupIcon = () => (
       <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, 10)" />
     </svg>
   </div>
+);
+
+const FeedbackIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
 );
 
 export default UnifiedSidebar;

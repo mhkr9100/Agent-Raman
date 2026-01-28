@@ -93,13 +93,18 @@ const AppContent: React.FC = () => {
     }
   }, [activeChatId]);
 
-  const handleHireAgent = (data: { name: string, model: string, provider: string, systemInstruction: string }) => {
+  const handleHireAgent = async (data: { name: string; model: string; provider: string; systemInstruction: string }) => {
     if (!currentUser) {
       showToast('Please sign in to create AI agents.', 'warning');
       return;
     }
 
-    const newAgent = hireAgent({
+    if (employees.some(a => a.name.toLowerCase() === data.name.toLowerCase())) {
+      showToast('An agent with this name already exists', 'error');
+      return;
+    }
+
+    const newAgent = await hireAgent({
       name: data.name,
       role: 'Agent',
       icon: '',
@@ -110,6 +115,7 @@ const AppContent: React.FC = () => {
         systemInstruction: data.systemInstruction
       }
     });
+
     if (newAgent) {
       setActiveChatId(newAgent.id);
       setMobileView('chat');
@@ -337,11 +343,11 @@ const AppContent: React.FC = () => {
     setSelectedProfileForNewAgent({
       id: suggestion.modelId,
       name: suggestion.roleName,
-      provider: 'Bedrock',
+      provider: 'ollama',
       category: 'General',
       description: suggestion.jobDescription,
       systemInstruction: suggestion.jobDescription
-    });
+    } as any);
     setShowAgentConfigModal(true);
     showToast(`Prism suggests hiring: ${suggestion.roleName}`, 'info');
   };
@@ -423,6 +429,7 @@ const AppContent: React.FC = () => {
           activeSection={activeSection}
           onSectionChange={(section) => {
             setActiveSection(section);
+            setShowInfoPanel(false); // Close info panel when switching sections
             if (section === 'prism') {
               setActiveChatId('');
             }
