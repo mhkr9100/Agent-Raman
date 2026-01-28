@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Agent, Group, Message } from '../types';
-import { ProviderLogo, GroupLogos } from './ProviderLogos';
 import { SpectralPrismLogoCompact } from './icons/SpectralPrismLogo';
+import { SpectrumIcon, RhombusIcon, GroupRhombusIcon } from './icons/SpectralIcons';
 import { useApiHealth } from '../hooks/useApiHealth';
 import { SYSTEM_AGENT_IDS } from '../constants';
 
@@ -83,7 +83,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
   };
 
   const sortedItems = useMemo(() => {
-    const filteredAgents = agents.filter(a => a.id !== SYSTEM_AGENT_IDS.PRISM);
+    const filteredAgents = agents;
     const agentItems = filteredAgents.map(a => ({
       type: 'agent' as const,
       item: a,
@@ -196,14 +196,14 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
             <div className="absolute left-[360px] top-16 z-50 w-48 bg-[#0F0F0F] border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
               <div className="p-1">
                 <button onClick={() => { onNewAgent(); setShowCreateMenu(false); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-white hover:bg-white/5 rounded-lg text-sm text-left">
-                  <AgentIcon />
+                  <RhombusIcon className="w-5 h-5 text-cyan-400" />
                   <div>
                     <div className="font-medium">New Agent</div>
                     <div className="text-[10px] text-gray-500">Custom AI Assistant</div>
                   </div>
                 </button>
                 <button onClick={() => { onNewGroup(); setShowCreateMenu(false); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-white hover:bg-white/5 rounded-lg text-sm text-left">
-                  <GroupIcon />
+                  <GroupRhombusIcon className="w-5 h-5 text-fuchsia-400" />
                   <div>
                     <div className="font-medium">New Group</div>
                     <div className="text-[10px] text-gray-500">Team Collaboration</div>
@@ -309,10 +309,10 @@ const ChatItem: React.FC<{
   return (
     <button onClick={onClick} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all group ${isActive ? 'bg-white/5 border border-white/5 shadow-sm' : 'hover:bg-white/5 border border-transparent'}`}>
       <div className="relative flex-shrink-0">
-        {type === 'group' && groupProviders ? (
-          <GroupLogos providers={groupProviders} size={36} />
+        {type === 'group' ? (
+          <GroupRhombusIcon className="w-9 h-9" color={isActive ? '#22D3EE' : '#94A3B8'} />
         ) : (
-          <ProviderLogo provider={provider || 'local'} size={36} className="rounded-lg" />
+          <RhombusIcon className="w-9 h-9" color={isActive ? '#22D3EE' : '#94A3B8'} />
         )}
         {type === 'agent' && getStatusIndicator()}
       </div>
@@ -334,7 +334,7 @@ const PlusIcon = () => (<svg className="w-5 h-5" viewBox="0 0 20 20" fill="none"
 const AgentIcon = () => (<svg className="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
 const GroupIcon = () => (<svg className="w-5 h-5 text-fuchsia-400" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M23 21v-2a4 4 0 00-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M16 3.13a4 4 0 010 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 const PrismIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 22H22L12 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M12 6L16 14H8L12 6Z" fill="currentColor" fillOpacity="0.2" /></svg>);
-const SpectrumIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" /><path d="M12 6V18M6 12H18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.5" /></svg>);
+const SpectrumIconInternal = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" /><path d="M12 6V18M6 12H18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.5" /></svg>);
 const TasksIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-6 h-6`} viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 const SearchIcon = () => (<svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8" strokeWidth="1.5" /><path d="M21 21l-4.35-4.35" strokeWidth="1.5" strokeLinecap="round" /></svg>);
