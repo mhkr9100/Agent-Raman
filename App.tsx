@@ -12,6 +12,7 @@ import { PrismChat } from './components/PrismChat';
 import { ToastProvider, useToast } from './components/Toast';
 import { themeClasses, THEME } from './constants/theme';
 import { LoadingSpinner } from './components/LoadingSpinner';
+import { Dashboard } from './components/Dashboard';
 import { SpectralPrismLogo } from './components/icons/SpectralPrismLogo';
 import {
   SignInPage,
@@ -32,7 +33,7 @@ import { invokeBedrockModel } from './services/bedrockService';
 // Initialize Amplify Auth
 configureAmplify();
 
-type NavSection = 'prism' | 'spectrum' | 'chats';
+type NavSection = 'dashboard' | 'prism' | 'spectrum' | 'chats' | 'tasks';
 type AuthView = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
 
 // Inner component that uses toast
@@ -57,7 +58,7 @@ const AppContent: React.FC = () => {
   const [pendingPassword, setPendingPassword] = useState<string>('');
 
   // App state
-  const [activeSection, setActiveSection] = useState<NavSection>('chats');
+  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
   const [showInfoPanel, setShowInfoPanel] = useState(false);
   const [showGroupModal, setShowGroupModal] = useState(false);
@@ -435,7 +436,7 @@ const AppContent: React.FC = () => {
           typingAgentId={typingAgent?.id}
           onNewAgent={() => setShowAgentConfigModal(true)}
           onNewGroup={() => setShowGroupModal(true)}
-          onOpenMedia={() => {}}
+          onOpenMedia={() => { }}
           onFeedbackClick={() => setShowFeedbackModal(true)}
           userName={currentUser?.name}
           onProfileClick={() => setShowProfileMenu(true)}
@@ -447,9 +448,8 @@ const AppContent: React.FC = () => {
       </div>
 
       {/* Middle Panel - Chat Window or Models */}
-      <div className={`flex-1 flex flex-col min-w-0 ${
-        mobileView !== 'chat' && activeSection !== 'spectrum' ? 'hidden lg:flex' : 'flex'
-      }`}>
+      <div className={`flex-1 flex flex-col min-w-0 ${mobileView !== 'chat' && activeSection !== 'spectrum' ? 'hidden lg:flex' : 'flex'
+        }`}>
         {activeSection === 'spectrum' ? (
           <div className={`flex-1 flex flex-col ${themeClasses.bgPrimary} h-full overflow-hidden`}>
             <header className={`h-12 px-3 flex items-center justify-between ${themeClasses.bgSecondary} flex-shrink-0`}>
@@ -495,6 +495,16 @@ const AppContent: React.FC = () => {
             onHireAgent={handlePrismHireAgent}
             onAddAgent={() => setShowAgentConfigModal(true)}
           />
+        ) : activeSection === 'dashboard' ? (
+          <Dashboard
+            userName={currentUser?.name}
+            recentAgents={employees.filter(e => activeChatId && e.id === activeChatId ? false : true).slice(0, 3)} // Simple recent logic
+            recentGroups={groups.slice(0, 3)}
+            onSelectAgent={(id) => { setActiveChatId(id); setActiveSection('chats'); }}
+            onSelectGroup={(id) => { setActiveChatId(id); setActiveSection('chats'); }}
+            onCreateAgent={() => setShowAgentConfigModal(true)}
+            onExploreModels={() => setActiveSection('spectrum')}
+          />
         ) : activeChatId && (currentAgent || currentGroup) ? (
           <ChatWindow
             agent={currentAgent || null}
@@ -507,21 +517,8 @@ const AppContent: React.FC = () => {
             typingAgent={typingAgent}
           />
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center bg-black px-8 text-center">
-            {/* Scatter AI Spectral Prism Logo */}
-            <div className="mb-8">
-              <SpectralPrismLogo size={128} animated />
-            </div>
-            <h2 className="text-white text-2xl font-semibold mb-3 bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 bg-clip-text text-transparent">Scatter AI</h2>
-            <p className="text-gray-400 max-w-md mb-8">
-              Your intelligent AI workspace. Select a chat or create a new AI agent to get started.
-            </p>
-            <button
-              onClick={() => setShowAgentConfigModal(true)}
-              className="bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 text-black px-8 py-3 rounded-xl font-medium hover:opacity-90 transition-all shadow-lg hover:shadow-[0_0_30px_rgba(34,211,238,0.3)]"
-            >
-              Create AI Agent
-            </button>
+          <div className="flex-1 flex flex-col items-center justify-center bg-black px-8 text-center text-gray-500">
+            Select a chat to begin
           </div>
         )}
       </div>
@@ -557,8 +554,8 @@ const AppContent: React.FC = () => {
             <GroupProfilePanel
               group={currentGroup}
               onClose={() => setShowInfoPanel(false)}
-              onSave={() => {}}
-              onEditAgent={() => {}}
+              onSave={() => { }}
+              onEditAgent={() => { }}
               onDeleteGroup={(groupId) => {
                 deleteGroup(groupId);
                 setShowInfoPanel(false);

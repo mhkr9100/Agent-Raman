@@ -5,7 +5,7 @@ import { SpectralPrismLogoCompact } from './icons/SpectralPrismLogo';
 import { useApiHealth } from '../hooks/useApiHealth';
 import { SYSTEM_AGENT_IDS } from '../constants';
 
-type NavSection = 'prism' | 'spectrum' | 'chats' | 'tasks';
+type NavSection = 'dashboard' | 'prism' | 'spectrum' | 'chats' | 'tasks';
 type FilterType = 'all' | 'chats' | 'groups';
 
 interface UnifiedSidebarProps {
@@ -53,12 +53,10 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
   taskCount = 0
 }) => {
   const [showCreateMenu, setShowCreateMenu] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [chatsExpanded, setChatsExpanded] = useState(true);
 
-  // API health status for real online indicators
+  // API health
   const { isOnline: apiOnline, mode: apiMode, error: apiError } = useApiHealth({ checkInterval: 30000 });
 
   const formatTime = (timestamp: number) => {
@@ -80,12 +78,11 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
     return {
       text: text.slice(0, 40) + (text.length > 40 ? '...' : ''),
       timestamp: last.timestamp,
-      sender: last.role === 'user' ? 'You' : last.agent?.name
+      sender: last.type === 'user' ? 'You' : last.agent?.name
     };
   };
 
   const sortedItems = useMemo(() => {
-    // Filter out Prism from chat list - it has its own dedicated nav item
     const filteredAgents = agents.filter(a => a.id !== SYSTEM_AGENT_IDS.PRISM);
     const agentItems = filteredAgents.map(a => ({
       type: 'agent' as const,
@@ -109,298 +106,238 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
     return items.sort((a, b) => b.sortTime - a.sortTime);
   }, [agents, groups, chatHistory, activeFilter, searchQuery]);
 
-  // Exclude Prism from chat counts since it has its own nav
-  const chatAgentsCount = agents.filter(a => a.id !== SYSTEM_AGENT_IDS.PRISM).length;
-  const filterCounts = { chats: chatAgentsCount, groups: groups.length };
+  // Determine if the drawer should be open
+  const isDrawerOpen = activeSection === 'chats';
 
   return (
-    <div className={`h-[calc(100%-16px)] m-2 flex flex-col glass-panel rounded-2xl transition-all duration-300 ${isCollapsed ? 'w-16' : 'w-72'}`}>
-      {/* Header - Logo */}
-      <div className="h-12 px-3 flex items-center gap-2 flex-shrink-0 border-b border-white/5">
-        <div className={`flex items-center gap-2 ${isCollapsed ? 'justify-center w-full' : ''}`}>
-          <SpectralPrismLogoCompact size={24} />
-          {!isCollapsed && <span className="text-white font-semibold text-sm tracking-tight">Scatter AI</span>}
-        </div>
-      </div>
-
-      {/* Create Button */}
-      <div className="px-2 py-2 flex-shrink-0">
-        <div className="relative">
-          <button
-            onClick={() => setShowCreateMenu(!showCreateMenu)}
-            className={`w-full flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-400 text-black font-medium text-xs transition-all hover:bg-cyan-300 active:scale-[0.98] ${isCollapsed ? 'justify-center' : ''}`}
-          >
-            <PlusIcon />
-            {!isCollapsed && <span>Create</span>}
-          </button>
-          {showCreateMenu && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setShowCreateMenu(false)} />
-              <div className={`absolute z-50 mt-1 bg-[#0a0a0a] border border-white/10 rounded-lg shadow-xl py-1 ${isCollapsed ? 'left-full ml-1 top-0' : 'left-0 right-0'}`} style={{ minWidth: '140px' }}>
-                <button onClick={() => { onNewAgent(); setShowCreateMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-white hover:bg-white/5 text-xs">
-                  <AgentIcon /><span>New Agent</span>
-                </button>
-                <button onClick={() => { onNewGroup(); setShowCreateMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-white hover:bg-white/5 text-xs">
-                  <GroupIcon /><span>New Group</span>
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Nav Items */}
-      <nav className="px-2 py-1 space-y-0.5 flex-shrink-0">
-        <NavItem icon={<PrismIcon />} label="Prism" isActive={activeSection === 'prism'} collapsed={isCollapsed} onClick={() => onSectionChange('prism')} />
-        <NavItem icon={<SpectrumIcon />} label="Spectrum" isActive={activeSection === 'spectrum'} collapsed={isCollapsed} onClick={() => onSectionChange('spectrum')} />
-        <NavItemWithBadge
-          icon={<TasksIcon />}
-          label="Tasks"
-          isActive={activeSection === 'tasks'}
-          collapsed={isCollapsed}
-          onClick={() => onSectionChange('tasks')}
-          badge={taskCount > 0 ? taskCount : undefined}
-        />
-      </nav>
-
-      {/* Chats Section */}
-      <div className="flex-1 flex flex-col min-h-0">
+    <div className="h-full flex flex-row">
+      {/* 1. Navigation Rail (Fixed Left) */}
+      <div className="w-[72px] h-[calc(100%-16px)] m-2 glass-panel rounded-2xl flex flex-col items-center py-4 z-20 transition-all duration-300">
+        {/* Logo / Home */}
         <button
-          onClick={() => { if (!isCollapsed) setChatsExpanded(!chatsExpanded); onSectionChange('chats'); }}
-          className={`w-full flex items-center gap-1.5 px-3 py-2 transition-all ${activeSection === 'chats' ? 'bg-white/5' : 'hover:bg-white/5'} ${isCollapsed ? 'justify-center' : ''}`}
+          onClick={() => onSectionChange('dashboard')}
+          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all mb-4 ${activeSection === 'dashboard' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/20' : 'text-gray-400 hover:bg-white/5'}`}
+          title="Dashboard"
         >
-          <ConversationIcon active={activeSection === 'chats'} />
-          {!isCollapsed && (
-            <>
-              <span className={`text-xs font-medium flex-1 text-left ${activeSection === 'chats' ? 'text-white' : 'text-gray-400'}`}>Chats</span>
-              <span className="px-1.5 py-0.5 bg-cyan-400/20 text-cyan-400 text-[10px] font-medium rounded">{chatAgentsCount + groups.length}</span>
-              <ChevronIcon expanded={chatsExpanded} />
-            </>
-          )}
+          <SpectralPrismLogoCompact size={28} />
         </button>
 
-        {!isCollapsed && chatsExpanded && (
-          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-            {/* Search */}
-            <div className="px-2 py-1.5">
-              <div className="relative">
-                <SearchIcon />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 bg-[#080808] border border-white/10 rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400/50"
-                />
-              </div>
-            </div>
+        <div className="w-8 h-[1px] bg-white/10 mb-4" />
 
-            {/* Filters */}
-            <div className="px-2 pb-1.5 flex gap-1">
-              {(['all', 'chats', 'groups'] as FilterType[]).map((filter) => (
-                <button
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${activeFilter === filter ? 'bg-cyan-400/20 text-cyan-400' : 'text-gray-400 hover:text-white hover:bg-white/5'
-                    }`}
-                >
-                  {filter.charAt(0).toUpperCase() + filter.slice(1)}
-                  {filter !== 'all' && <span className="ml-1 opacity-70">{filter === 'chats' ? filterCounts.chats : filterCounts.groups}</span>}
-                </button>
-              ))}
-            </div>
+        {/* Top Nav Items */}
+        <div className="flex-1 flex flex-col gap-3 w-full px-2">
+          <RailItem
+            icon={<ConversationIcon active={activeSection === 'chats'} />}
+            label="Chats"
+            active={activeSection === 'chats'}
+            onClick={() => onSectionChange('chats')}
+          />
+          <RailItem
+            icon={<PrismIcon />}
+            label="Prism"
+            active={activeSection === 'prism'}
+            onClick={() => onSectionChange('prism')}
+          />
+          <RailItem
+            icon={<SpectrumIcon />}
+            label="Explore"
+            active={activeSection === 'spectrum'}
+            onClick={() => onSectionChange('spectrum')}
+          />
+          <RailItem
+            icon={<TasksIcon />}
+            label="Tasks"
+            active={activeSection === 'tasks'}
+            badge={taskCount}
+            onClick={() => onSectionChange('tasks')}
+          />
+        </div>
 
-            {/* Chat List */}
-            <div className="flex-1 overflow-y-auto px-2 space-y-0.5">
-              {sortedItems.length === 0 ? (
-                <div className="py-8 text-center"><p className="text-gray-500 text-xs">No chats yet</p></div>
-              ) : (
-                sortedItems.map(({ type, item, lastMsg }) => (
-                  <ChatItem
-                    key={item.id}
-                    name={item.name}
-                    type={type}
-                    provider={type === 'agent' ? (item as Agent).provider : undefined}
-                    groupProviders={type === 'group' ? (item as Group).agents.map(a => a.provider) : undefined}
-                    lastMessage={lastMsg ? lastMsg.text : 'No messages yet'}
-                    timestamp={lastMsg ? formatTime(lastMsg.timestamp) : ''}
-                    isActive={activeId === item.id}
-                    isTyping={typingAgentId === item.id}
-                    onClick={() => onSelect(item.id)}
-                    isOnline={apiOnline}
-                    apiMode={apiMode}
-                    apiError={apiError}
-                  />
-                ))
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+        {/* Bottom Actions */}
+        <div className="flex flex-col gap-3 w-full px-2 mb-2">
+          <RailItem icon={<MediaIcon />} label="Media" onClick={onOpenMedia} />
 
-      {/* Bottom Section */}
-      <div className="px-2 py-2 space-y-0.5 flex-shrink-0 border-t border-white/5">
-        <NavItem icon={<MediaIcon />} label="Media" isActive={false} collapsed={isCollapsed} onClick={onOpenMedia} />
-        <NavItem icon={<FeedbackIcon />} label="Feedback" isActive={false} collapsed={isCollapsed} onClick={onFeedbackClick} />
+          <div className="w-8 h-[1px] bg-white/10 mx-auto my-1" />
 
-        {/* User */}
-        <div className="relative pt-1">
           <button
-            onClick={() => setShowUserMenu(!showUserMenu)}
-            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-all ${isCollapsed ? 'justify-center' : ''}`}
+            onClick={onSettingsClick}
+            className="w-full aspect-square rounded-xl flex items-center justify-center transition-all hover:bg-white/5 relative group"
           >
             {userAvatar ? (
-              <img src={userAvatar} alt={userName} className="w-7 h-7 rounded-full object-cover" />
+              <img src={userAvatar} className="w-8 h-8 rounded-lg object-cover" />
             ) : (
-              <div className="w-7 h-7 rounded-full bg-cyan-400 flex items-center justify-center text-black text-[10px] font-bold">
+              <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-bold border border-indigo-500/20">
                 {userName?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
-            {!isCollapsed && <span className="text-white text-xs font-medium truncate flex-1 text-left">{userName || 'User'}</span>}
           </button>
+        </div>
+      </div>
 
-          {showUserMenu && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setShowUserMenu(false)} />
-              <div className={`absolute z-50 bg-[#0a0a0a] border border-white/10 rounded-lg shadow-xl py-1 ${isCollapsed ? 'left-full ml-1 bottom-0' : 'left-0 right-0 bottom-full mb-1'}`} style={{ minWidth: '140px' }}>
-                <button onClick={() => { onSettingsClick(); setShowUserMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-white hover:bg-white/5 text-xs">
-                  <SettingsIcon /><span>Settings</span>
+      {/* 2. Sliding Drawer (Chats List) */}
+      <div className={`
+         transition-all duration-300 ease-in-out overflow-hidden
+         ${isDrawerOpen ? 'w-[280px] opacity-100 ml-0' : 'w-0 opacity-0 -ml-2'}
+      `}>
+        <div className="h-[calc(100%-16px)] m-2 ml-0 glass-panel rounded-2xl flex flex-col w-[280px]">
+          {/* Drawer Header */}
+          <div className="p-4 border-b border-white/5 flex items-center justify-between">
+            <h2 className="text-white font-medium">Messages</h2>
+            <button
+              onClick={() => setShowCreateMenu(!showCreateMenu)}
+              className="p-1.5 rounded-lg hover:bg-white/5 text-cyan-400 transition-colors"
+            >
+              <PlusIcon />
+            </button>
+          </div>
+
+          {/* Create Menu Popover */}
+          {showCreateMenu && (
+            <div className="absolute left-[360px] top-16 z-50 w-48 bg-[#0F0F0F] border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+              <div className="p-1">
+                <button onClick={() => { onNewAgent(); setShowCreateMenu(false); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-white hover:bg-white/5 rounded-lg text-sm text-left">
+                  <AgentIcon />
+                  <div>
+                    <div className="font-medium">New Agent</div>
+                    <div className="text-[10px] text-gray-500">Custom AI Assistant</div>
+                  </div>
                 </button>
-                <button onClick={() => { onLogout(); setShowUserMenu(false); }} className="w-full flex items-center gap-2 px-3 py-2 text-red-500 hover:bg-red-500/10 text-xs">
-                  <LogoutIcon /><span>Log Out</span>
+                <button onClick={() => { onNewGroup(); setShowCreateMenu(false); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-white hover:bg-white/5 rounded-lg text-sm text-left">
+                  <GroupIcon />
+                  <div>
+                    <div className="font-medium">New Group</div>
+                    <div className="text-[10px] text-gray-500">Team Collaboration</div>
+                  </div>
                 </button>
               </div>
-            </>
+            </div>
           )}
-        </div>
 
-        {/* Collapse Toggle */}
-        <button
-          onClick={onToggleCollapse}
-          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors ${isCollapsed ? 'justify-center' : ''}`}
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          <CollapseIcon collapsed={isCollapsed} />
-          {!isCollapsed && <span className="text-xs">Collapse</span>}
-        </button>
+          {/* Search & Filter */}
+          <div className="p-3 space-y-3">
+            <div className="relative">
+              <SearchIcon />
+              <input
+                type="text"
+                placeholder="Search chats..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 bg-[#050505] border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500/30 transition-all"
+              />
+            </div>
+            <div className="flex gap-1 bg-[#050505] p-1 rounded-lg border border-white/5">
+              {(['all', 'chats', 'groups'] as FilterType[]).map(f => (
+                <button
+                  key={f}
+                  onClick={() => setActiveFilter(f)}
+                  className={`flex-1 py-1 text-[10px] font-medium rounded-md transition-all ${activeFilter === f ? 'bg-white/10 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                >
+                  {f.charAt(0).toUpperCase() + f.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* List */}
+          <div className="flex-1 overflow-y-auto px-2 pb-2 space-y-1">
+            {sortedItems.length === 0 ? (
+              <div className="py-12 text-center">
+                <div className="flex justify-center mb-3 opacity-20"><ConversationIcon /></div>
+                <p className="text-gray-500 text-xs">No conversations yet</p>
+              </div>
+            ) : (
+              sortedItems.map(({ type, item, lastMsg }) => (
+                <ChatItem
+                  key={item.id}
+                  name={item.name}
+                  type={type}
+                  provider={type === 'agent' ? (item as Agent).provider : undefined}
+                  groupProviders={type === 'group' ? (item as Group).agents.map(a => a.provider) : undefined}
+                  lastMessage={lastMsg ? lastMsg.text : 'Start a conversation'}
+                  timestamp={lastMsg ? formatTime(lastMsg.timestamp) : ''}
+                  isActive={activeId === item.id}
+                  isTyping={typingAgentId === item.id}
+                  onClick={() => onSelect(item.id)}
+                  isOnline={apiOnline}
+                  apiMode={apiMode}
+                  apiError={apiError}
+                />
+              ))
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
-// Nav Item - Deep Void styled
-const NavItem: React.FC<{ icon: React.ReactNode; label: string; isActive: boolean; collapsed: boolean; onClick: () => void }> = ({ icon, label, isActive, collapsed, onClick }) => (
+// Rail Item Component
+const RailItem: React.FC<{
+  icon: React.ReactNode;
+  label: string;
+  active?: boolean;
+  badge?: number;
+  onClick?: () => void
+}> = ({ icon, label, active, badge, onClick }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${isActive ? 'bg-white/5 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
+    className={`w-full aspect-square rounded-xl flex items-center justify-center transition-all relative group ${active ? 'bg-white/10 text-white shadow-lg shadow-white/5' : 'text-gray-400 hover:bg-white/5 hover:text-white'
       }`}
-    title={collapsed ? label : undefined}
+    title={label}
   >
     {icon}
-    {!collapsed && <span className="text-xs font-medium">{label}</span>}
-  </button>
-);
-
-// Nav Item with Badge - For Tasks
-const NavItemWithBadge: React.FC<{ icon: React.ReactNode; label: string; isActive: boolean; collapsed: boolean; onClick: () => void; badge?: number }> = ({ icon, label, isActive, collapsed, onClick, badge }) => (
-  <button
-    onClick={onClick}
-    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${isActive ? 'bg-white/5 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
-      }`}
-    title={collapsed ? label : undefined}
-  >
-    {icon}
-    {!collapsed && (
-      <>
-        <span className="text-xs font-medium flex-1 text-left">{label}</span>
-        {badge !== undefined && badge > 0 && (
-          <span className="px-1.5 py-0.5 bg-cyan-400/20 text-cyan-400 text-[10px] font-medium rounded">
-            {badge}
-          </span>
-        )}
-      </>
-    )}
-    {collapsed && badge !== undefined && badge > 0 && (
-      <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-cyan-400 rounded-full" />
+    {badge !== undefined && badge > 0 && (
+      <span className="absolute -top-1 -right-1 w-4 h-4 bg-cyan-500 text-black text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#0A0A0A]">
+        {badge}
+      </span>
     )}
   </button>
 );
 
-// Chat Item - Deep Void styled with real status indicator
+// Chat Item Reuse
 const ChatItem: React.FC<{
   name: string; type: 'agent' | 'group'; provider?: string; groupProviders?: string[];
   lastMessage: string; timestamp: string; isActive: boolean; isTyping?: boolean; onClick: () => void;
   isOnline?: boolean; apiMode?: 'cloud' | 'local' | 'offline'; apiError?: string | null;
 }> = ({ name, type, provider, groupProviders, lastMessage, timestamp, isActive, isTyping, onClick, isOnline, apiMode, apiError }) => {
-  // Determine status color based on actual API health
   const getStatusIndicator = () => {
-    if (!isOnline) {
-      // Offline - red dot
-      return (
-        <div
-          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#050505]"
-          title={apiError || 'API Offline'}
-        />
-      );
-    }
-    if (apiMode === 'local') {
-      // Local mode - yellow dot
-      return (
-        <div
-          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-yellow-500 rounded-full border-2 border-[#050505]"
-          title="Local Mode (Ollama)"
-        />
-      );
-    }
-    // Online cloud mode - green dot
-    return (
-      <div
-        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#050505]"
-        title="Online"
-      />
-    );
+    if (!isOnline) return <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#050505]" title={apiError || 'Offline'} />;
+    if (apiMode === 'local') return <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-yellow-500 rounded-full border-2 border-[#050505]" title="Local" />;
+    return <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#050505]" title="Online" />;
   };
 
   return (
-    <button onClick={onClick} className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg transition-all ${isActive ? 'bg-white/5 border border-cyan-400/20' : 'hover:bg-white/5 border border-transparent'}`}>
+    <button onClick={onClick} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all group ${isActive ? 'bg-white/5 border border-white/5 shadow-sm' : 'hover:bg-white/5 border border-transparent'}`}>
       <div className="relative flex-shrink-0">
         {type === 'group' && groupProviders ? (
-          <GroupLogos providers={groupProviders} size={32} />
+          <GroupLogos providers={groupProviders} size={36} />
         ) : (
-          <ProviderLogo provider={provider || 'local'} size={32} className="rounded-full" />
+          <ProviderLogo provider={provider || 'local'} size={36} className="rounded-lg" />
         )}
         {type === 'agent' && getStatusIndicator()}
       </div>
       <div className="flex-1 min-w-0 text-left">
-        <div className="flex items-center justify-between">
-          <h4 className="text-white text-xs font-medium truncate">{name}</h4>
-          {timestamp && <span className="text-gray-500 text-[9px] ml-1 flex-shrink-0">{timestamp}</span>}
+        <div className="flex items-center justify-between mb-0.5">
+          <h4 className={`text-sm font-medium truncate ${isActive ? 'text-white' : 'text-gray-300 group-hover:text-white'}`}>{name}</h4>
+          {timestamp && <span className="text-gray-600 text-[10px] flex-shrink-0">{timestamp}</span>}
         </div>
-        <p className="text-gray-400 text-[10px] truncate">{isTyping ? <span className="text-cyan-400">typing...</span> : lastMessage}</p>
+        <p className="text-gray-500 text-[11px] truncate leading-tight">
+          {isTyping ? <span className="text-cyan-400">typing...</span> : lastMessage}
+        </p>
       </div>
     </button>
   );
 };
 
-// Icons - Spectral themed
-const CollapseIcon: React.FC<{ collapsed: boolean }> = ({ collapsed }) => (
-  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
-    <path d={collapsed ? "M7 4L13 10L7 16" : "M13 4L7 10L13 16"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-const PlusIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>);
-const AgentIcon = () => (<svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const GroupIcon = () => (<svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="15" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M3 18C3 15.2386 5.68629 13 9 13C10.6569 13 12.1569 13.5 13.3 14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><path d="M21 18C21 15.2386 18.3137 13 15 13C14.3 13 13.6 13.1 13 13.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const PrismIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M4 16L10 4L16 16H4Z" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 14L10 7L14 14H6Z" fill="#22D3EE" opacity="0.15" /></svg>);
-const SpectrumIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M3 14C3 9.02944 7.02944 5 12 5" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" /><path d="M5 14C5 10.134 8.13401 7 12 7" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" opacity="0.7" /><path d="M7 14C7 11.2386 9.23858 9 12 9" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" opacity="0.4" /><circle cx="12" cy="14" r="2" fill="#22D3EE" /></svg>);
-const TasksIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="#22D3EE" strokeWidth="1.5" /><path d="M6 8L8 10L14 6" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 13H14" stroke="#22D3EE" strokeWidth="1.5" strokeLinecap="round" opacity="0.5" /></svg>);
-const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-4 h-4 ${active ? 'text-white' : 'text-gray-400'}`} viewBox="0 0 20 20" fill="none"><path d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V11C17 12.1046 16.1046 13 15 13H7L3 17V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="7" cy="7.5" r="1" fill="currentColor" /><circle cx="10" cy="7.5" r="1" fill="currentColor" /><circle cx="13" cy="7.5" r="1" fill="currentColor" /></svg>);
-const ChevronIcon: React.FC<{ expanded: boolean }> = ({ expanded }) => (<svg className={`w-3 h-3 text-gray-500 transition-transform ${expanded ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="none"><path d="M5 8L10 13L15 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
-const SearchIcon = () => (<svg className="w-4 h-4 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" /><path d="M14 14L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const MediaIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" /><path d="M2 13L6 8L9 11L12 7L18 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="14" cy="6" r="2" stroke="currentColor" strokeWidth="1.5" /></svg>);
-const FeedbackIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M3 3H17V13H7L3 17V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><path d="M7 7H13M7 10H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const SettingsIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5" /><path d="M10 2V4M10 16V18M18 10H16M4 10H2M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66M15.66 15.66L14.24 14.24M5.76 5.76L4.34 4.34" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const LogoutIcon = () => (<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none"><path d="M7 3H4C3.44772 3 3 3.44772 3 4V16C3 16.5523 3.44772 17 4 17H7M13 14L17 10M17 10L13 6M17 10H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
+// Simplified Icons
+const PlusIcon = () => (<svg className="w-5 h-5" viewBox="0 0 20 20" fill="none"><path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>);
+const AgentIcon = () => (<svg className="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.5" /><path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const GroupIcon = () => (<svg className="w-5 h-5 text-fuchsia-400" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M23 21v-2a4 4 0 00-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M16 3.13a4 4 0 010 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>);
+const PrismIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 22H22L12 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M12 6L16 14H8L12 6Z" fill="currentColor" fillOpacity="0.2" /></svg>);
+const SpectrumIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" /><path d="M12 6V18M6 12H18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.5" /></svg>);
+const TasksIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
+const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-6 h-6`} viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
+const SearchIcon = () => (<svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8" strokeWidth="1.5" /><path d="M21 21l-4.35-4.35" strokeWidth="1.5" strokeLinecap="round" /></svg>);
+const MediaIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" strokeWidth="1.5" /><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" /><polyline points="21 15 16 10 5 21" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 
 export default UnifiedSidebar;
