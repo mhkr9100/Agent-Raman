@@ -756,12 +756,23 @@ export function useScatter() {
     return result;
   };
 
+  // Clear chat history for a specific ID (used by Intervals feature)
+  const clearChat = (chatId: string) => {
+    setChatHistory(prev => {
+      const newHistory = { ...prev };
+      delete newHistory[chatId];
+      saveChats(newHistory);
+      return newHistory;
+    });
+  };
+
   return {
     currentUser, login, signUp, confirmSignUpCode, resendConfirmationCode, logout,
     forgotPassword, confirmForgotPassword,
     isAuthLoading,
     activeChatId, setActiveChatId,
     chatHistory, handleSendMessage,
+    clearChat, // New: for Intervals
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
@@ -777,3 +788,4 @@ export function useScatter() {
     importData,
   };
 }
+

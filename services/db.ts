@@ -1,21 +1,23 @@
 
 // Simple Promise-based wrapper for IndexedDB to secure data storage
 const DB_NAME = 'scatter_ai_db';
-const DB_VERSION = 2; // Incremented to fix Schema
+const DB_VERSION = 3; // Incremented for Tasks and Intervals schema
 const STORES = {
     AGENTS: 'agents',
     GROUPS: 'groups',
     CHATS: 'chats',
-    USER: 'user'
+    USER: 'user',
+    TASKS: 'tasks',
+    INTERVALS: 'intervals'
 };
 
 const openDB = (): Promise<IDBDatabase> => {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
-        
+
         request.onupgradeneeded = (event) => {
             const db = (event.target as IDBOpenDBRequest).result;
-            
+
             // Agents Store (Inline Keys: id)
             if (!db.objectStoreNames.contains(STORES.AGENTS)) {
                 db.createObjectStore(STORES.AGENTS, { keyPath: 'id' });
@@ -32,13 +34,22 @@ const openDB = (): Promise<IDBDatabase> => {
             }
 
             // User Store (Out-of-line Keys)
-            // Fix: Previously created with keyPath 'id' which caused errors when saving with a key 'profile'.
-            if (db.objectStoreNames.contains(STORES.USER)) {
-                // If existing store has keyPath (detected by checking transaction or just blindly recreating for this fix)
-                // We delete and recreate to ensure it accepts out-of-line keys.
+            if (db.objectStoreNames.contains(STORES.USER) && event.oldVersion < 2) {
                 db.deleteObjectStore(STORES.USER);
             }
-            db.createObjectStore(STORES.USER);
+            if (!db.objectStoreNames.contains(STORES.USER)) {
+                db.createObjectStore(STORES.USER);
+            }
+
+            // Tasks Store (Inline Keys: id) - New in v3
+            if (!db.objectStoreNames.contains(STORES.TASKS)) {
+                db.createObjectStore(STORES.TASKS, { keyPath: 'id' });
+            }
+
+            // Intervals Store (Inline Keys: id) - New in v3
+            if (!db.objectStoreNames.contains(STORES.INTERVALS)) {
+                db.createObjectStore(STORES.INTERVALS, { keyPath: 'id' });
+            }
         };
 
         request.onsuccess = () => resolve(request.result);

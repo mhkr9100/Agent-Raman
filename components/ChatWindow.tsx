@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Agent, Group, Message } from '../types';
 import { ChatHeader } from './ChatHeader';
 import { ChatBubble } from './ChatBubble';
@@ -6,6 +6,9 @@ import { TypingIndicator } from './TypingIndicator';
 import { ChatBackground } from './ChatBackground';
 import { MessageInput } from './MessageInput';
 import { themeClasses } from '../constants/theme';
+import { useChatIntervals } from '../hooks/useChatIntervals';
+import { IntervalSaveModal } from './IntervalSaveModal';
+import { useScatter } from '../hooks/useScatter'; // For clearChat
 
 interface ChatWindowProps {
   agent: Agent | null;
@@ -60,6 +63,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   typingAgent = null
 }) => {
   const endRef = useRef<HTMLDivElement>(null);
+  const [showArchiveModal, setShowArchiveModal] = useState(false);
+  const { clearChat } = useScatter();
+
+  const activeId = agent?.id || group?.id || null;
+  const { saveInterval } = useChatIntervals(activeId);
 
   const isGroup = !!group;
   const groupAgents = group?.agents || [];
@@ -73,6 +81,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     onSendMessage(message);
   };
 
+  const handleArchive = async (name: string) => {
+    if (activeId && messages.length > 0) {
+      await saveInterval(name, messages);
+      clearChat(activeId);
+      setShowArchiveModal(false);
+    }
+  };
+
   const messageGroups = groupMessagesByDate(messages);
 
   return (
@@ -84,6 +100,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         onBack={onBack}
         onViewInfo={onViewInfo}
         isProcessing={isProcessing}
+        onArchive={() => setShowArchiveModal(true)}
+      />
+
+      {/* Archive Modal */}
+      <IntervalSaveModal
+        isOpen={showArchiveModal}
+        onCancel={() => setShowArchiveModal(false)}
+        onSave={handleArchive}
       />
 
       {/* Messages Area - Studio Canvas */}

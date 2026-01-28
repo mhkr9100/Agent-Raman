@@ -13,6 +13,7 @@ import { ToastProvider, useToast } from './components/Toast';
 import { themeClasses, THEME } from './constants/theme';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { Dashboard } from './components/Dashboard';
+import { WorkDashboard } from './components/WorkDashboard';
 import { SpectralPrismLogo } from './components/icons/SpectralPrismLogo';
 import {
   SignInPage,
@@ -22,6 +23,7 @@ import {
   ResetPasswordPage
 } from './components/auth';
 import { useScatter } from './hooks/useScatter';
+import { useTasks } from './hooks/useTasks';
 import { AIModelProfile } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG, DEFAULT_MODEL_ID } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
@@ -49,6 +51,9 @@ const AppContent: React.FC = () => {
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
     usageStats, isProcessing, typingAgent
   } = useScatter();
+
+  // Task Feature State
+  const { tasks: activeTasks, createTask, deleteTask } = useTasks(employees, currentUser?.id);
 
   // Auth state
   const [authView, setAuthView] = useState<AuthView>('signin');
@@ -79,9 +84,6 @@ const AppContent: React.FC = () => {
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
   const messages = activeChatId ? chatHistory[activeChatId] || [] : [];
-
-  // Calculate unread count (placeholder - needs actual implementation)
-  const unreadCount = 0;
 
   // Switch to chat view when a chat is selected (mobile)
   useEffect(() => {
@@ -444,6 +446,7 @@ const AppContent: React.FC = () => {
           onLogout={handleLogout}
           isCollapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          taskCount={activeTasks.filter(t => t.status === 'scheduled').length}
         />
       </div>
 
@@ -494,6 +497,18 @@ const AppContent: React.FC = () => {
             isProcessing={prismProcessing}
             onHireAgent={handlePrismHireAgent}
             onAddAgent={() => setShowAgentConfigModal(true)}
+          />
+        ) : activeSection === 'tasks' ? (
+          <WorkDashboard
+            tasks={activeTasks}
+            agents={employees}
+            onCreateTask={createTask}
+            onCancelTask={deleteTask}
+            onInjectResult={(text) => {
+              setActiveSection('chats');
+              navigator.clipboard.writeText(text);
+              showToast('Result copied to clipboard. Select a chat to paste.', 'success');
+            }}
           />
         ) : activeSection === 'dashboard' ? (
           <Dashboard

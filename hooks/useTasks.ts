@@ -1,123 +1,152 @@
-import { useState, useCallback, useEffect } from 'react';
-import { GlobalTask, TaskStatus } from '../types';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Task, Agent } from '../types';
+import { dbService, STORES_ENUM } from '../services/db';
+import { invokeBedrockModel } from '../services/bedrockService';
+import { invokeLocalModelStream, isLocalModel } from '../services/localModelService';
+import { DEFAULT_CONFIG } from '../constants';
 
-const STORAGE_KEY = 'scatter-ai-tasks';
+// Polling interval for background tasks (ms)
+const POLLING_INTERVAL = 2000;
 
-export const useTasks = () => {
-  const [tasks, setTasks] = useState<GlobalTask[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+export const useTasks = (agents: Agent[], currentUserId?: string) => {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Load tasks from localStorage on mount
+  // Ref to access current state inside interval closure
+  const stateRef = useRef({ agents, currentUserId, tasks });
+  stateRef.current = { agents, currentUserId, tasks };
+
+  // Load initial tasks
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        setTasks(JSON.parse(stored));
+    const loadTasks = async () => {
+      try {
+        const loadedTasks = await dbService.getAll<Task>(STORES_ENUM.TASKS);
+        setTasks(loadedTasks.sort((a, b) => b.createdAt - a.createdAt));
+      } catch (err) {
+        console.error('Failed to load tasks', err);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Failed to load tasks:', error);
-    } finally {
-      setIsLoading(false);
-    }
+    };
+    loadTasks();
   }, []);
 
-  // Persist tasks to localStorage
-  const persistTasks = useCallback((newTasks: GlobalTask[]) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newTasks));
-    } catch (error) {
-      console.error('Failed to persist tasks:', error);
-    }
-  }, []);
-
-  const addTask = useCallback((task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {
-    const newTask: GlobalTask = {
-      ...task,
-      id: `task-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      userId: 'current-user', // Will be replaced with actual user ID
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+  // Create a new task
+  const createTask = async (agentId: string, description: string, scheduledTime: number) => {
+    const newTask: Task = {
+      id: crypto.randomUUID(),
+      agentId,
+      description,
+      status: 'scheduled',
+      scheduledTime,
+      createdAt: Date.now()
     };
 
-    setTasks((prev) => {
-      const updated = [newTask, ...prev];
-      persistTasks(updated);
-      return updated;
-    });
-
+    await dbService.put(STORES_ENUM.TASKS, newTask);
+    setTasks(prev => [newTask, ...prev]);
     return newTask;
-  }, [persistTasks]);
+  };
 
-  const updateTask = useCallback((taskId: string, updates: Partial<GlobalTask>) => {
-    setTasks((prev) => {
-      const updated = prev.map((task) =>
-        task.id === taskId
-          ? { ...task, ...updates, updatedAt: Date.now() }
-          : task
-      );
-      persistTasks(updated);
-      return updated;
-    });
-  }, [persistTasks]);
+  // Delete/Cancel a task
+  const deleteTask = async (taskId: string) => {
+    await dbService.delete(STORES_ENUM.TASKS, taskId);
+    setTasks(prev => prev.filter(t => t.id !== taskId));
+  };
 
-  const deleteTask = useCallback((taskId: string) => {
-    setTasks((prev) => {
-      const updated = prev.filter((task) => task.id !== taskId);
-      persistTasks(updated);
-      return updated;
-    });
-  }, [persistTasks]);
+  // Execute a task (The Silent Execution)
+  const processTask = async (task: Task) => {
+    const { agents, currentUserId } = stateRef.current;
 
-  const updateTaskStatus = useCallback((taskId: string, status: TaskStatus) => {
-    setTasks((prev) => {
-      const updated = prev.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              status,
-              updatedAt: Date.now(),
-              completedAt: status === 'completed' ? Date.now() : task.completedAt,
-            }
-          : task
-      );
-      persistTasks(updated);
-      return updated;
-    });
-  }, [persistTasks]);
+    // update status to processing
+    const processingTask = { ...task, status: 'processing' as const, startTime: Date.now() };
+    await dbService.put(STORES_ENUM.TASKS, processingTask);
+    setTasks(prev => prev.map(t => t.id === task.id ? processingTask : t));
 
-  const getTasksByAgent = useCallback((agentId: string) => {
-    return tasks.filter((task) => task.agentId === agentId);
-  }, [tasks]);
+    try {
+      const agent = agents.find(a => a.id === task.agentId);
+      if (!agent) throw new Error('Agent not found');
 
-  const getTasksByGroup = useCallback((groupId: string) => {
-    return tasks.filter((task) => task.groupId === groupId);
-  }, [tasks]);
+      // Construct Prompt
+      const systemPrompt = `You are ${agent.name}. Your role is: ${agent.role}.
+      Authorized Mission: ${task.description}
+      
+      Execute this mission efficiently and return a detailed report.
+      If the mission time has passed, treat it as a past event log.
+      Do not ask for clarification, assuming you have full autonomy.`;
 
-  const getPendingTasks = useCallback(() => {
-    return tasks.filter((task) => task.status === 'pending' || task.status === 'in_progress');
-  }, [tasks]);
+      let result = '';
 
-  const getOverdueTasks = useCallback(() => {
-    const now = Date.now();
-    return tasks.filter(
-      (task) =>
-        task.dueDate &&
-        task.dueDate < now &&
-        task.status !== 'completed' &&
-        task.status !== 'cancelled'
-    );
-  }, [tasks]);
+      if (isLocalModel(agent.model)) {
+        // Local Execution
+        const stream = invokeLocalModelStream({
+          prompt: "Execute mission.",
+          model: agent.model,
+          systemPrompt: systemPrompt,
+          temperature: 0.7,
+        });
+
+        for await (const chunk of stream) {
+          result += chunk;
+        }
+      } else {
+        // Cloud Execution (Bedrock)
+        const response = await invokeBedrockModel({
+          prompt: "Execute mission.",
+          model: agent.model,
+          systemPrompt: systemPrompt,
+          temperature: 0.7,
+          userId: currentUserId
+        });
+
+        if (!response.success) throw new Error(response.error);
+        result = response.response;
+      }
+
+      // Complete Task
+      const completedTask: Task = {
+        ...processingTask,
+        status: 'done',
+        result,
+        completedTime: Date.now()
+      };
+
+      await dbService.put(STORES_ENUM.TASKS, completedTask);
+      setTasks(prev => prev.map(t => t.id === task.id ? completedTask : t));
+
+    } catch (error: any) {
+      console.error(`Task execution failed: ${error.message}`);
+      const failedTask: Task = {
+        ...processingTask,
+        status: 'failed',
+        result: `Mission Failed: ${error.message}`,
+        completedTime: Date.now()
+      };
+      await dbService.put(STORES_ENUM.TASKS, failedTask);
+      setTasks(prev => prev.map(t => t.id === task.id ? failedTask : t));
+    }
+  };
+
+  // High-Precision Scheduler (The Heartbeat)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const { tasks } = stateRef.current;
+
+      // Find one task that is scheduled and due
+      const taskToRun = tasks.find(t => t.status === 'scheduled' && t.scheduledTime <= now);
+
+      if (taskToRun) {
+        processTask(taskToRun);
+      }
+    }, POLLING_INTERVAL);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return {
     tasks,
-    isLoading,
-    addTask,
-    updateTask,
-    deleteTask,
-    updateTaskStatus,
-    getTasksByAgent,
-    getTasksByGroup,
-    getPendingTasks,
-    getOverdueTasks,
+    loading,
+    createTask,
+    deleteTask
   };
 };

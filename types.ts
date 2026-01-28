@@ -265,3 +265,25 @@ export interface AgentResume {
   missionStrategy: string;
   deploymentReady: boolean;
 }
+
+// Task Feature (Orchestra)
+export interface Task {
+  id: string;
+  agentId: string;
+  description: string;
+  status: 'scheduled' | 'processing' | 'done' | 'failed';
+  scheduledTime: number; // timestamp
+  startTime?: number;
+  completedTime?: number;
+  result?: string; // Synthesis output
+  createdAt: number;
+}
+
+// Chat Interval Feature (Time Travel)
+export interface ChatInterval {
+  id: string;
+  targetId: string; // The Agent ID or Group ID this archive belongs to
+  name: string;     // User defined label e.g., "Market Research Phase 1"
+  messages: Message[]; // The full context array
+  createdAt: number;
+}
