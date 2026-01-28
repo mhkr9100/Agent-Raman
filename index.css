@@ -1,5 +1,5 @@
-/* Deep Void / Spectral Lab - Base Styles */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Deep Void / Spectral Studio - Base Styles */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -17,8 +17,8 @@
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #000000;
-    color: #ffffff;
+    background-color: #030303; /* Slightly lighter than pure black for depth */
+    color: #f3f4f6;
     margin: 0;
     padding: 0;
   }
@@ -27,7 +27,7 @@
     font-family: 'JetBrains Mono', Menlo, Monaco, monospace;
   }
 
-  /* Scrollbar styling for Deep Void */
+  /* Refined Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -38,127 +38,96 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
     border-radius: 3px;
+    transition: background 0.2s;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.15);
   }
 
   /* Selection styling */
   ::selection {
-    background: rgba(34, 211, 238, 0.3);
+    background: rgba(34, 211, 238, 0.2);
     color: #ffffff;
   }
 }
 
 @layer components {
-  /* Spectral gradient border effect */
-  .spectral-border {
-    position: relative;
+  /* Glassmorphism Utilities */
+  .glass-panel {
+    background: rgba(10, 10, 10, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .spectral-border::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    background: linear-gradient(90deg, #22D3EE, #818CF8, #D946EF);
-    border-radius: inherit;
-    z-index: -1;
-    opacity: 0.5;
-  }
-
-  /* Spectral glow effect */
-  .spectral-glow {
-    box-shadow:
-      0 0 20px rgba(34, 211, 238, 0.15),
-      0 0 40px rgba(129, 140, 248, 0.1),
-      0 0 60px rgba(217, 70, 239, 0.05);
-  }
-
-  /* Void card styling */
-  .void-card {
-    background: #0a0a0a;
+  .glass-floating {
+    background: rgba(15, 15, 15, 0.8);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   }
 
-  .void-card:hover {
-    border-color: rgba(34, 211, 238, 0.3);
+  /* New Flat Aesthetic */
+  .studio-card {
+    background: #0A0A0A;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    transition: all 0.2s ease;
   }
 
-  /* Spectral text gradient */
-  .spectral-text {
-    background: linear-gradient(90deg, #22D3EE, #818CF8, #D946EF);
+  .studio-card:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: #0F0F0F;
+  }
+
+  /* Subtle Spectral Gradient (Accent Only) */
+  .spectral-accent {
+    background: linear-gradient(90deg, #22D3EE, #818CF8);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  /* User chat bubble */
-  .user-bubble {
-    background: linear-gradient(135deg, #001f3f 0%, #003366 100%);
-    border: 1px solid rgba(0, 100, 200, 0.3);
-    border-radius: 20px;
-    border-bottom-right-radius: 4px;
+  /* Minimalist Bubble - No heavy borders */
+  .user-msg {
+    background: #1A1A1A;
+    border-radius: 18px;
+    color: #F3F4F6;
   }
 
-  /* Agent chat bubble */
-  .agent-bubble {
-    background: #0a0a0a;
+  .agent-msg {
+    background: transparent;
+    color: #E5E7EB;
+    /* Cleaner text look */
+    line-height: 1.6;
+  }
+
+  /* Floating Input */
+  .studio-input {
+    background: rgba(20, 20, 20, 0.7);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    border-bottom-left-radius: 4px;
+    border-radius: 24px;
+    transition: all 0.2s ease;
   }
 
-  /* Floating input container */
-  .floating-input {
-    background: #0a0a0a;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    transition: all 0.3s ease;
-  }
-
-  .floating-input:focus-within {
-    border-color: rgba(34, 211, 238, 0.5);
-    box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
+  .studio-input:focus-within {
+    border-color: rgba(34, 211, 238, 0.4);
+    box-shadow: 0 0 15px rgba(34, 211, 238, 0.1);
+    background: rgba(20, 20, 20, 0.9);
   }
 }
 
 @layer utilities {
-  /* Hide scrollbar but keep functionality */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
-  }
-
-  /* Spectral focus ring */
-  .focus-spectral:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.5);
-  }
-
-  /* Animated spectral background */
-  .bg-spectral-animated {
-    background: linear-gradient(
-      270deg,
-      rgba(34, 211, 238, 0.1),
-      rgba(129, 140, 248, 0.1),
-      rgba(217, 70, 239, 0.1),
-      rgba(129, 140, 248, 0.1),
-      rgba(34, 211, 238, 0.1)
-    );
-    background-size: 400% 100%;
-    animation: spectral-shift 8s ease infinite;
-  }
-
-  @keyframes spectral-shift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
   }
 }

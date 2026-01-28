@@ -86,24 +86,24 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         isProcessing={isProcessing}
       />
 
-      {/* Messages Area with Background */}
-      <ChatBackground>
-        <div className="h-full overflow-y-auto px-4 py-2 lg:px-16">
-          {/* Empty State - Spectral themed */}
+      {/* Messages Area - Studio Canvas */}
+      <div className="flex-1 overflow-y-auto relative hidden-scrollbar">
+        <div className="h-full px-4 py-6 md:px-8 lg:px-0 max-w-3xl mx-auto w-full">
+          {/* Empty State - Studio Theme */}
           {messages.length === 0 && !isProcessing && (
-            <div className="h-full flex flex-col items-center justify-center text-center px-8">
-              <div className="w-24 h-24 rounded-full bg-cyan-400/10 border border-white/10 flex items-center justify-center mb-6">
-                <svg className="w-12 h-12 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            <div className="h-full flex flex-col items-center justify-center text-center opacity-0 animate-[fadeIn_0.5s_ease-out_forwards]">
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-cyan-500/10 to-indigo-500/10 border border-white/5 flex items-center justify-center mb-6 shadow-2xl shadow-cyan-900/10 backdrop-blur-sm">
+                <svg className="w-10 h-10 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <h3 className="text-white text-xl font-light mb-2">
-                Start chatting with {name}
+              <h3 className="text-white text-2xl font-light mb-3 tracking-tight">
+                {name}
               </h3>
-              <p className="text-gray-400 text-sm max-w-sm">
+              <p className="text-gray-500 text-sm max-w-md leading-relaxed">
                 {isGroup
-                  ? 'Send a message and mention @agents to get responses from specific AI models.'
-                  : 'Send a message to begin your conversation with this AI agent.'
+                  ? 'Collaborate with multiple AI agents in this workspace. Mention @agents to direct specific tasks.'
+                  : 'Your intelligent workspace is ready. processing power allocated.'
                 }
               </p>
             </div>
@@ -111,39 +111,44 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
           {/* Messages grouped by date */}
           {messageGroups.map((group, groupIndex) => (
-            <div key={groupIndex}>
-              {/* Date Separator - Deep Void */}
-              <div className="flex justify-center my-4">
-                <span className="bg-[#050505] text-gray-400 text-xs px-3 py-1.5 rounded-lg border border-white/10">
+            <div key={groupIndex} className="mb-8">
+              {/* Date Separator - Minimal */}
+              <div className="flex justify-center mb-8 opacity-40 hover:opacity-100 transition-opacity">
+                <span className="text-[10px] font-medium tracking-widest text-gray-500 uppercase">
                   {group.date}
                 </span>
               </div>
 
               {/* Messages */}
-              {group.messages.map((msg) => (
-                <ChatBubble
-                  key={msg.id}
-                  message={msg}
-                  showAgentName={isGroup}
-                />
-              ))}
+              <div className="space-y-6">
+                {group.messages.map((msg) => (
+                  <ChatBubble
+                    key={msg.id}
+                    message={msg}
+                    showAgentName={isGroup}
+                  />
+                ))}
+              </div>
             </div>
           ))}
 
           {/* Typing Indicator */}
           {isProcessing && (
-            <TypingIndicator agentName={typingAgent?.name || name} />
+            <div className="pl-4">
+              <TypingIndicator agentName={typingAgent?.name || name} />
+            </div>
           )}
 
-          <div ref={endRef} className="h-4" />
+          <div ref={endRef} className="h-32" /> {/* Bottom spacer for floating input */}
         </div>
-      </ChatBackground>
+      </div>
 
-      {/* Message Input */}
+      {/* Message Input - Handled externally or here? It's here. */}
+      {/* We need to ensure MessageInput sits on top if it's floating */}
       <MessageInput
         onSend={handleSend}
         isLoading={isProcessing}
-        placeholder={isGroup ? 'Type a message... (@ to mention)' : 'Type a message'}
+        placeholder={isGroup ? 'Message the team... (@ to mention)' : 'Type a message...'}
         mentionCandidates={groupAgents}
       />
     </div>

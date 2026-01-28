@@ -15,6 +15,8 @@ export interface LocalModelRequest {
   stream?: boolean;
 }
 
+export type StreamCallback = (chunk: string) => void;
+
 export interface LocalModelResponse {
   success: boolean;
   response?: string;
@@ -159,6 +161,76 @@ export async function invokeLocalModel(request: LocalModelRequest): Promise<Loca
       success: false,
       error: error instanceof Error ? error.message : 'Local model invocation failed.'
     };
+  }
+}
+
+/**
+ * Invoke a local model with streaming support via Ollama API
+ */
+export async function* invokeLocalModelStream(request: LocalModelRequest): AsyncGenerator<string, void, unknown> {
+  const {
+    prompt,
+    model,
+    systemPrompt,
+    maxTokens = 2048,
+    temperature = 0.7,
+  } = request;
+
+  const endpoint = getLocalEndpoint();
+  const ollamaModel = getOllamaModelName(model);
+
+  try {
+    const response = await fetch(`${endpoint}/api/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: ollamaModel,
+        messages: [
+          ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
+          { role: 'user', content: prompt }
+        ],
+        stream: true, // Enable streaming
+        options: {
+          temperature,
+          num_predict: maxTokens,
+        }
+      })
+    });
+
+    if (!response.ok || !response.body) {
+      throw new Error(`Local AI Stream Error: ${response.statusText}`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n').filter(line => line.trim() !== '');
+
+      for (const line of lines) {
+        try {
+          const json = JSON.parse(line);
+          const content = json.message?.content || '';
+          if (content) {
+            yield content;
+          }
+          if (json.done) {
+            return;
+          }
+        } catch (e) {
+          // Ignore parse errors for partial chunks
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Stream Error:', error);
+    yield ` [Error: ${error instanceof Error ? error.message : 'Unknown error'}]`;
   }
 }
 

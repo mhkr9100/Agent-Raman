@@ -9,6 +9,7 @@ import { Hub } from 'aws-amplify/utils';
 import { logger } from '../utils/logger';
 import { isLocalOnlyMode } from '../auth/cognitoConfig';
 import { cloudStorageService } from '../services/cloudStorageService';
+import { isLocalModel, invokeLocalModelStream } from '../services/localModelService';
 
 // Local user profile for local-only mode
 const LOCAL_USER: UserProfile = {
@@ -517,7 +518,7 @@ export function useScatter() {
       let responders: Agent[] = [];
 
       if (activeGroup) {
-        const mentions = activeGroup.agents.filter(a => 
+        const mentions = activeGroup.agents.filter(a =>
           prompt.toLowerCase().includes(`@${a.name.toLowerCase()}`)
         );
         responders = mentions;
@@ -577,62 +578,154 @@ export function useScatter() {
             }));
           }
         } else {
-          // Handle text generation
-          const response = await invokeBedrockModel({
-            prompt,
-            model: responder.model,
-            systemPrompt: responder.config.systemInstruction,
-            temperature: responder.config.temperature,
-            maxTokens: responder.config.maxTokens,
-            userId: currentUser?.id
-          });
-
-          if (response.success) {
+          // Handle text generation (Streaming supported)
+          if (isLocalModel(responder.model)) {
+            // == LOCAL STREAMING ==
+            const msgId = crypto.randomUUID();
             const aiMsg: Message = {
-              id: crypto.randomUUID(),
+              id: msgId,
               agent: responder,
               role: 'assistant',
               content: {
                 type: 'text',
-                text: response.response,
+                text: '', // Start empty for streaming
                 meta: { model: responder.model, temp: responder.config.temperature }
               },
               timestamp: Date.now(),
               type: 'agent'
             };
 
-            setChatHistory(prev => {
-              const updated = {
-                ...prev,
-                [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
-              };
-              saveChats(updated);
-              return updated;
-            });
-
-            setUsageStats(prev => [{
-              id: crypto.randomUUID(),
-              timestamp: Date.now(),
-              model: responder.model,
-              tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
-              cost: 0
-            }, ...prev]);
-          } else if (response.isUnauthorized) {
-            setCurrentUser(null);
-            return;
-          } else {
-            const errorMsg: Message = {
-              id: crypto.randomUUID(),
-              agent: responder,
-              role: 'system',
-              content: `⚠️ Error: ${response.error}`,
-              timestamp: Date.now(),
-              type: 'system'
-            };
+            // Add empty message to chat first
             setChatHistory(prev => ({
               ...prev,
-              [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
+              [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
             }));
+
+            // Start streaming
+            let fullText = '';
+            const stream = invokeLocalModelStream({
+              prompt,
+              model: responder.model,
+              systemPrompt: responder.config.systemInstruction,
+              temperature: responder.config.temperature,
+              maxTokens: responder.config.maxTokens,
+            });
+
+            try {
+              for await (const chunk of stream) {
+                fullText += chunk;
+                // Update message in real-time
+                setChatHistory(prev => {
+                  const currentMessages = prev[activeChatId] || [];
+                  const updatedMessages = currentMessages.map(m => {
+                    if (m.id === msgId) {
+                      const currentContent = typeof m.content === 'string'
+                        ? { type: 'text', text: m.content }
+                        : m.content;
+
+                      return {
+                        ...m,
+                        content: {
+                          ...currentContent,
+                          type: 'text',
+                          text: fullText
+                        } as any
+                      };
+                    }
+                    return m;
+                  });
+                  return { ...prev, [activeChatId]: updatedMessages };
+                });
+              }
+
+              // Save final completed message
+              setChatHistory(prev => {
+                saveChats(prev);
+                return prev;
+              });
+
+              // Track stats
+              setUsageStats(prev => [{
+                id: crypto.randomUUID(),
+                timestamp: Date.now(),
+                model: responder.model,
+                tokens: fullText.length / 4,
+                cost: 0
+              }, ...prev]);
+
+            } catch (err: any) {
+              const errorMsg: Message = {
+                id: crypto.randomUUID(),
+                agent: responder,
+                role: 'system',
+                content: `⚠️ Stream Error: ${err.message}`,
+                timestamp: Date.now(),
+                type: 'system'
+              };
+              setChatHistory(prev => ({
+                ...prev,
+                [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
+              }));
+            }
+
+          } else {
+            // == CLOUD (BEDROCK) ==
+            const response = await invokeBedrockModel({
+              prompt,
+              model: responder.model,
+              systemPrompt: responder.config.systemInstruction,
+              temperature: responder.config.temperature,
+              maxTokens: responder.config.maxTokens,
+              userId: currentUser?.id
+            });
+
+            if (response.success) {
+              const aiMsg: Message = {
+                id: crypto.randomUUID(),
+                agent: responder,
+                role: 'assistant',
+                content: {
+                  type: 'text',
+                  text: response.response,
+                  meta: { model: responder.model, temp: responder.config.temperature }
+                },
+                timestamp: Date.now(),
+                type: 'agent'
+              };
+
+              setChatHistory(prev => {
+                const updated = {
+                  ...prev,
+                  [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
+                };
+                saveChats(updated);
+                return updated;
+              });
+
+              setUsageStats(prev => [{
+                id: crypto.randomUUID(),
+                timestamp: Date.now(),
+                model: responder.model,
+                tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
+                cost: 0
+              }, ...prev]);
+            } else if (response.isUnauthorized) {
+              setCurrentUser(null);
+              return;
+            } else {
+              const errorMsg: Message = {
+                id: crypto.randomUUID(),
+                agent: responder,
+                role: 'system',
+                content: `⚠️ Error: ${response.error}`,
+                timestamp: Date.now(),
+                type: 'system'
+              };
+              setChatHistory(prev => ({
+                ...prev,
+                [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
+              }));
+            }
           }
         }
       }

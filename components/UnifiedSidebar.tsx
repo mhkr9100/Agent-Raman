@@ -114,7 +114,7 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
   const filterCounts = { chats: chatAgentsCount, groups: groups.length };
 
   return (
-    <div className={`h-full flex flex-col bg-[#050505] border-r border-white/10 transition-all duration-300 ${isCollapsed ? 'w-14' : 'w-72'}`}>
+    <div className={`h-[calc(100%-16px)] m-2 flex flex-col glass-panel rounded-2xl transition-all duration-300 ${isCollapsed ? 'w-16' : 'w-72'}`}>
       {/* Header - Logo */}
       <div className="h-12 px-3 flex items-center gap-2 flex-shrink-0 border-b border-white/5">
         <div className={`flex items-center gap-2 ${isCollapsed ? 'justify-center w-full' : ''}`}>
@@ -201,9 +201,8 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
                 <button
                   key={filter}
                   onClick={() => setActiveFilter(filter)}
-                  className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${
-                    activeFilter === filter ? 'bg-cyan-400/20 text-cyan-400' : 'text-gray-400 hover:text-white hover:bg-white/5'
-                  }`}
+                  className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all ${activeFilter === filter ? 'bg-cyan-400/20 text-cyan-400' : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }`}
                 >
                   {filter.charAt(0).toUpperCase() + filter.slice(1)}
                   {filter !== 'all' && <span className="ml-1 opacity-70">{filter === 'chats' ? filterCounts.chats : filterCounts.groups}</span>}
@@ -293,9 +292,8 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
 const NavItem: React.FC<{ icon: React.ReactNode; label: string; isActive: boolean; collapsed: boolean; onClick: () => void }> = ({ icon, label, isActive, collapsed, onClick }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${
-      isActive ? 'bg-white/5 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
-    }`}
+    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${isActive ? 'bg-white/5 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
+      }`}
     title={collapsed ? label : undefined}
   >
     {icon}
@@ -307,9 +305,8 @@ const NavItem: React.FC<{ icon: React.ReactNode; label: string; isActive: boolea
 const NavItemWithBadge: React.FC<{ icon: React.ReactNode; label: string; isActive: boolean; collapsed: boolean; onClick: () => void; badge?: number }> = ({ icon, label, isActive, collapsed, onClick, badge }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${
-      isActive ? 'bg-white/5 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
-    }`}
+    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${collapsed ? 'justify-center' : ''} ${isActive ? 'bg-white/5 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white'
+      }`}
     title={collapsed ? label : undefined}
   >
     {icon}
