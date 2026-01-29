@@ -514,6 +514,9 @@ const AppContent: React.FC = () => {
             isProcessing={prismProcessing}
             onHireAgent={handlePrismHireAgent}
             onAddAgent={() => setShowAgentConfigModal(true)}
+            agents={employees}
+            groups={groups}
+            onCreateTask={createGlobalTask}
           />
         ) : activeSection === 'tasks' ? (
           <WorkDashboard

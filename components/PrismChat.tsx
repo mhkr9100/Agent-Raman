@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Agent, Message } from '../types';
+import { Agent, Message, Group, GlobalTask } from '../types';
 import { InputBar } from './InputBar';
 import { LoadingSpinner } from './LoadingSpinner';
 import {
@@ -13,6 +13,9 @@ interface PrismChatProps {
   isProcessing: boolean;
   onHireAgent?: (suggestion: AgentSuggestion) => void;
   onAddAgent?: () => void;
+  agents?: Agent[];
+  groups?: Group[];
+  onCreateTask?: (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
 }
 
 export const PrismChat: React.FC<PrismChatProps> = ({
@@ -20,7 +23,10 @@ export const PrismChat: React.FC<PrismChatProps> = ({
   onSendMessage,
   isProcessing,
   onHireAgent,
-  onAddAgent
+  onAddAgent,
+  agents = [],
+  groups = [],
+  onCreateTask
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showWelcome, setShowWelcome] = useState(messages.length === 0);
@@ -119,8 +125,11 @@ export const PrismChat: React.FC<PrismChatProps> = ({
         <div className="max-w-3xl mx-auto">
           <InputBar
             onSend={handleSend}
+            onCreateTask={onCreateTask}
             disabled={isProcessing}
             placeholder="Ask Prism anything... team building, task routing, or complex queries"
+            agents={agents}
+            groups={groups}
           />
         </div>
       </div>

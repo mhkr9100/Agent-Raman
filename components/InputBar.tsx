@@ -3,25 +3,36 @@ import React, { useState, useRef, useEffect } from 'react';
 import { PaperClipIcon } from './icons/PaperClipIcon';
 import { XMarkIcon } from './icons/XMarkIcon';
 import { LoadingSpinner } from './LoadingSpinner';
-import { Agent } from '../types';
+import { Agent, Group, GlobalTask } from '../types';
+import AttachmentMenu from './AttachmentMenu';
 
 interface InputBarProps {
   // Support both prop patterns for compatibility
   onSubmit?: (prompt: string, file?: { data: string, mimeType: string } | null) => void;
   onSend?: (prompt: string) => void;
+  onCreateTask?: (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
   isLoading?: boolean;
   disabled?: boolean;
   mentionCandidates?: Agent[];
   placeholder?: string;
+  agents?: Agent[];
+  groups?: Group[];
+  currentAgent?: Agent | null;
+  currentGroup?: Group | null;
 }
 
 export const InputBar: React.FC<InputBarProps> = ({
   onSubmit,
   onSend,
+  onCreateTask,
   isLoading = false,
   disabled = false,
   mentionCandidates = [],
-  placeholder = "Type a message..."
+  placeholder = "Type a message...",
+  agents = [],
+  groups = [],
+  currentAgent = null,
+  currentGroup = null
 }) => {
   // Support both prop patterns
   const loading = isLoading || disabled;
@@ -29,6 +40,7 @@ export const InputBar: React.FC<InputBarProps> = ({
   const [prompt, setPrompt] = useState('');
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [fileData, setFileData] = useState<{ data: string; mimeType: string } | null>(null);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
 
   const [showMentions, setShowMentions] = useState(false);
   const [mentionFilter, setMentionFilter] = useState('');
@@ -36,6 +48,7 @@ export const InputBar: React.FC<InputBarProps> = ({
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const attachButtonRef = useRef<HTMLButtonElement>(null);
 
   const filteredCandidates = mentionCandidates.filter(c =>
     c.name.toLowerCase().includes(mentionFilter.toLowerCase())
@@ -56,6 +69,16 @@ export const InputBar: React.FC<InputBarProps> = ({
       if(fileInputRef.current) fileInputRef.current.value = '';
       if (textareaRef.current) textareaRef.current.style.height = 'auto';
       setShowMentions(false);
+    }
+  };
+
+  const handleAttachFile = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleCreateTask = (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {
+    if (onCreateTask) {
+      onCreateTask(task);
     }
   };
 
@@ -194,18 +217,32 @@ export const InputBar: React.FC<InputBarProps> = ({
                         reader.readAsDataURL(file);
                     }
                 }}
-                accept="image/*"
+                accept="image/*,application/pdf,.doc,.docx,.txt"
                 className="hidden"
             />
 
-            <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex-shrink-0 self-end"
-                disabled={loading}
-            >
-                <PaperClipIcon />
-            </button>
+            <div className="relative">
+                <button
+                    ref={attachButtonRef}
+                    type="button"
+                    onClick={() => setShowAttachMenu(!showAttachMenu)}
+                    className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-colors flex-shrink-0 self-end"
+                    disabled={loading}
+                >
+                    <PlusIcon />
+                </button>
+
+                <AttachmentMenu
+                    isOpen={showAttachMenu}
+                    onClose={() => setShowAttachMenu(false)}
+                    onAttachFile={handleAttachFile}
+                    onCreateTask={handleCreateTask}
+                    agents={agents}
+                    groups={groups}
+                    currentAgent={currentAgent}
+                    currentGroup={currentGroup}
+                />
+            </div>
 
             <textarea
                 ref={textareaRef}
@@ -240,3 +277,9 @@ export const InputBar: React.FC<InputBarProps> = ({
     </div>
   );
 };
+
+const PlusIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+    <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
