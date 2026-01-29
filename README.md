@@ -1,4 +1,4 @@
-# Raman AI
+# Raman AI 
 
 A multi-model AI chat application that supports both local (Ollama) and cloud (AWS Bedrock) AI models. Built with React, TypeScript, and AWS serverless services.
 
