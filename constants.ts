@@ -272,10 +272,10 @@ export const AGENTS = {};
 // ============================================
 // PREDEFINED SOCIAL MEDIA TEAM - System Agents (Cannot be deleted)
 // ============================================
+export const SYSTEM_AGENT_IDS = {};
 export const SYSTEM_GROUP_IDS = {};
 
 export const PREDEFINED_AGENTS = {};
-
 export const PREDEFINED_GROUPS = {};
 
 // Model categories for filtering in UI

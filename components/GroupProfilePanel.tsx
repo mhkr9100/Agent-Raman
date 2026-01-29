@@ -105,8 +105,7 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
                 onClick={() => onEditAgent?.(agent)}
               >
                 <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-xs font-bold transition-transform duration-200 group-hover:scale-105"
-                  style={{ backgroundColor: `${getProviderColor(agent.provider)}20`, border: `1px solid ${getProviderColor(agent.provider)}40`, color: getProviderColor(agent.provider) }}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-500/10 border border-slate-500/20 text-slate-400 text-xs font-bold transition-transform duration-200 group-hover:scale-105"
                 >
                   {getInitials(agent.name)}
                 </div>

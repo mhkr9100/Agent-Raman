@@ -10,10 +10,10 @@ interface ModelExplorerProps {
 
 // Mock Tools data
 const SYSTEM_TOOLS = [
-  { id: 'web_search', name: 'Web Search', icon: '🔍', description: 'Real-time information retrieval from the web.', color: '#06B6D4' },
-  { id: 'image_gen', name: 'Image Studio', icon: '🎨', description: 'Create high-fidelity visuals from text prompts.', color: '#F43F5E' },
-  { id: 'vision', name: 'Vision Engine', icon: '👁️', description: 'Understand and analyze visual content.', color: '#EC4899' },
-  { id: 'tasks', name: 'Directive Engine', icon: '⚡', description: 'Autonomous background task execution.', color: '#F59E0B' },
+  { id: 'web_search', name: 'Web Search', icon: '🔍', description: 'Real-time information retrieval from the web.', color: '#22D3EE' },
+  { id: 'image_gen', name: 'Image Studio', icon: '🎨', description: 'Create high-fidelity visuals from text prompts.', color: '#94A3B8' },
+  { id: 'vision', name: 'Vision Engine', icon: '👁️', description: 'Understand and analyze visual content.', color: '#22D3EE' },
+  { id: 'tasks', name: 'Directive Engine', icon: '⚡', description: 'Autonomous background task execution.', color: '#94A3B8' },
 ];
 
 const SpecialAgentCard: React.FC<{ agent: any }> = ({ agent }) => (

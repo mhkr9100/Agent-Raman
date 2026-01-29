@@ -177,36 +177,54 @@ export function useScatter() {
         return emp;
       });
 
-      // Initialize predefined system agents if they don't exist
-      const systemAgentIds = Object.values(SYSTEM_AGENT_IDS);
-      const existingSystemAgentIds = savedEmployees.filter(e => e.isSystem).map(e => e.id);
+      // Filter out any existing system agents/groups from the database
+      const userEmployees = savedEmployees.filter(e => !e.isSystem);
+      const userGroups = savedGroups.filter(g => !g.isSystem);
+
+      // Clean up the DB: remove any agents/groups marked as system
+      const systemAgentsToRemove = savedEmployees.filter(e => e.isSystem);
+      const systemGroupsToRemove = savedGroups.filter(g => g.isSystem);
+
+      for (const agent of systemAgentsToRemove) {
+        await dbService.delete(STORES_ENUM.AGENTS, agent.id);
+        logger.info(`Removed legacy system agent: ${agent.name}`);
+      }
+      for (const group of systemGroupsToRemove) {
+        await dbService.delete(STORES_ENUM.GROUPS, group.id);
+        logger.info(`Removed legacy system group: ${group.name}`);
+      }
+
+      // Initialize predefined system agents if they don't exist (currently empty in constants)
+      const systemAgentIds = Object.values(SYSTEM_AGENT_IDS) as string[];
+      const existingSystemAgentIds = userEmployees.filter(e => e.isSystem).map(e => e.id);
+      const currentEmployees = [...userEmployees];
 
       for (const agentId of systemAgentIds) {
         if (!existingSystemAgentIds.includes(agentId)) {
-          const predefinedAgent = PREDEFINED_AGENTS[agentId];
+          const predefinedAgent = (PREDEFINED_AGENTS as any)[agentId];
           if (predefinedAgent) {
             const newAgent: Agent = {
               ...predefinedAgent,
               createdAt: Date.now(),
             };
-            savedEmployees.push(newAgent);
+            currentEmployees.push(newAgent);
             await dbService.put(STORES_ENUM.AGENTS, newAgent);
             logger.info(`Initialized system agent: ${newAgent.name}`);
           }
         }
       }
 
-      // Initialize predefined system groups if they don't exist
-      const systemGroupIds = Object.values(SYSTEM_GROUP_IDS);
-      const existingSystemGroupIds = savedGroups.filter(g => g.isSystem).map(g => g.id);
+      // Initialize predefined system groups if they don't exist (currently empty in constants)
+      const systemGroupIds = Object.values(SYSTEM_GROUP_IDS) as string[];
+      const existingSystemGroupIds = userGroups.filter(g => g.isSystem).map(g => g.id);
+      const currentGroups = [...userGroups];
 
       for (const groupId of systemGroupIds) {
         if (!existingSystemGroupIds.includes(groupId)) {
-          const predefinedGroup = PREDEFINED_GROUPS[groupId];
+          const predefinedGroup = (PREDEFINED_GROUPS as any)[groupId];
           if (predefinedGroup) {
-            // Get the actual agent objects from saved employees
             const groupAgents = Object.values(SYSTEM_AGENT_IDS)
-              .map(id => savedEmployees.find(e => e.id === id))
+              .map(id => currentEmployees.find(e => e.id === id))
               .filter((a): a is Agent => a !== undefined);
 
             const newGroup: Group = {
@@ -214,15 +232,15 @@ export function useScatter() {
               agents: groupAgents,
               lastActivity: Date.now(),
             };
-            savedGroups.push(newGroup);
+            currentGroups.push(newGroup);
             await dbService.put(STORES_ENUM.GROUPS, newGroup);
             logger.info(`Initialized system group: ${newGroup.name}`);
           }
         }
       }
 
-      setEmployees(savedEmployees);
-      setGroups(savedGroups);
+      setEmployees(currentEmployees);
+      setGroups(currentGroups);
       setChatHistory(savedChats);
     };
     loadData();
@@ -382,9 +400,10 @@ export function useScatter() {
 
     if (groupAgents.length === 0) return;
 
-    // Add Prism as default orchestrator in all groups
-    const prismAgent = employees.find(e => e.id === SYSTEM_AGENT_IDS.PRISM);
-    const allAgents = prismAgent && !groupAgents.some(a => a.id === SYSTEM_AGENT_IDS.PRISM)
+    // Add Prism as default orchestrator in all groups if it exists
+    const prismId = (SYSTEM_AGENT_IDS as any).PRISM;
+    const prismAgent = prismId ? employees.find(e => e.id === prismId) : undefined;
+    const allAgents = prismAgent && !groupAgents.some(a => a.id === prismId)
       ? [prismAgent, ...groupAgents]
       : groupAgents;
 

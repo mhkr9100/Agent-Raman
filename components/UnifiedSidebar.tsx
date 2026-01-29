@@ -166,18 +166,17 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
 
           <div className="w-8 h-[1px] bg-white/10 mx-auto my-1" />
 
-          <button
-            onClick={onSettingsClick}
-            className="w-full aspect-square rounded-xl flex items-center justify-center transition-all hover:bg-white/5 relative group"
-          >
-            {userAvatar ? (
+          <RailItem
+            icon={userAvatar ? (
               <img src={userAvatar} className="w-8 h-8 rounded-lg object-cover" />
             ) : (
               <div className="w-8 h-8 rounded-lg bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs font-bold border border-white/10">
                 {userName?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
-          </button>
+            label="User Profile"
+            onClick={onSettingsClick}
+          />
         </div>
       </div>
 
