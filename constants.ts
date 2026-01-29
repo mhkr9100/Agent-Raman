@@ -263,9 +263,9 @@ export const DEFAULT_CONFIG: GenerationConfig = {
   systemInstruction: ""
 };
 
-// Default to local Qwen 2.5 7B
-export const DEFAULT_MODEL_ID = 'local.qwen2.5:7b';
-export const DEFAULT_LOCAL_MODEL_ID = 'local.qwen2.5:7b';
+// Default to local Llama 3.2 3B
+export const DEFAULT_MODEL_ID = 'local.llama3.2:3b';
+export const DEFAULT_LOCAL_MODEL_ID = 'local.llama3.2:3b';
 
 export const AGENTS = {};
 

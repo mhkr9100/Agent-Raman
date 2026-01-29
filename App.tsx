@@ -30,8 +30,8 @@ import { MODEL_LIBRARY, DEFAULT_CONFIG, DEFAULT_MODEL_ID } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
 import { getUserFriendlyErrorMessage } from './utils/authErrors';
 import { cloudStorageService } from './services/cloudStorageService';
-import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion } from './prism/prismConfig';
-import { invokeBedrockModel } from './services/bedrockService';
+import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion, PRISM_MODEL_ID } from './prism/prismConfig';
+import { invokeBedrockModel, getCachedHealthStatus } from './services/bedrockService';
 
 // Initialize Amplify Auth
 configureAmplify();
@@ -55,11 +55,11 @@ const AppContent: React.FC = () => {
 
   // Task Feature State
   const { tasks: activeTasks, createTask, deleteTask } = useTasks(employees, currentUser?.id);
-  
+
   // Global Task Feature State
-  const { 
-    tasks: globalTasks, 
-    createTask: createGlobalTask, 
+  const {
+    tasks: globalTasks,
+    createTask: createGlobalTask,
     updateTask: updateGlobalTask,
     deleteTask: deleteGlobalTask,
     updateTaskStatus
@@ -319,9 +319,12 @@ const AppContent: React.FC = () => {
         ? `\n\nExisting Groups:\n${groups.map(g => `- ${g.name}: ${g.agents.map(a => a.name).join(', ')}`).join('\n')}`
         : '';
 
+      const health = getCachedHealthStatus();
+      const orchestratorModel = health.isOnline ? PRISM_MODEL_ID : DEFAULT_MODEL_ID;
+
       const response = await invokeBedrockModel({
         prompt: message,
-        model: DEFAULT_MODEL_ID,
+        model: orchestratorModel,
         systemPrompt: PRISM_SYSTEM_INSTRUCTION + teamContext + groupContext,
         temperature: 0.7,
         maxTokens: 4096,
