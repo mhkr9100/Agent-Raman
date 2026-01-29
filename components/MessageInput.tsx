@@ -33,7 +33,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   currentGroup = null
 }) => {
   const [message, setMessage] = useState('');
-  const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [showPlusMenu, setShowPlusMenu] = useState(false);
   const [showMentions, setShowMentions] = useState(false);
   const [mentionFilter, setMentionFilter] = useState('');
   const [mentionIndex, setMentionIndex] = useState(0);
@@ -57,7 +57,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setShowAttachMenu(false);
+        setShowPlusMenu(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -201,41 +201,52 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             accept="image/*,application/pdf,.doc,.docx,.txt"
           />
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1.5 mb-1">
-            {onAddTask && (
-              <button
-                onClick={onAddTask}
-                className={`p-2 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${themeClasses.textSecondary} hover:text-amber-400`}
-                title="Create Task"
-              >
-                <TaskActionIcon />
-              </button>
-            )}
-
+          {/* Action Menu Button */}
+          <div className="flex items-center gap-1.5 mb-1 relative" ref={menuRef}>
             <button
-              onClick={onArchive ? onArchive : () => setShowAttachMenu(!showAttachMenu)}
-              className={`p-2 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${themeClasses.textSecondary} hover:text-cyan-400`}
-              title={onArchive ? "Save Interval (+)" : "Attach"}
+              onClick={() => setShowPlusMenu(!showPlusMenu)}
+              className={`p-2 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${showPlusMenu ? 'text-cyan-400 bg-white/5' : themeClasses.textSecondary} hover:text-cyan-400`}
+              title="Add action"
             >
-              <PlusIcon />
+              <PlusIcon className={`transition-transform duration-300 ${showPlusMenu ? 'rotate-45' : 'rotate-0'}`} />
             </button>
 
-            {!onArchive && (
-              <AttachmentMenu
-                isOpen={showAttachMenu}
-                onClose={() => setShowAttachMenu(false)}
-                onAttachFile={handleAttachFile}
-                onCreateTask={handleCreateTask}
-                agents={agents}
-                groups={groups}
-                currentAgent={currentAgent}
-                currentGroup={currentGroup}
-              />
+            {showPlusMenu && (
+              <div className={`absolute bottom-full left-0 mb-3 ${themeClasses.bgTertiary} rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] z-50 py-2 border ${themeClasses.borderDefault} w-[220px] animate-in fade-in slide-in-from-bottom-4 duration-200 overflow-hidden`}>
+                <div className="px-4 py-2 text-[10px] text-gray-500 uppercase tracking-widest font-bold">Actions</div>
+
+                <PlusMenuItem
+                  icon={<PaperclipIcon />}
+                  label="Attach"
+                  description="Images, files, docs"
+                  onClick={() => {
+                    handleAttachFile();
+                    setShowPlusMenu(false);
+                  }}
+                />
+
+                {onAddTask && (
+                  <PlusMenuItem
+                    icon={<TaskActionIcon />}
+                    label="Task"
+                    description="Deploy mission unit"
+                    onClick={() => { onAddTask(); setShowPlusMenu(false); }}
+                  />
+                )}
+
+                {onArchive && (
+                  <PlusMenuItem
+                    icon={<HistoryIcon />}
+                    label="Chat Interval"
+                    description="Archive context snapshot"
+                    onClick={() => { onArchive(); setShowPlusMenu(false); }}
+                  />
+                )}
+              </div>
             )}
           </div>
 
-          <div className={`flex-1 ${themeClasses.bgSurface} rounded-xl px-4 py-2.5 flex items-center border ${themeClasses.borderDefault} focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/30 transition-all`}>
+          <div className={`flex-1 ${themeClasses.bgSurface} rounded-xl px-4 py-2.5 flex items-center border ${themeClasses.borderDefault} focus-within:border-cyan-500/50 focus-within:ring-1 focus-within:ring-cyan-500/10 transition-all`}>
             <textarea
               ref={textareaRef}
               value={message}
@@ -252,7 +263,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             onClick={hasText ? handleSubmit : undefined}
             disabled={isLoading || disabled}
             className={`p-2.5 rounded-xl transition-all duration-200 active-scale ${hasText
-              ? `${themeClasses.buttonPrimary} text-white hover:opacity-90 shadow-lg shadow-blue-500/25`
+              ? `bg-cyan-500 text-black hover:bg-cyan-400 shadow-lg shadow-cyan-500/20`
               : `${themeClasses.textSecondary} ${themeClasses.hoverBgLight} hover:${themeClasses.textPrimary}`
               }
           disabled:opacity-50 disabled:cursor-not-allowed`}
@@ -272,10 +283,33 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   );
 };
 
-const PlusIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+const PlusMenuItem: React.FC<{
+  icon: React.ReactNode;
+  label: string;
+  description: string;
+  onClick: () => void;
+}> = ({ icon, label, description, onClick }) => (
+  <button
+    onClick={onClick}
+    className={`w-full px-4 py-3 flex items-center gap-3 ${themeClasses.hoverBg} transition-all text-left group`}
+  >
+    <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-gray-400 group-hover:text-cyan-400 group-hover:bg-cyan-500/10 border border-white/5 transition-all">
+      {icon}
+    </div>
+    <div>
+      <div className={`${themeClasses.textPrimary} text-sm font-medium`}>{label}</div>
+      <div className="text-[10px] text-gray-500">{description}</div>
+    </div>
+  </button>
+);
+
+const PlusIcon = ({ className = '' }) => (
+  <svg className={`w-5 h-5 ${className}`} viewBox="0 0 24 24" fill="none">
     <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
+);
+<path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg >
 );
 
 const SendIcon = () => (
@@ -305,9 +339,21 @@ const LoadingIcon = () => (
   </svg>
 );
 
+const PaperclipIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const TaskActionIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const HistoryIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 

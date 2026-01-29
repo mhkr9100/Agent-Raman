@@ -32,14 +32,16 @@ export const useTasks = (agents: Agent[], currentUserId?: string) => {
   }, []);
 
   // Create a new task
-  const createTask = async (agentId: string, description: string, scheduledTime: number) => {
+  const createTask = async (agentId: string, description: string, scheduledTime: number, primaryObjective?: string, recurring?: boolean) => {
     const newTask: Task = {
       id: crypto.randomUUID(),
       agentId,
       description,
+      primaryObjective,
       status: 'scheduled',
       scheduledTime,
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      recurring
     };
 
     await dbService.put(STORES_ENUM.TASKS, newTask);

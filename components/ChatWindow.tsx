@@ -8,7 +8,10 @@ import { MessageInput } from './MessageInput';
 import { themeClasses } from '../constants/theme';
 import { useChatIntervals } from '../hooks/useChatIntervals';
 import { IntervalSaveModal } from './IntervalSaveModal';
-import { useScatter } from '../hooks/useScatter'; // For clearChat
+import { useScatter } from '../hooks/useScatter';
+import { useTasks } from '../hooks/useTasks';
+import { TaskForm } from './TaskForm';
+import { useToast } from './Toast';
 
 interface ChatWindowProps {
   agent: Agent | null;
@@ -70,7 +73,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 }) => {
   const endRef = useRef<HTMLDivElement>(null);
   const [showArchiveModal, setShowArchiveModal] = useState(false);
-  const { clearChat } = useScatter();
+  const [showMissionModal, setShowMissionModal] = useState(false);
+  const [showInactivityPrompt, setShowInactivityPrompt] = useState(false);
+  const { clearChat, employees, currentUser } = useScatter();
+  const { showToast: toast } = useToast();
+  const { createTask } = useTasks(employees, currentUser?.id);
 
   const activeId = agent?.id || group?.id || null;
   const { saveInterval } = useChatIntervals(activeId);
@@ -79,19 +86,69 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const groupAgents = group?.agents || [];
   const name = agent?.name || group?.name || 'Chat';
 
+  // Inactivity Detection (59 minutes = 3540000ms)
+  const INACTIVITY_THRESHOLD = 59 * 60 * 1000;
+
+  useEffect(() => {
+    if (!activeId || messages.length === 0) return;
+
+    const lastActivityKey = `last_activity_${activeId}`;
+    const lastActivity = localStorage.getItem(lastActivityKey);
+    const now = Date.now();
+
+    if (lastActivity) {
+      const timeSinceLastActivity = now - parseInt(lastActivity);
+      if (timeSinceLastActivity > INACTIVITY_THRESHOLD) {
+        setShowInactivityPrompt(true);
+      }
+    }
+
+    // Update last activity on mount and message change
+    localStorage.setItem(lastActivityKey, now.toString());
+  }, [activeId]);
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isProcessing]);
+    // Update last activity when messages change
+    if (activeId) {
+      localStorage.setItem(`last_activity_${activeId}`, Date.now().toString());
+    }
+  }, [messages, isProcessing, activeId]);
 
   const handleSend = (message: string) => {
     onSendMessage(message);
   };
 
-  const handleArchive = async (name: string) => {
+  const handleArchive = async (intervalName: string, shouldClear: boolean) => {
     if (activeId && messages.length > 0) {
-      await saveInterval(name, messages);
-      clearChat(activeId);
+      await saveInterval(intervalName, messages);
+      if (shouldClear) {
+        clearChat(activeId);
+      }
       setShowArchiveModal(false);
+      setShowInactivityPrompt(false);
+      toast('Interval saved successfully!', 'success');
+    }
+  };
+
+  const handleInactivityDecision = (decision: 'new' | 'continue') => {
+    if (decision === 'new') {
+      // Auto-save previous as interval before clearing
+      const timestamp = new Date().toLocaleString();
+      handleArchive(`Auto-saved Interval (${timestamp})`, true);
+    } else {
+      setShowInactivityPrompt(false);
+    }
+  };
+
+  const handleDeployMission = async (agentId: string, objective: string, scheduledTime: number, recurring: boolean) => {
+    try {
+      await createTask(agentId, objective, scheduledTime, objective, recurring);
+      setShowMissionModal(false);
+      toast('Mission deployed successfully!', 'success');
+    } catch (err) {
+      console.error('Failed to deploy mission', err);
+      toast('Mission deployment failed.', 'error');
     }
   };
 
@@ -115,6 +172,52 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         onCancel={() => setShowArchiveModal(false)}
         onSave={handleArchive}
       />
+
+      {/* Return User / Inactivity Prompt */}
+      {showInactivityPrompt && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[110] p-4">
+          <div className="glass-panel w-full max-w-sm p-8 rounded-[32px] border border-white/10 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-6">
+              <svg className="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h3 className="text-xl font-medium text-white mb-2">Welcome Back</h3>
+            <p className="text-sm text-gray-500 mb-8 leading-relaxed">
+              It's been a while since your last session. Would you like to start a new chat or continue where you left off?
+            </p>
+
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => handleInactivityDecision('new')}
+                className="w-full py-4 rounded-xl bg-cyan-500 text-black text-sm font-bold hover:bg-cyan-400 transition-all shadow-lg shadow-cyan-500/20"
+              >
+                Archive & Start New Chat
+              </button>
+              <button
+                onClick={() => handleInactivityDecision('continue')}
+                className="w-full py-4 rounded-xl bg-white/5 text-white text-sm font-medium hover:bg-white/10 border border-white/5 transition-all"
+              >
+                Continue Previous Chat
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mission Modal */}
+      {showMissionModal && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[100] p-4">
+          <div className="glass-panel w-full max-w-lg p-8 rounded-[32px] border border-white/10 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <TaskForm
+              agents={isGroup ? groupAgents : (agent ? [agent] : [])}
+              initialAgentId={agent?.id}
+              onCancel={() => setShowMissionModal(false)}
+              onSubmit={handleDeployMission}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Messages Area - Studio Canvas */}
       <div className="flex-1 overflow-y-auto relative hidden-scrollbar">
@@ -173,11 +276,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         </div>
       </div>
 
-      {/* Message Input - Handled externally or here? It's here. */}
-      {/* We need to ensure MessageInput sits on top if it's floating */}
+      {/* Message Input */}
       <MessageInput
         onSend={handleSend}
-        onAddTask={() => console.log('Add Task clicked')}
+        onAddTask={() => setShowMissionModal(true)}
         onArchive={() => setShowArchiveModal(true)}
         onCreateTask={onCreateTask}
         isLoading={isProcessing}

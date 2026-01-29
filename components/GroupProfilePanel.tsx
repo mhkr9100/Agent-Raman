@@ -1,8 +1,11 @@
-import React, { useState, useMemo } from 'react';
-import { Group, Agent } from '../types';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Group, Agent, ChatInterval } from '../types';
 import { getProviderColor } from '../constants/theme';
 import { getModelDisplayName, getProviderDisplayName } from '../constants';
 import { AllToolsDisplay } from './PowerBadge';
+import { themeClasses } from '../constants/theme';
+import { useChatIntervals } from '../hooks/useChatIntervals';
+import { useScatter } from '../hooks/useScatter';
 
 interface GroupProfilePanelProps {
   group: Group;
@@ -24,7 +27,11 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
   onArchiveGroup,
   creditsUsed = 0
 }) => {
+  const [activeTab, setActiveTab] = useState<'profile' | 'work'>('profile');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const { intervals, loading: intervalsLoading, deleteInterval } = useChatIntervals(group.id);
+  const { setChatHistory } = useScatter();
 
   const getInitials = (name: string) => {
     return name
@@ -33,6 +40,14 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
       .join('')
       .toUpperCase()
       .slice(0, 2);
+  };
+
+  const handleRestore = (interval: ChatInterval) => {
+    setChatHistory(prev => ({
+      ...prev,
+      [group.id]: [...interval.messages]
+    }));
+    onClose();
   };
 
   // Aggregate all unique tools from all agents in the group
@@ -55,154 +70,209 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
   }, [group.agents]);
 
   return (
-    <div className="h-full flex flex-col bg-black">
+    <div className={`h-full flex flex-col ${themeClasses.bgPrimary} border-l border-white/5 shadow-2xl overflow-hidden`}>
       {/* Header */}
-      <div className="h-14 px-4 flex items-center gap-4 bg-[#050505] flex-shrink-0 border-b border-white/10">
+      <div className="px-5 py-5 flex items-center justify-between flex-shrink-0 border-b border-white/5">
+        <div className="flex items-center gap-3">
+          <AudiGroupIcon />
+          <h2 className="text-lg font-medium text-white">Group Details</h2>
+        </div>
         <button
           onClick={onClose}
-          className="p-1.5 rounded-lg hover:bg-white/5 transition-all duration-200 active:scale-95"
+          className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-all text-gray-400 hover:text-white"
         >
-          <svg className="w-5 h-5 text-gray-400" viewBox="0 0 20 20" fill="none">
-            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none">
+            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </button>
-        <h2 className="text-white text-lg font-medium">Group Details</h2>
+      </div>
+
+      {/* Main Tab Switcher: Profile / Work */}
+      <div className="px-5 py-4">
+        <div className="flex p-1 bg-black/40 rounded-xl border border-white/5">
+          <button
+            onClick={() => setActiveTab('profile')}
+            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${activeTab === 'profile' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500 hover:text-gray-300'}`}
+          >
+            Profile
+          </button>
+          <button
+            onClick={() => setActiveTab('work')}
+            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${activeTab === 'work' ? 'bg-white/10 text-white shadow-lg' : 'text-gray-500 hover:text-gray-300'}`}
+          >
+            Work
+          </button>
+        </div>
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto hidden-scrollbar">
-        {/* Avatar & Name Section */}
-        <div className="flex flex-col items-center py-8 bg-black">
-          <div className="w-[120px] h-[120px] rounded-3xl bg-slate-500/10 border border-slate-500/20 flex items-center justify-center text-slate-400 mb-6 transition-transform duration-300 hover:scale-105 shadow-[0_0_30px_rgba(100,116,139,0.1)]">
-            <AudiGroupIcon />
-          </div>
-          <h3 className="text-white text-2xl font-semibold mb-2">{group.name}</h3>
-          <div className="flex items-center gap-3 text-sm">
-            <div className="flex items-center gap-1.5 text-gray-400">
-              <span className="text-xs uppercase tracking-widest">{group.agents.length} Agents</span>
+      <div className="flex-1 overflow-y-auto px-5 hidden-scrollbar">
+        {activeTab === 'profile' ? (
+          /* ===== PROFILE TAB ===== */
+          <div className="space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            {/* Avatar & Name Section */}
+            <div className="flex flex-col items-center py-6">
+              <div className="w-24 h-24 rounded-3xl bg-slate-500/10 border border-slate-500/20 flex items-center justify-center text-slate-400 mb-4 transition-transform duration-300 hover:scale-105 shadow-[0_0_30px_rgba(100,116,139,0.1)]">
+                <AudiGroupIcon />
+              </div>
+              <h3 className="text-white text-xl font-semibold mb-1">{group.name}</h3>
+              <p className="text-[10px] uppercase tracking-widest text-gray-500">{group.agents.length} Active Agents</p>
             </div>
-          </div>
-        </div>
 
-        {/* Description Section */}
-        {group.description && (
-          <Section title="Description">
-            <div className="px-5 py-3">
-              <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
-                {group.description}
-              </p>
+            {/* Description Section */}
+            {group.description && (
+              <div className="glass-panel p-4 rounded-2xl">
+                <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Description</label>
+                <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
+                  {group.description}
+                </p>
+              </div>
+            )}
+
+            {/* Team Members Section */}
+            <div className="glass-panel p-4 rounded-2xl">
+              <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-3 block">Team Members</label>
+              <div className="space-y-3">
+                {group.agents.map((agent) => (
+                  <div
+                    key={agent.id}
+                    className="flex items-center gap-3 hover:bg-white/5 p-2 rounded-xl transition-colors duration-200 cursor-pointer group/member"
+                    onClick={() => onEditAgent?.(agent)}
+                  >
+                    <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-500/10 border border-slate-500/20 text-slate-400 text-xs font-bold transition-transform duration-200 group-hover/member:scale-105">
+                      {getInitials(agent.name)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-white text-sm font-medium truncate group-hover/member:text-cyan-400 transition-colors">{agent.name}</p>
+                      <p className="text-gray-500 text-[10px] truncate capitalize">
+                        {agent.role}
+                      </p>
+                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemoveAgent?.(agent.id);
+                      }}
+                      className="p-1.5 rounded-lg opacity-0 group-hover/member:opacity-100 hover:bg-white/10 transition-all duration-200"
+                    >
+                      <DeleteIcon className="w-3.5 h-3.5 text-gray-500 hover:text-red-400" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
-          </Section>
-        )}
 
-        {/* Team Members Section */}
-        <Section title={`Team Members (${group.agents.length})`}>
-          <div className="py-2">
-            {group.agents.map((agent) => (
-              <div
-                key={agent.id}
-                className="px-5 py-3 flex items-center gap-3 hover:bg-white/5 transition-colors duration-200 cursor-pointer group"
-                onClick={() => onEditAgent?.(agent)}
-              >
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-500/10 border border-slate-500/20 text-slate-400 text-xs font-bold transition-transform duration-200 group-hover:scale-105"
-                >
-                  {getInitials(agent.name)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm font-medium truncate group-hover:text-cyan-400 transition-colors">{agent.name}</p>
-                  <p className="text-gray-500 text-[11px] truncate capitalize">
-                    {agent.role} • {getModelDisplayName(agent.model)}
-                  </p>
-                </div>
+            {/* Combined Models Section */}
+            <div className="glass-panel p-4 rounded-2xl">
+              <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Group Intel</label>
+              <div className="flex flex-wrap gap-2">
+                {allModels.map(modelId => (
+                  <div key={modelId} className="px-2 py-1 rounded-lg bg-white/5 border border-white/5 text-[10px] text-gray-400">
+                    <span className="text-white font-medium">{getModelDisplayName(modelId)}</span>
+                    <span className="mx-1 opacity-30">|</span>
+                    <span className="opacity-70">{getProviderDisplayName(modelId)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Combined Tools Section */}
+            <div className="glass-panel p-4 rounded-2xl">
+              <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Capabilities</label>
+              {allTools.length > 0 ? (
+                <AllToolsDisplay tools={allTools} />
+              ) : (
+                <p className="text-gray-500 text-xs italic">No tools active</p>
+              )}
+            </div>
+
+            {/* Actions for regular groups */}
+            {!group.isSystem && (
+              <div className="pt-4 pb-8 space-y-3">
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemoveAgent?.(agent.id);
-                  }}
-                  className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-white/10 transition-all duration-200"
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="w-full py-3 rounded-xl bg-red-500/10 text-red-400 text-sm font-medium hover:bg-red-500/20 border border-red-500/20 transition-all flex items-center justify-center gap-2"
                 >
-                  <svg className="w-4 h-4 text-gray-500 hover:text-red-400" viewBox="0 0 16 16" fill="none">
-                    <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
+                  <DeleteIcon className="w-4 h-4" /> Delete Group
                 </button>
               </div>
-            ))}
-          </div>
-        </Section>
-
-        {/* Combined Models Section */}
-        <Section title="Models in Group">
-          <div className="px-5 py-3 flex flex-wrap gap-2">
-            {allModels.map(modelId => (
-              <div key={modelId} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 text-[11px] text-gray-400">
-                <span className="text-white font-medium">{getModelDisplayName(modelId)}</span>
-                <span className="mx-1 opacity-30">|</span>
-                <span className="opacity-70">{getProviderDisplayName(modelId)}</span>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        {/* Combined Tools Section */}
-        <Section title="Tools in Group">
-          <div className="px-5 py-3">
-            {allTools.length > 0 ? (
-              <AllToolsDisplay tools={allTools} />
-            ) : (
-              <p className="text-gray-500 text-xs italic">No tools associated with this group.</p>
             )}
           </div>
-        </Section>
-
-        {/* Actions - Hide delete for system groups */}
-        {!group.isSystem ? (
-          <div className="px-5 py-8 space-y-3">
-            <button
-              onClick={() => onArchiveGroup?.(group.id)}
-              className="w-full py-3 rounded-xl bg-white/5 text-gray-400 text-sm font-medium hover:bg-white/10 transition-all flex items-center justify-center gap-2"
-            >
-              <ArchiveIcon /> Archive Group
-            </button>
-            <button
-              onClick={() => setShowDeleteConfirm(true)}
-              className="w-full py-3 rounded-xl bg-red-500/10 text-red-400 text-sm font-medium hover:bg-red-500/20 border border-red-500/20 transition-all flex items-center justify-center gap-2"
-            >
-              <ExitIcon /> Delete Group
-            </button>
-          </div>
         ) : (
-          <Section>
-            <div className="px-5 py-4">
-              <div className="flex items-center gap-2 text-cyan-400">
-                <SystemBadgeIcon />
-                <span className="text-sm font-medium">System Group</span>
-              </div>
-              <p className="text-gray-500 text-xs mt-1">
-                This is a predefined system group and cannot be deleted.
-              </p>
-            </div>
-          </Section>
-        )}
+          /* ===== WORK TAB ===== */
+          <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Group Chat Intervals</label>
 
-        {/* Bottom Padding */}
-        <div className="h-8" />
+            {intervalsLoading ? (
+              <div className="py-16 flex flex-col items-center justify-center opacity-40">
+                <div className="w-8 h-8 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mb-4" />
+                <p className="text-sm">Scanning snapshots...</p>
+              </div>
+            ) : intervals.length === 0 ? (
+              <div className="py-16 flex flex-col items-center justify-center text-center glass-panel rounded-2xl border-dashed">
+                <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mb-4 text-gray-600">
+                  <ClockIcon />
+                </div>
+                <p className="text-gray-400 text-sm">No snapshots archived</p>
+                <p className="text-gray-600 text-xs mt-1">Use the (+) menu during group chats</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {intervals.map(interval => (
+                  <div
+                    key={interval.id}
+                    className="group/interval p-4 glass-panel rounded-2xl border border-white/5 hover:border-cyan-500/30 transition-all"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-white font-medium text-sm group-hover/interval:text-cyan-400 transition-colors">
+                        {interval.name}
+                      </h4>
+                      <span className="text-[10px] text-gray-600 font-mono">
+                        {new Date(interval.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] text-gray-500">
+                        {interval.messages?.length || 0} messages
+                      </p>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => deleteInterval(interval.id)}
+                          className="p-1.5 rounded-lg bg-red-500/5 hover:bg-red-500/20 text-red-400/50 hover:text-red-400 transition-all opacity-0 group-hover/interval:opacity-100"
+                        >
+                          <DeleteIcon className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleRestore(interval)}
+                          className="px-3 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-xs font-medium transition-all"
+                        >
+                          Restore
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="h-8" />
+          </div>
+        )}
       </div>
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl max-w-sm w-full p-6 animate-in fade-in zoom-in-95 duration-200">
-            <h3 className="text-white text-lg font-medium mb-2">Delete "{group.name}"?</h3>
-            <p className="text-gray-400 text-sm mb-6">
-              This will permanently delete the group. This action cannot be undone.
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[150] p-4 backdrop-blur-sm">
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl max-w-sm w-full p-8 animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
+            <h3 className="text-white text-xl font-medium mb-2">Confirm Termination?</h3>
+            <p className="text-gray-500 text-sm mb-8 leading-relaxed">
+              Permanent deletion of <span className="text-white font-bold">{group.name}</span> will purge all group configuration. This cannot be reversed.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl bg-[#111111] text-white border border-white/10 hover:bg-white/10 transition-all duration-200"
+                className="flex-1 py-3 rounded-xl bg-[#111] text-white border border-white/5 hover:bg-white/10 transition-all"
               >
-                Cancel
+                Abort
               </button>
               <button
                 onClick={() => {
@@ -210,9 +280,9 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
                   setShowDeleteConfirm(false);
                   onClose();
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 text-white hover:bg-red-600 transition-all duration-200"
+                className="flex-1 py-3 rounded-xl bg-red-500 text-black font-bold hover:bg-red-400 transition-all shadow-lg shadow-red-500/20"
               >
-                Delete
+                Delete Group
               </button>
             </div>
           </div>
@@ -222,21 +292,9 @@ export const GroupProfilePanel: React.FC<GroupProfilePanelProps> = ({
   );
 };
 
-// Section Component
-const Section: React.FC<{ title?: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="py-4 border-b border-white/5">
-    {title && (
-      <div className="px-5 mb-1">
-        <h4 className="text-[10px] text-gray-500 uppercase tracking-widest">{title}</h4>
-      </div>
-    )}
-    {children}
-  </div>
-);
-
 // Icons
 const AudiGroupIcon = () => (
-  <svg className="w-16 h-16" viewBox="0 0 24 24" fill="none">
+  <svg className="w-10 h-10 text-cyan-400" viewBox="0 0 24 24" fill="none">
     <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(0, -2)" />
     <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(4, 4)" />
     <path d="M12 4L16 8L12 12L8 8L12 4Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.1" transform="translate(-4, 4)" />
@@ -244,22 +302,15 @@ const AudiGroupIcon = () => (
   </svg>
 );
 
-const ExitIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
-    <path d="M3 5h14M8 5v10M12 5v10M5 5v11a2 2 0 002 2h6a2 2 0 002-2V5M7 3h6a1 1 0 011 1v1H6V4a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+const ClockIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
   </svg>
 );
 
-const ArchiveIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
-    <rect x="3" y="4" width="14" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M4 8v8a2 2 0 002 2h8a2 2 0 002-2V8M8 12h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
-const SystemBadgeIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
-    <path d="M10 2l7 3v5c0 4.418-3.134 8-7 8s-7-3.582-7-8V5l7-3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+const DeleteIcon = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
   </svg>
 );
 

@@ -271,12 +271,14 @@ export interface Task {
   id: string;
   agentId: string;
   description: string;
+  primaryObjective?: string;
   status: 'scheduled' | 'processing' | 'done' | 'failed';
   scheduledTime: number; // timestamp
   startTime?: number;
   completedTime?: number;
   result?: string; // Synthesis output
   createdAt: number;
+  recurring?: boolean;
 }
 
 // Chat Interval Feature (Time Travel)

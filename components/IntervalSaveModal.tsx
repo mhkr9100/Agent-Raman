@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { themeClasses } from '../constants/theme';
 
 interface IntervalSaveModalProps {
-  onSave: (name: string) => void;
+  onSave: (name: string, clearChat: boolean) => void;
   onCancel: () => void;
   isOpen: boolean;
 }
@@ -13,33 +13,53 @@ export const IntervalSaveModal: React.FC<IntervalSaveModalProps> = ({ onSave, on
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-[#0A0A0A] border border-white/10 p-6 rounded-2xl shadow-2xl animate-in fade-in zoom-in-95">
-        <h3 className="text-lg font-medium text-white mb-2">Archive Chat Interval</h3>
-        <p className="text-sm text-gray-400 mb-4">
-          Save the current context as a snapshot. The active chat window will be cleared for a fresh start.
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
+      <div className="w-full max-w-sm bg-[#0A0A0A] border border-white/10 p-8 rounded-[32px] shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-6">
+          <svg className="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+
+        <h3 className="text-xl font-medium text-white mb-2">Save Chat Interval</h3>
+        <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+          Archive the current conversation context as a snapshot. You can choose to clear the canvas or continue.
         </p>
 
-        <input
-          type="text"
-          value={name}
-          onChange={e => setName(e.target.value)}
-          placeholder="Interval Name (e.g. Market Research V1)"
-          className="w-full p-3 rounded-xl bg-[#0F0F0F] border border-white/10 text-white outline-none focus:border-cyan-500/50 mb-6"
-          autoFocus
-        />
+        <div className="space-y-4">
+          <div>
+            <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Interval Label</label>
+            <input
+              type="text"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="e.g. Market Research Phase 1"
+              className="w-full p-4 rounded-xl bg-black/40 border border-white/5 text-white outline-none focus:border-cyan-500/50 transition-all"
+              autoFocus
+            />
+          </div>
 
-        <div className="flex justify-end gap-3">
-          <button onClick={onCancel} className="px-4 py-2 rounded-lg text-gray-400 hover:text-white transition">
-            Cancel
-          </button>
-          <button
-            onClick={() => { if (name) onSave(name); }}
-            disabled={!name}
-            className="px-4 py-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 transition font-medium disabled:opacity-50"
-          >
-            Archive & Clear
-          </button>
+          <div className="flex flex-col gap-3 pt-4">
+            <button
+              onClick={() => { if (name) onSave(name, true); }}
+              disabled={!name}
+              className="w-full py-4 rounded-xl bg-cyan-500 text-black text-sm font-bold hover:bg-cyan-400 transition-all shadow-lg shadow-cyan-500/20 disabled:opacity-50"
+            >
+              Save & Start New Interval
+            </button>
+
+            <button
+              onClick={() => { if (name) onSave(name, false); }}
+              disabled={!name}
+              className="w-full py-4 rounded-xl bg-white/5 text-white text-sm font-medium hover:bg-white/10 border border-white/5 transition-all disabled:opacity-50"
+            >
+              Save & Continue Chat
+            </button>
+
+            <button onClick={onCancel} className="w-full py-2 text-xs text-gray-500 hover:text-white transition-colors">
+              Cancel
+            </button>
+          </div>
         </div>
       </div>
     </div>
