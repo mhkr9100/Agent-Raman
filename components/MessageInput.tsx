@@ -308,9 +308,6 @@ const PlusIcon = ({ className = '' }) => (
     <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
-<path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg >
-);
 
 const SendIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
