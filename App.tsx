@@ -24,6 +24,7 @@ import {
 } from './components/auth';
 import { useScatter } from './hooks/useScatter';
 import { useTasks } from './hooks/useTasks';
+import { useGlobalTasks } from './hooks/useGlobalTasks';
 import { AIModelProfile } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG, DEFAULT_MODEL_ID } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
@@ -54,6 +55,15 @@ const AppContent: React.FC = () => {
 
   // Task Feature State
   const { tasks: activeTasks, createTask, deleteTask } = useTasks(employees, currentUser?.id);
+  
+  // Global Task Feature State
+  const { 
+    tasks: globalTasks, 
+    createTask: createGlobalTask, 
+    updateTask: updateGlobalTask,
+    deleteTask: deleteGlobalTask,
+    updateTaskStatus
+  } = useGlobalTasks(currentUser?.id);
 
   // Auth state
   const [authView, setAuthView] = useState<AuthView>('signin');
@@ -537,6 +547,9 @@ const AppContent: React.FC = () => {
             onBack={() => setMobileView('list')}
             isProcessing={isProcessing}
             typingAgent={typingAgent}
+            agents={employees}
+            groups={groups}
+            onCreateTask={createGlobalTask}
           />
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center bg-black px-8 text-center text-gray-500">

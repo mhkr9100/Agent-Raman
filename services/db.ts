@@ -1,14 +1,15 @@
 
 // Simple Promise-based wrapper for IndexedDB to secure data storage
 const DB_NAME = 'scatter_ai_db';
-const DB_VERSION = 3; // Incremented for Tasks and Intervals schema
+const DB_VERSION = 4; // Incremented for GlobalTasks schema
 const STORES = {
     AGENTS: 'agents',
     GROUPS: 'groups',
     CHATS: 'chats',
     USER: 'user',
     TASKS: 'tasks',
-    INTERVALS: 'intervals'
+    INTERVALS: 'intervals',
+    GLOBAL_TASKS: 'global_tasks'
 };
 
 const openDB = (): Promise<IDBDatabase> => {
@@ -49,6 +50,11 @@ const openDB = (): Promise<IDBDatabase> => {
             // Intervals Store (Inline Keys: id) - New in v3
             if (!db.objectStoreNames.contains(STORES.INTERVALS)) {
                 db.createObjectStore(STORES.INTERVALS, { keyPath: 'id' });
+            }
+
+            // Global Tasks Store (Inline Keys: id) - New in v4
+            if (!db.objectStoreNames.contains(STORES.GLOBAL_TASKS)) {
+                db.createObjectStore(STORES.GLOBAL_TASKS, { keyPath: 'id' });
             }
         };
 

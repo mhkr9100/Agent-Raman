@@ -1,25 +1,36 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Agent } from '../types';
+import { Agent, Group, GlobalTask } from '../types';
 import { themeClasses } from '../constants/theme';
+import AttachmentMenu from './AttachmentMenu';
 
 interface MessageInputProps {
   onSend: (message: string) => void;
   onAddTask?: () => void;
   onArchive?: () => void;
+  onCreateTask?: (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
   isLoading?: boolean;
   disabled?: boolean;
   placeholder?: string;
   mentionCandidates?: Agent[];
+  agents?: Agent[];
+  groups?: Group[];
+  currentAgent?: Agent | null;
+  currentGroup?: Group | null;
 }
 
 export const MessageInput: React.FC<MessageInputProps> = ({
   onSend,
   onAddTask,
   onArchive,
+  onCreateTask,
   isLoading = false,
   disabled = false,
   placeholder = 'Type a message',
-  mentionCandidates = []
+  mentionCandidates = [],
+  agents = [],
+  groups = [],
+  currentAgent = null,
+  currentGroup = null
 }) => {
   const [message, setMessage] = useState('');
   const [showAttachMenu, setShowAttachMenu] = useState(false);
@@ -28,6 +39,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const [mentionIndex, setMentionIndex] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filteredMentions = mentionCandidates.filter(a =>
     a.name.toLowerCase().includes(mentionFilter.toLowerCase())
@@ -59,6 +71,24 @@ export const MessageInput: React.FC<MessageInputProps> = ({
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
       }
+    }
+  };
+
+  const handleAttachFile = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Handle file attachment logic here
+      console.log('File selected:', file.name);
+    }
+  };
+
+  const handleCreateTask = (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {
+    if (onCreateTask) {
+      onCreateTask(task);
     }
   };
 
@@ -162,6 +192,15 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         )}
 
         <div className="flex items-end gap-2">
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileChange}
+            className="hidden"
+            accept="image/*,application/pdf,.doc,.docx,.txt"
+          />
+
           {/* Action Buttons */}
           <div className="flex items-center gap-1.5 mb-1">
             {onAddTask && (
@@ -175,25 +214,24 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             )}
 
             <button
-              onClick={onArchive || (() => setShowAttachMenu(!showAttachMenu))}
+              onClick={onArchive ? onArchive : () => setShowAttachMenu(!showAttachMenu)}
               className={`p-2 rounded-xl ${themeClasses.hoverBgLight} transition-all duration-200 active-scale ${themeClasses.textSecondary} hover:text-cyan-400`}
               title={onArchive ? "Save Interval (+)" : "Attach"}
             >
               <PlusIcon />
             </button>
 
-            {!onArchive && showAttachMenu && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowAttachMenu(false)} />
-                <div className={`absolute bottom-full left-0 mb-2 ${themeClasses.bgTertiary} rounded-xl shadow-2xl z-50 py-2 border ${themeClasses.borderDefault} w-[180px] animate-scale-in`}>
-                  <AttachMenuItem icon={<DocumentIcon />} color="#58A6FF" onClick={() => setShowAttachMenu(false)}>
-                    Document
-                  </AttachMenuItem>
-                  <AttachMenuItem icon={<PhotoIcon />} color="#7C3AED" onClick={() => setShowAttachMenu(false)}>
-                    Photos
-                  </AttachMenuItem>
-                </div>
-              </>
+            {!onArchive && (
+              <AttachmentMenu
+                isOpen={showAttachMenu}
+                onClose={() => setShowAttachMenu(false)}
+                onAttachFile={handleAttachFile}
+                onCreateTask={handleCreateTask}
+                agents={agents}
+                groups={groups}
+                currentAgent={currentAgent}
+                currentGroup={currentGroup}
+              />
             )}
           </div>
 
@@ -234,26 +272,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   );
 };
 
-const AttachMenuItem: React.FC<{
-  icon: React.ReactNode;
-  color: string;
-  children: React.ReactNode;
-  onClick: () => void;
-}> = ({ icon, color, children, onClick }) => (
-  <button
-    onClick={onClick}
-    className={`w-full px-4 py-2.5 flex items-center gap-3 ${themeClasses.hoverBg} transition-colors text-left`}
-  >
-    <span
-      className="w-10 h-10 rounded-xl flex items-center justify-center"
-      style={{ backgroundColor: color }}
-    >
-      {icon}
-    </span>
-    <span className={`${themeClasses.textPrimary} text-sm`}>{children}</span>
-  </button>
-);
-
 const PlusIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
     <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -284,18 +302,6 @@ const LoadingIcon = () => (
       strokeWidth="2"
       strokeLinecap="round"
     />
-  </svg>
-);
-
-const DocumentIcon = () => (
-  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2ZM16 18H8V16H16V18ZM16 14H8V12H16V14ZM13 9V3.5L18.5 9H13Z" />
-  </svg>
-);
-
-const PhotoIcon = () => (
-  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M21 19V5C21 3.9 20.1 3 19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z" />
   </svg>
 );
 

@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { Agent, Group, Message } from '../types';
+import { Agent, Group, Message, GlobalTask } from '../types';
 import { ChatHeader } from './ChatHeader';
 import { ChatBubble } from './ChatBubble';
 import { TypingIndicator } from './TypingIndicator';
@@ -19,6 +19,9 @@ interface ChatWindowProps {
   onBack?: () => void;
   isProcessing?: boolean;
   typingAgent?: Agent | null;
+  agents?: Agent[];
+  groups?: Group[];
+  onCreateTask?: (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
 }
 
 // Group messages by date
@@ -60,7 +63,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   onViewInfo,
   onBack,
   isProcessing = false,
-  typingAgent = null
+  typingAgent = null,
+  agents = [],
+  groups = [],
+  onCreateTask
 }) => {
   const endRef = useRef<HTMLDivElement>(null);
   const [showArchiveModal, setShowArchiveModal] = useState(false);
@@ -173,9 +179,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         onSend={handleSend}
         onAddTask={() => console.log('Add Task clicked')}
         onArchive={() => setShowArchiveModal(true)}
+        onCreateTask={onCreateTask}
         isLoading={isProcessing}
         placeholder={isGroup ? 'Message the team... (@ to mention)' : 'Type a message...'}
         mentionCandidates={groupAgents}
+        agents={agents}
+        groups={groups}
+        currentAgent={agent}
+        currentGroup={group}
       />
     </div>
   );
