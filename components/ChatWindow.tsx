@@ -272,7 +272,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
           )}
 
-          <div ref={endRef} className="h-32" /> {/* Bottom spacer for floating input */}
+          <div ref={endRef} className="h-48" /> {/* Increased bottom spacer for floating input */}
         </div>
       </div>
 

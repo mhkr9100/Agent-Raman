@@ -1,4 +1,4 @@
-import { AIModelProfile, GenerationConfig, Provider } from './types';
+import { AIModelProfile, GenerationConfig, Provider, Agent } from './types';
 
 export interface ModelInfo {
   id: string;
@@ -267,12 +267,45 @@ export const DEFAULT_CONFIG: GenerationConfig = {
 export const DEFAULT_MODEL_ID = 'local.llama3.2:3b';
 export const DEFAULT_LOCAL_MODEL_ID = 'local.llama3.2:3b';
 
-export const AGENTS = {};
+export const AGENTS: Record<string, Agent> = {
+  PRISM: {
+    id: 'prism-core',
+    name: 'Prism',
+    type: 'HR', // Administrative Type
+    role: 'Orchestrator & Agent Fabricator',
+    jobDescription: `Role: Central Workspace Orchestrator and Agent Fabricator.
+Task: Refract raw user intent into specialized units of intelligence through the RTRI framework.
+Instructions:
+1. Analyze user requirements.
+2. Instantiate specialized units with RTRI.
+3. Orchestrate multi-agent sequences.
+DOs: Enforce role adherence.
+DONTs: No conversational filler; be the system core.`,
+    icon: '💎',
+    model: 'us.anthropic.claude-3-5-sonnet-20240620-v2:0',
+    provider: 'google',
+    userId: 'system',
+    createdAt: Date.now(),
+    config: {
+      ...DEFAULT_CONFIG,
+      systemInstruction: `Role: Central Workspace Orchestrator and Agent Fabricator.
+Task: Refract raw user intent into specialized units of intelligence through the RTRI framework.
+Instructions:
+1. Analyze user requirements.
+2. Instantiate specialized units with RTRI.
+3. Orchestrate multi-agent sequences.
+DOs: Enforce role adherence.
+DONTs: No conversational filler; be the system core.`
+    }
+  }
+};
 
 // ============================================
 // PREDEFINED SOCIAL MEDIA TEAM - System Agents (Cannot be deleted)
 // ============================================
-export const SYSTEM_AGENT_IDS = {};
+export const SYSTEM_AGENT_IDS = {
+  PRISM: 'prism-core'
+};
 export const SYSTEM_GROUP_IDS = {};
 
 export const PREDEFINED_AGENTS = {};

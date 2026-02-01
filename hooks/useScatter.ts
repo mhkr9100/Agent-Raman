@@ -3,13 +3,14 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Agent, Group, Message, UserProfile, Theme } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel, generateImage, isImageGenerationModel } from '../services/bedrockService';
-import { DEFAULT_MODEL_ID, PREDEFINED_AGENTS, PREDEFINED_GROUPS, SYSTEM_AGENT_IDS, SYSTEM_GROUP_IDS } from '../constants';
+import { DEFAULT_MODEL_ID, DEFAULT_CONFIG, PREDEFINED_AGENTS, PREDEFINED_GROUPS, SYSTEM_AGENT_IDS, SYSTEM_GROUP_IDS } from '../constants';
 import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { logger } from '../utils/logger';
 import { isLocalOnlyMode } from '../auth/cognitoConfig';
 import { cloudStorageService } from '../services/cloudStorageService';
 import { isLocalModel, invokeLocalModelStream } from '../services/localModelService';
+import { dispatchGroupTask } from '../services/orchestrationService';
 
 // Local user profile for local-only mode
 const LOCAL_USER: UserProfile = {
@@ -27,7 +28,7 @@ export function useScatter() {
   const [chatHistory, setChatHistory] = useState<Record<string, Message[]>>({});
   const [theme, setTheme] = useState<Theme>('dark');
   const [usageStats, setUsageStats] = useState<any[]>([]);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingChats, setProcessingChats] = useState<Record<string, boolean>>({});
   const [typingAgent, setTypingAgent] = useState<Agent | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -360,6 +361,27 @@ export function useScatter() {
     return newAgent;
   };
 
+  const recruitAgent = useCallback(async (data: any) => {
+    const newAgent: Agent = {
+      ...data,
+      id: `agent-${Date.now()}`,
+      userId: currentUser?.id || 'anon',
+      createdAt: Date.now(),
+      model: data.modelId || DEFAULT_MODEL_ID,
+      config: data.config || DEFAULT_CONFIG
+    };
+
+    setEmployees(prev => [...prev, newAgent]);
+    await dbService.put(STORES_ENUM.AGENTS, newAgent);
+
+    if (cloudSyncEnabled) {
+      cloudStorageService.createCloudAgent(newAgent).catch(err => logger.warn('Cloud agent recruitment sync failed', err));
+    }
+
+    setActiveChatId(newAgent.id);
+    return newAgent;
+  }, [currentUser, cloudSyncEnabled]);
+
   const deleteEmployee = async (id: string) => {
     // Prevent deletion of system agents
     const agent = employees.find(e => e.id === id);
@@ -401,8 +423,8 @@ export function useScatter() {
     if (groupAgents.length === 0) return;
 
     // Add Prism as default orchestrator in all groups if it exists
-    const prismId = (SYSTEM_AGENT_IDS as any).PRISM;
-    const prismAgent = prismId ? employees.find(e => e.id === prismId) : undefined;
+    const prismId = (SYSTEM_AGENT_IDS as any).PRISM || 'prism-core';
+    const prismAgent = employees.find(e => e.id === prismId);
     const allAgents = prismAgent && !groupAgents.some(a => a.id === prismId)
       ? [prismAgent, ...groupAgents]
       : groupAgents;
@@ -528,7 +550,7 @@ export function useScatter() {
     setChatHistory(newHistory);
     saveChats(newHistory);
 
-    setIsProcessing(true);
+    setProcessingChats(prev => ({ ...prev, [activeChatId]: true }));
 
     try {
       const activeGroup = groups.find(g => g.id === activeChatId);
@@ -537,10 +559,21 @@ export function useScatter() {
       let responders: Agent[] = [];
 
       if (activeGroup) {
-        const mentions = activeGroup.agents.filter(a =>
-          prompt.toLowerCase().includes(`@${a.name.toLowerCase()}`)
-        );
-        responders = mentions;
+        // Prism-led Refraction for groups
+        const refraction = await dispatchGroupTask(prompt, activeGroup.agents, currentUser?.id);
+
+        // Filter agents based on Prism's decision (weight > 0.3)
+        responders = refraction
+          .filter(r => r.weight > 0.3 && r.responseMode !== 'VOID')
+          .map(r => activeGroup.agents.find(a => a.id === r.agentId))
+          .filter((a): a is Agent => a !== undefined);
+
+        // If Prism didn't pick anyone but there are mentions, fall back to mentions
+        if (responders.length === 0) {
+          responders = activeGroup.agents.filter(a =>
+            prompt.toLowerCase().includes(`@${a.name.toLowerCase()}`)
+          );
+        }
       } else if (activeAgent) {
         responders = [activeAgent];
       }
@@ -751,7 +784,7 @@ export function useScatter() {
     } catch (err: any) {
       logger.error('Error processing message:', err);
     } finally {
-      setIsProcessing(false);
+      setProcessingChats(prev => ({ ...prev, [activeChatId]: false }));
       setTypingAgent(null);
     }
   };
@@ -795,7 +828,8 @@ export function useScatter() {
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
-    usageStats, isProcessing, typingAgent,
+    usageStats, processingChats, typingAgent,
+    recruitAgent,
     // Cloud sync
     cloudSyncEnabled,
     isSyncing,

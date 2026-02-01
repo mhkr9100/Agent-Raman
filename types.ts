@@ -90,7 +90,7 @@ export interface Agent {
   isSystem?: boolean; // System agents cannot be deleted or modified
   apiKey?: string;
   // Added to resolve errors in ToolsDashboardModal and useScatter hook
-  type?: 'agent' | 'user';
+  type: 'agent' | 'user' | 'HR';
   // Research agent capabilities
   tools?: AgentTool[];
 }
@@ -105,6 +105,8 @@ export interface MessageContent {
     model: string;
     temp: number;
   };
+  // Added to resolve errors in Message component and useScatter hook
+  responseMode?: 'CHAT' | 'SOLUTION' | 'TASK' | 'VOID';
 }
 
 export interface Message {

@@ -158,11 +158,6 @@ export const UnifiedSidebar: React.FC<UnifiedSidebarProps> = ({
             label="Feedback"
             onClick={onFeedbackClick}
           />
-          <RailItem
-            icon={<MediaIcon />}
-            label="Media"
-            onClick={onOpenMedia}
-          />
 
           <div className="w-8 h-[1px] bg-white/10 mx-auto my-1" />
 
@@ -354,7 +349,6 @@ const MemoryIcon = () => (
 );
 const ConversationIcon: React.FC<{ active?: boolean }> = ({ active }) => (<svg className={`w-6 h-6`} viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 const SearchIcon = () => (<svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8" strokeWidth="1.5" /><path d="M21 21l-4.35-4.35" strokeWidth="1.5" strokeLinecap="round" /></svg>);
-const MediaIcon = () => (<svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" strokeWidth="1.5" /><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" /><polyline points="21 15 16 10 5 21" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>);
 
 // Rhombus icon for agents (diamond shape)
 const RhombusIcon = () => (

@@ -163,7 +163,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   };
 
   return (
-    <div className="absolute bottom-6 left-0 right-0 max-w-3xl mx-auto px-4 z-20">
+    <div className="flex-shrink-0 w-full max-w-3xl mx-auto px-4 pb-6 mt-auto">
       <div className={`studio-input px-2 py-2 relative shadow-2xl`}>
         {showMentions && filteredMentions.length > 0 && (
           <div className={`absolute bottom-full left-4 mb-2 w-64 ${themeClasses.bgTertiary} rounded-xl border ${themeClasses.borderDefault} shadow-2xl overflow-hidden z-50 animate-scale-in`}>

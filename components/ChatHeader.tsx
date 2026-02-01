@@ -80,18 +80,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
       {/* Action Buttons */}
       <div className="flex items-center gap-1">
-        {/* Archive Interval */}
-        {onArchive && (
-          <button
-            onClick={onArchive}
-            className={`p-2 rounded-full ${themeClasses.hoverBgLight} transition-colors`}
-            title="Archive Chat Interval"
-          >
-            <svg className={`w-5 h-5 ${themeClasses.textSecondary}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-            </svg>
-          </button>
-        )}
         {/* Info */}
         <button
           onClick={onViewInfo}

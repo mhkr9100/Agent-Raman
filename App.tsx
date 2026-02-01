@@ -54,7 +54,7 @@ const AppContent: React.FC = () => {
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
-    usageStats, isProcessing, typingAgent
+    usageStats, processingChats, typingAgent
   } = useScatter();
 
   // Task Feature State
@@ -126,6 +126,7 @@ const AppContent: React.FC = () => {
     const newAgent = await hireAgent({
       name: data.name,
       role: 'Agent',
+      type: 'agent',
       icon: '',
       model: data.model,
       provider: data.provider as any,
@@ -561,7 +562,7 @@ const AppContent: React.FC = () => {
           <PrismChat
             messages={prismMessages}
             onSendMessage={handlePrismMessage}
-            isProcessing={prismProcessing}
+            isProcessing={processingChats['prism']}
             onHireAgent={handlePrismHireAgent}
             onAddAgent={() => setShowAgentConfigModal(true)}
             agents={employees}
@@ -599,7 +600,7 @@ const AppContent: React.FC = () => {
             onSendMessage={handleSendMessage}
             onViewInfo={() => setShowInfoPanel(true)}
             onBack={() => setMobileView('list')}
-            isProcessing={isProcessing}
+            isProcessing={processingChats[activeChatId]}
             typingAgent={typingAgent}
             agents={employees}
             groups={groups}
