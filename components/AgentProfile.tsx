@@ -13,6 +13,7 @@ interface AgentProfileProps {
   onUpdateSystemPrompt?: (agentId: string, systemPrompt: string) => void;
   onUpdateName?: (agentId: string, name: string) => void;
   onEdit?: (agent: Agent) => void;
+  onRestoreInterval?: (interval: ChatInterval) => void;
   messageCount?: number;
   creditsUsed?: number;
   groups?: Group[];
@@ -25,6 +26,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   onUpdateSystemPrompt,
   onUpdateName,
   onEdit,
+  onRestoreInterval,
   messageCount = 0,
   creditsUsed = 0,
   groups = []
@@ -43,10 +45,14 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   }, [agent.name]);
 
   const handleRestore = (interval: ChatInterval) => {
-    setChatHistory(prev => ({
-      ...prev,
-      [agent.id]: [...interval.messages]
-    }));
+    if (onRestoreInterval) {
+      onRestoreInterval(interval);
+    } else {
+      setChatHistory(prev => ({
+        ...prev,
+        [agent.id]: [...interval.messages]
+      }));
+    }
     onClose();
   };
 

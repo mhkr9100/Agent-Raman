@@ -72,19 +72,6 @@ export const PrismChat: React.FC<PrismChatProps> = ({
           <h1 className="text-[#F0F6FC] font-semibold text-sm">Prism</h1>
           <p className="text-[10px] text-[#8B949E]">Intelligent Orchestrator</p>
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          {onAddAgent && (
-            <button
-              onClick={onAddAgent}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#F0F6FC] bg-[#21262D] hover:bg-[#30363D] border border-[#30363D] rounded-lg transition-colors"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              Add Agent
-            </button>
-          )}
-        </div>
       </header>
 
       {/* Messages Area */}
@@ -240,11 +227,10 @@ const MessageBubble: React.FC<{
       )}
 
       <div className={`max-w-[80%] ${isUser ? 'order-first' : ''}`}>
-        <div className={`px-4 py-3 rounded-2xl ${
-          isUser
+        <div className={`px-4 py-3 rounded-2xl ${isUser
             ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white rounded-br-sm'
             : 'bg-[#161B22] text-[#F0F6FC] border border-[#30363D] rounded-bl-sm'
-        }`}>
+          }`}>
           <p className="text-sm whitespace-pre-wrap">{displayText}</p>
         </div>
 

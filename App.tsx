@@ -8,12 +8,13 @@ import { AgentConfigModal } from './components/AgentConfigModal';
 import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { FeedbackModal } from './components/FeedbackModal';
+import { UnsavedPrompt } from './components/UnsavedPrompt';
 import { PrismChat } from './components/PrismChat';
 import { ToastProvider, useToast } from './components/Toast';
 import { themeClasses, THEME } from './constants/theme';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { Dashboard } from './components/Dashboard';
-import { WorkDashboard } from './components/WorkDashboard';
+import { MemoryDashboard } from './components/MemoryDashboard';
 import { SpectralPrismLogo } from './components/icons/SpectralPrismLogo';
 import {
   SignInPage,
@@ -25,9 +26,11 @@ import {
 import { useScatter } from './hooks/useScatter';
 import { useTasks } from './hooks/useTasks';
 import { useGlobalTasks } from './hooks/useGlobalTasks';
-import { AIModelProfile } from './types';
+import { AIModelProfile, AgentTool } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG, DEFAULT_MODEL_ID } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
+import { useChatIntervals } from './hooks/useChatIntervals';
+import { ChatInterval } from './types';
 import { getUserFriendlyErrorMessage } from './utils/authErrors';
 import { cloudStorageService } from './services/cloudStorageService';
 import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion, PRISM_MODEL_ID } from './prism/prismConfig';
@@ -36,7 +39,7 @@ import { invokeBedrockModel, getCachedHealthStatus } from './services/bedrockSer
 // Initialize Amplify Auth
 configureAmplify();
 
-type NavSection = 'dashboard' | 'prism' | 'spectrum' | 'chats' | 'tasks';
+type NavSection = 'dashboard' | 'prism' | 'spectrum' | 'chats' | 'memory';
 type AuthView = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset';
 
 // Inner component that uses toast
@@ -46,7 +49,8 @@ const AppContent: React.FC = () => {
     currentUser, login, signUp, confirmSignUpCode, resendConfirmationCode, logout,
     forgotPassword, confirmForgotPassword, isAuthLoading,
     activeChatId, setActiveChatId,
-    chatHistory, handleSendMessage,
+    chatHistory, setChatHistory, handleSendMessage,
+    clearChat,
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
@@ -91,6 +95,11 @@ const AppContent: React.FC = () => {
   const [prismMessages, setPrismMessages] = useState<any[]>([]);
   const [prismProcessing, setPrismProcessing] = useState(false);
 
+  // Interval Restoration State
+  const [isUnsavedPromptOpen, setIsUnsavedPromptOpen] = useState(false);
+  const [pendingIntervalToLoad, setPendingIntervalToLoad] = useState<ChatInterval | null>(null);
+  const { loadIntervals, saveInterval } = useChatIntervals(activeChatId);
+
   const currentAgent = employees.find(e => e.id === activeChatId);
   const currentGroup = groups.find(g => g.id === activeChatId);
   const messages = activeChatId ? chatHistory[activeChatId] || [] : [];
@@ -103,7 +112,7 @@ const AppContent: React.FC = () => {
     }
   }, [activeChatId]);
 
-  const handleHireAgent = async (data: { name: string; model: string; provider: string; systemInstruction: string }) => {
+  const handleHireAgent = async (data: { name: string; model: string; provider: string; systemInstruction: string; tools: AgentTool[] }) => {
     if (!currentUser) {
       showToast('Please sign in to create AI agents.', 'warning');
       return;
@@ -120,6 +129,7 @@ const AppContent: React.FC = () => {
       icon: '',
       model: data.model,
       provider: data.provider as any,
+      tools: data.tools,
       config: {
         ...DEFAULT_CONFIG,
         systemInstruction: data.systemInstruction
@@ -141,6 +151,43 @@ const AppContent: React.FC = () => {
       setShowInfoPanel(false);
       setActiveChatId('');
       showToast('Agent deleted successfully', 'success');
+    }
+  };
+
+  // Chat Interval Management
+  const handleContinueInterval = (interval: ChatInterval) => {
+    const currentMsgs = chatHistory[activeChatId] || [];
+    const isDirty = currentMsgs.length > 0;
+
+    if (isDirty) {
+      setPendingIntervalToLoad(interval);
+      setIsUnsavedPromptOpen(true);
+    } else {
+      performLoadInterval(interval);
+    }
+  };
+
+  const performLoadInterval = (interval: ChatInterval) => {
+    setChatHistory(prev => ({
+      ...prev,
+      [activeChatId]: [...interval.messages]
+    }));
+    setPendingIntervalToLoad(null);
+    setIsUnsavedPromptOpen(false);
+    showToast(`Restored: ${interval.name}`, 'success');
+  };
+
+  const handleSaveAndContinueInterval = async () => {
+    if (pendingIntervalToLoad && activeChatId) {
+      const currentMsgs = chatHistory[activeChatId] || [];
+      await saveInterval(`Snapshot before ${pendingIntervalToLoad.name}`, currentMsgs);
+      performLoadInterval(pendingIntervalToLoad);
+    }
+  };
+
+  const handleDiscardAndContinueInterval = () => {
+    if (pendingIntervalToLoad) {
+      performLoadInterval(pendingIntervalToLoad);
     }
   };
 
@@ -521,8 +568,8 @@ const AppContent: React.FC = () => {
             groups={groups}
             onCreateTask={createGlobalTask}
           />
-        ) : activeSection === 'tasks' ? (
-          <WorkDashboard
+        ) : activeSection === 'memory' ? (
+          <MemoryDashboard
             tasks={activeTasks}
             agents={employees}
             onCreateTask={createTask}
@@ -532,6 +579,7 @@ const AppContent: React.FC = () => {
               navigator.clipboard.writeText(text);
               showToast('Result copied to clipboard. Select a chat to paste.', 'success');
             }}
+            onRestoreInterval={handleContinueInterval}
           />
         ) : activeSection === 'dashboard' ? (
           <Dashboard
@@ -587,6 +635,7 @@ const AppContent: React.FC = () => {
                   showToast('System prompt updated!', 'success');
                 }
               }}
+              onRestoreInterval={handleContinueInterval}
               messageCount={messages.length}
               groups={groups}
             />
@@ -696,6 +745,17 @@ const AppContent: React.FC = () => {
             console.error('Failed to submit feedback:', error);
             showToast('Thank you for your feedback!', 'success');
           }
+        }}
+      />
+      {/* Interval Restoration Prompt */}
+      <UnsavedPrompt
+        isOpen={isUnsavedPromptOpen}
+        messageCount={activeChatId ? (chatHistory[activeChatId]?.length || 0) : 0}
+        onSave={handleSaveAndContinueInterval}
+        onDiscard={handleDiscardAndContinueInterval}
+        onCancel={() => {
+          setIsUnsavedPromptOpen(false);
+          setPendingIntervalToLoad(null);
         }}
       />
     </div>

@@ -1,10 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { AIModelProfile, Theme } from '../types';
+import { Theme } from '../types';
+
+interface DropdownOption {
+  id: string;
+  name: string;
+  provider?: string;
+  icon?: string;
+  color?: string;
+  description?: string;
+}
 
 interface SearchableDropdownProps {
-  options: AIModelProfile[];
-  selectedId: string;
-  onSelect: (id: string) => void;
+  options: DropdownOption[];
+  selectedId?: string;
+  onSelect?: (id: string) => void;
   theme: Theme;
   placeholder?: string;
   multiSelect?: boolean;
@@ -12,12 +21,12 @@ interface SearchableDropdownProps {
   onToggleId?: (id: string) => void;
 }
 
-export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({ 
-  options, 
-  selectedId, 
-  onSelect, 
-  theme, 
-  placeholder = "Select model...",
+export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
+  options,
+  selectedId,
+  onSelect,
+  theme,
+  placeholder = "Select option...",
   multiSelect = false,
   selectedIds = [],
   onToggleId
@@ -26,9 +35,9 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   const [search, setSearch] = useState('');
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const filtered = options.filter(o => 
-    o.name.toLowerCase().includes(search.toLowerCase()) || 
-    o.provider.toLowerCase().includes(search.toLowerCase())
+  const filtered = options.filter(o =>
+    o.name.toLowerCase().includes(search.toLowerCase()) ||
+    (o.provider && o.provider.toLowerCase().includes(search.toLowerCase()))
   );
 
   useEffect(() => {
@@ -44,13 +53,13 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   const inputBg = theme === 'dark' ? 'bg-black border-white/10 text-white' : 'bg-white border-black/10 text-black';
   const dropdownBg = theme === 'dark' ? 'bg-black border-white/20 shadow-2xl' : 'bg-white border-black/10 shadow-xl';
 
-  const currentSelectionText = multiSelect 
-    ? (selectedIds.length > 0 ? `${selectedIds.length} models selected` : placeholder)
-    : (options.find(o => o.modelId === selectedId)?.name || placeholder);
+  const currentSelectionText = multiSelect
+    ? (selectedIds.length > 0 ? `${selectedIds.length} items selected` : placeholder)
+    : (options.find(o => o.id === selectedId)?.name || placeholder);
 
   return (
     <div className="relative" ref={wrapperRef}>
-      <div 
+      <div
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${inputBg}`}
       >
@@ -63,10 +72,10 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
       {isOpen && (
         <div className={`absolute z-[110] w-full mt-2 rounded-xl border overflow-hidden animate-in fade-in slide-in-from-top-2 ${dropdownBg}`}>
           <div className="p-2 border-b border-inherit">
-            <input 
+            <input
               type="text"
               autoFocus
-              placeholder="Filter by name or provider..."
+              placeholder="Filter options..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full bg-transparent p-2 text-sm outline-none"
@@ -75,25 +84,29 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
           <div className="max-h-60 overflow-y-auto custom-scrollbar">
             {filtered.length > 0 ? (
               filtered.map(option => {
-                const isSelected = multiSelect ? selectedIds.includes(option.modelId) : option.modelId === selectedId;
+                const isSelected = multiSelect ? selectedIds.includes(option.id) : option.id === selectedId;
                 return (
-                  <div 
-                    key={option.modelId}
+                  <div
+                    key={option.id}
                     onClick={() => {
                       if (multiSelect) {
-                        onToggleId?.(option.modelId);
+                        onToggleId?.(option.id);
                       } else {
-                        onSelect(option.modelId);
+                        onSelect?.(option.id);
                         setIsOpen(false);
                       }
                     }}
                     className={`p-3 text-sm cursor-pointer transition flex items-center justify-between ${isSelected ? (theme === 'dark' ? 'bg-white/10 text-white' : 'bg-black/5 text-black') : 'hover:bg-black/5'}`}
                   >
-                    <div className="flex flex-col">
-                      <span className="font-bold">{option.name}</span>
-                      <span className="text-[10px] opacity-40 uppercase">{option.provider}</span>
+                    <div className="flex items-center gap-3">
+                      {option.icon && <span className="text-lg">{option.icon}</span>}
+                      <div className="flex flex-col">
+                        <span className="font-bold">{option.name}</span>
+                        {option.provider && <span className="text-[10px] opacity-40 uppercase">{option.provider}</span>}
+                        {option.description && <span className="text-[10px] opacity-60 italic line-clamp-1">{option.description}</span>}
+                      </div>
                     </div>
-                    {isSelected && <span className="font-bold">✓</span>}
+                    {isSelected && <span className="font-bold text-cyan-400">✓</span>}
                   </div>
                 );
               })

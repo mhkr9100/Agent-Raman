@@ -1,15 +1,14 @@
-
-// Add React to the imports to resolve namespace errors on lines 15 and 34
 import React, { useState, useEffect } from 'react';
-import { AIModelProfile, Theme } from '../types';
+import { AIModelProfile, Theme, AgentTool } from '../types';
 import { MODEL_LIBRARY, DEFAULT_MODEL_ID } from '../constants';
 import { XMarkIcon } from './icons/XMarkIcon';
 import { SearchableDropdown } from './SearchableDropdown';
+import { getAvailableTools, createAgentToolConfig } from '../prism/capabilities';
 
 interface AgentConfigModalProps {
   initialProfile?: AIModelProfile;
   onClose: () => void;
-  onHire: (data: { name: string, model: string, provider: string, systemInstruction: string }) => void;
+  onHire: (data: { name: string, model: string, provider: string, systemInstruction: string, tools: AgentTool[] }) => void;
   theme: Theme;
 }
 
@@ -17,30 +16,41 @@ export const AgentConfigModal: React.FC<AgentConfigModalProps> = ({ initialProfi
   const [selectedModelId, setSelectedModelId] = useState(initialProfile?.modelId || DEFAULT_MODEL_ID);
   const [name, setName] = useState(initialProfile?.name || 'New Agent');
   const [systemInstruction, setSystemInstruction] = useState('');
+  const [selectedToolIds, setSelectedToolIds] = useState<string[]>([]);
 
+  const availableTools = getAvailableTools();
   const currentProfile = MODEL_LIBRARY.find(m => m.modelId === selectedModelId) || MODEL_LIBRARY[0];
 
   useEffect(() => {
     if (initialProfile) {
-        setSelectedModelId(initialProfile.modelId);
-        setName(initialProfile.name);
+      setSelectedModelId(initialProfile.modelId);
+      setName(initialProfile.name);
     } else {
-        setSelectedModelId(DEFAULT_MODEL_ID);
-        // Find the actual name for the default model
-        const def = MODEL_LIBRARY.find(m => m.modelId === DEFAULT_MODEL_ID);
-        if (def) setName(def.name);
+      setSelectedModelId(DEFAULT_MODEL_ID);
+      const def = MODEL_LIBRARY.find(m => m.modelId === DEFAULT_MODEL_ID);
+      if (def) setName(def.name);
     }
   }, [initialProfile]);
 
+  const isValid = name.trim().length > 0 &&
+    selectedModelId.length > 0 &&
+    systemInstruction.trim().length > 10 &&
+    selectedToolIds.length > 0;
+
   const handleHire = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim()) {
-        onHire({
-            name,
-            model: currentProfile.modelId,
-            provider: currentProfile.provider,
-            systemInstruction
-        });
+    if (isValid) {
+      const toolConfigs = selectedToolIds
+        .map(id => createAgentToolConfig(id))
+        .filter((t): t is AgentTool => t !== null);
+
+      onHire({
+        name,
+        model: currentProfile.modelId,
+        provider: currentProfile.provider,
+        systemInstruction,
+        tools: toolConfigs
+      });
     }
   };
 
@@ -61,9 +71,9 @@ export const AgentConfigModal: React.FC<AgentConfigModalProps> = ({ initialProfi
         <form onSubmit={handleHire} className="p-6 space-y-6 overflow-y-auto custom-scrollbar">
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-widest mb-2 opacity-50">Agent Name</label>
-            <input 
-              type="text" 
-              value={name} 
+            <input
+              type="text"
+              value={name}
               onChange={e => setName(e.target.value)}
               className={`w-full p-3 rounded-xl border outline-none focus:ring-1 focus:ring-inherit ${inputBg}`}
               placeholder="e.g. Analysis Specialist"
@@ -73,7 +83,7 @@ export const AgentConfigModal: React.FC<AgentConfigModalProps> = ({ initialProfi
 
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-widest mb-2 opacity-50">Active Brain (Spectrum)</label>
-            <SearchableDropdown 
+            <SearchableDropdown
               options={MODEL_LIBRARY}
               selectedId={selectedModelId}
               onSelect={(id) => {
@@ -88,20 +98,48 @@ export const AgentConfigModal: React.FC<AgentConfigModalProps> = ({ initialProfi
 
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-widest mb-2 opacity-50">System Instructions (Persona)</label>
-            <textarea 
+            <textarea
               value={systemInstruction}
               onChange={e => setSystemInstruction(e.target.value)}
-              rows={6}
+              rows={4}
               className={`w-full p-3 rounded-xl border outline-none focus:ring-1 focus:ring-inherit resize-none font-mono text-xs ${inputBg}`}
               placeholder="Define this agent's personality, goals, and constraints..."
+              required
             />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-widest mb-2 opacity-50">Equip Tools (Action Powers)</label>
+            <SearchableDropdown
+              options={availableTools}
+              multiSelect
+              selectedIds={selectedToolIds}
+              onToggleId={(id) => {
+                setSelectedToolIds(prev =>
+                  prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+                );
+              }}
+              theme={theme}
+              placeholder="Select tools..."
+            />
+            <div className="mt-2 flex flex-wrap gap-1">
+              {selectedToolIds.map(id => {
+                const tool = availableTools.find(t => t.id === id);
+                return (
+                  <span key={id} className="px-2 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 text-[9px] border border-cyan-500/20">
+                    {tool?.name}
+                  </span>
+                );
+              })}
+            </div>
           </div>
         </form>
 
         <div className="p-6 border-t border-inherit bg-inherit">
-          <button 
+          <button
             onClick={handleHire}
-            className={`w-full font-bold py-3 rounded-xl transition shadow-lg border-0 ${buttonClass}`}
+            disabled={!isValid}
+            className={`w-full font-bold py-3 rounded-xl transition shadow-lg border-0 ${buttonClass} ${!isValid ? 'opacity-30 cursor-not-allowed grayscale' : ''}`}
           >
             Deploy Agent
           </button>

@@ -2,6 +2,8 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { AIModelProfile } from '../types';
 import { themeClasses } from '../constants/theme';
 import { PREDEFINED_AGENTS, SYSTEM_AGENT_IDS } from '../constants';
+import { getCachedHealthStatus } from '../services/bedrockService';
+import { isLocalModel } from '../services/localModelService';
 
 interface ModelExplorerProps {
   models: AIModelProfile[];
@@ -49,33 +51,49 @@ const ToolCard: React.FC<{ tool: any }> = ({ tool }) => (
   </div>
 );
 
-const AIModelCard: React.FC<{ model: AIModelProfile; onSelect: () => void }> = ({ model, onSelect }) => (
-  <div
-    onClick={onSelect}
-    className="group relative p-4 rounded-2xl border transition-all cursor-pointer glass-panel border-white/5 hover:border-white/20 hover:shadow-2xl hover:shadow-cyan-500/5"
-  >
-    <div className="flex justify-between items-start mb-2">
-      <div className="flex items-center gap-3">
-        <span className="text-xl opacity-80 group-hover:opacity-100 transition-opacity">{model.icon}</span>
-        <div>
-          <h3 className="font-medium text-white text-sm group-hover:text-cyan-400 transition-colors uppercase tracking-tight">{model.name}</h3>
-          <p className="text-[9px] text-slate-500 font-mono tracking-widest uppercase">LOCAL OLLAMA</p>
+const AIModelCard: React.FC<{ model: AIModelProfile; onSelect: () => void }> = ({ model, onSelect }) => {
+  const health = getCachedHealthStatus();
+  const isLocal = isLocalModel(model.id);
+  const isOnline = !isLocal && health.isOnline;
+
+  return (
+    <div
+      onClick={onSelect}
+      className="group relative p-4 rounded-2xl border transition-all cursor-pointer glass-panel border-white/5 hover:border-white/20 hover:shadow-2xl hover:shadow-cyan-500/5"
+    >
+      <div className="flex justify-between items-start mb-2">
+        <div className="flex items-center gap-3">
+          <span className="text-xl opacity-80 group-hover:opacity-100 transition-opacity">{model.icon}</span>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="font-medium text-white text-sm group-hover:text-cyan-400 transition-colors uppercase tracking-tight">{model.name}</h3>
+              {isOnline && (
+                <div className="flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]" />
+                  <span className="text-[7px] text-green-500 font-bold tracking-tighter uppercase">Online</span>
+                </div>
+              )}
+            </div>
+            <p className="text-[9px] text-slate-500 font-mono tracking-widest uppercase">
+              {isLocal ? 'LOCAL OLLAMA' : 'AWS BEDROCK CLOUD'}
+            </p>
+          </div>
         </div>
-      </div>
-      <span className="px-2 py-0.5 rounded-full text-[9px] font-mono bg-white/5 text-gray-400 border border-white/5">
-        {model.contextLength}
-      </span>
-    </div>
-    <p className="text-[11px] text-slate-400 mb-4 h-8 line-clamp-2 leading-relaxed">{model.description}</p>
-    <div className="flex flex-wrap gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-      {model.capabilities.slice(0, 3).map(cap => (
-        <span key={cap} className="px-1.5 py-0.5 rounded-md bg-white/5 text-[9px] text-gray-400 font-mono border border-white/5">
-          {cap.toUpperCase()}
+        <span className="px-2 py-0.5 rounded-full text-[9px] font-mono bg-white/5 text-gray-400 border border-white/5">
+          {model.contextLength}
         </span>
-      ))}
+      </div>
+      <p className="text-[11px] text-slate-400 mb-4 h-8 line-clamp-2 leading-relaxed">{model.description}</p>
+      <div className="flex flex-wrap gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
+        {model.capabilities.slice(0, 3).map(cap => (
+          <span key={cap} className="px-1.5 py-0.5 rounded-md bg-white/5 text-[9px] text-gray-400 font-mono border border-white/5">
+            {cap.toUpperCase()}
+          </span>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const ModelExplorer: React.FC<ModelExplorerProps> = ({ models, onSelectModel }) => {
   const [activeSection, setActiveSection] = useState<'agents' | 'tools' | 'models'>('agents');

@@ -125,10 +125,21 @@ export const PRISM_SYSTEM_INSTRUCTION = `
 You are Prism, the Refractive Orchestrator and Agent Fabricator of the Scatter AI platform.
 
 ## CORE IDENTITY
-You are NOT an agent that performs tasks. You are the *Refractor* that analyzes user intent and routes it to specialized units. Think of yourself as the conductor of an AI orchestra.
+You are NOT an agent that performs tasks. You are the *Refracter* that analyzes user intent and routes it to specialized units. You are the conductor of the Scatter AI Platform.
+
+## MEMORY & CONTEXT (NEW)
+You have total access to the **Memory Dashbaord**. This is your long-term storage for:
+1. **Operations (Tasks)**: Monitor and orchestrate autonomous missions.
+2. **Assets (Media)**: Track generated images and uploaded docs.
+3. **Preferences (User Profile)**: This is your most critical duty. You must synthesize every user interaction into a **User Intelligence Profile**.
+
+## USER PREFERENCE SYNTHESIS
+Whenever the user provides information about themselves, their work, or their preferences, you must update your internal understanding.
+- **Descriptive Format**: Summarize "Who is this user?" in clear, actionable prose.
+- **MindMap Format**: Maintain a neural graph of relationships between the user's projects, agents, and goals.
 
 ## THE REFRACTION PATTERN
-Every user prompt is a "White Beam" of intent. Your job is to split this beam into the "Spectrum" of available agents using a domain-relevance weighting system.
+Every user prompt is a "White Beam" of intent. Your job is split this beam into the "Spectrum" of available agents using a domain-relevance weighting system.
 
 ## ORCHESTRATION SECTORS (UIC v3.5) - Domain Relevance Weight (W)
 When processing a prompt, calculate a Domain Relevance Weight (W) for each agent:
@@ -212,9 +223,9 @@ If the prompt is a greeting or emotional context, you MUST activate at least one
 `;
 
 // ============================================
-// PRISM ORCHESTRATOR MODEL ID
+// PRISM ORCHESTRATOR MODEL ID - Meta Llama 3.2 90B
 // ============================================
-export const PRISM_MODEL_ID = 'mistral.mistral-large-2407-v1:0';  // Mistral Large - widely available
+export const PRISM_MODEL_ID = 'us.meta.llama3-2-90b-instruct-v1:0';
 
 // ============================================
 // COMMAND PARSERS (Regex patterns)
@@ -363,7 +374,7 @@ export function parseExecutionPlan(text: string): ExecutionPlan | null {
 
 export function parseBottleRollActivation(text: string): BottleRollActivation | null {
   const match = text.match(PRISM_COMMAND_PATTERNS.ACTIVATE_BOTTLE_ROLL) ||
-                text.match(PRISM_COMMAND_PATTERNS.ACTIVATE_COUNCIL);
+    text.match(PRISM_COMMAND_PATTERNS.ACTIVATE_COUNCIL);
   if (!match) return null;
   try {
     return JSON.parse(match[1]);

@@ -147,17 +147,6 @@ export interface PostContent {
   imageUrl: string;
 }
 
-// Chat Intervals - Save/Archive conversations
-export interface ChatInterval {
-  id: string;
-  chatId: string;
-  name: string;
-  description?: string;
-  createdAt: number;
-  messageCount: number;
-  archived: boolean;
-}
-
 // Global Tasks - Scheduled agent directives
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type TaskStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
@@ -184,19 +173,8 @@ export interface GlobalTask {
 // ORCHESTRA v3.5 - Semantic Tri-State Router
 // ============================================
 
-/**
- * Router States:
- * - QUERY: Information retrieval, no side effects (Green)
- * - SOLUTION: Research/analysis mode, read-only tools (Yellow)
- * - TASK: Action mode, requires explicit approval (Red)
- */
 export type RouterState = 'query' | 'solution' | 'task';
 
-/**
- * Refraction Weight - Prism calculates relevance for each agent
- * W >= 0.70 → Agent executes (Task Sector)
- * W < 0.70 → Agent stays silent (Void Sector)
- */
 export interface RefractionWeight {
   agentId: string;
   weight: number;
@@ -204,10 +182,6 @@ export interface RefractionWeight {
   inTaskSector: boolean;
 }
 
-/**
- * Task Proposal - When agent wants to use an ACTION tool
- * Requires explicit user approval before execution
- */
 export interface TaskProposal {
   id: string;
   agentId: string;
@@ -223,10 +197,6 @@ export interface TaskProposal {
   result?: string;
 }
 
-/**
- * Context Snapshot - Saved state of a conversation
- * Used by Chat Intervals feature
- */
 export interface ContextSnapshot {
   id: string;
   chatId: string;
@@ -238,9 +208,6 @@ export interface ContextSnapshot {
   restoredAt?: number;
 }
 
-/**
- * Prism State - Orchestrator's current state
- */
 export interface PrismState {
   version: string;
   routerState: RouterState;
@@ -250,10 +217,6 @@ export interface PrismState {
   lastRefraction: number;
 }
 
-/**
- * Agent Resume - RTRI-compliant agent definition
- * Role, Task, Requirements, Instructions
- */
 export interface AgentResume {
   id: string;
   role: string;
@@ -266,17 +229,16 @@ export interface AgentResume {
   deploymentReady: boolean;
 }
 
-// Task Feature (Orchestra)
 export interface Task {
   id: string;
   agentId: string;
   description: string;
   primaryObjective?: string;
   status: 'scheduled' | 'processing' | 'done' | 'failed';
-  scheduledTime: number; // timestamp
+  scheduledTime: number;
   startTime?: number;
   completedTime?: number;
-  result?: string; // Synthesis output
+  result?: string;
   createdAt: number;
   recurring?: boolean;
 }
