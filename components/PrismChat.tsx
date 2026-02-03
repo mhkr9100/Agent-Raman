@@ -291,35 +291,90 @@ const MessageBubble: React.FC<{
   );
 };
 
-// Agent Suggestion Card
+// Agent Suggestion Card - Enhanced with full blueprint display
 const AgentSuggestionCard: React.FC<{
   suggestion: AgentSuggestion;
   onHire: () => void;
-}> = ({ suggestion, onHire }) => (
-  <div className="mt-3 p-4 bg-[#21262D] border border-[#30363D] rounded-xl">
-    <div className="flex items-center gap-2 mb-2">
-      <div className="w-6 h-6 rounded-lg bg-[#58A6FF]/20 flex items-center justify-center">
-        <svg className="w-4 h-4 text-[#58A6FF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-        </svg>
+}> = ({ suggestion, onHire }) => {
+  const [showInstructions, setShowInstructions] = React.useState(false);
+
+  return (
+    <div className="mt-3 p-4 bg-[#21262D] border border-[#30363D] rounded-xl">
+      {/* Header */}
+      <div className="flex items-center gap-2 mb-3">
+        <div className="w-6 h-6 rounded-lg bg-[#58A6FF]/20 flex items-center justify-center">
+          <svg className="w-4 h-4 text-[#58A6FF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg>
+        </div>
+        <span className="text-xs font-medium text-[#58A6FF]">Agent Suggestion</span>
       </div>
-      <span className="text-xs font-medium text-[#58A6FF]">Agent Suggestion</span>
+
+      {/* Agent Name & Icon */}
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-lg">{suggestion.icon || '🤖'}</span>
+        <h4 className="text-sm font-medium text-[#F0F6FC]">{suggestion.roleName}</h4>
+      </div>
+
+      {/* Job Description */}
+      <p className="text-xs text-[#8B949E] mb-3">{suggestion.jobDescription}</p>
+
+      {/* Model Badge */}
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-[10px] text-[#8B949E] bg-[#0D1117] px-2 py-1 rounded font-mono">
+          🧠 {suggestion.modelId}
+        </span>
+      </div>
+
+      {/* Tools */}
+      {suggestion.tools && suggestion.tools.length > 0 && (
+        <div className="mb-3">
+          <p className="text-[10px] uppercase text-[#8B949E] mb-1 font-medium">Equipped Tools:</p>
+          <div className="flex flex-wrap gap-1">
+            {suggestion.tools.map(toolId => (
+              <span key={toolId} className="text-[9px] px-2 py-0.5 rounded bg-[#7C3AED]/20 text-[#A78BFA] border border-[#7C3AED]/30">
+                {toolId.replace(/_/g, ' ')}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* System Instructions (Collapsible) */}
+      {suggestion.systemInstruction && (
+        <div className="mb-3">
+          <button
+            onClick={() => setShowInstructions(!showInstructions)}
+            className="flex items-center gap-1 text-[10px] text-[#58A6FF] hover:text-[#79B8FF] transition"
+          >
+            <svg className={`w-3 h-3 transition-transform ${showInstructions ? 'rotate-90' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+            {showInstructions ? 'Hide' : 'View'} System Instructions
+          </button>
+          {showInstructions && (
+            <pre className="mt-2 p-2 bg-[#0D1117] rounded text-[9px] text-[#8B949E] overflow-auto max-h-40 whitespace-pre-wrap font-mono border border-[#30363D]">
+              {suggestion.systemInstruction}
+            </pre>
+          )}
+        </div>
+      )}
+
+      {/* Hire Button */}
+      <div className="flex justify-end">
+        <button
+          onClick={onHire}
+          className="text-xs font-medium text-white bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] px-4 py-2 rounded-lg hover:opacity-90 transition flex items-center gap-2"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          Hire Agent
+        </button>
+      </div>
     </div>
-    <h4 className="text-sm font-medium text-[#F0F6FC] mb-1">{suggestion.roleName}</h4>
-    <p className="text-xs text-[#8B949E] mb-3">{suggestion.jobDescription}</p>
-    <div className="flex items-center justify-between">
-      <span className="text-[10px] text-[#8B949E] bg-[#0D1117] px-2 py-1 rounded">
-        {suggestion.modelId}
-      </span>
-      <button
-        onClick={onHire}
-        className="text-xs font-medium text-white bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] px-3 py-1.5 rounded-lg hover:opacity-90 transition"
-      >
-        Hire Agent
-      </button>
-    </div>
-  </div>
-);
+  );
+};
 
 // Icons
 const PrismLogo: React.FC<{ size?: number }> = ({ size = 20 }) => (

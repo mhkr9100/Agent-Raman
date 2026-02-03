@@ -427,18 +427,55 @@ const AppContent: React.FC = () => {
     }
   };
 
-  // Handle agent suggestion from Prism
-  const handlePrismHireAgent = (suggestion: AgentSuggestion) => {
-    setSelectedProfileForNewAgent({
-      modelId: suggestion.modelId,
-      name: suggestion.roleName,
-      provider: 'ollama',
-      category: 'General',
-      description: suggestion.jobDescription,
-      systemInstruction: suggestion.jobDescription
-    } as any);
-    setShowAgentConfigModal(true);
-    showToast(`Prism suggests hiring: ${suggestion.roleName}`, 'info');
+  // Handle agent suggestion from Prism - Direct creation from complete blueprint
+  const handlePrismHireAgent = async (suggestion: AgentSuggestion) => {
+    try {
+      if (!currentUser) {
+        showToast('Please sign in to create AI agents.', 'warning');
+        return;
+      }
+
+      if (employees.some(a => a.name.toLowerCase() === suggestion.roleName.toLowerCase())) {
+        showToast('An agent with this name already exists', 'error');
+        return;
+      }
+
+      // Convert tool IDs to AgentTool objects
+      const agentTools: AgentTool[] = (suggestion.tools || []).map(toolId => ({
+        id: toolId,
+        name: toolId.replace(/_/g, ' '),
+        type: 'api_call' as any,
+        enabled: true,
+      }));
+
+      const systemInstruction = suggestion.systemInstruction || suggestion.jobDescription;
+
+      const newAgent = await hireAgent({
+        name: suggestion.roleName,
+        role: 'Agent',
+        type: 'agent',
+        icon: suggestion.icon || '🤖',
+        model: suggestion.modelId as string,
+        provider: 'bedrock' as any,
+        tools: agentTools,
+        jobDescription: suggestion.jobDescription,
+        capabilities: [],
+        config: {
+          ...DEFAULT_CONFIG,
+          systemInstruction: systemInstruction
+        }
+      });
+
+      if (newAgent) {
+        setActiveChatId(newAgent.id);
+        setMobileView('chat');
+        setActiveSection('chats');
+        showToast(`✨ ${suggestion.roleName} has been hired and is ready to work!`, 'success');
+      }
+    } catch (error: any) {
+      console.error('Failed to hire Prism-suggested agent:', error);
+      showToast(`Failed to create agent: ${error.message || 'Unknown error'}`, 'error');
+    }
   };
 
   const isUserAuthenticated = !!currentUser;
