@@ -76,7 +76,7 @@ export const PrismChat: React.FC<PrismChatProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#0D1117]">
+    <div className="flex-1 flex flex-col bg-[#0D1117] overflow-hidden">
       {/* Header */}
       <header className="h-14 px-4 flex items-center gap-3 bg-[#161B22] border-b border-[#30363D] flex-shrink-0">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center shadow-lg">

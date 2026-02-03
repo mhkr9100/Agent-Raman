@@ -430,7 +430,7 @@ const AppContent: React.FC = () => {
   // Handle agent suggestion from Prism
   const handlePrismHireAgent = (suggestion: AgentSuggestion) => {
     setSelectedProfileForNewAgent({
-      id: suggestion.modelId,
+      modelId: suggestion.modelId,
       name: suggestion.roleName,
       provider: 'ollama',
       category: 'General',
