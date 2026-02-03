@@ -64,15 +64,25 @@ export const PrismChat: React.FC<PrismChatProps> = ({
     return { agentSuggestion };
   };
 
-  // Remove command syntax from display text
+  // Remove command syntax and any leaked system prompt sections from display text
   const cleanDisplayText = (text: string) => {
-    return text
+    let cleaned = text
+      // Remove agent suggestion commands
+      .replace(/\|\|SUGGEST_AGENT_FULL:\s*\{[\s\S]*?\}\|\|/g, '')
       .replace(/\|\|SUGGEST_AGENT:[^|]+\|[^|]+\|[^|]+\|\|/g, '')
       .replace(/\|\|SUGGEST_CUSTOM_GROUP:[\s\S]*?\|\|/g, '')
       .replace(/\|\|ROUTE:[^|]+\|[^|]+\|\|/g, '')
       .replace(/\|\|EXECUTION_PLAN:[\s\S]*?\|\|/g, '')
       .replace(/\|\|ACTIVATE_COUNCIL:[\s\S]*?\|\|/g, '')
+      // Remove leaked system prompt sections (## HEADING style)
+      .replace(/## (PERSONALITY|CAPABILITIES|COMMUNICATION STYLE|AGENT CREATION|AVAILABLE MODELS|AVAILABLE TOOLS|TOOL ASSIGNMENT RULES|WORKFLOW|EXAMPLE|BOUNDARIES|REQUIREMENTS|INSTRUCTIONS|ROLE|TASK)[^\n]*\n/gi, '')
+      // Remove markdown formatting that shouldn't display
+      .replace(/\*\*([^*]+)\*\*/g, '$1')  // **bold** -> bold
+      .replace(/##\s+/g, '')  // ## heading -> remove
+      // Clean up multiple newlines
+      .replace(/\n{3,}/g, '\n\n')
       .trim();
+    return cleaned;
   };
 
   return (
@@ -119,7 +129,7 @@ export const PrismChat: React.FC<PrismChatProps> = ({
               <div className="flex items-center gap-3 p-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center shadow-lg shadow-cyan-500/20 relative overflow-hidden">
                   <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
-                  <div className="relative z-10 animate-spin-slow">
+                  <div className="relative z-10">
                     <PrismLogo size={16} />
                   </div>
                 </div>

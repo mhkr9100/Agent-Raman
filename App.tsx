@@ -467,17 +467,16 @@ const AppContent: React.FC = () => {
       });
 
       if (newAgent) {
-        // Add confirmation message to Prism chat showing the hired agent
-        const toolList = (suggestion.tools || []).map(t => `• ${t.replace(/_/g, ' ')}`).join('\n');
-        const confirmationMessage = `✅ **${suggestion.roleName}** has been hired and added to your workspace!
+        // Add confirmation message to Prism chat showing the hired agent (plain text, no markdown)
+        const toolList = (suggestion.tools || []).map(t => `  • ${t.replace(/_/g, ' ')}`).join('\n');
+        const confirmationMessage = `✅ ${suggestion.roleName} has been hired!
 
-**Agent Profile:**
-${suggestion.icon || '🤖'} **Name:** ${suggestion.roleName}
-🧠 **Model:** ${suggestion.modelId}
-📋 **Role:** ${suggestion.jobDescription}
-${toolList ? `\n🛠️ **Tools:**\n${toolList}` : ''}
+${suggestion.icon || '🤖'} Name: ${suggestion.roleName}
+🧠 Model: ${suggestion.modelId}
+📋 Role: ${suggestion.jobDescription}
+${toolList ? `\n🛠️ Tools:\n${toolList}` : ''}
 
-The agent is now ready in your sidebar. Click on **${suggestion.roleName}** to start chatting!`;
+The agent is now in your sidebar. Click on "${suggestion.roleName}" to start chatting!`;
 
         setPrismMessages(prev => [...prev, {
           id: crypto.randomUUID(),
