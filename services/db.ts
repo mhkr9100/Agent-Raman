@@ -1,7 +1,7 @@
 
 // Simple Promise-based wrapper for IndexedDB to secure data storage
 const DB_NAME = 'scatter_ai_db';
-const DB_VERSION = 4; // Incremented for GlobalTasks schema
+const DB_VERSION = 6; // Incremented for PRISM_MESSAGES schema fix
 const STORES = {
     AGENTS: 'agents',
     GROUPS: 'groups',
@@ -9,7 +9,8 @@ const STORES = {
     USER: 'user',
     TASKS: 'tasks',
     INTERVALS: 'intervals',
-    GLOBAL_TASKS: 'global_tasks'
+    GLOBAL_TASKS: 'global_tasks',
+    PRISM_MESSAGES: 'prism_messages' // New store for Prism chat
 };
 
 const openDB = (): Promise<IDBDatabase> => {
@@ -19,42 +20,23 @@ const openDB = (): Promise<IDBDatabase> => {
         request.onupgradeneeded = (event) => {
             const db = (event.target as IDBOpenDBRequest).result;
 
-            // Agents Store (Inline Keys: id)
-            if (!db.objectStoreNames.contains(STORES.AGENTS)) {
+            // HARD RESET: Delete all existing stores to ensure fresh DB
+            // This fulfills the user's request to "Remove previous tables and create a fresh DB"
+            if (event.oldVersion < 6) {
+                const storeNames = Array.from(db.objectStoreNames);
+                storeNames.forEach(name => {
+                    db.deleteObjectStore(name);
+                });
+
+                // Re-create all stores fresh
                 db.createObjectStore(STORES.AGENTS, { keyPath: 'id' });
-            }
-
-            // Groups Store (Inline Keys: id)
-            if (!db.objectStoreNames.contains(STORES.GROUPS)) {
                 db.createObjectStore(STORES.GROUPS, { keyPath: 'id' });
-            }
-
-            // Chats Store (Out-of-line Keys)
-            if (!db.objectStoreNames.contains(STORES.CHATS)) {
-                db.createObjectStore(STORES.CHATS);
-            }
-
-            // User Store (Out-of-line Keys)
-            if (db.objectStoreNames.contains(STORES.USER) && event.oldVersion < 2) {
-                db.deleteObjectStore(STORES.USER);
-            }
-            if (!db.objectStoreNames.contains(STORES.USER)) {
-                db.createObjectStore(STORES.USER);
-            }
-
-            // Tasks Store (Inline Keys: id) - New in v3
-            if (!db.objectStoreNames.contains(STORES.TASKS)) {
+                db.createObjectStore(STORES.CHATS); // Out-of-line keys
+                db.createObjectStore(STORES.USER);  // Out-of-line keys
                 db.createObjectStore(STORES.TASKS, { keyPath: 'id' });
-            }
-
-            // Intervals Store (Inline Keys: id) - New in v3
-            if (!db.objectStoreNames.contains(STORES.INTERVALS)) {
                 db.createObjectStore(STORES.INTERVALS, { keyPath: 'id' });
-            }
-
-            // Global Tasks Store (Inline Keys: id) - New in v4
-            if (!db.objectStoreNames.contains(STORES.GLOBAL_TASKS)) {
                 db.createObjectStore(STORES.GLOBAL_TASKS, { keyPath: 'id' });
+                db.createObjectStore(STORES.PRISM_MESSAGES); // Out-of-line keys (fixed)
             }
         };
 

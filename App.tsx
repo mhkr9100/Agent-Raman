@@ -9,6 +9,7 @@ import { GroupProfilePanel } from './components/GroupProfilePanel';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { UnsavedPrompt } from './components/UnsavedPrompt';
+import { PrismProfilePanel } from './components/PrismProfilePanel';
 import { PrismChat } from './components/PrismChat';
 import { ToastProvider, useToast } from './components/Toast';
 import { themeClasses, THEME } from './constants/theme';
@@ -33,6 +34,7 @@ import { useChatIntervals } from './hooks/useChatIntervals';
 import { ChatInterval } from './types';
 import { getUserFriendlyErrorMessage } from './utils/authErrors';
 import { cloudStorageService } from './services/cloudStorageService';
+import { dbService, STORES_ENUM } from './services/db';
 import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion, PRISM_MODEL_ID } from './prism/prismConfig';
 import { invokeBedrockModel, getCachedHealthStatus } from './services/bedrockService';
 
@@ -96,6 +98,24 @@ const AppContent: React.FC = () => {
   const [prismMessages, setPrismMessages] = useState<any[]>([]);
   const [prismProcessing, setPrismProcessing] = useState(false);
 
+  // Load Prism messages from DB
+  useEffect(() => {
+    const loadPrismMessages = async () => {
+      const saved = await dbService.get<any[]>(STORES_ENUM.PRISM_MESSAGES, 'history');
+      if (saved) {
+        setPrismMessages(saved);
+      }
+    };
+    loadPrismMessages();
+  }, []);
+
+  // Save Prism messages to DB
+  useEffect(() => {
+    if (prismMessages.length > 0) {
+      dbService.put(STORES_ENUM.PRISM_MESSAGES, prismMessages, 'history');
+    }
+  }, [prismMessages]);
+
   // Interval Restoration State
   const [isUnsavedPromptOpen, setIsUnsavedPromptOpen] = useState(false);
   const [pendingIntervalToLoad, setPendingIntervalToLoad] = useState<ChatInterval | null>(null);
@@ -114,39 +134,44 @@ const AppContent: React.FC = () => {
   }, [activeChatId]);
 
   const handleHireAgent = async (data: { name: string; model: string; provider: string; systemInstruction: string; tools: AgentTool[] }) => {
-    if (!currentUser) {
-      showToast('Please sign in to create AI agents.', 'warning');
-      return;
-    }
-
-    if (employees.some(a => a.name.toLowerCase() === data.name.toLowerCase())) {
-      showToast('An agent with this name already exists', 'error');
-      return;
-    }
-
-    const newAgent = await hireAgent({
-      name: data.name,
-      role: 'Agent',
-      type: 'agent',
-      icon: '',
-      model: data.model,
-      provider: data.provider as any,
-      tools: data.tools,
-      jobDescription: data.systemInstruction,
-      capabilities: [],
-      config: {
-        ...DEFAULT_CONFIG,
-        systemInstruction: data.systemInstruction
+    try {
+      if (!currentUser) {
+        showToast('Please sign in to create AI agents.', 'warning');
+        return;
       }
-    });
 
-    if (newAgent) {
-      setActiveChatId(newAgent.id);
-      setMobileView('chat');
-      showToast(`${data.name} has been created!`, 'success');
+      if (employees.some(a => a.name.toLowerCase() === data.name.toLowerCase())) {
+        showToast('An agent with this name already exists', 'error');
+        return;
+      }
+
+      const newAgent = await hireAgent({
+        name: data.name,
+        role: 'Agent',
+        type: 'agent',
+        icon: '',
+        model: data.model,
+        provider: data.provider as any,
+        tools: data.tools,
+        jobDescription: data.systemInstruction,
+        capabilities: [],
+        config: {
+          ...DEFAULT_CONFIG,
+          systemInstruction: data.systemInstruction
+        }
+      });
+
+      if (newAgent) {
+        setActiveChatId(newAgent.id);
+        setMobileView('chat');
+        showToast(`${data.name} has been created!`, 'success');
+      }
+      setShowAgentConfigModal(false);
+      setSelectedProfileForNewAgent(undefined);
+    } catch (error: any) {
+      console.error('Failed to hire agent:', error);
+      showToast(`Failed to create agent: ${error.message || 'Unknown error'}`, 'error');
     }
-    setShowAgentConfigModal(false);
-    setSelectedProfileForNewAgent(undefined);
   };
 
   const handleDeleteAgent = () => {
@@ -620,9 +645,11 @@ const AppContent: React.FC = () => {
       </div>
 
       {/* Right Panel - Info Panel */}
-      {showInfoPanel && (currentAgent || currentGroup) && (
+      {showInfoPanel && (
         <div className={`w-full lg:w-[320px] flex-shrink-0 border-l ${themeClasses.borderDefault} ${themeClasses.bgPrimary} animate-in slide-in-from-right duration-200`}>
-          {currentAgent && (
+          {activeSection === 'prism' ? (
+            <PrismProfilePanel onClose={() => setShowInfoPanel(false)} theme={theme} />
+          ) : currentAgent ? (
             <AgentProfile
               agent={currentAgent}
               onClose={() => setShowInfoPanel(false)}
@@ -646,8 +673,7 @@ const AppContent: React.FC = () => {
               messageCount={messages.length}
               groups={groups}
             />
-          )}
-          {currentGroup && (
+          ) : currentGroup ? (
             <GroupProfilePanel
               group={currentGroup}
               onClose={() => setShowInfoPanel(false)}
@@ -663,7 +689,7 @@ const AppContent: React.FC = () => {
                 showToast('Group archived', 'success');
               }}
             />
-          )}
+          ) : null}
         </div>
       )}
 

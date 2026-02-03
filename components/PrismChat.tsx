@@ -30,6 +30,18 @@ export const PrismChat: React.FC<PrismChatProps> = ({
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showWelcome, setShowWelcome] = useState(messages.length === 0);
+  const [loadingIndex, setLoadingIndex] = useState(0);
+
+  useEffect(() => {
+    if (!isProcessing) {
+      setLoadingIndex(0);
+      return;
+    }
+    const interval = setInterval(() => {
+      setLoadingIndex(prev => (prev + 1) % 4);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [isProcessing]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -91,13 +103,21 @@ export const PrismChat: React.FC<PrismChatProps> = ({
             ))}
 
             {isProcessing && (
-              <div className="flex items-center gap-3 p-4">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center">
-                  <PrismLogo size={16} />
+              <div className="flex items-center gap-3 p-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center shadow-lg shadow-cyan-500/20 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                  <div className="relative z-10 animate-spin-slow">
+                    <PrismLogo size={16} />
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-[#8B949E]">
-                  <LoadingSpinner width={40} height={20} />
-                  <span className="text-sm">Prism is analyzing...</span>
+                <div className="flex flex-col justify-center">
+                  <div className="flex items-center gap-2 text-[#F0F6FC] font-medium text-xs">
+                    <LoadingSpinner width={16} height={16} />
+                    <span className="animate-pulse">
+                      {['Prism is analyzing intent...', 'Orchestrating agents...', 'Fabricating response...', 'Accessing neural pathways...'][loadingIndex]}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-[#8B949E] ml-6">Refracting query through {messages.length > 5 ? 'deep' : 'quick'} context...</p>
                 </div>
               </div>
             )}
@@ -228,8 +248,8 @@ const MessageBubble: React.FC<{
 
       <div className={`max-w-[80%] ${isUser ? 'order-first' : ''}`}>
         <div className={`px-4 py-3 rounded-2xl ${isUser
-            ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white rounded-br-sm'
-            : 'bg-[#161B22] text-[#F0F6FC] border border-[#30363D] rounded-bl-sm'
+          ? 'bg-gradient-to-r from-[#58A6FF] to-[#7C3AED] text-white rounded-br-sm'
+          : 'bg-[#161B22] text-[#F0F6FC] border border-[#30363D] rounded-bl-sm'
           }`}>
           <p className="text-sm whitespace-pre-wrap">{displayText}</p>
         </div>
