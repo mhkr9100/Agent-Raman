@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { Agent, Group, Message, GlobalTask } from '../types';
+import { Agent, Group, Message, GlobalTask, ToolCall } from '../types';
 import { ChatHeader } from './ChatHeader';
 import { ChatBubble } from './ChatBubble';
 import { TypingIndicator } from './TypingIndicator';
@@ -22,6 +22,9 @@ interface ChatWindowProps {
   onBack?: () => void;
   isProcessing?: boolean;
   typingAgent?: Agent | null;
+  typingAgents?: Agent[];
+  prismStatus?: string;
+  onExecuteCommand?: (chatId: string, messageId: string, toolCall: ToolCall) => void;
   agents?: Agent[];
   groups?: Group[];
   onCreateTask?: (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
@@ -67,6 +70,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   onBack,
   isProcessing = false,
   typingAgent = null,
+  typingAgents = [],
+  prismStatus = '',
+  onExecuteCommand,
   agents = [],
   groups = [],
   onCreateTask
@@ -265,10 +271,29 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
           ))}
 
-          {/* Typing Indicator */}
-          {isProcessing && (
-            <div className="pl-4">
-              <TypingIndicator agentName={typingAgent?.name || name} />
+          {/* Prism Status Bar */}
+          {prismStatus && (
+            <div className="mb-6 flex justify-center animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-full px-6 py-2.5 backdrop-blur-xl flex items-center gap-3 shadow-xl shadow-cyan-950/20">
+                <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-400/90">{prismStatus}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Multi-Agent Typing Indicators */}
+          {(typingAgents.length > 0 || isProcessing) && (
+            <div className="space-y-4 animate-in fade-in duration-500">
+              {typingAgents.map((a, i) => (
+                <div key={a.id || i} className="pl-4">
+                  <TypingIndicator agentName={a.name} />
+                </div>
+              ))}
+              {typingAgents.length === 0 && isProcessing && (
+                <div className="pl-4">
+                  <TypingIndicator agentName={typingAgent?.name || name} />
+                </div>
+              )}
             </div>
           )}
 

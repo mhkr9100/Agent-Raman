@@ -9,6 +9,19 @@ export interface UserProfile {
   theme?: Theme;
 }
 
+export type AgentCapability =
+  | 'googleSearch'
+  | 'googleMaps'
+  | 'imageGeneration'
+  | 'imageEditing'
+  | 'videoGeneration'
+  | 'speechGeneration'
+  | 'transcription'
+  | 'thinking'
+  | 'vision'
+  | 'videoUnderstanding'
+  | 'liveAudio';
+
 export interface ModelStats {
   contextWindow: number;
   promptPrice: number;
@@ -51,17 +64,20 @@ export interface GenerationConfig {
 
 // Tool types that Prism can inject into agents
 export type ToolType =
-  | 'web_search'       // Search the web for information
-  | 'url_fetch'        // Fetch and parse web pages
-  | 'code_execution'   // Execute code snippets
-  | 'vision'           // Analyze images
-  | 'calculator'       // Mathematical computations
-  | 'json_parser'      // Parse and analyze JSON/data
-  | 'weather'          // Weather information
-  | 'news'             // News aggregation
-  | 'image_generation' // Generate images
-  | 'file_read'        // Read files
-  | 'api_call';        // Make API calls
+  | 'api_call'
+  | 'google_search'
+  | 'google_maps'
+  | 'asset_generation'
+  | 'web_search'
+  | 'url_fetch'
+  | 'code_execution'
+  | 'vision'
+  | 'calculator'
+  | 'json_parser'
+  | 'weather'
+  | 'news'
+  | 'image_generation'
+  | 'file_read';
 
 // Agent tool definitions - Powers that Prism grants to agents
 export interface AgentTool {
@@ -74,6 +90,18 @@ export interface AgentTool {
   color?: string;
 }
 
+export interface ToolCall {
+  id: string;
+  name: string;
+  args: any;
+  safetyType?: 'READ_ONLY' | 'ACTION';
+}
+
+export interface GroundingChunk {
+  web?: { uri?: string; title?: string };
+  maps?: { uri?: string; title?: string };
+}
+
 export interface Agent {
   id: string;
   userId: string;
@@ -82,31 +110,40 @@ export interface Agent {
   icon: string;
   model: string;
   provider: Provider;
-  config: GenerationConfig;
+  config: GenerationConfig & {
+    thinkingBudget?: number;
+    aspectRatio?: '1:1' | '2:3' | '3:2' | '3:4' | '4:3' | '9:16' | '16:9' | '21:9';
+    imageSize?: '1K' | '2K' | '4K';
+    voiceName?: string;
+    videoResolution?: '720p' | '1080p';
+  };
   createdAt: number;
-  jobDescription?: string;
+  jobDescription: string;
   profileImage?: string;
   isDeletable?: boolean;
-  isSystem?: boolean; // System agents cannot be deleted or modified
+  isPM?: boolean;
+  isSystem?: boolean;
   apiKey?: string;
-  // Added to resolve errors in ToolsDashboardModal and useScatter hook
   type: 'agent' | 'user' | 'HR';
-  // Research agent capabilities
+  capabilities?: AgentCapability[];
   tools?: AgentTool[];
 }
 
 export interface MessageContent {
-  type: 'text' | 'image';
+  type: 'text' | 'image' | 'video' | 'audio';
   text?: string;
   imageUrl?: string;
+  videoUrl?: string;
+  audioUrl?: string;
   mimeType?: string;
-  // Added to resolve error in Message component metadata rendering
   meta?: {
     model: string;
     temp: number;
   };
-  // Added to resolve errors in Message component and useScatter hook
-  responseMode?: 'CHAT' | 'SOLUTION' | 'TASK' | 'VOID';
+  responseMode?: 'CHAT' | 'SOLUTION' | 'TASK' | 'VOID' | 'TASK_PROPOSAL';
+  groundingChunks?: GroundingChunk[];
+  toolCall?: ToolCall;
+  isExecuting?: boolean;
 }
 
 export interface Message {
@@ -120,7 +157,6 @@ export interface Message {
     tokens?: number;
     latency?: number;
   };
-  // Added to resolve errors in Message component and useScatter hook
   type?: 'user' | 'agent' | 'system';
 }
 
@@ -132,24 +168,21 @@ export interface Group {
   lastActivity: number;
   type: 'project' | 'rouge' | 'normal';
   description?: string;
-  isSystem?: boolean; // System groups cannot be deleted
+  isSystem?: boolean;
 }
 
-// Added to resolve missing export error in ChatInterface and ChatView
 export interface CustomGroupSuggestion {
   name: string;
   description: string;
   agentIds: string[];
 }
 
-// Added to resolve missing export error in GeneratedPost component
 export interface PostContent {
   caption: string;
   hashtags: string[];
   imageUrl: string;
 }
 
-// Global Tasks - Scheduled agent directives
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type TaskStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
 export type TaskRecurrence = 'none' | 'daily' | 'weekly' | 'monthly';
@@ -170,10 +203,6 @@ export interface GlobalTask {
   completedAt?: number;
   tags?: string[];
 }
-
-// ============================================
-// ORCHESTRA v3.5 - Semantic Tri-State Router
-// ============================================
 
 export type RouterState = 'query' | 'solution' | 'task';
 
@@ -245,11 +274,22 @@ export interface Task {
   recurring?: boolean;
 }
 
-// Chat Interval Feature (Time Travel)
+export interface AgentTemplate {
+  id: string;
+  name: string;
+  role: string;
+  category: string;
+  tagline: string;
+  icon: string;
+  defaultModelId: string;
+  defaultCapabilities: AgentCapability[];
+  jobDescription: string;
+}
+
 export interface ChatInterval {
   id: string;
-  targetId: string; // The Agent ID or Group ID this archive belongs to
-  name: string;     // User defined label e.g., "Market Research Phase 1"
-  messages: Message[]; // The full context array
+  targetId: string;
+  name: string;
+  messages: Message[];
   createdAt: number;
 }

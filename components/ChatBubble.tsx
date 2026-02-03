@@ -119,9 +119,54 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
           )}
 
           {/* Text content */}
+          {content.type === 'video' && content.videoUrl && (
+            <div className="mb-3 overflow-hidden rounded-xl border border-white/10 shadow-2xl">
+              <video src={content.videoUrl} controls className="max-w-full" />
+            </div>
+          )}
+
+          {content.type === 'audio' && content.audioUrl && (
+            <div className="mb-3">
+              <audio src={content.audioUrl} controls className="w-full h-8" />
+            </div>
+          )}
+
+          {/* Text content */}
           {content.text && (
             <div className="text-[15px] leading-relaxed text-slate-200">
               <SimpleMarkdown text={content.text} />
+            </div>
+          )}
+
+          {/* Grounding Chunks */}
+          {content.groundingChunks && content.groundingChunks.length > 0 && (
+            <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap gap-2">
+              {content.groundingChunks.map((chunk, idx) => (
+                <a
+                  key={idx}
+                  href={chunk.web?.uri || chunk.maps?.uri}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[9px] font-mono tracking-tighter bg-white/5 px-2 py-1 rounded hover:bg-white/10 transition-colors flex items-center gap-1.5"
+                >
+                  <span className="w-1 h-1 rounded-full bg-cyan-400" />
+                  {chunk.web?.title || chunk.maps?.title || 'Source'}
+                </a>
+              ))}
+            </div>
+          )}
+
+          {/* Tool Calls / Directives */}
+          {content.toolCall && (
+            <div className={`mt-4 p-4 rounded-xl border-2 ${content.isExecuting ? 'border-amber-500/50 bg-amber-500/5 animate-pulse' : 'border-indigo-500/50 bg-indigo-500/5'} backdrop-blur-sm`}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[9px] font-mono font-bold tracking-[0.2em] text-cyan-400 uppercase">Autonomous Directive</span>
+                {content.isExecuting && <span className="text-[8px] font-mono animate-pulse text-amber-400">EXECUTING...</span>}
+              </div>
+              <div className="text-sm font-bold text-white mb-1">{content.toolCall.name}</div>
+              <div className="text-[10px] font-mono text-slate-400 truncate max-w-full opacity-60">
+                {JSON.stringify(content.toolCall.args)}
+              </div>
             </div>
           )}
         </div>
@@ -131,6 +176,11 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
           <span className="text-[9px] font-mono tracking-widest text-slate-500/80 uppercase">
             {formatTime(message.timestamp)}
           </span>
+          {content.responseMode && (
+            <span className="text-[9px] font-mono tracking-widest text-cyan-400/50 uppercase border border-cyan-400/20 px-1.5 py-0.5 rounded">
+              {content.responseMode}
+            </span>
+          )}
           {isUser && (
             <div className="flex items-center">
               <svg className="w-3 h-3 text-cyan-400/50" viewBox="0 0 16 16" fill="none">

@@ -1,16 +1,17 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Agent, Group, Message, UserProfile, Theme } from '../types';
+import { Agent, Group, Message, UserProfile, Theme, ToolCall } from '../types';
 import { dbService, STORES_ENUM } from '../services/db';
 import { invokeBedrockModel, generateImage, isImageGenerationModel } from '../services/bedrockService';
-import { DEFAULT_MODEL_ID, DEFAULT_CONFIG, PREDEFINED_AGENTS, PREDEFINED_GROUPS, SYSTEM_AGENT_IDS, SYSTEM_GROUP_IDS } from '../constants';
+import { DEFAULT_MODEL_ID, DEFAULT_CONFIG, PREDEFINED_AGENTS, PREDEFINED_GROUPS, SYSTEM_AGENT_IDS, SYSTEM_GROUP_IDS, AGENTS } from '../constants';
 import { getCurrentUser, fetchAuthSession, signOut, signIn, signUp as amplifySignUp, confirmSignUp, resetPassword, confirmResetPassword, resendSignUpCode } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import { logger } from '../utils/logger';
 import { isLocalOnlyMode } from '../auth/cognitoConfig';
 import { cloudStorageService } from '../services/cloudStorageService';
 import { isLocalModel, invokeLocalModelStream } from '../services/localModelService';
-import { dispatchGroupTask } from '../services/orchestrationService';
+import { dispatchGroupTask, generateSingleAgentResponse } from '../services/geminiService';
+import { executeToolBackend } from '../services/toolService';
 
 // Local user profile for local-only mode
 const LOCAL_USER: UserProfile = {
@@ -34,6 +35,10 @@ export function useScatter() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<number | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [prismStatus, setPrismStatus] = useState<string>('');
+  const [orchestrationWeights, setOrchestrationWeights] = useState<Record<string, number>>({});
+  const [agentModes, setAgentModes] = useState<Record<string, any>>({});
+  const [typingAgents, setTypingAgents] = useState<any[]>([]);
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Check if running in local-only mode
@@ -531,263 +536,169 @@ export function useScatter() {
     if (activeChatId === id) setActiveChatId('welcome');
   };
 
-  const handleSendMessage = async (prompt: string) => {
-    if (!activeChatId) return;
+  const handleExecuteCommand = async (chatId: string, messageId: string, toolCall: ToolCall) => {
+    // 1. Update UI to show executing
+    setChatHistory(prev => ({
+      ...prev,
+      [chatId]: prev[chatId].map(m => m.id === messageId ? {
+        ...m,
+        content: { ...(typeof m.content === 'string' ? { type: 'text', text: m.content } : m.content), isExecuting: true }
+      } : m)
+    }));
 
+    try {
+      // 2. Execute on backend
+      const result = await executeToolBackend(toolCall);
+
+      // 3. Add result as system/assistant feedback
+      const feedbackMsg: Message = {
+        id: crypto.randomUUID(),
+        agent: AGENTS.PRISM,
+        role: 'system',
+        content: {
+          type: 'text',
+          text: `[SYSTEM] Directive: ${toolCall.name} executed.\nResult: ${result}`,
+          responseMode: 'VOID'
+        },
+        timestamp: Date.now(),
+        type: 'system'
+      };
+
+      setChatHistory(prev => {
+        const updated = {
+          ...prev,
+          [chatId]: [...prev[chatId], feedbackMsg]
+        };
+        saveChats(updated);
+        return updated;
+      });
+    } catch (e: any) {
+      logger.error('Tool execution failed', e);
+    } finally {
+      // 4. Remove executing state
+      setChatHistory(prev => ({
+        ...prev,
+        [chatId]: prev[chatId].map(m => m.id === messageId ? {
+          ...m,
+          content: { ...(typeof m.content === 'string' ? { type: 'text', text: m.content } : m.content), isExecuting: false }
+        } : m)
+      }));
+    }
+  };
+
+  const handleSendMessage = useCallback(async (text: string) => {
+    const chatId = activeChatId;
+    if (!currentUser || chatId === 'welcome') return;
+
+    // 1. User Message Production
     const userMsg: Message = {
       id: crypto.randomUUID(),
-      agent: { name: currentUser?.name || 'User', role: 'Author' } as any,
+      agent: { name: currentUser.name, icon: '👤', role: 'Author', type: 'user' } as any,
+      content: { type: 'text', text },
       role: 'user',
-      content: prompt,
       timestamp: Date.now(),
       type: 'user'
     };
 
-    const newHistory = {
-      ...chatHistory,
-      [activeChatId]: [...(chatHistory[activeChatId] || []), userMsg]
-    };
-    setChatHistory(newHistory);
-    saveChats(newHistory);
+    setChatHistory(prev => {
+      const updated = { ...prev, [chatId]: [...(prev[chatId] || []), userMsg] };
+      saveChats(updated);
+      return updated;
+    });
 
-    setProcessingChats(prev => ({ ...prev, [activeChatId]: true }));
+    const activeGroup = groups.find(g => g.id === chatId);
+    const activeAgent = employees.find(e => e.id === chatId);
+
+    setProcessingChats(prev => ({ ...prev, [chatId]: true }));
 
     try {
-      const activeGroup = groups.find(g => g.id === activeChatId);
-      const activeAgent = employees.find(e => e.id === activeChatId);
-
-      let responders: Agent[] = [];
-
       if (activeGroup) {
-        // Prism-led Refraction for groups
-        const refraction = await dispatchGroupTask(prompt, activeGroup.agents, currentUser?.id);
+        setPrismStatus("Refracting Intent...");
+        const activations = await dispatchGroupTask(text, activeGroup.agents);
 
-        // Filter agents based on Prism's decision (weight > 0.3)
-        responders = refraction
-          .filter(r => r.weight > 0.3 && r.responseMode !== 'VOID')
-          .map(r => activeGroup.agents.find(a => a.id === r.agentId))
-          .filter((a): a is Agent => a !== undefined);
+        // Visual Feedback for weights
+        const weights: Record<string, number> = {};
+        const modes: Record<string, any> = {};
+        activations.forEach((a: any) => {
+          weights[a.agentId] = a.weight;
+          modes[a.agentId] = a.responseMode;
+        });
+        setOrchestrationWeights(weights);
+        setAgentModes(modes);
 
-        // If Prism didn't pick anyone but there are mentions, fall back to mentions
-        if (responders.length === 0) {
-          responders = activeGroup.agents.filter(a =>
-            prompt.toLowerCase().includes(`@${a.name.toLowerCase()}`)
-          );
-        }
-      } else if (activeAgent) {
-        responders = [activeAgent];
-      }
+        const activeAssignments = activations.filter((a: any) => a.responseMode !== 'VOID' && a.weight > 0.2);
 
-      for (const responder of responders) {
-        setTypingAgent(responder);
+        if (activeAssignments.length > 0) {
+          setPrismStatus(`Synchronizing ${activeAssignments.length} Units...`);
+          setTypingAgents(activeAssignments.map((a: any) => activeGroup.agents.find(ea => ea.id === a.agentId)));
 
-        // Check if this is an image generation model
-        if (isImageGenerationModel(responder.model)) {
-          // Handle image generation
-          const imageResponse = await generateImage({
-            prompt,
-            model: responder.model,
-            width: 1024,
-            height: 1024,
-            numberOfImages: 1
-          });
+          await Promise.all(activeAssignments.map(async (a: any) => {
+            const target = activeGroup.agents.find(ea => ea.id === a.agentId);
+            if (!target) return;
 
-          if (imageResponse.success && imageResponse.images && imageResponse.images.length > 0) {
-            const aiMsg: Message = {
-              id: crypto.randomUUID(),
-              agent: responder,
-              role: 'assistant',
-              content: {
-                type: 'image',
-                imageUrl: `data:image/png;base64,${imageResponse.images[0]}`,
-                text: `Generated image for: "${prompt}"`,
-                meta: { model: responder.model, temp: 0 }
-              },
-              timestamp: Date.now(),
-              type: 'agent'
-            };
+            const response = await generateSingleAgentResponse(
+              chatHistory[chatId] || [],
+              target,
+              activeGroup.agents,
+              a.tasks,
+              a.responseMode
+            );
 
-            setChatHistory(prev => {
-              const updated = {
-                ...prev,
-                [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
-              };
-              saveChats(updated);
-              return updated;
-            });
-          } else {
-            const errorMsg: Message = {
-              id: crypto.randomUUID(),
-              agent: responder,
-              role: 'system',
-              content: `⚠️ Image Generation Error: ${imageResponse.error || 'Failed to generate image'}`,
-              timestamp: Date.now(),
-              type: 'system'
-            };
-            setChatHistory(prev => ({
-              ...prev,
-              [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
-            }));
-          }
-        } else {
-          // Handle text generation (Streaming supported)
-          if (isLocalModel(responder.model)) {
-            // == LOCAL STREAMING ==
-            const msgId = crypto.randomUUID();
-            const aiMsg: Message = {
-              id: msgId,
-              agent: responder,
-              role: 'assistant',
-              content: {
-                type: 'text',
-                text: '', // Start empty for streaming
-                meta: { model: responder.model, temp: responder.config.temperature }
-              },
-              timestamp: Date.now(),
-              type: 'agent'
-            };
-
-            // Add empty message to chat first
-            setChatHistory(prev => ({
-              ...prev,
-              [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
-            }));
-
-            // Start streaming
-            let fullText = '';
-            const stream = invokeLocalModelStream({
-              prompt,
-              model: responder.model,
-              systemPrompt: responder.config.systemInstruction,
-              temperature: responder.config.temperature,
-              maxTokens: responder.config.maxTokens,
-            });
-
-            try {
-              for await (const chunk of stream) {
-                fullText += chunk;
-                // Update message in real-time
-                setChatHistory(prev => {
-                  const currentMessages = prev[activeChatId] || [];
-                  const updatedMessages = currentMessages.map(m => {
-                    if (m.id === msgId) {
-                      const currentContent = typeof m.content === 'string'
-                        ? { type: 'text', text: m.content }
-                        : m.content;
-
-                      return {
-                        ...m,
-                        content: {
-                          ...currentContent,
-                          type: 'text',
-                          text: fullText
-                        } as any
-                      };
-                    }
-                    return m;
-                  });
-                  return { ...prev, [activeChatId]: updatedMessages };
-                });
-              }
-
-              // Save final completed message
-              setChatHistory(prev => {
-                saveChats(prev);
-                return prev;
-              });
-
-              // Track stats
-              setUsageStats(prev => [{
+            if (response) {
+              const msg: Message = {
                 id: crypto.randomUUID(),
-                timestamp: Date.now(),
-                model: responder.model,
-                tokens: fullText.length / 4,
-                cost: 0
-              }, ...prev]);
-
-            } catch (err: any) {
-              const errorMsg: Message = {
-                id: crypto.randomUUID(),
-                agent: responder,
-                role: 'system',
-                content: `⚠️ Stream Error: ${err.message}`,
-                timestamp: Date.now(),
-                type: 'system'
-              };
-              setChatHistory(prev => ({
-                ...prev,
-                [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
-              }));
-            }
-
-          } else {
-            // == CLOUD (BEDROCK) ==
-            const response = await invokeBedrockModel({
-              prompt,
-              model: responder.model,
-              systemPrompt: responder.config.systemInstruction,
-              temperature: responder.config.temperature,
-              maxTokens: responder.config.maxTokens,
-              userId: currentUser?.id
-            });
-
-            if (response.success) {
-              const aiMsg: Message = {
-                id: crypto.randomUUID(),
-                agent: responder,
+                agent: target,
+                content: response,
                 role: 'assistant',
-                content: {
-                  type: 'text',
-                  text: response.response,
-                  meta: { model: responder.model, temp: responder.config.temperature }
-                },
                 timestamp: Date.now(),
                 type: 'agent'
               };
-
               setChatHistory(prev => {
-                const updated = {
-                  ...prev,
-                  [activeChatId]: [...(prev[activeChatId] || []), aiMsg]
-                };
+                const updated = { ...prev, [chatId]: [...(prev[chatId] || []), msg] };
                 saveChats(updated);
                 return updated;
               });
-
-              setUsageStats(prev => [{
-                id: crypto.randomUUID(),
-                timestamp: Date.now(),
-                model: responder.model,
-                tokens: response.response?.length ? Math.floor(response.response.length / 4) : 0,
-                cost: 0
-              }, ...prev]);
-            } else if (response.isUnauthorized) {
-              setCurrentUser(null);
-              return;
-            } else {
-              const errorMsg: Message = {
-                id: crypto.randomUUID(),
-                agent: responder,
-                role: 'system',
-                content: `⚠️ Error: ${response.error}`,
-                timestamp: Date.now(),
-                type: 'system'
-              };
-              setChatHistory(prev => ({
-                ...prev,
-                [activeChatId]: [...(prev[activeChatId] || []), errorMsg]
-              }));
             }
+          }));
+        } else {
+          // Fallback to mentions
+          const mentionedAgents = activeGroup.agents.filter(a => text.toLowerCase().includes(`@${a.name.toLowerCase()}`));
+          if (mentionedAgents.length > 0) {
+            setTypingAgents(mentionedAgents);
+            await Promise.all(mentionedAgents.map(async (target) => {
+              const response = await generateSingleAgentResponse(chatHistory[chatId] || [], target);
+              if (response) {
+                const msg: Message = { id: crypto.randomUUID(), agent: target, content: response, role: 'assistant', timestamp: Date.now(), type: 'agent' };
+                setChatHistory(prev => ({ ...prev, [chatId]: [...(prev[chatId] || []), msg] }));
+              }
+            }));
           }
         }
+      } else if (activeAgent) {
+        setTypingAgent(activeAgent);
+        const response = await generateSingleAgentResponse(chatHistory[chatId] || [], activeAgent);
+        if (response) {
+          const msg: Message = { id: crypto.randomUUID(), agent: activeAgent, content: response, role: 'assistant', timestamp: Date.now(), type: 'agent' };
+          setChatHistory(prev => {
+            const updated = { ...prev, [chatId]: [...(prev[chatId] || []), msg] };
+            saveChats(updated);
+            return updated;
+          });
+        }
       }
-    } catch (err: any) {
-      logger.error('Error processing message:', err);
+    } catch (e: any) {
+      logger.error('Message handling failed', e);
     } finally {
-      setProcessingChats(prev => ({ ...prev, [activeChatId]: false }));
+      setProcessingChats(prev => ({ ...prev, [chatId]: false }));
+      setPrismStatus("");
+      setTypingAgents([]);
       setTypingAgent(null);
+      setTimeout(() => {
+        setOrchestrationWeights({});
+        setAgentModes({});
+      }, 4000);
     }
-  };
+  }, [currentUser, activeChatId, employees, groups, chatHistory, saveChats]);
 
   // Export/Import functions for offline data transfer
   const exportData = async (): Promise<string> => {
@@ -830,6 +741,7 @@ export function useScatter() {
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
     usageStats, processingChats, typingAgent,
     recruitAgent,
+    prismStatus, typingAgents, handleExecuteCommand,
     // Cloud sync
     cloudSyncEnabled,
     isSyncing,

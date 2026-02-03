@@ -163,8 +163,8 @@ export function isImageGenerationModel(modelId: string): boolean {
  * Generates a unique session ID for tracking conversation flows
  */
 export function generateSessionId(): string {
-  return typeof crypto.randomUUID === 'function' 
-    ? crypto.randomUUID() 
+  return typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
     : Date.now().toString(36) + Math.random().toString(36).substring(2);
 }
 

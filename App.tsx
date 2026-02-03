@@ -54,7 +54,8 @@ const AppContent: React.FC = () => {
     theme, toggleTheme,
     employees, hireAgent, deleteEmployee, updateEmployee,
     groups, createGroup, deleteGroup, addAgentsToGroup, removeAgentFromGroup, getUnassignedAgents,
-    usageStats, processingChats, typingAgent
+    usageStats, processingChats, typingAgent,
+    prismStatus, typingAgents, handleExecuteCommand
   } = useScatter();
 
   // Task Feature State
@@ -131,6 +132,8 @@ const AppContent: React.FC = () => {
       model: data.model,
       provider: data.provider as any,
       tools: data.tools,
+      jobDescription: data.systemInstruction,
+      capabilities: [],
       config: {
         ...DEFAULT_CONFIG,
         systemInstruction: data.systemInstruction
@@ -602,6 +605,9 @@ const AppContent: React.FC = () => {
             onBack={() => setMobileView('list')}
             isProcessing={processingChats[activeChatId]}
             typingAgent={typingAgent}
+            typingAgents={typingAgents}
+            prismStatus={prismStatus}
+            onExecuteCommand={handleExecuteCommand}
             agents={employees}
             groups={groups}
             onCreateTask={createGlobalTask}

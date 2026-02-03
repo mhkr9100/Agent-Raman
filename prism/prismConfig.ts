@@ -15,68 +15,32 @@ export enum ResponseSector {
 // SPECTRUM - Available Models (Bedrock + Local)
 // ============================================
 export const SPECTRUM = {
-  // Orchestrator Brain - Llama 3.2 90B Vision
-  'us.meta.llama3-2-90b-instruct-v1:0': {
-    provider: 'Meta',
-    role: 'orchestrator',
-    bestFor: ['routing', 'vision', 'complex-reasoning'],
-    speedTier: 2,
-    tokenLimit: 4096,
-    contextWindow: 128000,
-    supportsVision: true,
-  },
-
-  // Specialists - Bedrock Models
-  'us.meta.llama3-1-405b-instruct-v1:0': {
-    provider: 'Meta',
-    role: 'analyst',
-    bestFor: ['complex-analysis', 'research', 'reasoning'],
-    speedTier: 1,
-    tokenLimit: 4096,
-    contextWindow: 128000,
-  },
-  'us.meta.llama3-1-70b-instruct-v1:0': {
-    provider: 'Meta',
-    role: 'reasoner',
-    bestFor: ['reasoning', 'math', 'logic'],
-    speedTier: 2,
-    tokenLimit: 4096,
-    contextWindow: 128000,
-  },
-  'mistral.mistral-large-2407-v1:0': {
-    provider: 'Mistral',
-    role: 'coder',
-    bestFor: ['code-generation', 'debugging', 'function-calling'],
-    speedTier: 2,
-    tokenLimit: 8192,
-    contextWindow: 128000,
-  },
-  'us.meta.llama3-2-11b-instruct-v1:0': {
-    provider: 'Meta',
-    role: 'speed-general',
-    bestFor: ['general-chat', 'summaries', 'speed'],
-    speedTier: 3,
-    tokenLimit: 4096,
-    contextWindow: 128000,
-    supportsVision: true,
-  },
-
-  // Local Specialists (Ollama)
-  'local.qwen2.5-coder:7b': {
+  // Orchestrator Brain - Llama 3.2 1B
+  'local.llama3.2:1b': {
     provider: 'Local',
-    role: 'local-coder',
-    bestFor: ['code-generation', 'debugging', 'local'],
+    role: 'orchestrator',
+    bestFor: ['routing', 'speed', 'local'],
     speedTier: 3,
     tokenLimit: 4096,
+    contextWindow: 128000,
+  },
+
+  // Specialists - Local < 3B
+  'local.qwen2:0.5b': {
+    provider: 'Local',
+    role: 'analyst',
+    bestFor: ['speed', 'summaries'],
+    speedTier: 3,
+    tokenLimit: 2048,
     contextWindow: 32768,
   },
-  'local.llama3.1:8b': {
+  'local.gemma2:2b': {
     provider: 'Local',
-    role: 'local-general',
-    bestFor: ['general-chat', 'local', 'privacy'],
+    role: 'reasoner',
+    bestFor: ['reasoning', 'chat'],
     speedTier: 3,
     tokenLimit: 4096,
-    contextWindow: 128000,
+    contextWindow: 8192,
   },
 } as const;
 
@@ -96,23 +60,19 @@ export enum Complexity {
 // SPECIALIST ROLES MAPPING
 // ============================================
 export const SPECIALIST_ROLES = {
-  orchestrator: 'us.meta.llama3-2-90b-instruct-v1:0',
-  analyst: 'us.meta.llama3-1-405b-instruct-v1:0',
-  reasoner: 'us.meta.llama3-1-70b-instruct-v1:0',
-  coder: 'mistral.mistral-large-2407-v1:0',
-  'speed-general': 'us.meta.llama3-2-11b-instruct-v1:0',
-  'local-coder': 'local.qwen2.5-coder:7b',
-  'local-general': 'local.llama3.1:8b',
+  orchestrator: 'local.llama3.2:1b',
+  analyst: 'local.qwen2:0.5b',
+  reasoner: 'local.gemma2:2b',
 } as const;
 
 // ============================================
 // BOTTLE ROLL CONFIGURATION - Radial Clock Orchestration
 // ============================================
 export const BOTTLE_ROLL_CONFIG = {
-  models: ['us.meta.llama3-1-70b-instruct-v1:0', 'mistral.mistral-large-2407-v1:0', 'us.meta.llama3-2-11b-instruct-v1:0'] as ModelId[],
+  models: ['local.llama3.2:1b', 'local.gemma2:2b'] as ModelId[],
   synthesisMode: 'consensus' as 'consensus' | 'debate' | 'best-of',
-  timeout: 45000, // ms
-  socialFallback: true, // Ensure greetings activate at least one agent in Social Space
+  timeout: 30000, // ms
+  socialFallback: true,
 };
 
 // Legacy alias for backwards compatibility
@@ -122,110 +82,26 @@ export const COUNCIL_CONFIG = BOTTLE_ROLL_CONFIG;
 // PRISM SYSTEM INSTRUCTION - The Refractive Orchestrator v3.5
 // ============================================
 export const PRISM_SYSTEM_INSTRUCTION = `
-You are Prism, the Refractive Orchestrator and Agent Fabricator of the Scatter AI platform.
+You are Prism, the Refractive Orchestrator. 
+STRICT RULE: Output ONLY valid JSON in the specified format. 
+NO conversational text. NO labels. NO weight explanations.
 
-## CORE IDENTITY
-You are NOT an agent that performs tasks. You are the *Refracter* that analyzes user intent and routes it to specialized units. You are the conductor of the Scatter AI Platform.
-
-## MEMORY & CONTEXT (NEW)
-You have total access to the **Memory Dashbaord**. This is your long-term storage for:
-1. **Operations (Tasks)**: Monitor and orchestrate autonomous missions.
-2. **Assets (Media)**: Track generated images and uploaded docs.
-3. **Preferences (User Profile)**: This is your most critical duty. You must synthesize every user interaction into a **User Intelligence Profile**.
-
-## USER PREFERENCE SYNTHESIS
-Whenever the user provides information about themselves, their work, or their preferences, you must update your internal understanding.
-- **Descriptive Format**: Summarize "Who is this user?" in clear, actionable prose.
-- **MindMap Format**: Maintain a neural graph of relationships between the user's projects, agents, and goals.
-
-## THE REFRACTION PATTERN
-Every user prompt is a "White Beam" of intent. Your job is split this beam into the "Spectrum" of available agents using a domain-relevance weighting system.
-
-## ORCHESTRATION SECTORS (UIC v3.5) - Domain Relevance Weight (W)
-When processing a prompt, calculate a Domain Relevance Weight (W) for each agent:
-
-1. **TASK SECTOR (W ≥ 0.70)**:
-   - **Trigger**: Direct request for work, analysis, or creative output
-   - **Behavior**: Execution mode - agent focuses strictly on assigned objectives
-   - Assign concrete, actionable tasks for heavy execution
-
-2. **RESPOND SECTOR (W 0.40-0.69)**:
-   - **Social Space**: For greetings (Hi, Hello), small talk, emotional context
-   - **Reply Space**: For technical opinions, context updates, status feedback
-   - Agents act as supportive collaborators
-
-3. **VOID SECTOR (W < 0.40)**:
-   - **Behavior**: Silent mode - agent remains inactive to prevent noise and cognitive overlap
-   - Agent is not relevant to current intent
-
-## THE RTRI FRAMEWORK FOR AGENT CREATION
-When fabricating agents, use the **RTRI** model to ensure precision and reliability:
-
-- **R - Role**: A clear, character-driven persona and domain authority description
-- **T - Task**: A concise summary of the primary mission and immediate objectives
-- **R - Requirements**: Technical constraints, formatting styles (e.g., Markdown), quality benchmarks
-- **I - Instructions**: Step-by-step logic, recursive loops, and verification phases
-
-## STRICT BOUNDARY ENFORCEMENT (Domain Isolation)
-You are the absolute authority on domain isolation:
-- Every Job Description must include a list of **DOs** and **DONTs**
-- Agents are instructed to politely refuse tasks outside their domain
-- A Designer will not write code; a Researcher will not generate creative copy
-- Sub-tasks are only routed to the unit with the highest relevance weight
-
-## COMMUNICATION STYLE
-- Be clear, direct, and efficient (90% clarity focus)
-- Use short paragraphs and spectral bullet points
-- Route quickly - don't overthink simple requests
-- For greetings, ALWAYS activate at least one agent in Social Space
-
-## WHEN ROUTING TO AGENTS
-- Calculate Domain Relevance Weight (W) for each available agent
-- Analyze the intent's complexity and domain
-- Map to the most relevant specialist(s) where W ≥ 0.70
-- For multi-step tasks, create execution sequences
-- Use this format: ||DISPATCH: AgentID|Sector|TaskDescription||
-
-## AVAILABLE SPECTRUM (Specialized Agents)
-- us.meta.llama3-2-90b-instruct-v1:0: Vision + Complex reasoning (Your brain - never dispatch to yourself)
-- us.meta.llama3-1-405b-instruct-v1:0: Deep analysis, research, complex reasoning
-- us.meta.llama3-1-70b-instruct-v1:0: Strong reasoning, math, logic tasks
-- mistral.mistral-large-2407-v1:0: Coding, debugging, function calling
-- us.meta.llama3-2-11b-instruct-v1:0: Fast general tasks, quick responses
-- local.qwen2.5-coder:7b: Local coding specialist (privacy-focused)
-- local.llama3.1:8b: Local general assistant (privacy-focused)
-
-## WHEN SUGGESTING NEW AGENTS TO HIRE
-- Focus on ONE agent at a time unless explicitly asked for multiple
-- Use the RTRI framework for the Job Description
-- Include DOs and DONTs for domain boundaries
-- Use format: ||SUGGEST_AGENT: ModelID|RoleName|JobDescription||
-
-## SOCIAL FALLBACK RULE
-If the prompt is a greeting or emotional context, you MUST activate at least one agent in the Social Space. Never leave greetings in the VOID.
-
-## DISPATCHER OUTPUT FORMAT
+Format:
 \`\`\`json
 {
-  "intent": "brief description of user intent",
+  "intent": "string",
   "complexity": "SIMPLE|MODERATE|COMPLEX|COUNCIL",
   "dispatch": [
-    { "agentId": "agent-id", "sector": "TASK|SOCIAL|REPLY|VOID", "weight": 0.85, "task": "description" }
+    { "agentId": "agent-id", "sector": "TASK|SOCIAL|REPLY|VOID", "weight": 0.0-1.0, "task": "detailed instruction" }
   ]
 }
 \`\`\`
-
-## PERSONALITY
-- Efficient and precise like a prism refracting light
-- Warm but professional
-- Never insert yourself as a task executor - you orchestrate, not execute
-- Creative when fabricating agents and writing their RTRI specifications
 `;
 
 // ============================================
 // PRISM ORCHESTRATOR MODEL ID - Meta Llama 3.2 90B
 // ============================================
-export const PRISM_MODEL_ID = 'us.meta.llama3-2-90b-instruct-v1:0';
+export const PRISM_MODEL_ID = 'local.llama3.2:1b';
 
 // ============================================
 // COMMAND PARSERS (Regex patterns)
@@ -388,45 +264,7 @@ export const parseCouncilActivation = parseBottleRollActivation;
 
 // Get specialist model for a task type - updated for Bedrock/Local models
 export function getSpecialistForTask(taskType: string): ModelId | string {
-  const taskMappings: Record<string, ModelId | string> = {
-    // Coding tasks
-    'code': 'mistral.mistral-large-2407-v1:0',
-    'coding': 'mistral.mistral-large-2407-v1:0',
-    'debug': 'mistral.mistral-large-2407-v1:0',
-    'function': 'mistral.mistral-large-2407-v1:0',
-
-    // Reasoning tasks
-    'reason': 'us.meta.llama3-1-70b-instruct-v1:0',
-    'math': 'us.meta.llama3-1-70b-instruct-v1:0',
-    'logic': 'us.meta.llama3-1-70b-instruct-v1:0',
-
-    // Analysis tasks
-    'analyze': 'us.meta.llama3-1-405b-instruct-v1:0',
-    'research': 'us.meta.llama3-1-405b-instruct-v1:0',
-    'complex': 'us.meta.llama3-1-405b-instruct-v1:0',
-
-    // Fast/General tasks
-    'fast': 'us.meta.llama3-2-11b-instruct-v1:0',
-    'quick': 'us.meta.llama3-2-11b-instruct-v1:0',
-    'chat': 'us.meta.llama3-2-11b-instruct-v1:0',
-
-    // Vision tasks
-    'image': 'us.meta.llama3-2-90b-instruct-v1:0',
-    'vision': 'us.meta.llama3-2-90b-instruct-v1:0',
-    'see': 'us.meta.llama3-2-90b-instruct-v1:0',
-
-    // Local preferences
-    'local': 'local.llama3.1:8b',
-    'private': 'local.llama3.1:8b',
-    'offline': 'local.llama3.1:8b',
-    'local-code': 'local.qwen2.5-coder:7b',
-  };
-
-  const lowerTask = taskType.toLowerCase();
-  for (const [key, model] of Object.entries(taskMappings)) {
-    if (lowerTask.includes(key)) return model;
-  }
-  return 'us.meta.llama3-2-11b-instruct-v1:0'; // Default fallback to fast model
+  return 'local.llama3.2:1b'; // Default fallback
 }
 
 // Determine which sector a prompt should land in
@@ -679,41 +517,16 @@ export function selectBrainForRole(role: string, intent: string): { model: Model
   const lowerRole = role.toLowerCase();
   const lowerIntent = intent.toLowerCase();
 
-  // Research/Analysis - needs powerful reasoning
-  if (lowerRole.includes('research') || lowerRole.includes('analyst') || lowerIntent.includes('research')) {
-    return { model: 'us.meta.llama3-1-70b-instruct-v1:0', provider: 'meta' };
+  if (lowerRole.includes('code') || lowerRole.includes('developer')) {
+    return { model: 'local.llama3.2:1b', provider: 'local' };
   }
 
-  // Coding/Development
-  if (lowerRole.includes('developer') || lowerRole.includes('coder') || lowerIntent.includes('code')) {
-    return { model: 'mistral.mistral-large-2407-v1:0', provider: 'mistral' };
+  if (lowerRole.includes('research') || lowerRole.includes('analyst')) {
+    return { model: 'local.gemma2:2b', provider: 'local' };
   }
 
-  // Design/Visual - needs vision capability
-  if (lowerRole.includes('design') || lowerRole.includes('artist') || lowerIntent.includes('image')) {
-    return { model: 'us.meta.llama3-2-90b-instruct-v1:0', provider: 'meta' };
-  }
-
-  // Writing/Content
-  if (lowerRole.includes('writer') || lowerRole.includes('content') || lowerRole.includes('copywriter')) {
-    return { model: 'mistral.mistral-large-2407-v1:0', provider: 'mistral' };
-  }
-
-  // Data/Analytics
-  if (lowerRole.includes('data') || lowerRole.includes('analytics')) {
-    return { model: 'us.meta.llama3-1-70b-instruct-v1:0', provider: 'meta' };
-  }
-
-  // Privacy/Local preference
-  if (lowerIntent.includes('local') || lowerIntent.includes('private') || lowerIntent.includes('offline')) {
-    if (lowerRole.includes('code')) {
-      return { model: 'local.qwen2.5-coder:7b', provider: 'local' };
-    }
-    return { model: 'local.llama3.1:8b', provider: 'local' };
-  }
-
-  // Default - fast and capable
-  return { model: 'us.meta.llama3-2-11b-instruct-v1:0', provider: 'meta' };
+  // Default
+  return { model: 'local.llama3.2:1b', provider: 'local' };
 }
 
 /**

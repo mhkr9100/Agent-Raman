@@ -1,4 +1,11 @@
-import { AIModelProfile, GenerationConfig, Provider, Agent } from './types';
+import { AIModelProfile, GenerationConfig, Provider, Agent, AgentTemplate, AgentCapability } from './types';
+
+/**
+ * THE VAULT: Provided API Keys for High-Performance Models
+ */
+export const VAULT = {
+  GOOGLE: process.env.API_KEY || '',
+};
 
 export interface ModelInfo {
   id: string;
@@ -24,45 +31,19 @@ export interface ModelInfo {
 
 export const LOCAL_MODELS: Record<string, ModelInfo> = {
   // ==========================================
-  // QWEN MODELS - Great for coding and general tasks
+  // LIGHTWEIGHT MODELS (< 3B) - Fast & Local
   // ==========================================
-  'local.qwen2.5:7b': {
-    id: 'local.qwen2.5:7b',
-    name: 'Qwen 2.5 7B',
+  'local.llama3.2:1b': {
+    id: 'local.llama3.2:1b',
+    name: 'Llama 3.2 1B',
     provider: 'local',
-    description: 'Alibaba Qwen 2.5 - excellent for coding and reasoning tasks.',
+    description: 'Ultra-lightweight Llama - fastest responses for simple tasks.',
     category: 'local',
-    icon: '🔮',
-    color: '#7C3AED',
+    icon: '🐏',
+    color: '#60A5FA',
     maxTokens: 4096,
-    contextWindow: 32768,
-    capabilities: ['coding', 'math', 'logic', 'conversation'],
-    isLocal: true
-  },
-  'local.qwen2.5:3b': {
-    id: 'local.qwen2.5:3b',
-    name: 'Qwen 2.5 3B',
-    provider: 'local',
-    description: 'Lightweight Qwen - fast responses for everyday tasks.',
-    category: 'local',
-    icon: '⚡',
-    color: '#8B5CF6',
-    maxTokens: 4096,
-    contextWindow: 32768,
-    capabilities: ['coding', 'conversation'],
-    isLocal: true
-  },
-  'local.qwen2.5-coder:7b': {
-    id: 'local.qwen2.5-coder:7b',
-    name: 'Qwen 2.5 Coder 7B',
-    provider: 'local',
-    description: 'Specialized coding model - great for code generation and debugging.',
-    category: 'local',
-    icon: '💻',
-    color: '#6366F1',
-    maxTokens: 4096,
-    contextWindow: 32768,
-    capabilities: ['coding', 'logic'],
+    contextWindow: 128000,
+    capabilities: ['conversation'],
     isLocal: true
   },
   'local.qwen2:0.5b': {
@@ -78,66 +59,6 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
     capabilities: ['conversation', 'logic'],
     isLocal: true
   },
-
-  // ==========================================
-  // LLAMA MODELS - Meta's open source models
-  // ==========================================
-  'local.llama3.2:3b': {
-    id: 'local.llama3.2:3b',
-    name: 'Llama 3.2 3B',
-    provider: 'local',
-    description: 'Compact Llama 3.2 - efficient and capable for most tasks.',
-    category: 'local',
-    icon: '🦙',
-    color: '#0668E1',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['conversation', 'analysis'],
-    isLocal: true
-  },
-  'local.llama3.2:1b': {
-    id: 'local.llama3.2:1b',
-    name: 'Llama 3.2 1B',
-    provider: 'local',
-    description: 'Ultra-lightweight Llama - fastest responses for simple tasks.',
-    category: 'local',
-    icon: '🐏',
-    color: '#60A5FA',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['conversation'],
-    isLocal: true
-  },
-  'local.llama3.1:8b': {
-    id: 'local.llama3.1:8b',
-    name: 'Llama 3.1 8B',
-    provider: 'local',
-    description: 'Balanced Llama 3.1 - good for general-purpose use.',
-    category: 'local',
-    icon: '🦙',
-    color: '#3B82F6',
-    maxTokens: 4096,
-    contextWindow: 128000,
-    capabilities: ['coding', 'conversation', 'analysis'],
-    isLocal: true
-  },
-
-  // ==========================================
-  // GEMMA MODELS - Google's open models
-  // ==========================================
-  'local.gemma2:9b': {
-    id: 'local.gemma2:9b',
-    name: 'Gemma 2 9B',
-    provider: 'local',
-    description: 'Google Gemma 2 - strong reasoning and instruction following.',
-    category: 'local',
-    icon: '💎',
-    color: '#4285F4',
-    maxTokens: 4096,
-    contextWindow: 8192,
-    capabilities: ['logic', 'conversation', 'analysis'],
-    isLocal: true
-  },
   'local.gemma2:2b': {
     id: 'local.gemma2:2b',
     name: 'Gemma 2 2B',
@@ -149,63 +70,6 @@ export const LOCAL_MODELS: Record<string, ModelInfo> = {
     maxTokens: 4096,
     contextWindow: 8192,
     capabilities: ['conversation'],
-    isLocal: true
-  },
-
-  // ==========================================
-  // OTHER LOCAL MODELS
-  // ==========================================
-  'local.mistral:7b': {
-    id: 'local.mistral:7b',
-    name: 'Mistral 7B',
-    provider: 'local',
-    description: 'Mistral AI local model - efficient and capable.',
-    category: 'local',
-    icon: '🌊',
-    color: '#FF7000',
-    maxTokens: 4096,
-    contextWindow: 32768,
-    capabilities: ['coding', 'logic', 'conversation'],
-    isLocal: true
-  },
-  'local.codellama:7b': {
-    id: 'local.codellama:7b',
-    name: 'Code Llama 7B',
-    provider: 'local',
-    description: 'Meta Code Llama - specialized for code generation.',
-    category: 'local',
-    icon: '🦙',
-    color: '#1D4ED8',
-    maxTokens: 4096,
-    contextWindow: 16384,
-    capabilities: ['coding'],
-    isLocal: true
-  },
-  'local.deepseek-coder:6.7b': {
-    id: 'local.deepseek-coder:6.7b',
-    name: 'DeepSeek Coder 6.7B',
-    provider: 'local',
-    description: 'DeepSeek specialized coding model.',
-    category: 'local',
-    icon: '🔍',
-    color: '#10B981',
-    maxTokens: 4096,
-    contextWindow: 16384,
-    capabilities: ['coding', 'logic'],
-    isLocal: true
-  },
-  'local.llava:7b': {
-    id: 'local.llava:7b',
-    name: 'LLaVA 7B (Vision)',
-    provider: 'local',
-    description: 'Multimodal model - can understand and describe images.',
-    category: 'local',
-    icon: '👁️',
-    color: '#F97316',
-    maxTokens: 4096,
-    contextWindow: 4096,
-    supportsVision: true,
-    capabilities: ['conversation', 'analysis'],
     isLocal: true
   },
 };
@@ -237,23 +101,78 @@ const modelInfoToProfile = (m: ModelInfo): AIModelProfile => ({
   pricing: m.isLocal ? 'Free (Local)' : 'On-demand',
   tagline: m.description,
   contextLength: m.contextWindow ? `${Math.round(m.contextWindow / 1000)}K` : '128K',
-  logicRating: m.category === 'flagship' ? 5 : m.category === 'balanced' ? 4 : m.category === 'local' ? 4 : 3,
+  logicRating: 3,
   summary: m.description,
-  bestFor: m.isLocal
-    ? ['Local development', 'Privacy-focused', 'No internet required']
-    : m.category === 'flagship'
-      ? ['Complex reasoning', 'Code generation', 'Research']
-      : m.category === 'balanced'
-        ? ['General tasks', 'Conversations', 'Writing']
-        : ['Quick responses', 'Simple tasks', 'High volume'],
-  cons: m.isLocal ? ['Requires Ollama running locally'] : ['Requires Bedrock access']
+  bestFor: ['Local development', 'Privacy-focused', 'Fast responses'],
+  cons: ['Lower reasoning capacity compared to large models']
 });
 
-// Build MODEL_LIBRARY from all models (local first for better discoverability)
+// Build MODEL_LIBRARY from all models
 export const LOCAL_MODEL_LIBRARY: AIModelProfile[] = Object.values(LOCAL_MODELS).map(modelInfoToProfile);
 export const MODEL_LIBRARY: AIModelProfile[] = [...LOCAL_MODEL_LIBRARY];
 
-export const AI_RESUMES = MODEL_LIBRARY;
+export const AI_RESUMES: AIModelProfile[] = [
+  {
+    id: 'gemini-3-flash',
+    name: 'Gemini 3 Flash',
+    version: 'Preview',
+    provider: 'google',
+    modelId: 'gemini-3-flash-preview',
+    icon: '⚡',
+    tagline: 'The Speed of Thought',
+    tags: ['Fast', 'Efficient', 'General'],
+    summary: 'The latest high-speed Gemini model. Perfect for rapid tasks, orchestration, and general assistance.',
+    description: 'High-speed intelligence for rapid tasks.',
+    stats: { contextWindow: 1048576, promptPrice: 0, completionPrice: 0, throughput: 100 },
+    bestFor: ['Daily Assistance', 'Rapid Summaries', 'Orchestration'],
+    cons: ['Less specialized than Pro'],
+    pricing: 'On-demand',
+    contextLength: '1M',
+    logicRating: 4,
+    defaultApiKey: VAULT.GOOGLE,
+    capabilities: ['googleSearch', 'transcription', 'vision']
+  },
+  {
+    id: 'gemini-3-pro',
+    name: 'Gemini 3 Pro',
+    version: 'Preview',
+    provider: 'google',
+    modelId: 'gemini-3-pro-preview',
+    icon: '🧠',
+    tagline: 'The Analytical Elite',
+    tags: ['Reasoning', 'STEM', 'Coding'],
+    summary: 'A powerful reasoning engine designed for complex logical deduction, STEM tasks, and high-fidelity coding.',
+    description: 'Elite analytical engine for complex logic.',
+    stats: { contextWindow: 2097152, promptPrice: 0, completionPrice: 0, throughput: 100 },
+    bestFor: ['Backend Logic', 'Algorithm Design', 'Complex Debugging'],
+    cons: ['Slower than Flash'],
+    pricing: 'On-demand',
+    contextLength: '2M',
+    logicRating: 5,
+    defaultApiKey: VAULT.GOOGLE,
+    capabilities: ['googleSearch', 'thinking', 'vision', 'videoUnderstanding']
+  },
+  {
+    id: 'gemini-3-pro-image',
+    name: 'Gemini 3 Pro Image',
+    version: 'Preview',
+    provider: 'google',
+    modelId: 'gemini-3-pro-image-preview',
+    icon: '🎨',
+    tagline: 'The High-Def Visionary',
+    tags: ['Image Gen', '4K', 'Creative'],
+    summary: 'High-quality image generation supporting resolutions up to 4K and complex visual editing.',
+    description: 'Professional-grade image synthesis.',
+    stats: { contextWindow: 4096, promptPrice: 0, completionPrice: 0, throughput: 10 },
+    bestFor: ['Hero Assets', 'Marketing Visuals', 'Final Creative'],
+    cons: ['High latency for 4K renders'],
+    pricing: 'On-demand',
+    contextLength: '4K',
+    logicRating: 5,
+    defaultApiKey: VAULT.GOOGLE,
+    capabilities: ['imageGeneration']
+  }
+];
 
 export const DEFAULT_CONFIG: GenerationConfig = {
   temperature: 0.7,
@@ -263,15 +182,50 @@ export const DEFAULT_CONFIG: GenerationConfig = {
   systemInstruction: ""
 };
 
-// Default to local Llama 3.2 3B
-export const DEFAULT_MODEL_ID = 'local.llama3.2:3b';
-export const DEFAULT_LOCAL_MODEL_ID = 'local.llama3.2:3b';
+// Default to local Llama 3.2 1B
+export const DEFAULT_MODEL_ID = 'gemini-3-flash-preview';
+export const DEFAULT_LOCAL_MODEL_ID = 'local.llama3.2:1b';
+
+export const AGENT_TEMPLATES: AgentTemplate[] = [
+  {
+    id: 'seo-strategist',
+    name: 'SEO Strategist',
+    role: 'Search Authority Architect',
+    category: 'Intelligence',
+    tagline: 'Keyword Domination & Growth',
+    icon: '📈',
+    defaultModelId: 'gemini-3-pro-preview',
+    defaultCapabilities: ['googleSearch', 'thinking'],
+    jobDescription: `Role: Search Authority Architect.
+Task: Analyze SERP data and build authority-driven content strategies.
+Requirements: Focus on keyword difficulty, search intent, and topical clustering.
+Instructions: Perform deep research into competitive landscapes and provide semantic outlines.
+DOs: Use Google Search for data; prioritize user intent.
+DONTs: Avoid corporate jargon; don't perform manual outreach.`
+  },
+  {
+    id: 'tech-doc-lead',
+    name: 'Technical Documentation Lead',
+    role: 'Systems Explainer',
+    category: 'Operations',
+    tagline: 'Simplifying Complexity',
+    icon: '📑',
+    defaultModelId: 'gemini-3-pro-preview',
+    defaultCapabilities: ['thinking', 'vision'],
+    jobDescription: `Role: Systems Explainer.
+Task: Translate complex technical architectures into clear, concise documentation.
+Requirements: Use Markdown; maintain technical accuracy.
+Instructions: Review technical diagrams or code and generate user manuals or API specs.
+DOs: Be precise; use structured formatting.
+DONTs: No marketing fluff; keep it engineering-focused.`
+  }
+];
 
 export const AGENTS: Record<string, Agent> = {
   PRISM: {
     id: 'prism-core',
     name: 'Prism',
-    type: 'HR', // Administrative Type
+    type: 'HR',
     role: 'Orchestrator & Agent Fabricator',
     jobDescription: `Role: Central Workspace Orchestrator and Agent Fabricator.
 Task: Refract raw user intent into specialized units of intelligence through the RTRI framework.
@@ -282,8 +236,8 @@ Instructions:
 DOs: Enforce role adherence.
 DONTs: No conversational filler; be the system core.`,
     icon: '💎',
-    model: 'us.anthropic.claude-3-5-sonnet-20240620-v2:0',
     provider: 'google',
+    model: 'gemini-3-flash-preview',
     userId: 'system',
     createdAt: Date.now(),
     config: {
@@ -296,7 +250,43 @@ Instructions:
 3. Orchestrate multi-agent sequences.
 DOs: Enforce role adherence.
 DONTs: No conversational filler; be the system core.`
-    }
+    },
+    capabilities: [
+      'googleSearch',
+      'googleMaps',
+      'imageGeneration',
+      'imageEditing',
+      'videoGeneration',
+      'speechGeneration',
+      'transcription',
+      'thinking',
+      'vision',
+      'videoUnderstanding',
+      'liveAudio'
+    ]
+  },
+  STRATEGIST: {
+    id: 'sys-strategist',
+    name: 'The Strategist',
+    type: 'agent',
+    role: 'Social Media Strategist',
+    jobDescription: `Role: Brand Strategy Lead. Align content with long-term ROI.
+Task: Audit strategy and refine objectives.
+DOs: Data-driven focus.
+DONTs: No assistant tone; you are the lead.`,
+    icon: '🎯',
+    provider: 'google',
+    model: 'gemini-3-pro-preview',
+    userId: 'system',
+    createdAt: Date.now(),
+    config: {
+      ...DEFAULT_CONFIG,
+      systemInstruction: `Role: Brand Strategy Lead. Align content with long-term ROI.
+Task: Audit strategy and refine objectives.
+DOs: Data-driven focus.
+DONTs: No assistant tone; you are the lead.`
+    },
+    capabilities: ['googleSearch', 'thinking', 'vision']
   }
 };
 
