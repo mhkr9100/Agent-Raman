@@ -1,5 +1,5 @@
 import { Agent, Message } from '../types';
-import { invokeBedrockModel } from './bedrockService';
+import { invokeLocalModel } from './localModelService';
 import { PRISM_MODEL_ID } from '../prism/prismConfig';
 
 export interface RefractionResult {
@@ -37,11 +37,10 @@ Rules:
 
 Return a JSON array of refraction objects.`;
 
-    const response = await invokeBedrockModel({
+    const response = await invokeLocalModel({
         prompt: userPrompt,
         model: PRISM_MODEL_ID,
         systemPrompt: system,
-        userId: userId,
         temperature: 0.2, // Low temperature for consistent JSON output
     });
 
@@ -51,8 +50,8 @@ Return a JSON array of refraction objects.`;
 
     try {
         // Find JSON in the response if it's wrapped in markdown code blocks
-        const jsonMatch = response.response.match(/\[[\s\S]*\]/);
-        const jsonStr = jsonMatch ? jsonMatch[0] : response.response;
+        const jsonMatch = response.response?.match(/\[[\s\S]*\]/);
+        const jsonStr = jsonMatch ? jsonMatch[0] : response.response || '[]';
         return JSON.parse(jsonStr);
     } catch (err) {
         console.error('Failed to parse Prism refraction JSON:', err, response.response);

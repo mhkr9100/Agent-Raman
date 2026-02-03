@@ -37,6 +37,7 @@ import { cloudStorageService } from './services/cloudStorageService';
 import { dbService, STORES_ENUM } from './services/db';
 import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion, PRISM_MODEL_ID } from './prism/prismConfig';
 import { invokeBedrockModel, getCachedHealthStatus } from './services/bedrockService';
+import { invokeLocalModel, checkLocalServerHealth } from './services/localModelService';
 
 // Initialize Amplify Auth
 configureAmplify();
@@ -395,16 +396,13 @@ const AppContent: React.FC = () => {
         ? `\n\nExisting Groups:\n${groups.map(g => `- ${g.name}: ${g.agents.map(a => a.name).join(', ')}`).join('\n')}`
         : '';
 
-      const health = getCachedHealthStatus();
-      const orchestratorModel = health.isOnline ? PRISM_MODEL_ID : DEFAULT_MODEL_ID;
-
-      const response = await invokeBedrockModel({
+      // Use local model for Prism (always local now)
+      const response = await invokeLocalModel({
         prompt: message,
-        model: orchestratorModel,
+        model: PRISM_MODEL_ID,
         systemPrompt: PRISM_SYSTEM_INSTRUCTION + teamContext + groupContext,
         temperature: 0.7,
         maxTokens: 4096,
-        userId: currentUser.id
       });
 
       if (response.success) {
