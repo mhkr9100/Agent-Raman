@@ -467,10 +467,26 @@ const AppContent: React.FC = () => {
       });
 
       if (newAgent) {
-        setActiveChatId(newAgent.id);
-        setMobileView('chat');
-        setActiveSection('chats');
-        showToast(`✨ ${suggestion.roleName} has been hired and is ready to work!`, 'success');
+        // Add confirmation message to Prism chat showing the hired agent
+        const toolList = (suggestion.tools || []).map(t => `• ${t.replace(/_/g, ' ')}`).join('\n');
+        const confirmationMessage = `✅ **${suggestion.roleName}** has been hired and added to your workspace!
+
+**Agent Profile:**
+${suggestion.icon || '🤖'} **Name:** ${suggestion.roleName}
+🧠 **Model:** ${suggestion.modelId}
+📋 **Role:** ${suggestion.jobDescription}
+${toolList ? `\n🛠️ **Tools:**\n${toolList}` : ''}
+
+The agent is now ready in your sidebar. Click on **${suggestion.roleName}** to start chatting!`;
+
+        setPrismMessages(prev => [...prev, {
+          id: crypto.randomUUID(),
+          role: 'assistant' as const,
+          content: confirmationMessage,
+          timestamp: Date.now(),
+        }]);
+
+        showToast(`✨ ${suggestion.roleName} has been hired!`, 'success');
       }
     } catch (error: any) {
       console.error('Failed to hire Prism-suggested agent:', error);
