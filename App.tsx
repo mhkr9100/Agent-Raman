@@ -10,10 +10,7 @@ import { ConfirmationModal } from './components/ConfirmationModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { UnsavedPrompt } from './components/UnsavedPrompt';
 import { PrismProfilePanel } from './components/PrismProfilePanel';
-import {
-  PrismChat,
-  PrismChatProps // Assuming I might need the type, or just props
-} from './components/PrismChat';
+import { PrismChat } from './components/PrismChat';
 import { ToastProvider, useToast } from './components/Toast';
 import { themeClasses, THEME } from './constants/theme';
 import { LoadingSpinner } from './components/LoadingSpinner';

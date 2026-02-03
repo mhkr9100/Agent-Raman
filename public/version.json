@@ -1,0 +1,10 @@
+{
+    "version": "2.1.0",
+    "buildTime": "2026-02-03T10:30:00Z",
+    "features": [
+        "prism_persistence",
+        "prism_profile_panel",
+        "prism_loading_animation",
+        "hire_agent_crash_fix"
+    ]
+}
