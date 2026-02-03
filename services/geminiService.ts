@@ -2,6 +2,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Message, Agent, MessageContent, Task, GroundingChunk, AgentCapability, ToolCall } from "../types";
 import { AGENTS } from "../constants";
+import { isLocalModel, invokeLocalModel } from "./localModelService";
 
 // Native initialization
 const getGoogleAI = (apiKey?: string) => new GoogleGenerativeAI(apiKey || import.meta.env.VITE_GOOGLE_AI_API_KEY || "");
@@ -72,6 +73,37 @@ export async function generateSingleAgentResponse(
     responseMode: 'CHAT' | 'SOLUTION' | 'TASK' | 'VOID' = 'CHAT',
     searchEnabled: boolean = false
 ): Promise<MessageContent | null> {
+
+    // ===== LOCAL MODEL ROUTING =====
+    // Route to Ollama for local models (prefixed with 'local.')
+    if (isLocalModel(agent.model)) {
+        const lastMessage = history[history.length - 1];
+        const prompt = typeof lastMessage?.content === 'string'
+            ? lastMessage.content
+            : lastMessage?.content?.text || "";
+
+        const systemPrompt = `You are ${agent.name}, ${agent.role}.\n${agent.jobDescription || ''}\nRespond in a direct, professional manner.`;
+
+        try {
+            const result = await invokeLocalModel({
+                prompt,
+                model: agent.model,
+                systemPrompt,
+                temperature: agent.config?.temperature || 0.7,
+                maxTokens: agent.config?.maxTokens || 2048,
+            });
+
+            if (result.success) {
+                return { type: 'text', text: result.response || "Ready." };
+            } else {
+                return { type: 'text', text: `⚠️ Local model error: ${result.error}` };
+            }
+        } catch (error: any) {
+            console.error("Local Model Error:", error);
+            return { type: 'text', text: `⚠️ Cannot connect to local AI server. Make sure Ollama is running.` };
+        }
+    }
+    // ===== END LOCAL MODEL ROUTING =====
 
     const caps = agent.capabilities || [];
     const ai = getGoogleAI(agent.apiKey);
