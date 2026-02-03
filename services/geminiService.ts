@@ -82,7 +82,18 @@ export async function generateSingleAgentResponse(
             ? lastMessage.content
             : lastMessage?.content?.text || "";
 
-        const systemPrompt = `You are ${agent.name}, ${agent.role}.\n${agent.jobDescription || ''}\nRespond in a direct, professional manner.`;
+        // For local models, use a conversational system prompt
+        // NOT the orchestration-focused job description which causes JSON output
+        const systemPrompt = `You are ${agent.name}, a helpful AI assistant.
+Your specialty: ${agent.role}
+
+COMMUNICATION RULES:
+- Respond naturally and conversationally in plain text
+- For greetings (hi, hey, hello), reply briefly: "Hey!", "Ready.", "What's up?"
+- Be helpful, professional, and friendly like a colleague
+- NEVER output JSON, code blocks, or structured dispatch data
+- NEVER act as an orchestrator or routing system
+- Just have a normal conversation`;
 
         try {
             const result = await invokeLocalModel({
