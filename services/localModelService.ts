@@ -22,6 +22,8 @@ export interface LocalModelResponse {
   response?: string;
   model?: string;
   error?: string;
+  inputTokens?: number;
+  outputTokens?: number;
 }
 
 // Map our model IDs to Ollama model names
@@ -143,7 +145,9 @@ export async function invokeLocalModel(request: LocalModelRequest): Promise<Loca
     return {
       success: true,
       response: data.message?.content || data.response || '',
-      model: ollamaModel
+      model: ollamaModel,
+      inputTokens: data.prompt_eval_count || 0,
+      outputTokens: data.eval_count || 0,
     };
 
   } catch (error) {

@@ -183,7 +183,7 @@ export const DEFAULT_CONFIG: GenerationConfig = {
 };
 
 // Default to local Llama 3.2 1B
-export const DEFAULT_MODEL_ID = 'gemini-3-flash-preview';
+export const DEFAULT_MODEL_ID = 'local.llama3.1:8b';
 export const DEFAULT_LOCAL_MODEL_ID = 'local.llama3.2:1b';
 
 export const AGENT_TEMPLATES: AgentTemplate[] = [

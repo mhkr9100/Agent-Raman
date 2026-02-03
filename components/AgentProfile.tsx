@@ -13,10 +13,12 @@ interface AgentProfileProps {
   onUpdateSystemPrompt?: (agentId: string, systemPrompt: string) => void;
   onUpdateName?: (agentId: string, name: string) => void;
   onEdit?: (agent: Agent) => void;
+  onEditWithPrism?: (agent: Agent) => void;
   onRestoreInterval?: (interval: ChatInterval) => void;
   messageCount?: number;
   creditsUsed?: number;
   groups?: Group[];
+  totalTokensUsed?: number;
 }
 
 export const AgentProfile: React.FC<AgentProfileProps> = ({
@@ -29,11 +31,14 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   onRestoreInterval,
   messageCount = 0,
   creditsUsed = 0,
-  groups = []
+  groups = [],
+  onEditWithPrism,
+  totalTokensUsed = 0
 }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'work'>('profile');
   const [workSubTab, setWorkSubTab] = useState<'intervals' | 'tasks'>('intervals');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showEditPrismConfirm, setShowEditPrismConfirm] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [agentName, setAgentName] = useState(agent.name);
 
@@ -161,6 +166,31 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
               )}
             </div>
 
+            {/* Token Usage */}
+            <div className="glass-panel p-4 rounded-2xl">
+              <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Token Usage</label>
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">📊</span>
+                <span className="text-white text-lg font-medium">{totalTokensUsed.toLocaleString()}</span>
+                <span className="text-gray-400 text-sm">tokens used</span>
+              </div>
+            </div>
+
+            {/* Edit with Prism */}
+            {onEditWithPrism && (
+              <div className="glass-panel p-4 rounded-2xl border border-cyan-500/20">
+                <button
+                  onClick={() => setShowEditPrismConfirm(true)}
+                  className="w-full flex items-center justify-center gap-2 text-cyan-400 hover:text-cyan-300 text-sm font-medium py-2 transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Edit Agent with Prism
+                </button>
+              </div>
+            )}
+
             {/* Danger Zone */}
             {!agent.isSystem && onDelete && (
               <div className="glass-panel p-4 rounded-2xl border border-red-500/20">
@@ -284,6 +314,41 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                 className="flex-1 py-2.5 bg-red-500/20 text-red-400 rounded-xl text-sm font-medium hover:bg-red-500/30 transition-all"
               >
                 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit with Prism Confirmation Modal */}
+      {showEditPrismConfirm && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-in fade-in duration-150">
+          <div className="glass-panel p-6 rounded-2xl max-w-sm w-full mx-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                <span className="text-xl">🔮</span>
+              </div>
+              <h3 className="text-white font-semibold text-lg">Edit with Prism?</h3>
+            </div>
+            <p className="text-gray-400 text-sm mb-6">
+              You'll be redirected to Prism to suggest changes for <span className="text-cyan-400">{agent.name}</span>.
+              Tell Prism what you'd like to improve: model, tools, instructions, or behavior.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowEditPrismConfirm(false)}
+                className="flex-1 py-2.5 bg-white/5 text-white rounded-xl text-sm font-medium hover:bg-white/10 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  onEditWithPrism?.(agent);
+                  setShowEditPrismConfirm(false);
+                }}
+                className="flex-1 py-2.5 bg-cyan-500/20 text-cyan-400 rounded-xl text-sm font-medium hover:bg-cyan-500/30 transition-all"
+              >
+                Continue to Prism
               </button>
             </div>
           </div>

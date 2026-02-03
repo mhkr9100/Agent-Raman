@@ -74,11 +74,23 @@ export const PrismChat: React.FC<PrismChatProps> = ({
       .replace(/\|\|ROUTE:[^|]+\|[^|]+\|\|/g, '')
       .replace(/\|\|EXECUTION_PLAN:[\s\S]*?\|\|/g, '')
       .replace(/\|\|ACTIVATE_COUNCIL:[\s\S]*?\|\|/g, '')
-      // Remove leaked system prompt sections (## HEADING style)
+      // Remove leaked system prompt patterns
       .replace(/## (PERSONALITY|CAPABILITIES|COMMUNICATION STYLE|AGENT CREATION|AVAILABLE MODELS|AVAILABLE TOOLS|TOOL ASSIGNMENT RULES|WORKFLOW|EXAMPLE|BOUNDARIES|REQUIREMENTS|INSTRUCTIONS|ROLE|TASK)[^\n]*\n/gi, '')
-      // Remove markdown formatting that shouldn't display
-      .replace(/\*\*([^*]+)\*\*/g, '$1')  // **bold** -> bold
-      .replace(/##\s+/g, '')  // ## heading -> remove
+      // Remove bullet point lines that look like instructions
+      .replace(/^- (Helpful|Speak naturally|Professional|Help users|Create specialized|Provide insights|Respond naturally|For greetings|Keep responses)[^\n]*\n/gim, '')
+      .replace(/^- "[^"]+"\s*-[^\n]*\n/gim, '')  // - "model" - description
+      .replace(/^- Researcher\/Analyst:[^\n]*\n/gim, '')
+      .replace(/^- Developer\/Coder:[^\n]*\n/gim, '')
+      .replace(/^- Designer\/Artist:[^\n]*\n/gim, '')
+      .replace(/^- Writer\/Content:[^\n]*\n/gim, '')
+      // Remove numbered workflow steps
+      .replace(/^\d+\.\s+(User asks|You analyze|You generate|User sees|If user wants)[^\n]*\n/gim, '')
+      // Remove "User:" and "Your response:" patterns
+      .replace(/^User:\s*"[^"]*"\s*\n/gim, '')
+      .replace(/^Your response:\s*\n/gim, '')
+      // Remove markdown formatting
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/##\s+/g, '')
       // Clean up multiple newlines
       .replace(/\n{3,}/g, '\n\n')
       .trim();

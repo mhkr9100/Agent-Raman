@@ -156,6 +156,8 @@ export interface Message {
     model: string;
     tokens?: number;
     latency?: number;
+    inputTokens?: number;
+    outputTokens?: number;
   };
   type?: 'user' | 'agent' | 'system';
 }

@@ -27,7 +27,7 @@ import {
 import { useScatter } from './hooks/useScatter';
 import { useTasks } from './hooks/useTasks';
 import { useGlobalTasks } from './hooks/useGlobalTasks';
-import { AIModelProfile, AgentTool } from './types';
+import { AIModelProfile, AgentTool, Agent } from './types';
 import { MODEL_LIBRARY, DEFAULT_CONFIG, DEFAULT_MODEL_ID } from './constants';
 import { configureAmplify } from './auth/cognitoConfig';
 import { useChatIntervals } from './hooks/useChatIntervals';
@@ -456,7 +456,7 @@ const AppContent: React.FC = () => {
         type: 'agent',
         icon: suggestion.icon || '🤖',
         model: suggestion.modelId as string,
-        provider: 'bedrock' as any,
+        provider: 'local' as any,
         tools: agentTools,
         jobDescription: suggestion.jobDescription,
         capabilities: [],
@@ -491,6 +491,30 @@ The agent is now in your sidebar. Click on "${suggestion.roleName}" to start cha
       console.error('Failed to hire Prism-suggested agent:', error);
       showToast(`Failed to create agent: ${error.message || 'Unknown error'}`, 'error');
     }
+  };
+
+  // Handle editing an agent with Prism
+  const handleEditWithPrism = (agent: Agent) => {
+    // Switch to Prism section
+    setActiveSection('prism');
+    setShowInfoPanel(false);
+
+    // Pre-fill context about editing the agent
+    const editContext = `I want to edit the agent "${agent.name}". Current config:
+- Model: ${agent.model}
+- Role: ${agent.jobDescription || agent.role}
+- Tools: ${agent.tools?.map(t => t.name).join(', ') || 'None'}
+
+Please suggest improvements or changes based on my feedback.`;
+
+    setPrismMessages(prev => [...prev, {
+      id: crypto.randomUUID(),
+      role: 'user' as const,
+      content: editContext,
+      timestamp: Date.now(),
+    }]);
+
+    showToast(`Opened Prism to edit ${agent.name}`, 'info');
   };
 
   const isUserAuthenticated = !!currentUser;
@@ -723,6 +747,7 @@ The agent is now in your sidebar. Click on "${suggestion.roleName}" to start cha
                 }
               }}
               onRestoreInterval={handleContinueInterval}
+              onEditWithPrism={handleEditWithPrism}
               messageCount={messages.length}
               groups={groups}
             />

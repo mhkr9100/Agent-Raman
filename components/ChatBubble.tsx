@@ -176,6 +176,12 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
           <span className="text-[9px] font-mono tracking-widest text-slate-500/80 uppercase">
             {formatTime(message.timestamp)}
           </span>
+          {/* Token Usage Display */}
+          {message.stats?.inputTokens !== undefined && message.stats?.outputTokens !== undefined && (
+            <span className="text-[8px] font-mono text-cyan-400/60 bg-cyan-400/10 px-1.5 py-0.5 rounded border border-cyan-400/20">
+              🪙 {message.stats.inputTokens} in / {message.stats.outputTokens} out
+            </span>
+          )}
           {content.responseMode && (
             <span className="text-[9px] font-mono tracking-widest text-cyan-400/50 uppercase border border-cyan-400/20 px-1.5 py-0.5 rounded">
               {content.responseMode}
