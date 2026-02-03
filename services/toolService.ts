@@ -1,7 +1,7 @@
 
-import { GoogleGenAI } from "@google/generative-ai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const getGoogleAI = () => new GoogleGenAI(process.env.VITE_GOOGLE_AI_API_KEY || "");
+const getGoogleAI = () => new GoogleGenerativeAI(import.meta.env.VITE_GOOGLE_AI_API_KEY || "");
 
 export const executeToolBackend = async (toolCall: any): Promise<any> => {
     const ai = getGoogleAI();

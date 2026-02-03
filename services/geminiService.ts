@@ -1,10 +1,10 @@
 
-import { GoogleGenAI } from "@google/generative-ai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Message, Agent, MessageContent, Task, GroundingChunk, AgentCapability, ToolCall } from "../types";
 import { AGENTS } from "../constants";
 
 // Native initialization
-const getGoogleAI = (apiKey?: string) => new GoogleGenAI(apiKey || process.env.VITE_GOOGLE_AI_API_KEY || "");
+const getGoogleAI = (apiKey?: string) => new GoogleGenerativeAI(apiKey || import.meta.env.VITE_GOOGLE_AI_API_KEY || "");
 
 /**
  * THE SEMANTIC TRI-STATE ROUTER CONFIG
