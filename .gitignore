@@ -35,3 +35,4 @@ package-lock.json
 .aws-sam/
 amplify/
 .amplify/
+.npm_cache/
