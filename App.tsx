@@ -10,7 +10,10 @@ import { ConfirmationModal } from './components/ConfirmationModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { UnsavedPrompt } from './components/UnsavedPrompt';
 import { PrismProfilePanel } from './components/PrismProfilePanel';
-import { PrismChat } from './components/PrismChat';
+import {
+  PrismChat,
+  PrismChatProps // Assuming I might need the type, or just props
+} from './components/PrismChat';
 import { ToastProvider, useToast } from './components/Toast';
 import { themeClasses, THEME } from './constants/theme';
 import { LoadingSpinner } from './components/LoadingSpinner';
@@ -590,9 +593,10 @@ const AppContent: React.FC = () => {
           <PrismChat
             messages={prismMessages}
             onSendMessage={handlePrismMessage}
-            isProcessing={processingChats['prism']}
+            isProcessing={prismProcessing}
             onHireAgent={handlePrismHireAgent}
             onAddAgent={() => setShowAgentConfigModal(true)}
+            onViewInfo={() => setShowInfoPanel(true)}
             agents={employees}
             groups={groups}
             onCreateTask={createGlobalTask}

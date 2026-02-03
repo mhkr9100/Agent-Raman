@@ -35,8 +35,3 @@ package-lock.json
 .aws-sam/
 amplify/
 .amplify/
-
-# Local cache and build logs
-.npm_cache/
-build_log.txt
-build_log_2.txt

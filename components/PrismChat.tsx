@@ -7,12 +7,13 @@ import {
   AgentSuggestion
 } from '../prism/prismConfig';
 
-interface PrismChatProps {
+export interface PrismChatProps {
   messages: Message[];
   onSendMessage: (message: string) => void;
   isProcessing: boolean;
   onHireAgent?: (suggestion: AgentSuggestion) => void;
   onAddAgent?: () => void;
+  onViewInfo?: () => void;
   agents?: Agent[];
   groups?: Group[];
   onCreateTask?: (task: Omit<GlobalTask, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
@@ -24,6 +25,7 @@ export const PrismChat: React.FC<PrismChatProps> = ({
   isProcessing,
   onHireAgent,
   onAddAgent,
+  onViewInfo,
   agents = [],
   groups = [],
   onCreateTask
@@ -80,10 +82,21 @@ export const PrismChat: React.FC<PrismChatProps> = ({
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#58A6FF] to-[#7C3AED] flex items-center justify-center shadow-lg">
           <PrismLogo />
         </div>
-        <div>
+        <div className="flex-1 min-w-0">
           <h1 className="text-[#F0F6FC] font-semibold text-sm">Prism</h1>
           <p className="text-[10px] text-[#8B949E]">Intelligent Orchestrator</p>
         </div>
+        {onViewInfo && (
+          <button
+            onClick={onViewInfo}
+            className="p-2 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+            title="Prism Info"
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+        )}
       </header>
 
       {/* Messages Area */}
