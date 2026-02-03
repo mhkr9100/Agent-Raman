@@ -15,8 +15,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-# Import research agent
+# Import agents
 from agents.research_agent import ResearchAgent, BedrockClient
+try:
+    from agents.research_crew import ResearchCrew
+    CREW_AVAILABLE = True
+except ImportError:
+    CREW_AVAILABLE = False
+    logger.warning("ResearchCrew dependencies not available. Using legacy ResearchAgent.")
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -31,6 +37,7 @@ class ResearchRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=1000, description="Research query")
     include_news: bool = Field(True, description="Include news in search")
     max_results: int = Field(10, ge=1, le=20, description="Max search results")
+    use_crew: bool = Field(False, description="Use CrewAI multi-agent orchestration")
 
 
 class ResearchResponse(BaseModel):
@@ -54,8 +61,9 @@ class HealthResponse(BaseModel):
 # App Configuration
 # ============================================
 
-# Global agent instance
+# Global instances
 research_agent: Optional[ResearchAgent] = None
+research_crew: Optional[Any] = None
 
 
 @asynccontextmanager
@@ -76,6 +84,16 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Failed to initialize Research Agent: {e}")
         research_agent = None
+
+    # Initialize Research Crew
+    if CREW_AVAILABLE:
+        try:
+            from agents.research_crew import ResearchCrew
+            research_crew = ResearchCrew()
+            logger.info("Research Crew initialized successfully")
+        except Exception as e:
+            logger.error(f"Failed to initialize Research Crew: {e}")
+            research_crew = None
 
     yield
 
@@ -144,8 +162,23 @@ async def research_endpoint(request: ResearchRequest):
         )
 
     try:
-        logger.info(f"Research request: {request.query}")
+        logger.info(f"Research request: {request.query} (Use Crew: {request.use_crew})")
 
+        # Route to CrewAI if requested and available
+        if request.use_crew and CREW_AVAILABLE and research_crew:
+            logger.info("Using CrewAI for research...")
+            result_text = await research_crew.kickoff_async(request.topic if hasattr(request, 'topic') else request.query)
+            
+            return ResearchResponse(
+                query=request.query,
+                synthesized_response=result_text,
+                model_used="gemini-1.5-flash (CrewAI)",
+                total_sources=0, # Crew doesn't return count directly in simple result
+                processing_time_seconds=0, # Need to track
+                sources=[]
+            )
+
+        # Fallback to legacy agent
         response = await research_agent.research_async(request.query)
 
         return ResearchResponse(

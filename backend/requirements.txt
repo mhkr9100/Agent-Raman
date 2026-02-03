@@ -16,6 +16,11 @@ pydantic>=2.5.0                  # Data validation
 aiohttp>=3.9.0                   # Async HTTP client
 asyncio>=3.4.3                   # Async I/O
 
+# Multi-Agent Framework
+crewai>=0.30.0                   # Multi-agent orchestration
+crewai-tools>=0.2.0              # Built-in agent tools
+langchain-google-genai>=1.0.0    # Google Gemini for LangChain
+
 # Development
 python-dotenv>=1.0.0             # Environment variables
 pytest>=7.4.0                    # Testing
