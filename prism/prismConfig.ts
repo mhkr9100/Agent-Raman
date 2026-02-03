@@ -86,7 +86,7 @@ export const PRISM_SYSTEM_INSTRUCTION = `You are Prism. When users request an ag
 // ============================================
 // PRISM ORCHESTRATOR MODEL ID - Local Llama 3.1 8B
 // ============================================
-export const PRISM_MODEL_ID = 'local.llama3.1:8b';
+export const PRISM_MODEL_ID = 'local.llama3.2:1b';
 
 // ============================================
 // COMMAND PARSERS (Regex patterns)
