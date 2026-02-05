@@ -38,6 +38,7 @@ import { dbService, STORES_ENUM } from './services/db';
 import { PRISM_SYSTEM_INSTRUCTION, AgentSuggestion, PRISM_MODEL_ID } from './prism/prismConfig';
 import { invokeBedrockModel, getCachedHealthStatus } from './services/bedrockService';
 import { invokeLocalModel, checkLocalServerHealth } from './services/localModelService';
+import { invokePrism } from './services/geminiAgentService';
 
 // Initialize Amplify Auth
 configureAmplify();
@@ -396,14 +397,11 @@ const AppContent: React.FC = () => {
         ? `\n\nExisting Groups:\n${groups.map(g => `- ${g.name}: ${g.agents.map(a => a.name).join(', ')}`).join('\n')}`
         : '';
 
-      // Use local model for Prism (always local now)
-      const response = await invokeLocalModel({
-        prompt: message,
-        model: PRISM_MODEL_ID,
-        systemPrompt: PRISM_SYSTEM_INSTRUCTION + teamContext + groupContext,
-        temperature: 0.7,
-        maxTokens: 4096,
-      });
+      // Use Gemini API for Prism (agentic architecture)
+      const response = await invokePrism(
+        message,
+        PRISM_SYSTEM_INSTRUCTION + teamContext + groupContext
+      );
 
       if (response.success) {
         const prismMsg = {
@@ -412,7 +410,11 @@ const AppContent: React.FC = () => {
           content: response.response,
           timestamp: Date.now(),
           type: 'agent' as const,
-          agent: { name: 'Prism', role: 'Orchestrator' }
+          agent: { name: 'Prism', role: 'Orchestrator' },
+          stats: {
+            inputTokens: response.usage?.promptTokens || 0,
+            outputTokens: response.usage?.completionTokens || 0,
+          }
         };
         setPrismMessages(prev => [...prev, prismMsg]);
       } else {
