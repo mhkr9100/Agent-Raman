@@ -15,6 +15,7 @@ interface AgentProfileProps {
   onEdit?: (agent: Agent) => void;
   onEditWithPrism?: (agent: Agent) => void;
   onRestoreInterval?: (interval: ChatInterval) => void;
+  onSaveAgent?: (agent: Agent) => void;
   messageCount?: number;
   creditsUsed?: number;
   groups?: Group[];
@@ -33,6 +34,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   creditsUsed = 0,
   groups = [],
   onEditWithPrism,
+  onSaveAgent,
   totalTokensUsed = 0
 }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'work'>('profile');
@@ -41,6 +43,9 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   const [showEditPrismConfirm, setShowEditPrismConfirm] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [agentName, setAgentName] = useState(agent.name);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedRole, setEditedRole] = useState(agent.role || '');
+  const [editedJobDescription, setEditedJobDescription] = useState(agent.jobDescription || '');
 
   const { intervals, loading: intervalsLoading, deleteInterval } = useChatIntervals(agent.id);
   const { setChatHistory } = useScatter();
@@ -176,20 +181,75 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
               </div>
             </div>
 
-            {/* Edit with Prism */}
-            {onEditWithPrism && (
-              <div className="glass-panel p-4 rounded-2xl border border-cyan-500/20">
+            {/* Edit Agent */}
+            <div className="glass-panel p-4 rounded-2xl border border-indigo-500/20">
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-[10px] text-gray-500 uppercase tracking-widest">Edit Agent</label>
                 <button
-                  onClick={() => setShowEditPrismConfirm(true)}
-                  className="w-full flex items-center justify-center gap-2 text-cyan-400 hover:text-cyan-300 text-sm font-medium py-2 transition-colors"
+                  onClick={() => setIsEditing(!isEditing)}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                  Edit Agent with Prism
+                  {isEditing ? 'Cancel' : 'Edit'}
                 </button>
               </div>
-            )}
+
+              {isEditing ? (
+                <div className="space-y-3">
+                  {/* Editable Role */}
+                  <div>
+                    <label className="text-[9px] text-gray-500 uppercase mb-1 block">Role</label>
+                    <input
+                      type="text"
+                      value={editedRole}
+                      onChange={(e) => setEditedRole(e.target.value)}
+                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500/50"
+                      placeholder="Agent role..."
+                    />
+                  </div>
+
+                  {/* Editable Job Description */}
+                  <div>
+                    <label className="text-[9px] text-gray-500 uppercase mb-1 block">Job Description</label>
+                    <textarea
+                      value={editedJobDescription}
+                      onChange={(e) => setEditedJobDescription(e.target.value)}
+                      rows={4}
+                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500/50 resize-none"
+                      placeholder="What this agent does..."
+                    />
+                  </div>
+
+                  {/* Save Button */}
+                  <button
+                    onClick={() => {
+                      if (onSaveAgent) {
+                        onSaveAgent({ ...agent, role: editedRole, jobDescription: editedJobDescription });
+                      }
+                      if (onUpdateName && agentName !== agent.name) {
+                        onUpdateName(agent.id, agentName);
+                      }
+                      setIsEditing(false);
+                    }}
+                    className="w-full py-2 bg-indigo-500/20 text-indigo-400 rounded-lg text-sm font-medium hover:bg-indigo-500/30 transition-all"
+                  >
+                    Save Changes
+                  </button>
+
+                  {/* Edit with Prism - Secondary */}
+                  {onEditWithPrism && (
+                    <button
+                      onClick={() => setShowEditPrismConfirm(true)}
+                      className="w-full py-2 bg-cyan-500/10 text-cyan-400 rounded-lg text-sm font-medium hover:bg-cyan-500/20 transition-all flex items-center justify-center gap-2"
+                    >
+                      <span className="text-lg">🔮</span>
+                      Edit with Prism AI
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="text-gray-400 text-sm">Click Edit to modify agent settings, or use Prism for AI-assisted changes.</p>
+              )}
+            </div>
 
             {/* Danger Zone */}
             {!agent.isSystem && onDelete && (

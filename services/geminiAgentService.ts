@@ -1,17 +1,17 @@
 // services/geminiAgentService.ts - Gemini API integration for Agentic Architecture
-// Uses user-provided API keys for Prism and other agents
+// Uses environment variables for API keys (secure)
 
 import { Agent } from '../types';
 
 // ============================================
-// API KEYS CONFIGURATION
+// API KEYS CONFIGURATION (from .env)
 // ============================================
 
-// Prism-specific key (for orchestration)
-const PRISM_API_KEY = 'REMOVED_KEY';
+// Prism-specific key (for orchestration) - from VITE_GEMINI_PRISM_API_KEY
+const PRISM_API_KEY = import.meta.env.VITE_GEMINI_PRISM_API_KEY || '';
 
-// General agents key
-const AGENTS_API_KEY = 'REMOVED_KEY';
+// General agents key - from VITE_GEMINI_AGENTS_API_KEY
+const AGENTS_API_KEY = import.meta.env.VITE_GEMINI_AGENTS_API_KEY || '';
 
 // Gemini API endpoint
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
