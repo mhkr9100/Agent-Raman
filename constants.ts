@@ -2,13 +2,13 @@
 import { Agent, AIModelProfile, AgentTemplate, AgentCapability, Team } from './types';
 
 export const VAULT = {
-    GOOGLE: process.env.VITE_GEMINI_API_KEY || 'REMOVED_KEY',
+    GOOGLE: import.meta.env.VITE_GEMINI_API_KEY || 'REMOVED_KEY',
 };
 
 export const AI_RESUMES: AIModelProfile[] = [
     {
-        id: 'ramn-fast',
-        name: 'RamN Fast',
+        id: 'gemini-3-flash',
+        name: 'Gemini 3 Flash',
         version: 'Preview',
         provider: 'google',
         modelId: 'gemini-3-flash-preview',
@@ -29,8 +29,8 @@ export const AI_RESUMES: AIModelProfile[] = [
         supportedCapabilities: ['googleSearch', 'transcription', 'vision']
     },
     {
-        id: 'ramn-pro',
-        name: 'RamN Pro',
+        id: 'gemini-3-pro',
+        name: 'Gemini 3 Pro',
         version: 'Preview',
         provider: 'google',
         modelId: 'gemini-3-pro-preview',
@@ -51,8 +51,8 @@ export const AI_RESUMES: AIModelProfile[] = [
         supportedCapabilities: ['googleSearch', 'thinking', 'vision', 'videoUnderstanding']
     },
     {
-        id: 'ramn-fast-legacy',
-        name: 'RamN Fast Legacy',
+        id: 'gemini-2.5-flash',
+        name: 'Gemini 2.5 Flash',
         version: 'Stable',
         provider: 'google',
         modelId: 'gemini-2.5-flash',
@@ -73,8 +73,8 @@ export const AI_RESUMES: AIModelProfile[] = [
         supportedCapabilities: ['googleSearch', 'googleMaps', 'vision']
     },
     {
-        id: 'ramn-vision',
-        name: 'RamN Vision',
+        id: 'gemini-3-pro-image',
+        name: 'Gemini 3 Pro Image',
         version: 'Preview',
         provider: 'google',
         modelId: 'gemini-3-pro-image-preview',
