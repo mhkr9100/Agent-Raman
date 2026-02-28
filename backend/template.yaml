@@ -88,7 +88,88 @@ Resources:
             Path: /api/tools/execute
             Method: POST
 
+  RamNTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: RamN-Entities
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      BillingMode: PAY_PER_REQUEST
+
+  DbFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dist/db.handler
+      CodeUri: .
+      Timeout: 30
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RamNTable
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref RamNTable
+      Events:
+        GetApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamnApi
+            Path: /api/db
+            Method: GET
+        PostApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamnApi
+            Path: /api/db
+            Method: POST
+        PutApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamnApi
+            Path: /api/db
+            Method: PUT
+        DeleteApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamnApi
+            Path: /api/db
+            Method: DELETE
+
+  MemoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dist/memory.handler
+      CodeUri: .
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RamNTable
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref RamNTable
+      Events:
+        MemoryAdd:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamnApi
+            Path: /api/memory/add
+            Method: POST
+        MemorySearch:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref RamnApi
+            Path: /api/memory/search
+            Method: POST
+
 Outputs:
   ApiUrl:
     Description: API Gateway endpoint URL
     Value: !Sub "https://${RamnApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+
