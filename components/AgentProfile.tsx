@@ -22,6 +22,39 @@ interface AgentProfileProps {
   totalTokensUsed?: number;
 }
 
+// Icons
+const RhombusIcon = () => (
+  <div className="w-8 h-8 flex items-center justify-center">
+    <svg className="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.1" />
+    </svg>
+  </div>
+);
+
+const ModelIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </svg>
+);
+
+const TaskIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+  </svg>
+);
+
+const DeleteIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+  </svg>
+);
+
 export const AgentProfile: React.FC<AgentProfileProps> = ({
   agent,
   onClose,
@@ -45,7 +78,7 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   const [agentName, setAgentName] = useState(agent.name);
   const [isEditing, setIsEditing] = useState(false);
   const [editedRole, setEditedRole] = useState(agent.role || '');
-  const [editedJobDescription, setEditedJobDescription] = useState(agent.jobDescription || '');
+  const [editedSystemPrompt, setEditedSystemPrompt] = useState(agent.systemInstruction || agent.jobDescription || '');
 
   const { intervals, loading: intervalsLoading, deleteInterval } = useChatIntervals(agent.id);
   const { setChatHistory } = useScatter();
@@ -139,12 +172,23 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
               )}
             </div>
 
-            {/* Description */}
+
+            {/* Description (Read-Only Summary) */}
             <div className="glass-panel p-4 rounded-2xl">
               <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">Description</label>
               <p className="text-gray-300 text-sm leading-relaxed">
-                {agent.jobDescription || agent.role || 'No description provided.'}
+                {agent.role || 'No description provided.'}
               </p>
+            </div>
+
+            {/* System Prompt (Read-Only View) */}
+            <div className="glass-panel p-4 rounded-2xl">
+              <label className="text-[10px] text-gray-500 uppercase tracking-widest mb-2 block">System Prompt</label>
+              <div className="bg-black/40 rounded-lg p-3 border border-white/5 max-h-48 overflow-y-auto hidden-scrollbar">
+                <pre className="text-gray-400 text-xs whitespace-pre-wrap font-mono">
+                  {agent.systemInstruction || agent.jobDescription || 'No system prompt defined.'}
+                </pre>
+              </div>
             </div>
 
             {/* Model */}
@@ -207,15 +251,15 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                     />
                   </div>
 
-                  {/* Editable Job Description */}
+                  {/* Editable System Prompt */}
                   <div>
-                    <label className="text-[9px] text-gray-500 uppercase mb-1 block">Job Description</label>
+                    <label className="text-[9px] text-gray-500 uppercase mb-1 block">System Prompt</label>
                     <textarea
-                      value={editedJobDescription}
-                      onChange={(e) => setEditedJobDescription(e.target.value)}
-                      rows={4}
-                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500/50 resize-none"
-                      placeholder="What this agent does..."
+                      value={editedSystemPrompt}
+                      onChange={(e) => setEditedSystemPrompt(e.target.value)}
+                      rows={12}
+                      className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500/50 resize-none font-mono"
+                      placeholder="Enter detailed system instructions..."
                     />
                   </div>
 
@@ -223,7 +267,13 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
                   <button
                     onClick={() => {
                       if (onSaveAgent) {
-                        onSaveAgent({ ...agent, role: editedRole, jobDescription: editedJobDescription });
+                        onSaveAgent({
+                          ...agent,
+                          role: editedRole,
+                          // Save to both fields for compatibility
+                          jobDescription: editedSystemPrompt,
+                          systemInstruction: editedSystemPrompt
+                        });
                       }
                       if (onUpdateName && agentName !== agent.name) {
                         onUpdateName(agent.id, agentName);
@@ -418,37 +468,6 @@ export const AgentProfile: React.FC<AgentProfileProps> = ({
   );
 };
 
-// Icons
-const RhombusIcon = () => (
-  <div className="w-8 h-8 flex items-center justify-center">
-    <svg className="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none">
-      <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity="0.1" />
-    </svg>
-  </div>
-);
 
-const ModelIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-  </svg>
-);
-
-const ClockIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-  </svg>
-);
-
-const TaskIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-  </svg>
-);
-
-const DeleteIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-  </svg>
-);
 
 export default AgentProfile;

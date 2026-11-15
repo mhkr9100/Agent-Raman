@@ -4,8 +4,15 @@ import { Message, Agent, MessageContent, Task, GroundingChunk, AgentCapability, 
 import { AGENTS } from "../constants";
 import { isLocalModel, invokeLocalModel } from "./localModelService";
 
+// Agent response with optional token stats
+export interface AgentResponse {
+    content: MessageContent | null;
+    inputTokens?: number;
+    outputTokens?: number;
+}
+
 // Native initialization
-const getGoogleAI = (apiKey?: string) => new GoogleGenerativeAI(apiKey || import.meta.env.VITE_GOOGLE_AI_API_KEY || "");
+const getGoogleAI = (apiKey?: string) => new GoogleGenerativeAI(apiKey || import.meta.env.VITE_GEMINI_PRISM_API_KEY || import.meta.env.VITE_GOOGLE_AI_API_KEY || "");
 
 /**
  * THE SEMANTIC TRI-STATE ROUTER CONFIG
@@ -72,7 +79,7 @@ export async function generateSingleAgentResponse(
     assignedTasks?: string[],
     responseMode: 'CHAT' | 'SOLUTION' | 'TASK' | 'VOID' = 'CHAT',
     searchEnabled: boolean = false
-): Promise<MessageContent | null> {
+): Promise<AgentResponse> {
 
     // ===== LOCAL MODEL ROUTING =====
     // Route to Ollama for local models (prefixed with 'local.')
@@ -82,18 +89,19 @@ export async function generateSingleAgentResponse(
             ? lastMessage.content
             : lastMessage?.content?.text || "";
 
-        // For local models, use a conversational system prompt
-        // NOT the orchestration-focused job description which causes JSON output
-        const systemPrompt = `You are ${agent.name}, a helpful AI assistant.
-Your specialty: ${agent.role}
+        // For local models, use the agent's actual role and job description
+        // This ensures they act as the specialist they were designed to be
+        // Wrapped in a "Helpful Assistant" persona to satisfy safety rails
+        const systemPrompt = `You are a helpful AI assistant named ${agent.name}.
+Your specialized role is: ${agent.role}.
+
+YOUR JOB DESCRIPTION:
+${agent.jobDescription}
 
 COMMUNICATION RULES:
-- Respond naturally and conversationally in plain text
-- For greetings (hi, hey, hello), reply briefly: "Hey!", "Ready.", "What's up?"
-- Be helpful, professional, and friendly like a colleague
-- NEVER output JSON, code blocks, or structured dispatch data
-- NEVER act as an orchestrator or routing system
-- Just have a normal conversation`;
+- Please fulfill your role helpfully and accurately.
+- Use your specialized knowledge to assist the user.
+- Respond naturally but professionally.`;
 
         try {
             const result = await invokeLocalModel({
@@ -105,13 +113,21 @@ COMMUNICATION RULES:
             });
 
             if (result.success) {
-                return { type: 'text', text: result.response || "Ready." };
+                return {
+                    content: { type: 'text', text: result.response || "Ready." },
+                    inputTokens: result.inputTokens,
+                    outputTokens: result.outputTokens
+                };
             } else {
-                return { type: 'text', text: `⚠️ Local model error: ${result.error}` };
+                return {
+                    content: { type: 'text', text: `⚠️ Local model error: ${result.error}` }
+                };
             }
         } catch (error: any) {
             console.error("Local Model Error:", error);
-            return { type: 'text', text: `⚠️ Cannot connect to local AI server. Make sure Ollama is running.` };
+            return {
+                content: { type: 'text', text: `⚠️ Cannot connect to local AI server. Make sure Ollama is running.` }
+            };
         }
     }
     // ===== END LOCAL MODEL ROUTING =====
@@ -147,10 +163,11 @@ COMMUNICATION RULES:
     systemPrompt += `3. TASK: Action proposal or asset generation.\n`;
 
     try {
+        const safeHistory = history.slice(0, -1).filter(msg => msg && msg.content);
         const chat = model.startChat({
-            history: history.slice(0, -1).map(msg => ({
+            history: safeHistory.map(msg => ({
                 role: msg.role === 'user' ? 'user' : 'model',
-                parts: [{ text: typeof msg.content === 'string' ? msg.content : msg.content.text || "" }]
+                parts: [{ text: typeof msg.content === 'string' ? msg.content : msg.content?.text || "" }]
             })),
             generationConfig: {
                 temperature: agent.config?.temperature || 0.7,
@@ -159,27 +176,36 @@ COMMUNICATION RULES:
         });
 
         const lastMessage = history[history.length - 1];
-        const prompt = typeof lastMessage.content === 'string' ? lastMessage.content : lastMessage.content.text || "";
+        if (!lastMessage || !lastMessage.content) {
+            return {
+                content: { type: 'text', text: "No message received." }
+            };
+        }
+        const prompt = typeof lastMessage.content === 'string' ? lastMessage.content : lastMessage.content?.text || "";
 
         const result = await chat.sendMessage(prompt);
         const response = result.response;
         const text = response.text();
 
         return {
-            type: 'text',
-            text: text || "Ready.",
-            responseMode: responseMode === 'CHAT' ? 'CHAT' : 'SOLUTION'
+            content: {
+                type: 'text',
+                text: text || "Ready.",
+                responseMode: responseMode === 'CHAT' ? 'CHAT' : 'SOLUTION'
+            }
+            // Note: Gemini API token counts can be obtained from response.usageMetadata
+            // but not currently exposed by the SDK
         };
 
     } catch (error: any) {
         console.error("Gemini Execution Error:", error);
-        return { type: 'text', text: `⚠️ Integrated link interrupted: ${error.message || 'Unknown fault'}` };
+        return { content: { type: 'text', text: `⚠️ Integrated link interrupted: ${error.message || 'Unknown fault'}` } };
     }
 }
 
 export async function dispatchGroupTask(userPrompt: string, groupAgents: Agent[]) {
     const ai = getGoogleAI();
-    const model = ai.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = ai.getGenerativeModel({ model: "gemini-2.0-flash" });
 
     const pool = groupAgents.filter(a => !a.id.includes('prism-core'));
     const expertise = pool.map(a => `- ${a.id}: ${a.role}`).join('\n');

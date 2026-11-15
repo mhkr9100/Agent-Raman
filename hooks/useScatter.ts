@@ -644,14 +644,19 @@ export function useScatter() {
               a.responseMode
             );
 
-            if (response) {
+            if (response && response.content) {
               const msg: Message = {
                 id: crypto.randomUUID(),
                 agent: target,
-                content: response,
+                content: response.content,
                 role: 'assistant',
                 timestamp: Date.now(),
-                type: 'agent'
+                type: 'agent',
+                stats: {
+                  model: target.model,
+                  inputTokens: response.inputTokens || 0,
+                  outputTokens: response.outputTokens || 0
+                }
               };
               setChatHistory(prev => {
                 const updated = { ...prev, [chatId]: [...(prev[chatId] || []), msg] };
@@ -667,8 +672,20 @@ export function useScatter() {
             setTypingAgents(mentionedAgents);
             await Promise.all(mentionedAgents.map(async (target) => {
               const response = await generateSingleAgentResponse(chatHistory[chatId] || [], target);
-              if (response) {
-                const msg: Message = { id: crypto.randomUUID(), agent: target, content: response, role: 'assistant', timestamp: Date.now(), type: 'agent' };
+              if (response && response.content) {
+                const msg: Message = {
+                  id: crypto.randomUUID(),
+                  agent: target,
+                  content: response.content,
+                  role: 'assistant',
+                  timestamp: Date.now(),
+                  type: 'agent',
+                  stats: {
+                    model: target.model,
+                    inputTokens: response.inputTokens || 0,
+                    outputTokens: response.outputTokens || 0
+                  }
+                };
                 setChatHistory(prev => ({ ...prev, [chatId]: [...(prev[chatId] || []), msg] }));
               }
             }));
@@ -677,8 +694,20 @@ export function useScatter() {
       } else if (activeAgent) {
         setTypingAgent(activeAgent);
         const response = await generateSingleAgentResponse(chatHistory[chatId] || [], activeAgent);
-        if (response) {
-          const msg: Message = { id: crypto.randomUUID(), agent: activeAgent, content: response, role: 'assistant', timestamp: Date.now(), type: 'agent' };
+        if (response && response.content) {
+          const msg: Message = {
+            id: crypto.randomUUID(),
+            agent: activeAgent,
+            content: response.content,
+            role: 'assistant',
+            timestamp: Date.now(),
+            type: 'agent',
+            stats: {
+              model: activeAgent.model,
+              inputTokens: response.inputTokens || 0,
+              outputTokens: response.outputTokens || 0
+            }
+          };
           setChatHistory(prev => {
             const updated = { ...prev, [chatId]: [...(prev[chatId] || []), msg] };
             saveChats(updated);

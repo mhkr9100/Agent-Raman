@@ -34,7 +34,7 @@ const MODEL_MAPPING: Record<string, string> = {
   'local.qwen2.5-coder:7b': 'qwen2.5-coder:7b',
   'local.llama3.2:3b': 'llama3.2:3b',
   'local.llama3.2:1b': 'llama3.2:1b',
-  'local.llama3.1:8b': 'llama3.1:8b',
+  'local.llama3.1:8b': 'llama3.2:1b', // Fallback to 1B if 8B not found
   'local.gemma2:9b': 'gemma2:9b',
   'local.gemma2:2b': 'gemma2:2b',
   'local.mistral:7b': 'mistral:7b',

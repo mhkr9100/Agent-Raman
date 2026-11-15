@@ -127,6 +127,7 @@ export interface Agent {
   type: 'agent' | 'user' | 'HR';
   capabilities?: AgentCapability[];
   tools?: AgentTool[];
+  systemInstruction?: string;
 }
 
 export interface MessageContent {

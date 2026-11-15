@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TB
-    subgraph User["👤 User"]
+    subgraph User["👤 User Interface"]
         Goal["High-Level Goal/Problem"]
     end
     
@@ -12,31 +12,33 @@ flowchart TB
         Dispatch["Task Dispatch"]
     end
     
-    subgraph Brain["🧠 The Brain (Pillar 1)"]
-        LLM["Gemini API + ReAct"]
+    subgraph Intelligence["🧠 Hybrid Intelligence (Pillar 1)"]
+        Gemini["Cloud: Gemini 1.5 (Pro/Flash)"]
+        LocalLLM["Local: Ollama (Llama 3.2, etc.)"]
+        ReAct["ReAct Reasoning Loop"]
         Parser["Function Call Parser"]
     end
     
-    subgraph Planning["📋 Planning Module (Pillar 2)"]
+    subgraph Planning["📋 Strategy & Goals (Pillar 2)"]
         Decompose["Task Decomposition"]
-        TaskList["Task Queue"]
-        Progress["Progress Tracker"]
+        TaskList["Agentic Task Queue"]
+        Progress["Dynamic Progress Monitoring"]
     end
     
-    subgraph Body["🔧 The Body - Tools (Pillar 3)"]
-        WebSearch["web_search"]
-        URLFetch["url_fetch"]
-        Calculator["calculator"]
-        CodeExec["code_execution"]
+    subgraph Body["🔧 Autonomous Tools (Pillar 3)"]
+        WebSearch["web_search (Live context)"]
+        URLFetch["url_fetch (Document analysis)"]
+        Calculator["calculator (Precision math)"]
+        CodeExec["code_execution (Sandboxed)"]
     end
     
-    subgraph State["💾 Agent State (Pillar 4)"]
-        Thread["Agent Thread"]
-        Memory["Working Memory"]
-        History["Action History"]
+    subgraph PersistentState["💾 Neural State (Pillar 4)"]
+        Thread["Conversational Thread"]
+        Memory["Working Memory (Short-term)"]
+        Knowledge["Learned Knowledge (Long-term)"]
     end
     
-    subgraph Agents["🤖 Specialized Agents"]
+    subgraph Agents["🤖 Specialized Units"]
         Agent1["Research Agent"]
         Agent2["Coding Agent"]
         Agent3["Analysis Agent"]
@@ -47,15 +49,24 @@ flowchart TB
     AgentFab --> Agents
     Dispatch --> Agents
     
-    Agents --> Brain
-    Brain --> Parser
+    Agents --> Intelligence
+    Intelligence --> Parser
     Parser --> Planning
     Planning --> Body
-    Body --> State
-    State --> Brain
+    Body --> PersistentState
+    PersistentState --> Intelligence
     
     Progress -.-> Prism
+    LocalLLM -.->|Local Inference| ReAct
+    Gemini -.->|Cloud Reasoning| ReAct
 ```
+
+## The 4-Pillar Foundation
+
+1. **Intelligence (Pillar 1)**: The core reasoning engine using **ReAct (Reasoning + Acting)**. It supports both high-performance Cloud LLMs (Gemini) and privacy-first Local LLMs (Ollama/Llama).
+2. **Planning (Pillar 2)**: Breaks down complex user requests into manageable sub-tasks and assigns them to the right specialists.
+3. **Tools (Pillar 3)**: Enables agents to interact with the world via web search, document scraping, and secure code execution.
+4. **State (Pillar 4)**: Maintains memory and context across multi-step operations, ensuring agents don't "forget" their objectives.
 
 ## The Flow
 

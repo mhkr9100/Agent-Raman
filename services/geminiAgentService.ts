@@ -1,20 +1,22 @@
 // services/geminiAgentService.ts - Gemini API integration for Agentic Architecture
-// Uses environment variables for API keys (secure)
+// Uses the official Google Generative AI SDK for reliability and security.
 
+import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 import { Agent } from '../types';
+import { PRISM_SYSTEM_INSTRUCTION } from '../prism/prismConfig';
 
 // ============================================
 // API KEYS CONFIGURATION (from .env)
 // ============================================
 
-// Prism-specific key (for orchestration) - from VITE_GEMINI_PRISM_API_KEY
-const PRISM_API_KEY = import.meta.env.VITE_GEMINI_PRISM_API_KEY || '';
+const PRISM_API_KEY = import.meta.env.VITE_GEMINI_PRISM_API_KEY || import.meta.env.VITE_GOOGLE_AI_API_KEY || '';
+const AGENTS_API_KEY = import.meta.env.VITE_GEMINI_AGENTS_API_KEY || import.meta.env.VITE_GOOGLE_AI_API_KEY || '';
 
-// General agents key - from VITE_GEMINI_AGENTS_API_KEY
-const AGENTS_API_KEY = import.meta.env.VITE_GEMINI_AGENTS_API_KEY || '';
+// ============================================
+// SDK INITIALIZATION
+// ============================================
 
-// Gemini API endpoint
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+const getAI = (apiKey: string) => new GoogleGenerativeAI(apiKey);
 
 // ============================================
 // MODEL CONFIGURATION
@@ -28,14 +30,14 @@ export interface GeminiConfig {
 }
 
 const DEFAULT_CONFIG: GeminiConfig = {
-    model: 'gemini-1.5-flash', // Fast and capable
+    model: 'gemini-2.0-flash',
     temperature: 0.7,
     maxOutputTokens: 4096,
     topP: 0.95
 };
 
 const PRISM_CONFIG: GeminiConfig = {
-    model: 'gemini-1.5-pro', // More capable for orchestration
+    model: 'gemini-2.0-flash',
     temperature: 0.5,
     maxOutputTokens: 8192,
     topP: 0.9
@@ -56,7 +58,7 @@ interface GeminiResponse {
 }
 
 /**
- * Invoke Gemini API with the given prompt
+ * Invoke Gemini API with the given prompt using the SDK
  */
 export async function invokeGemini(
     prompt: string,
@@ -64,61 +66,58 @@ export async function invokeGemini(
     isPrism: boolean = false
 ): Promise<GeminiResponse> {
     const apiKey = isPrism ? PRISM_API_KEY : AGENTS_API_KEY;
+    if (!apiKey) {
+        return {
+            success: false,
+            response: '',
+            error: 'Missing Gemini API Key. Please check your .env file.'
+        };
+    }
+
     const mergedConfig = { ...(isPrism ? PRISM_CONFIG : DEFAULT_CONFIG), ...config };
+    const genAI = getAI(apiKey);
+    const model = genAI.getGenerativeModel({
+        model: mergedConfig.model,
+        safetySettings: [
+            { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
+            { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_NONE },
+            { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_NONE },
+            { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_NONE }
+        ],
+        generationConfig: {
+            temperature: mergedConfig.temperature,
+            maxOutputTokens: mergedConfig.maxOutputTokens,
+            topP: mergedConfig.topP,
+        }
+    });
 
     try {
-        const response = await fetch(
-            `${GEMINI_API_URL}/${mergedConfig.model}:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{ text: prompt }]
-                    }],
-                    generationConfig: {
-                        temperature: mergedConfig.temperature,
-                        maxOutputTokens: mergedConfig.maxOutputTokens,
-                        topP: mergedConfig.topP,
-                    },
-                    safetySettings: [
-                        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
-                        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
-                        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
-                        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-                    ]
-                })
-            }
-        );
-
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            return {
-                success: false,
-                response: '',
-                error: `Gemini API Error [${response.status}]: ${errorData.error?.message || response.statusText}`
-            };
-        }
-
-        const data = await response.json();
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const result = await model.generateContent(prompt);
+        const response = result.response;
+        const text = response.text();
 
         return {
             success: true,
             response: text,
             usage: {
-                promptTokens: data.usageMetadata?.promptTokenCount || 0,
-                completionTokens: data.usageMetadata?.candidatesTokenCount || 0
+                promptTokens: response.usageMetadata?.promptTokenCount || 0,
+                completionTokens: response.usageMetadata?.candidatesTokenCount || 0
             }
         };
 
     } catch (error) {
+        console.error("Gemini SDK Error:", error);
+
+        // Enhance error message for debugging
+        let errorMessage = error instanceof Error ? error.message : 'Gemini AI call failed';
+        if (errorMessage.includes('Failed to fetch')) {
+            errorMessage += ' (Possible CORS issue or API endpoint unreachable)';
+        }
+
         return {
             success: false,
             response: '',
-            error: error instanceof Error ? error.message : 'Gemini API call failed'
+            error: errorMessage
         };
     }
 }
@@ -131,10 +130,11 @@ export async function invokeGeminiWithReAct(
     agent: Agent
 ): Promise<string> {
     const isPrism = agent.name?.toLowerCase().includes('prism') ||
-        agent.role?.toLowerCase().includes('orchestrator');
+        agent.role?.toLowerCase().includes('orchestrator') ||
+        agent.id === 'prism-core';
 
     const result = await invokeGemini(prompt, {
-        temperature: 0.3, // Lower temperature for more consistent tool use
+        temperature: 0.3,
         maxOutputTokens: 2048
     }, isPrism);
 
@@ -153,11 +153,31 @@ export async function invokePrism(prompt: string, systemPrompt?: string): Promis
         ? `${systemPrompt}\n\n---\n\nUser: ${prompt}`
         : prompt;
 
+    if (PRISM_CONFIG.model.startsWith('local.')) {
+        const { invokeLocalModel } = await import('./localModelService');
+        const result = await invokeLocalModel({
+            prompt: fullPrompt,
+            model: PRISM_CONFIG.model,
+            systemPrompt: PRISM_SYSTEM_INSTRUCTION || systemPrompt, // Use specific instruction if available
+            temperature: PRISM_CONFIG.temperature
+        });
+
+        return {
+            success: result.success,
+            response: result.response || '',
+            error: result.error,
+            usage: {
+                promptTokens: result.inputTokens || 0,
+                completionTokens: result.outputTokens || 0
+            }
+        };
+    }
+
     return invokeGemini(fullPrompt, PRISM_CONFIG, true);
 }
 
 /**
- * Stream response from Gemini (for real-time typing effect)
+ * Stream response from Gemini using the SDK
  */
 export async function* streamGemini(
     prompt: string,
@@ -165,61 +185,25 @@ export async function* streamGemini(
     isPrism: boolean = false
 ): AsyncGenerator<string, void, unknown> {
     const apiKey = isPrism ? PRISM_API_KEY : AGENTS_API_KEY;
+    if (!apiKey) {
+        yield `[Error: Missing API Key]`;
+        return;
+    }
+
     const mergedConfig = { ...(isPrism ? PRISM_CONFIG : DEFAULT_CONFIG), ...config };
+    const genAI = getAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: mergedConfig.model });
 
     try {
-        const response = await fetch(
-            `${GEMINI_API_URL}/${mergedConfig.model}:streamGenerateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{ text: prompt }]
-                    }],
-                    generationConfig: {
-                        temperature: mergedConfig.temperature,
-                        maxOutputTokens: mergedConfig.maxOutputTokens,
-                        topP: mergedConfig.topP,
-                    }
-                })
-            }
-        );
+        const result = await model.generateContentStream(prompt);
 
-        if (!response.ok || !response.body) {
-            throw new Error(`Gemini API Error: ${response.status}`);
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-
-            for (const line of lines) {
-                if (line.trim() && !line.startsWith('data:')) continue;
-                const jsonStr = line.replace('data:', '').trim();
-                if (!jsonStr) continue;
-
-                try {
-                    const data = JSON.parse(jsonStr);
-                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) yield text;
-                } catch {
-                    // Skip malformed JSON
-                }
-            }
+        for await (const chunk of result.stream) {
+            const chunkText = chunk.text();
+            if (chunkText) yield chunkText;
         }
 
     } catch (error) {
+        console.error("Gemini Streaming Error:", error);
         yield `[Error: ${error instanceof Error ? error.message : 'Stream failed'}]`;
     }
 }

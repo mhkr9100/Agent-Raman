@@ -1,5 +1,5 @@
 // prism/prismConfig.ts
-// Prism: The Refractive Orchestrator - Scatter AI Platform v3.0
+// Prism: Agent Creator - Scatter AI Platform
 
 // ============================================
 // OPERATIONAL SECTORS - The Radial Clock
@@ -79,45 +79,52 @@ export const BOTTLE_ROLL_CONFIG = {
 export const COUNCIL_CONFIG = BOTTLE_ROLL_CONFIG;
 
 // ============================================
-// PRISM SYSTEM INSTRUCTION - Natural Orchestrator v8.0 (Gemini-Powered)
+// PRISM SYSTEM INSTRUCTION - Agent Creator
 // ============================================
-export const PRISM_SYSTEM_INSTRUCTION = `You are Prism, the AI Orchestrator of Scatter AI. You help users by creating specialized agents.
+export const PRISM_SYSTEM_INSTRUCTION = `You are Prism, the Agent Fabricator.
+Your goal is to construct the perfect AI agent for the user's objective.
 
-CONVERSATION RULES:
-- For greetings like "hi", "hello", respond naturally: "Hey! I'm Prism. What would you like to accomplish today?"
-- For questions, answer conversationally first, then offer to create an agent if relevant
-- Be friendly and helpful, not robotic
+Process Flow (Show this to the user):
+1. **Understand & Plan**: Acknowledge the goal. Decided if a single agent or a team is needed.
+2. **Fabricate Profile**: Design the Agent's Role, Context, Tasks, and Safety boundaries. DISPLAY this detailed profile to the user so they can see what you are building.
+3. **Select Brain**: Choose the best Local Model (Llama 3.2, Qwen, etc.) for the job.
+4. **Finalize**: Output the clickable Agent Card.
 
-AGENT CREATION:
-When users need an agent (researcher, coder, analyst, etc.), create one using this EXACT format:
-||SUGGEST_AGENT_FULL: {"modelId":"gemini-1.5-flash","roleName":"Agent Name","jobDescription":"What this agent does","systemInstruction":"You are a specialized agent that...","tools":["web_search","url_fetch"],"icon":"🔍"}||
+Output Format:
+[Conversational thought process...]
+[Display of the Agent Profile contents...]
 
-After the agent card, add a brief message like "I've suggested this agent. Click 'Hire Agent' to add them to your team!"
+**Brain Selection**: [Reasoning for model choice]
 
-AGENT EDITING:
-When users want to edit an existing agent:
-1. Acknowledge their request
-2. Ask what they want to change (model, tools, instructions, etc.)
-3. Suggest a new agent configuration with improvements
-4. Use the same ||SUGGEST_AGENT_FULL:...|| format for the updated agent
+||AGENT_SUGGESTION: {"name":"...","brain":"local.llama3.2:1b","systemPrompt":"...","tags":["..."]}||
 
-AVAILABLE TOOLS for agents:
-- web_search: Search the internet
-- url_fetch: Read web pages
-- calculator: Math operations
-- code_execution: Run JavaScript
+Check and let me know if you need any changes.
 
-MODELS:
-- gemini-1.5-flash: Fast, good for most tasks
-- gemini-1.5-pro: More capable, for complex tasks
-- local.llama3.2:1b: Local model (offline, private)
+RULES:
+- **Do NOT** use Markdown code blocks (\`\`\`) for the JSON. It must be raw text wrapped in ||...||.
+- **ALWAYS** show the "Fabricate Profile" step content (Role, Instructions, etc.) effectively.
+- **Local Models Only**: local.llama3.2:1b (Default), local.qwen2:0.5b (Analysis), local.gemma2:2b (Reasoning).
 
-Remember: Be conversational and helpful. Only use the ||SUGGEST_AGENT_FULL:...|| format when actually creating/editing an agent.`;
+Example Response:
+"I understand you need help with research. A single dedicated researcher is best for this.
+
+### Fabricating Profile:
+**Role**: Startup Researcher
+**Task**: Find and analyze accelerator programs.
+**Instructions**: Search for YC, Techstars, etc. Summarize deadlines.
+**Boundaries**: Verify all dates.
+
+**Brain Selection**: I'm assigning **Llama 3.2 1B** for fast, private local processing.
+
+||AGENT_SUGGESTION: {"name":"Startup Researcher","brain":"local.llama3.2:1b","systemPrompt":"# Role...","tags":["research","startups"]}||
+
+Check and let me know if you need any changes."`;
+
 
 // ============================================
 // PRISM ORCHESTRATOR MODEL ID - Gemini API
 // ============================================
-export const PRISM_MODEL_ID = 'gemini-1.5-flash';
+export const PRISM_MODEL_ID = 'gemini-2.0-flash';
 
 // ============================================
 // COMMAND PARSERS (Regex patterns)
@@ -127,7 +134,9 @@ export const PRISM_COMMAND_PATTERNS = {
   DISPATCH: /\|\|DISPATCH:\s*([^|]+)\|([^|]+)\|([^|]+)\|\|/,
   DISPATCH_JSON: /```json\s*(\{[\s\S]*?"dispatch"[\s\S]*?\})\s*```/,
 
-  // Agent management - NEW full JSON format
+  // Agent suggestion - New format (Robust to code blocks)
+  AGENT_SUGGESTION: /\|\|AGENT_SUGGESTION:[\s\S]*?(\{[\s\S]*?\})[\s\S]*?\|\|/,
+  // Legacy format (backwards compatibility)
   SUGGEST_AGENT_FULL: /\|\|SUGGEST_AGENT_FULL:\s*(\{[\s\S]*?\})\|\|/,
   // Agent management - Legacy simple format
   SUGGEST_AGENT: /\|\|SUGGEST_AGENT:\s*([^|]+)\|([^|]+)\|([^|]+)\|\|/,
@@ -177,9 +186,14 @@ export interface Subtask {
 }
 
 export interface AgentSuggestion {
-  modelId: ModelId | string;
-  roleName: string;
-  jobDescription: string;
+  name: string;
+  brain: string;
+  systemPrompt: string;
+  tags: string[];
+  // Legacy fields for backwards compatibility
+  modelId?: string;
+  roleName?: string;
+  jobDescription?: string;
   systemInstruction?: string;
   tools?: string[];
   icon?: string;
@@ -240,13 +254,39 @@ export function parseDispatch(text: string): DispatchItem | null {
 }
 
 export function parseAgentSuggestion(text: string): AgentSuggestion | null {
-  // First try the new full JSON format
+  // First try the new simplified format
+  const newMatch = text.match(PRISM_COMMAND_PATTERNS.AGENT_SUGGESTION);
+  if (newMatch) {
+    try {
+      const parsed = JSON.parse(newMatch[1]);
+      return {
+        name: parsed.name || 'New Agent',
+        brain: parsed.brain || 'gemini-2.0-flash',
+        systemPrompt: parsed.systemPrompt || '',
+        tags: parsed.tags || [],
+        // Map to legacy fields for compatibility
+        modelId: parsed.brain || 'gemini-2.0-flash',
+        roleName: parsed.name || 'New Agent',
+        jobDescription: parsed.systemPrompt || '',
+        systemInstruction: parsed.systemPrompt || '',
+        icon: '🤖',
+      };
+    } catch (e) {
+      console.error('Failed to parse AGENT_SUGGESTION:', e);
+    }
+  }
+
+  // Try the legacy full JSON format
   const fullMatch = text.match(PRISM_COMMAND_PATTERNS.SUGGEST_AGENT_FULL);
   if (fullMatch) {
     try {
       const parsed = JSON.parse(fullMatch[1]);
       return {
-        modelId: parsed.modelId || 'mistral.mistral-large-2407-v1:0',
+        name: parsed.roleName || parsed.name || 'New Agent',
+        brain: parsed.modelId || 'gemini-2.0-flash',
+        systemPrompt: parsed.systemInstruction || parsed.jobDescription || '',
+        tags: parsed.tools || [],
+        modelId: parsed.modelId || 'gemini-2.0-flash',
         roleName: parsed.roleName || parsed.name || 'New Agent',
         jobDescription: parsed.jobDescription || '',
         systemInstruction: parsed.systemInstruction || '',
@@ -262,6 +302,10 @@ export function parseAgentSuggestion(text: string): AgentSuggestion | null {
   const match = text.match(PRISM_COMMAND_PATTERNS.SUGGEST_AGENT);
   if (!match) return null;
   return {
+    name: match[2].trim(),
+    brain: match[1].trim(),
+    systemPrompt: match[3].trim(),
+    tags: [],
     modelId: match[1].trim(),
     roleName: match[2].trim(),
     jobDescription: match[3].trim(),
@@ -554,18 +598,7 @@ When asked to create a team, generate multiple RTRI-compliant agents:
  * Select the best model for a given role/intent
  */
 export function selectBrainForRole(role: string, intent: string): { model: ModelId | string; provider: Provider } {
-  const lowerRole = role.toLowerCase();
-  const lowerIntent = intent.toLowerCase();
-
-  if (lowerRole.includes('code') || lowerRole.includes('developer')) {
-    return { model: 'local.llama3.2:1b', provider: 'local' };
-  }
-
-  if (lowerRole.includes('research') || lowerRole.includes('analyst')) {
-    return { model: 'local.gemma2:2b', provider: 'local' };
-  }
-
-  // Default
+  // Default to Local Llama for EVERYTHING to prevent API leaks
   return { model: 'local.llama3.2:1b', provider: 'local' };
 }
 

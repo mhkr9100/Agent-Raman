@@ -76,22 +76,19 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
     ? { type: 'text' as const, text: message.content }
     : message.content as MessageContent;
 
-  // Get agent color for group chats - use spectral colors
   const getAgentColor = () => {
     if (message.agent?.provider) {
       return getProviderColor(message.agent.provider);
     }
-    return '#22D3EE'; // Default to spectral cyan
+    return '#22D3EE';
   };
 
-  // Spectral Studio bubble styles
   const userBubbleStyle = "bg-gradient-to-br from-[#06B6D4]/20 to-[#4F46E5]/20 border border-white/10 rounded-2xl rounded-br-sm backdrop-blur-md shadow-lg shadow-cyan-950/20";
   const agentBubbleStyle = "bg-[#0A0A0A]/60 border border-white/5 rounded-2xl rounded-bl-sm backdrop-blur-md shadow-xl";
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-6 group`}>
       <div className={`relative max-w-[85%] lg:max-w-[70%] transform transition-all duration-300 hover:scale-[1.01]`}>
-        {/* Agent name for group chats - Mono font */}
         {!isUser && showAgentName && message.agent && (
           <div
             className="text-[10px] font-semibold mb-1.5 px-2 font-mono tracking-wider uppercase opacity-60 flex items-center gap-1.5"
@@ -102,23 +99,17 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
           </div>
         )}
 
-        {/* Message bubble wrapper */}
         <div className={`px-5 py-4 ${isUser ? userBubbleStyle : agentBubbleStyle}`}>
-          {/* Image content */}
+          {/* Media handling */}
           {content.type === 'image' && content.imageUrl && (
             <div className="relative group/image mb-3 overflow-hidden rounded-xl border border-white/10 shadow-2xl">
-              <img
-                src={content.imageUrl}
-                alt="Generated"
-                className="max-w-full transition-transform duration-500 group-hover/image:scale-105"
-              />
+              <img src={content.imageUrl} alt="Generated" className="max-w-full transition-transform duration-500 group-hover/image:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity flex items-end p-3">
                 <span className="text-[10px] text-white/70 font-mono tracking-tighter">SPECTRAL GENERATION</span>
               </div>
             </div>
           )}
 
-          {/* Text content */}
           {content.type === 'video' && content.videoUrl && (
             <div className="mb-3 overflow-hidden rounded-xl border border-white/10 shadow-2xl">
               <video src={content.videoUrl} controls className="max-w-full" />
@@ -131,7 +122,6 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
             </div>
           )}
 
-          {/* Text content */}
           {content.text && (
             <div className="text-[15px] leading-relaxed text-slate-200">
               <SimpleMarkdown text={content.text} />
@@ -156,7 +146,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
             </div>
           )}
 
-          {/* Tool Calls / Directives */}
+          {/* Tool Calls */}
           {content.toolCall && (
             <div className={`mt-4 p-4 rounded-xl border-2 ${content.isExecuting ? 'border-amber-500/50 bg-amber-500/5 animate-pulse' : 'border-indigo-500/50 bg-indigo-500/5'} backdrop-blur-sm`}>
               <div className="flex items-center justify-between mb-2">
@@ -176,23 +166,15 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, showAgentName =
           <span className="text-[9px] font-mono tracking-widest text-slate-500/80 uppercase">
             {formatTime(message.timestamp)}
           </span>
-          {/* Token Usage Display */}
           {message.stats?.inputTokens !== undefined && message.stats?.outputTokens !== undefined && (
             <span className="text-[8px] font-mono text-cyan-400/60 bg-cyan-400/10 px-1.5 py-0.5 rounded border border-cyan-400/20">
-              🪙 {message.stats.inputTokens} in / {message.stats.outputTokens} out
+              🪙 {message.stats.inputTokens} in / {message.stats.outputTokens} out • {message.stats.model}
             </span>
           )}
           {content.responseMode && (
             <span className="text-[9px] font-mono tracking-widest text-cyan-400/50 uppercase border border-cyan-400/20 px-1.5 py-0.5 rounded">
               {content.responseMode}
             </span>
-          )}
-          {isUser && (
-            <div className="flex items-center">
-              <svg className="w-3 h-3 text-cyan-400/50" viewBox="0 0 16 16" fill="none">
-                <path d="M3 8L6 11L13 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
           )}
         </div>
       </div>

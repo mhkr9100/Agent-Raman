@@ -1,4 +1,12 @@
-# Scatter AI - AWS Services Documentation
+# Scatter AI - AWS Services Documentation [DELETED]
+
+> **STATUS UPDATE (Feb 2026):** All AWS services have been deleted/terminated to stop costs.
+> - Amplify App `Raman_AI` (d1haqdftl80r44): **DELETED**
+> - CloudFormation Stack `raman-ai-backend`: **DELETED**
+> - S3 Buckets: **DELETED**
+
+## Competition Submission: AWS Free Tier Compliance
+
 
 ## Competition Submission: AWS Free Tier Compliance
 

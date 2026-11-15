@@ -748,7 +748,9 @@ Please suggest improvements or changes based on my feedback.`;
               }}
               onRestoreInterval={handleContinueInterval}
               onEditWithPrism={handleEditWithPrism}
+              onSaveAgent={updateEmployee}
               messageCount={messages.length}
+              totalTokensUsed={messages.reduce((acc, msg) => acc + (msg.stats?.inputTokens || 0) + (msg.stats?.outputTokens || 0), 0)}
               groups={groups}
             />
           ) : currentGroup ? (
