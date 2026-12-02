@@ -1,64 +1,68 @@
 # AgentRamaN
 
-Spec tools tell your agent what to build. AgentRamaN tells it what to build **with**.
+A planner for AI coding agents. You describe a task; AgentRamaN splits it into the separate things the task
+needs, matches each one to a real tool from its own catalog (MCP servers, skills, plugins, models), and writes
+one `task.md` you hand to Claude Code, Codex, ChatGPT or Cursor. It plans the task and never runs it.
 
-Describe a task. AgentRamaN splits it into every need hidden inside it, binds each need to a real capability from its
-own crawled catalog (MCP servers, skills, plugins, models), and returns one `task.md` for Claude Code, Codex,
-ChatGPT or Cursor: tools, inputs, constraints, a pass/fail check per step, and an honest list of what it could
-not resolve. AgentRamaN never runs the task.
+A personal project. Site: https://agent-raman.vercel.app
 
-**Status:** built, not yet deployed; no public host yet. A first with/without test on 10 November 2026
-([`evals/ab/RESULTS.md`](evals/ab/RESULTS.md)) found that plans written through the agent path were scored lower than
-plans the same models wrote alone, and cost more to write. A second test the same day ([`evals/ab/CHECK-RESULTS.md`](evals/ab/CHECK-RESULTS.md)) used it to check an existing plan instead: it added nothing over one free line in the prompt ("verify every factual claim on the web before you finish"). The MCP server and the skill stay on hold.
+## What it does
 
-## Three ways to use it (the first two are on hold)
+- Turns your request into pass/fail acceptance criteria, each tied to the words it came from.
+- Splits the task into needs and looks each one up in a catalog crawled from public registries.
+- Names only tools that exist in that catalog. When nothing fits, the need is marked as something the agent
+  builds, something a person does, or unresolved.
+- Writes one Markdown file: decisions to confirm, assumptions, capabilities with install lines, a runbook, a
+  check per step, constraints and open questions.
 
-| Way | Who thinks | Needs a model key |
-|---|---|---|
-| **MCP server** `https://<host>/api/mcp` | your agent, following AgentRamaN's method | no |
-| **Skill / Claude Code plugin** (`skills/agent-raman`) | your agent, following AgentRamaN's method | no |
-| **Web app** | AgentRamaN, with your own key (sent per request, never stored) | yes |
-
-Once a host exists:
-
-```bash
-claude mcp add --transport http agent-raman https://<host>/api/mcp
-```
-
-```bash
-npx skills add mhkr9100/Agent-Raman
-```
-
-In Claude Code: `/plugin marketplace add mhkr9100/Agent-Raman`, then `/plugin install agent-raman@agent-raman`.
-Then ask: "Use AgentRamaN to plan: <your task>".
+An example in this layout: [`docs/RAMAN-TASK.md`](docs/RAMAN-TASK.md), the build plan of this project.
 
 ## Run it locally
 
+Needs Node 22 or newer and a Supabase project with the migrations in `supabase/migrations/` applied.
+
 ```bash
 npm install
-cp .env.example .env.local   # Supabase values; see the file
+cp .env.example .env.local   # fill in the Supabase values
 npm run dev
 ```
 
-Checks: `npm run test:engine`, `npm run test:agent`, `npm run eval:binder`, `npm run eval:tasks`.
-Crawler: `npm run crawl -- <source|all> [--dry-run] [--limit N]`.
+Open http://localhost:3000, add your own model key (Anthropic, OpenAI, Google, OpenRouter or any
+OpenAI-compatible endpoint) and describe a task. The key is sent with each request and never stored.
 
-## Earlier generations
+Checks: `npm run lint`, `npm run build`, `npm run test:engine`, `npm run test:agent`.
+Catalog crawler: `npm run crawl -- <source|all> [--dry-run] [--limit N]`.
 
-This repository is the single home of the RamN project. Two earlier versions are kept here as branches, each with its full history. They are separate codebases and are not maintained.
+## How it is built
+
+- **Web app and API:** Next.js (App Router) on Vercel, in `src/app/`.
+- **Planner:** `src/lib/prism/` (the engine and the `task.md` renderer) and `src/lib/binder/` (catalog search and
+  matching). The model proposes; code decides what goes into the file.
+- **Catalog:** Supabase Postgres with pgvector and full-text search; `gte-small` embeddings.
+- **Crawler:** `crawler/`, one adapter per public registry.
+- **Method:** [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md).
+
+## Status
+
+- The web app, the planner, the catalog and the crawler are built. The hosted site is the project page; the
+  planner itself runs locally, because the site has no database attached.
+- The catalog was last counted on 10 November 2026 (about 72,000 skills, 62,000 MCP servers, 9,000 models and
+  300 plugins). The daily crawl is switched off.
+- An MCP server and a skill for calling the planner from inside an agent are also in the repo
+  (`src/app/api/mcp`, `skills/agent-raman`). They are not published: in the project's own with/without test
+  ([`evals/ab/RESULTS.md`](evals/ab/RESULTS.md)) plans written through them scored lower than plans the same
+  models wrote alone.
+- Known gaps: [`docs/BACKLOG.md`](docs/BACKLOG.md).
+
+## Earlier versions
+
+Two earlier, separate codebases are kept as branches and are not maintained.
 
 | Branch | What it was | Active |
 |---|---|---|
 | [`gen-1-web-beta`](https://github.com/mhkr9100/Agent-Raman/tree/gen-1-web-beta) | RamN AI (Beta): a web app for arranging several AI agents into workspaces | Feb to Mar 2026 |
 | [`gen-2-desktop`](https://github.com/mhkr9100/Agent-Raman/tree/gen-2-desktop) | Raman AI: an Electron desktop workspace with local storage and a local model runtime | Mar to Oct 2026 |
 
-The repositories they came from, `RamN-AI` and `RamNAI`, are archived.
+## Licence
 
-## Read more
-
-- Method: [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md)
-- Build plan and status: [`docs/RAMAN-TASK.md`](docs/RAMAN-TASK.md)
-- Known gaps: [`docs/BACKLOG.md`](docs/BACKLOG.md)
-- What broke when the framework was run on itself: [`docs/FRAMEWORK-BREAKS.md`](docs/FRAMEWORK-BREAKS.md)
-
-No licence has been chosen yet; until one is, all rights are reserved.
+No licence has been chosen. All rights are reserved.

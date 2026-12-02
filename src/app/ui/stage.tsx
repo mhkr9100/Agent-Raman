@@ -267,7 +267,6 @@ function Live() {
           </div>
         )}
 
-        <p className="text-center font-mono text-[11px] text-faint xl:hidden">v2.0 · AgentRamaN – Multi · coming soon</p>
       </div>
 
       <aside aria-label="Use it in your own tools" className="fixed bottom-7 left-6 z-10 hidden w-56 xl:block">
@@ -276,12 +275,11 @@ function Live() {
           {["MCP server", "HTTP API", "Skill"].map((x) => (
             <li key={x} className="flex items-center justify-between border-b border-rule/60 pb-1">
               <span>{x}</span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-faint">soon</span>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-faint">closed</span>
             </li>
           ))}
         </ul>
-        <Link href="/docs" className="mt-2 inline-block text-xs text-muted underline decoration-rule underline-offset-4 hover:text-text">How it will work</Link>
-        <p className="mt-5 font-mono text-[11px] text-faint">v2.0 · AgentRamaN – Multi · coming soon</p>
+        <Link href="/docs" className="mt-2 inline-block text-xs text-muted underline decoration-rule underline-offset-4 hover:text-text">Why</Link>
       </aside>
     </>
   );
