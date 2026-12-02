@@ -96,7 +96,7 @@ const DOCS: Doc[] = [
     body: (
       <>
         <P>
-          Suggestions come from a catalog that is refreshed every day from public registries: about <B>72,000 skills</B>, <B>62,000 MCP servers</B>,
+          Suggestions come from a catalog crawled from public registries. The crawler is paused, so items published after mid-November 2026 are missing. It holds about <B>72,000 skills</B>, <B>62,000 MCP servers</B>,
           <B> 9,000 models</B> and <B>300 plugins</B> (counted on 10 November 2026).
         </P>
         <List items={[
@@ -110,26 +110,25 @@ const DOCS: Doc[] = [
   {
     id: "your-tools",
     title: "Use it in your own tools",
-    summary: "Calling AgentRamaN from inside Claude Code, Codex or Cursor. Not open yet.",
+    summary: "Calling AgentRamaN from inside Claude Code, Codex or Cursor: built, but kept closed, and why.",
     body: (
       <P>
-        An MCP server, an HTTP API and a skill are built and being tested. They will be opened here once they make an agent&apos;s plans measurably
-        better than it writes alone. Until then, use the main page.
+        An MCP server, an HTTP API and a skill are built; the code is in the repository. They are not opened here, because in the
+        project&apos;s own with/without test they did not make an agent&apos;s plans better than it writes alone.
       </P>
     ),
   },
   {
     id: "status",
-    title: "Status and what is next",
-    summary: "What this version is, what it is not, and the next version.",
+    title: "Status",
+    summary: "What this version is and what it is not.",
     body: (
       <>
         <List items={[
-          <>This is an early, free, non-commercial version. You bring your own model key.</>,
+          <>This is a personal project: free and non-commercial. You bring your own model key.</>,
           <>It plans one agent&apos;s task at a time.</>,
           <>No licence has been chosen yet. Until one is, all rights are reserved.</>,
         ]} />
-        <P><B>v2.0 · AgentRamaN – Multi</B> is coming soon.</P>
       </>
     ),
   },
@@ -140,7 +139,7 @@ export default function Docs() {
     <div className="mx-auto w-full max-w-3xl px-5 pb-24 pt-6 sm:px-7">
       <header className="flex items-center justify-between">
         <Link href="/" className="font-display text-2xl leading-none tracking-tight">Agent<span className="text-laser">RamaN</span></Link>
-        <Link href="/" className="text-sm text-muted hover:text-text">Back to the prism</Link>
+        <Link href="/" className="text-sm text-muted hover:text-text">Home</Link>
       </header>
 
       <main>
