@@ -92,6 +92,7 @@ Electron desktop workspace).
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved. The bundled catalog is built from
-[anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (Apache-2.0) and
-[punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (MIT).
+MIT, see [`LICENSE`](LICENSE). That covers the code. The entries in `catalog/sample.json` are third-party data,
+built from [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official)
+(Apache-2.0) and [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (MIT), and stay
+under their authors' terms.

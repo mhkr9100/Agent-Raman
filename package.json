@@ -1,6 +1,7 @@
 {
   "name": "agent-raman",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Plans a task for an AI coding agent: splits it into needs, matches each to a real tool from a catalog, writes one task.md.",
   "private": true,
   "scripts": {

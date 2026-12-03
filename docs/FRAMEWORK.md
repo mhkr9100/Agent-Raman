@@ -217,4 +217,4 @@ Raw material: `docs/research/`.
 3. Deliverable form: single `task.md` with embedded bootstrap blocks (recommended — all three D1 lenses converged on it) vs `task.md` + zip bundle.
 4. Glama as a catalog source: skip in v1 (its licence requires visible attribution on every surface, including `task.md`) — recommended — or include with attribution.
 5. Verification backlog: run the high-stakes remainder now (M4, M5, M6, D1 ≈ 12 agents) and the rest later — recommended — or everything now (41 agents; may hit the session limit again).
-6. Repo licence: still unresolved from the Nov 7 call. Not treated as settled.
+6. Repo licence: MIT, decided 2026-12-03.

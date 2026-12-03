@@ -51,7 +51,7 @@ Decision 2026-11-08: stay on Supabase free and trim (see migrations 202611080000
   - https://www.prisma.io/docs/postgres/database/direct-connections — Every credential has the same full access; cannot be made read-only or limited to tables/schemas/roles; restore with pg_restore --no-owner --no-privileges; SSL mandatory
   - https://www.prisma.io/docs/console/more/billing — At 100% of the spending limit, usage is blocked and queries stop; a block does not delete data; Free-plan limit behaviour not described here
   - https://community.vercel.com/t/prisma-postgres-suspended-before-reaching-100k-limit/26355 — 2025-10-29 user report: Free Prisma Postgres DB 'Suspended' at about 47.1k of 100k ops; only a non-staff guess (inactivity pause); unresolved
-  - local: Supabase project gxgnfetzwevydmqqujwi, queried 2026-11-08 — DB 472 MB, 144,298 rows, 56,896 embedded; capability table 421 MB total; capability_embedding_idx (HNSW) 63 MB; fts 36 MB; trgm 22 MB; pgvector 0.8.2
+  - local: the project's Supabase database, queried 2026-11-08 — DB 472 MB, 144,298 rows, 56,896 embedded; capability table 421 MB total; capability_embedding_idx (HNSW) 63 MB; fts 36 MB; trgm 22 MB; pgvector 0.8.2
 
 ### Turso (libSQL Cloud) Free
 

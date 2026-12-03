@@ -181,7 +181,7 @@ export default function Home() {
               test (<code className="font-mono text-sm">evals/ab</code>), plans written through them scored lower than plans the same
               models wrote alone, so treat that path as experimental. The test judged the plan as a document; it did not run the plans.
             </li>
-            <li>No licence has been chosen yet. Until one is, all rights are reserved.</li>
+            <li>The code is MIT licensed. The bundled catalog entries stay under the terms of the lists they come from.</li>
           </ul>
         </section>
 

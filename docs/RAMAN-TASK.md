@@ -4,7 +4,7 @@
 
 ## 0. Header
 
-- Target executor: **Claude Code** (Opus 5.5, Max plan) in `~/Desktop/Agent Raman`
+- Target executor: **Claude Code** (Opus 5.5, Max plan) in the project folder
 - Catalog date: none yet (this run bootstraps the catalog)
 - Coverage: 19 / 19 must-spans traced (§11); 6 decision inputs open (§1); 2 UNRESOLVED (§9)
 
@@ -17,7 +17,7 @@
 | D3 | Deliverable form | single `task.md` with embedded bootstrap blocks (skeptic-backed: 3/3 lenses converged on it) |
 | D4 | Glama as a source | skip in v1 (attribution licence) |
 | D5 | Verification backlog | high-stakes subset now (M4, M5, M6, D1), rest later |
-| D6 | Repo licence | **no default** — unresolved since the Nov 7 call |
+| D6 | Repo licence | **MIT** — decided 2026-12-03 (was unresolved since the Nov 7 call) |
 
 ## 2. Assumptions ledger
 
@@ -25,7 +25,7 @@
 |---|---|
 | Vercel Hobby is acceptable: non-commercial personal use only ✅, no payments, no ads; donations allowed | moving to Pro ($20/mo) if the tool ever earns money |
 | Supabase free tier: 500 MB DB ✅, Edge Functions 500K invocations (period implied monthly) ✅, 150 s wall / 2 s CPU / 256 MB ✅, project pauses after 7 idle days ✅; whether pg_cron keeps a project awake is **unverifiable** → the daily crawler must hit the REST API, not only pg_cron | catalog goes stale while paused |
-| Node 24 LTS for local dev and CI (Node 22 left maintenance 2026-04-30 per the AI SDK 7 guide ✅); the Mac currently has Node 22 | install Node 24 first |
+| Node 24 LTS for local dev and CI (Node 22 left maintenance 2026-04-30 per the AI SDK 7 guide ✅); the build machine had Node 22 | install Node 24 first |
 | English-only embeddings (gte-small) are fine for v1 ✅ | non-English requests match poorly; add a multilingual model later |
 | One embedding path for everything (the Supabase Edge Function) — Transformers.js output is near-identical (cos > 0.999) but not bit-identical ✅ | never mix paths for the same column |
 | The user's LLM key is sent per request in a header, used to construct the provider in the route handler, never stored or logged ✅ (pattern valid; no official route-handler example exists) | — |
@@ -38,9 +38,9 @@ You are building **Agent Raman**, a public, non-commercial web tool. You act as 
 
 ## 4. Environment (one-time)
 
-- macOS, zsh. Present ✅: `gh` 2.88 (logged in as mhkr9100), node 22, npm 10, python 3.13. Missing: `supabase` CLI, `vercel` CLI, `pnpm`, `psql` → use `npx supabase@latest`, `npx vercel@latest`.
-- Supabase: org `mhkr9100`, project **Agent Raman** ref `gxgnfetzwevydmqqujwi`, us-west-2, Postgres 17, **empty**; extensions available but not enabled: `vector` 0.8.2, `pg_cron` 1.6.4, `pg_net`, `pgmq`, `pg_trgm`.
-- Vercel: team `mhkr9100`; **no Raman project yet** (only `jobmap`).
+- macOS, zsh. Present ✅: `gh` 2.88 (logged in), node 22, npm 10, python 3.13. Missing: `supabase` CLI, `vercel` CLI, `pnpm`, `psql` → use `npx supabase@latest`, `npx vercel@latest`.
+- Supabase: a project for the catalog (us-west-2, Postgres 17, **empty**); extensions available but not enabled: `vector` 0.8.2, `pg_cron` 1.6.4, `pg_net`, `pgmq`, `pg_trgm`.
+- Vercel: a team with **no Raman project yet**.
 - Repo: git initialised, no commits. MCP servers live in this Claude Code session: Supabase, Vercel, Gmail, Drive, Docs, Mem0. Account plugins (Exa, Bright Data, GitHub MCP) are **not** wired into Claude Code sessions.
 - Secrets (names only): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `SUPABASE_ANON_KEY`, `RAMAN_LLM_KEY` (Raman's own key for crawler enrichment), `GITHUB_TOKEN` (Actions-provided), `HF_TOKEN` (optional, raises HF limit to 1,000 req/5 min ✅).
 
@@ -91,7 +91,7 @@ Not selected: **Glama** (licence §15.3/15.4 requires visible attribution per re
 | R9 | UI: BYOK key (header only), model picker, executor picker, request box + attachments, live prism animation driven by node events, decisions dialog (≤3), download | CAP-01, 03 | R7, R8 | web UI | end-to-end run completes in the browser | — | none |
 | R10 | Spectral Library: store runs, self-eval, feedback; similar-run seeding with re-bind | CAP-05 | R7 | reuse working | second run of the same request shows the diff | — | writes DB |
 | R11 | Evals: 20-task set, `claude plugin eval --ablation with-without` on Raman's skills, coverage trend | CAP-21, 24 | R8 | eval report | ≥ previous; skills show positive delta | — | none |
-| R12 | Deploy: Vercel project, env vars, Schedules; README (no licence decision implied) | CAP-23 | R9 | public URL | production run succeeds | rollback deploy | public |
+| R12 | Deploy: Vercel project, env vars, Schedules; README | CAP-23 | R9 | public URL | production run succeeds | rollback deploy | public |
 | R13 | **Final self-improvement run** (your call, 2026-11-08): run the finished Raman on "improve the Raman framework", then apply the accepted changes. Backlog it must consider: probe every bound item before emitting · executor walkthrough gate · real execution evals (`claude -p` on the eval set) · recurring-pattern library · unverified claims C5–C9, M7–M9 | everything | R11, R12 | changes applied + re-run of the eval set | eval coverage ≥ previous | revert change | reversible |
 
 ### 6a. Build status (2026-11-10) and additions to the R13 backlog
@@ -104,7 +104,7 @@ Not selected: **Glama** (licence §15.3/15.4 requires visible attribution per re
 | R10 | built | second run of the same request showed the diff in the browser | history is unauthenticated (see below) |
 | R11 | partly | `npm run eval:tasks`: 20 tasks, trend in `evals/trend.jsonl` (95% → 100% after the cadence rule fix) | `--llm` mode not run (no key); `claude plugin eval` cases in `evals/` not run (needs Claude Code ≥ 2.1.269 and a deployed host) |
 | MCP + skill | built (not in the original runbook; requested 2026-11-10) | `/api/mcp`, `/api/v1/*`, `skills/agent-raman`, `.claude-plugin/`; `npm run test:agent` passes | marketplace install and plugin-bundled server untested |
-| R12 | not started | — | needs the licence decision (D6) and the owner's go-ahead |
+| R12 | not started | — | needs the owner's go-ahead (licence decided: D6) |
 | R13 | not started | — | needs R11 `--llm` and R12 |
 
 Deviations from the framework made while building. Per the rule "no framework changes mid-build" they are listed
@@ -141,7 +141,7 @@ here for R13 to accept or revert, not written into `docs/FRAMEWORK.md`:
 
 | Item | Owner |
 |---|---|
-| Repo licence (public code, no copying of framework/DB, enforceable) — MIT/Apache permit copying; "all rights reserved" rejected on the call | user |
+| Repo licence — resolved 2026-12-03: MIT (the earlier wish to forbid copying was dropped) | user |
 | Codex / ChatGPT packaging — now specified (FRAMEWORK §9 item 5: `AGENTS.md` ≤32 KiB, `.codex/config.toml [mcp_servers]`, `.agents/skills/`; ChatGPT inline + Plugins-UI connector list) but not yet implemented | raman (v1.1) |
 
 ## 10. Report-back (`raman_report.json`)
@@ -166,7 +166,7 @@ here for R13 to accept or revert, not written into `docs/FRAMEWORK.md`:
 | "Solutions Architect … multiple solutions per part" | root persona; OR-children = top pick + alternatives |
 | "Memory/context not v1; only historical data" | Inputs typed per task; environment is a dropdown, not memory; Spectral Library |
 | "v2: multiple inputs, asks tech stack, accounts" | out of scope for v1 (FRAMEWORK §2 Goal.out_of_scope) |
-| "not a startup; public tool; Vercel + Supabase + GitHub; BYOK" | §2 assumptions; CAP-05/07/23 |
+| "a public tool; hosting, database and source on free tiers; BYOK" | §2 assumptions; CAP-05/07/23 |
 | "licence: make it public, but …" | §9 UNRESOLVED (owner: you) |
 | "use the framework on this task; find where it breaks" | this file + `FRAMEWORK-BREAKS.md` |
 | "native Anthropic/Claude capabilities for the build" | CAP-04, 18–22; Ray 3 in `docs/research/` |

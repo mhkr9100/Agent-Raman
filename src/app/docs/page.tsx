@@ -129,7 +129,7 @@ const DOCS: Doc[] = [
         <List items={[
           <>You run it yourself and bring your own model key.</>,
           <>It plans one agent&apos;s task at a time.</>,
-          <>No licence has been chosen yet. Until one is, all rights are reserved.</>,
+          <>The code is MIT licensed. The bundled catalog entries stay under the terms of the lists they come from.</>,
         ]} />
       </>
     ),
