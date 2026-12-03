@@ -14,6 +14,7 @@
     "test:agent": "tsx --env-file-if-exists=.env.local evals/agent-api-test.ts",
     "mock:llm": "tsx evals/mock-llm-server.ts",
     "build:skill": "tsx scripts/build-skill.ts",
+    "build:catalog": "tsx scripts/build-sample-catalog.ts",
     "eval:tasks": "tsx --env-file=.env.local evals/run-tasks.ts"
   },
   "dependencies": {
