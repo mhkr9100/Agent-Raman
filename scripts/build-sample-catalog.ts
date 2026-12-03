@@ -54,10 +54,9 @@ async function main() {
     }
   }
   const items = [...cards.values()].sort((a, b) => a.slug.localeCompare(b.slug)).map(slim);
-  const out: SampleFile = { built_on: today, sources: counts, items };
   // One item per line, so a rebuild gives a readable diff.
   const body = `{"built_on":${JSON.stringify(today)},"sources":${JSON.stringify(counts)},"items":[\n${items.map((i) => JSON.stringify(i)).join(",\n")}\n]}\n`;
-  JSON.parse(body) as typeof out;
+  JSON.parse(body) as SampleFile; // fails here, not at run time, if the file is not valid JSON
   writeFileSync(join(__dirname, "..", "catalog", "sample.json"), body);
   console.log(`${items.length} items → catalog/sample.json`, counts);
 }

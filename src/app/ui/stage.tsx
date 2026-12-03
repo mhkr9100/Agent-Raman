@@ -275,11 +275,11 @@ function Live() {
           {["MCP server", "HTTP API", "Skill"].map((x) => (
             <li key={x} className="flex items-center justify-between border-b border-rule/60 pb-1">
               <span>{x}</span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-faint">closed</span>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-faint">experimental</span>
             </li>
           ))}
         </ul>
-        <Link href="/docs" className="mt-2 inline-block text-xs text-muted underline decoration-rule underline-offset-4 hover:text-text">Why</Link>
+        <Link href="/docs" className="mt-2 inline-block text-xs text-muted underline decoration-rule underline-offset-4 hover:text-text">Details</Link>
       </aside>
     </>
   );
