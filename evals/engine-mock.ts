@@ -6,7 +6,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import { answerDecisions, createRun, runToEnd, step, type EngineDeps } from "../src/lib/prism/engine";
 import { indexLines } from "../src/lib/prism/render";
 import { deleteRun, loadNodes, loadRun } from "../src/lib/prism/store";
-import { embedQuery, serverDb } from "../src/lib/supabase-server";
+import { embedQuery, serverDb, usesSupabase } from "../src/lib/supabase-server";
 
 import { calls, PLANTED_KEY, REQUEST, script, type Route } from "./mock-script";
 
@@ -111,7 +111,9 @@ async function main() {
     created.push(b.id);
     await runToEnd(deps, b.id, { maxSteps: 60, autoDecide: true });
     const run2 = (await loadRun(db, b.id))!;
-    check("second run: seeded from the first (Spectral Library)", run2.state.seed?.run_id === a.id, `similarity ${run2.state.seed?.similarity.toFixed(3)}`);
+    // Seeding finds the earlier run by embedding similarity; the built-in backend has no embeddings.
+    if (usesSupabase()) check("second run: seeded from the first (Spectral Library)", run2.state.seed?.run_id === a.id, `similarity ${run2.state.seed?.similarity.toFixed(3)}`);
+    else console.log("– second run: seeding skipped (built-in backend has no embeddings)");
     check("second run: diff against the first", run2.state.diff?.previous_run === a.id && (run2.task_md ?? "").includes("Compared with your previous run"), JSON.stringify(run2.state.diff && { added: run2.state.diff.added.length, removed: run2.state.diff.removed.length, kept: run2.state.diff.kept }));
     check("quick preset: one framing, one critic round at most", run2.state.critic_rounds <= 1 && !run2.state.chapman);
 

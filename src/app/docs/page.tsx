@@ -96,12 +96,13 @@ const DOCS: Doc[] = [
     body: (
       <>
         <P>
-          Suggestions come from a catalog crawled from public registries. The crawler is paused, so items published after mid-November 2026 are missing. It holds about <B>72,000 skills</B>, <B>62,000 MCP servers</B>,
-          <B> 9,000 models</B> and <B>300 plugins</B> (counted on 10 November 2026).
+          Suggestions come from a catalog. The one that ships with the source holds a few thousand MCP servers and plugins from two public
+          lists and is searched by keyword. With a database of your own, the crawler indexes whole registries (MCP servers, skills, plugins,
+          models) and search also works by meaning.
         </P>
         <List items={[
-          <>A product is known only if it has an entry in one of those registries. There are no private notes about vendors.</>,
-          <>An entry in the catalog is <B>not a recommendation</B>. Nobody here has run, hosted or vetted the listed items.</>,
+          <>A product is known only if it has an entry in the catalog. There are no private notes about vendors.</>,
+          <>An entry in the catalog is <B>not a recommendation</B>. Nobody has run, hosted or vetted the listed items.</>,
           <>When nothing in the catalog fits, the file says so instead of inventing a tool.</>,
         ]} />
       </>
@@ -110,24 +111,25 @@ const DOCS: Doc[] = [
   {
     id: "your-tools",
     title: "Use it in your own tools",
-    summary: "Calling AgentRamaN from inside Claude Code, Codex or Cursor: built, but kept closed, and why.",
+    summary: "Calling AgentRamaN from inside Claude Code, Codex or Cursor, and why to treat it as experimental.",
     body: (
       <P>
-        An MCP server, an HTTP API and a skill are built; the code is in the repository. They are not opened here, because in the
-        project&apos;s own with/without test they did not make an agent&apos;s plans better than it writes alone.
+        An MCP server (<B>/api/mcp</B>), an HTTP API (<B>/api/v1</B>) and a skill are included: your agent does the thinking and AgentRamaN
+        answers with catalog lookups, checks and the rendered file. In a with/without test they did not make an agent&apos;s plans better than
+        it writes alone, so treat this path as experimental.
       </P>
     ),
   },
   {
     id: "status",
     title: "Status",
-    summary: "What this version is and what it is not.",
+    summary: "What this version does and does not do.",
     body: (
       <>
         <List items={[
-          <>This is a personal project: free and non-commercial. You bring your own model key.</>,
+          <>You run it yourself and bring your own model key.</>,
           <>It plans one agent&apos;s task at a time.</>,
-          <>No licence has been chosen yet. Until one is, all rights are reserved.</>,
+          <>The code is MIT licensed. The bundled catalog entries stay under the terms of the lists they come from.</>,
         ]} />
       </>
     ),

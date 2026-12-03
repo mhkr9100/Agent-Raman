@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { EXAMPLE_URL, hostedPlanner, REPO_URL } from "@/lib/hosted";
+import { EXAMPLE_URL, plannerAvailable, REPO_URL } from "@/lib/hosted";
+import { localCatalog } from "@/lib/local/catalog";
 
 // The homepage: what AgentRamaN is, who it is for, how it works, and where it stands. The tool itself is /plan.
 // Every claim here restates the repo: README.md, src/lib/prism/guide.ts, src/app/docs/page.tsx, evals/ab/RESULTS.md.
@@ -31,9 +32,9 @@ const RAYS = [
   { y: 270, color: "var(--gap)", label: "unresolved, and the file says so", end: 400 },
 ];
 
-// The main action: the planner when this deployment has its catalog, otherwise a worked example on GitHub.
+// The main action: the planner where it can run (see lib/hosted.ts), otherwise a worked example.
 function Primary({ className = "btn btn-primary" }: { className?: string }) {
-  return hostedPlanner
+  return plannerAvailable
     ? <Link href="/plan" className={className}>Plan a task</Link>
     : <a href={EXAMPLE_URL} className={className}>See an example task.md</a>;
 }
@@ -55,7 +56,13 @@ function Prism() {
   );
 }
 
+const KIND_LABEL: Record<string, string> = { mcp_server: "MCP servers", plugin: "plugins", skill: "skills", model: "models" };
+
 export default function Home() {
+  const { cards, builtOn } = localCatalog();
+  const byKind = new Map<string, number>();
+  for (const c of cards) byKind.set(c.kind, (byKind.get(c.kind) ?? 0) + 1);
+  const bundled = [...byKind].sort((a, b) => b[1] - a[1]).map(([kind, n]) => [n.toLocaleString("en-US"), KIND_LABEL[kind] ?? kind] as const);
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-24 sm:px-7">
       <header className="flex items-center justify-between py-5">
@@ -69,13 +76,13 @@ export default function Home() {
       <main>
         <section className="grid items-center gap-8 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="label">A personal project · a planner for AI agents</p>
+            <p className="label">A planner for AI agents</p>
             <h1 className="mt-3 font-display text-5xl leading-[1.02] tracking-tight sm:text-6xl">
               Spec tools tell your agent what to build. This tells it what to build <span className="text-laser">with</span>.
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
               Describe a task. AgentRamaN splits it into every need hidden inside it, binds each need to a real MCP server, skill,
-              plugin or model from its own crawled catalog, and writes one <strong className="font-medium text-text">task.md</strong> for
+              plugin or model from a catalog of real tools, and writes one <strong className="font-medium text-text">task.md</strong> for
               Claude Code, Codex, ChatGPT or Cursor. It never runs the task.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -83,9 +90,9 @@ export default function Home() {
               <Link href="/docs" className="btn btn-quiet">Read the docs</Link>
             </div>
             <p className="mt-4 text-sm text-faint">
-              {hostedPlanner
-                ? "Free and non-commercial. You bring your own model key; it is sent per request and never stored."
-                : "The planner is not hosted on this site. It runs locally from the source, with your own model key."}
+              {plannerAvailable
+                ? "Runs on your machine. You bring your own model key; it is sent per request and never stored."
+                : "On a serverless host the planner needs a database. On your own machine it runs as it is: see the README."}
             </p>
           </div>
           <div>
@@ -142,9 +149,9 @@ export default function Home() {
               ))}
             </ul>
             <div className="self-start rounded-xl border border-rule bg-panel p-5">
-              <p className="label">The catalog behind it</p>
+              <p className="label">The bundled catalog</p>
               <dl className="mt-4 grid grid-cols-2 gap-4">
-                {[["72,000", "skills"], ["62,000", "MCP servers"], ["9,000", "models"], ["300", "plugins"]].map(([n, k]) => (
+                {bundled.map(([n, k]) => (
                   <div key={k}>
                     <dt className="font-display text-4xl leading-none">{n}</dt>
                     <dd className="mt-1 text-sm text-muted">{k}</dd>
@@ -152,32 +159,38 @@ export default function Home() {
                 ))}
               </dl>
               <p className="mt-4 text-sm leading-relaxed text-muted">
-                Approximate counts on 10 November 2026, crawled from public registries. The crawler is paused, so newer items are missing. An entry is not a recommendation: nobody here
-                has run, hosted or vetted the listed items. Read an install line before you run it.
+                The catalog that ships with the source, built on {builtOn} from two public lists and searched by keyword. Point
+                the app at your own database and run the crawler to index whole registries, with search by meaning. An entry is
+                not a recommendation: nobody has vetted the listed items. Read an install line before you run it.
               </p>
             </div>
           </div>
         </section>
 
         <section aria-labelledby="status" className="pt-20">
-          <p className="label">Where it stands</p>
-          <h2 id="status" className="mt-2 font-display text-3xl leading-tight sm:text-4xl">What it is, and what it is not</h2>
+          <p className="label">Limits</p>
+          <h2 id="status" className="mt-2 font-display text-3xl leading-tight sm:text-4xl">What to expect</h2>
           <ul className="mt-5 flex max-w-3xl list-disc flex-col gap-2 pl-5 leading-relaxed text-muted">
-            <li>This is a personal project, not a product or a company. It plans one agent&apos;s task at a time.</li>
+            <li>It plans one agent&apos;s task at a time, and it only plans: nothing in the file has been run.</li>
             <li>
-              In the project&apos;s own with/without test on 10 November 2026, plans that agents wrote through AgentRamaN&apos;s MCP path scored lower
-              than plans the same models wrote alone. So the MCP server, HTTP API and skill are built but kept closed. The test judged the plan as a document; it did not run the plans.
+              Out of the box it knows only the bundled catalog and matches by keyword, and finished plans are kept in memory until
+              the server stops. A database of your own lifts all three limits.
             </li>
-            <li>No licence has been chosen yet. Until one is, all rights are reserved.</li>
+            <li>
+              An MCP server, an HTTP API and a skill for calling the planner from inside an agent are included. In a with/without
+              test (<code className="font-mono text-sm">evals/ab</code>), plans written through them scored lower than plans the same
+              models wrote alone, so treat that path as experimental. The test judged the plan as a document; it did not run the plans.
+            </li>
+            <li>The code is MIT licensed. The bundled catalog entries stay under the terms of the lists they come from.</li>
           </ul>
         </section>
 
         <section className="mt-20 rounded-2xl border border-rule bg-panel px-6 py-10 text-center">
           <h2 className="font-display text-3xl leading-tight sm:text-4xl">Describe the task. Get the file.</h2>
           <p className="mx-auto mt-3 max-w-xl text-muted">
-            {hostedPlanner
+            {plannerAvailable
               ? "Pick your agent, add your model key, and watch the request scatter into needs."
-              : "The build plan of this project was written in the same layout. It is the quickest way to see what a task file looks like."}
+              : "The build plan of this project was written in the same layout. It shows what a task file looks like."}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Primary />
@@ -187,7 +200,7 @@ export default function Home() {
       </main>
 
       <footer className="mt-12 flex flex-wrap justify-between gap-2 border-t border-rule pt-5 text-sm text-faint">
-        <span>A personal project by <a href="https://github.com/mhkr9100" className="hover:text-text">mhkr9100</a>. AgentRamaN plans the task; your agent does the work.</span>
+        <span>AgentRamaN plans the task; your agent does the work.</span>
         <span><Link href="/docs" className="hover:text-text">Documentation</Link></span>
       </footer>
     </div>
