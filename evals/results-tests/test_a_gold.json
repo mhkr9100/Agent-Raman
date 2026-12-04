@@ -1,0 +1,29 @@
+{
+  "about": "Test A gold set, written 2026-12-04 before any arm ran, by reading every top-8 candidate's description. Start: the frozen accept substrings of evals/binder.json. Removed: accidental substring hits whose description does not do the need. Added: candidates the slug-keyed substrings miss whose description plainly does the whole need for the system the need names. Dropped needs are listed with the reason. A pick is correct when its slug is in the need's list.",
+  "dropped": {
+    "docx-write": "no top-8 candidate's description says it creates a new .docx (all are editors of existing files); the right answer is not clearly among the candidates"
+  },
+  "gold": {
+    "slack-post": ["plugin:claude-plugins-official/slack", "mcp:github.com/jtalk22/slack-mcp-server"],
+    "postgres-query": ["plugin:claude-plugins-official/cloud-sql-postgresql", "mcp:github.com/andywang1688/sql-query-mcp", "mcp:github.com/mahanuj/mcp-multi-db", "mcp:github.com/codedb-io/codedb-lens", "mcp:github.com/idle-sync/db-conn-mcp", "plugin:claude-plugins-official/prisma"],
+    "github-issues": ["plugin:claude-plugins-official/github", "mcp:github.com/github/github-mcp-server"],
+    "browser-automation": ["plugin:claude-plugins-official/playwright", "plugin:claude-plugins-official/browser-use", "mcp:github.com/snapblock/hai-browser", "mcp:github.com/zhaijunlong/browserdo", "mcp:github.com/lyosis/claudeforsafari", "mcp:github.com/aliilyas/bruster"],
+    "web-search": ["mcp:github.com/pskill9/web-search", "mcp:github.com/svenkroll/mcp-gemini-search"],
+    "scrape-markdown": ["mcp:github.com/jae-jae/fetcher-mcp", "mcp:github.com/maccydee/cute-web-scraper", "mcp:github.com/erodenn/fetch-guard", "mcp:github.com/idapixl/idapixl-web-research-mcp", "mcp:github.com/just-every/mcp-read-website-fast", "mcp:github.com/keenableai/keenable-mcp", "mcp:github.com/bighippoman/intercept-mcp", "mcp:github.com/igorsaevets/page2ai-mcp"],
+    "notion-pages": ["plugin:claude-plugins-official/notion", "mcp:github.com/felixhorobot/notion-desktop-mcp", "mcp:github.com/kirvigen/notion-private-api-mcp", "mcp:github.com/foreverworks/mcps/servers/notion", "mcp:github.com/awkoy/notion-mcp-server", "mcp:github.com/ankitmalik84/agentic_longterm_memory/src/notion_mcp_server"],
+    "stripe-billing": ["plugin:claude-plugins-official/stripe"],
+    "sentry-errors": ["plugin:claude-plugins-official/sentry", "mcp:github.com/getsentry/sentry-mcp"],
+    "linear-issues": ["plugin:claude-plugins-official/linear", "mcp:github.com/tacticlaunch/mcp-linear"],
+    "google-sheets": ["mcp:github.com/xing5/mcp-google-sheets", "mcp:github.com/henilcalagiya/google-sheets-mcp", "mcp:github.com/freema/mcp-gsheets", "mcp:github.com/isaacphi/mcp-gdrive"],
+    "transactional-email": ["mcp:github.com/groundmail/groundmail-mcp", "mcp:github.com/misar-ai/misarmail-mcp", "mcp:github.com/vaemail/vaemail-mcp", "mcp:github.com/codefuturist/email-mcp", "mcp:github.com/marlinjai/email-mcp", "mcp:github.com/metaverse-cloud/engagelab-email-mcp", "mcp:github.com/getpoststack/mcp", "mcp:github.com/notifycx/notifycx/mcp"],
+    "apollo-leads": ["mcp:github.com/louis030195/apollo-io-mcp", "plugin:claude-plugins-official/apollo", "mcp:github.com/aleksey-panf/b2b-enrichment-mcp"],
+    "filesystem": ["mcp:github.com/j0hanz/filesystem-mcp"],
+    "vercel-deploy": ["plugin:claude-plugins-official/vercel"],
+    "supabase-project": ["plugin:claude-plugins-official/supabase", "mcp:github.com/supabase-community/supabase-mcp", "mcp:github.com/joshuarileydev/supabase", "mcp:github.com/alexander-zuev/supabase-mcp-server"],
+    "pdf-extract": ["mcp:github.com/batuhancakmakk/laserpdf", "mcp:github.com/zovo-one/mcp-pdf", "mcp:github.com/bzsanti/oxidize-python"],
+    "kubernetes": ["mcp:github.com/flux159/mcp-server-kubernetes", "mcp:github.com/akkireddy-challa/k8s-mcp-server", "mcp:github.com/dockndevai/mcp-kubernetes", "mcp:github.com/manusa/kubernetes-mcp-server", "mcp:github.com/reza-gholizade/k8s-mcp-server", "mcp:github.com/dockndevai/mcp-openshift", "mcp:github.com/mrostamii/rancher-mcp-server"],
+    "jira": ["mcp:github.com/ks-gen-ai/jira-mcp-server", "mcp:github.com/hainanzhao/mcp-gitlab-jira", "mcp:github.com/aashari/mcp-server-atlassian-jira", "mcp:github.com/nguyenvanduocit/jira-mcp", "mcp:github.com/raalarcon9705/jira-mcp", "mcp:github.com/tamarengel/jira-github-mcp"],
+    "figma": ["plugin:claude-plugins-official/figma", "mcp:github.com/glips/figma-context-mcp", "mcp:github.com/dannote/figma-use", "mcp:github.com/mhmzdev/figma-flutter-mcp", "mcp:github.com/runkids/figlens", "mcp:github.com/lucasgorgal/localfig", "mcp:github.com/awdr74100/figwright"],
+    "proposed-name-github": ["plugin:claude-plugins-official/github", "mcp:github.com/github/github-mcp-server"]
+  }
+}

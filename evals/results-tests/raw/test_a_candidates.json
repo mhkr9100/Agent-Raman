@@ -1,0 +1,2743 @@
+[
+ {
+  "id": "slack-post",
+  "need": "Post a message to a team Slack channel when a job finishes",
+  "accept": [
+   "slack"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 3,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/jtalk22/slack-mcp-server",
+   "mcp:github.com/korotovsky/slack-mcp-server",
+   "plugin:claude-plugins-official/slack"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 91.2,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/slack",
+    "name": "slack",
+    "kind": "plugin",
+    "description": "Slack workspace integration. Search messages, access channels, read threads, and stay connected with your team's communications while coding. Find relevant discussions and context quickly.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mambalabsdev/mcp-job-posting-liveness-checker",
+    "name": "mambalabsdev/mcp-job-posting-liveness-checker",
+    "kind": "mcp_server",
+    "description": "Check if job postings are still open, with posted date and age in days",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/jtalk22/slack-mcp-server",
+    "name": "jtalk22/slack-mcp-server",
+    "kind": "mcp_server",
+    "description": "Slack DMs, channels, threads and search without an OAuth app or admin approval.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/imnoo-team/quality-control-plan-mcp",
+    "name": "imnoo-team/quality-control-plan-mcp",
+    "kind": "mcp_server",
+    "description": "Generate quality control plans from technical-drawing PDFs: extract tolerances, fits, threads, GD&T and finishes into ballooned drawings and Excel reports.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/human-pages-ai/humanpages",
+    "name": "human-pages-ai/humanpages",
+    "kind": "mcp_server",
+    "description": "Hire real-world people who list themselves for agent work: search by skill, location and equipment, send job offers, post listings and message workers.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/inditextech/mcp-teams-server",
+    "name": "InditexTech/mcp-teams-server",
+    "kind": "mcp_server",
+    "description": "Microsoft Teams messaging: read, post and mention, and list members and threads.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "postgres-query",
+  "need": "Run read-only SQL queries against a PostgreSQL database and inspect its schema",
+  "accept": [
+   "postgres",
+   "pgsql",
+   "pg-mcp"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 6,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/aiops-tools/postgres-aiops",
+   "mcp:github.com/antonorlov/mcp-postgres-server",
+   "mcp:github.com/crystaldba/postgres-mcp",
+   "mcp:github.com/eszetael/postgres-mcp-hardened",
+   "mcp:github.com/javimaligno/postgres_mcp"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 7.7,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/clickhouse",
+    "name": "clickhouse",
+    "kind": "plugin",
+    "description": "Connect Claude to your ClickHouse Cloud databases. Browse organizations, services, databases, and table schemas. Run read-only SQL queries against your data and get instant analytical answers. Monitor service backups, review billing costs, and inspect ClickPipe configurations - all through natural …",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/andywang1688/sql-query-mcp",
+    "name": "andyWang1688/sql-query-mcp",
+    "kind": "mcp_server",
+    "description": "Work with PostgreSQL and MySQL within clear boundaries: schema discovery, sampling, read-only queries and query-plan inspection.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mahanuj/mcp-multi-db",
+    "name": "mahAnuj/mcp-multi-db",
+    "kind": "mcp_server",
+    "description": "Unified read-only tools for PostgreSQL, MySQL and SQLite: list databases and tables, describe tables and run queries, enforced at SQL and database level.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/codedb-io/codedb-lens",
+    "name": "codedb-io/codedb-lens",
+    "kind": "mcp_server",
+    "description": "Read-only health check for SQL Server and PostgreSQL: A–F grade with evidence and next actions, 24-hour recordings, schema tools and guarded single-SELECT queries within per-profile row and time limits. Uses your saved profiles; passwords stay in the OS keychain.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/cloud-sql-postgresql",
+    "name": "cloud-sql-postgresql",
+    "kind": "plugin",
+    "description": "Create, connect, and interact with a Cloud SQL for PostgreSQL database and data.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/idle-sync/db-conn-mcp",
+    "name": "Idle-Sync/db-conn-mcp",
+    "kind": "mcp_server",
+    "description": "Self-hosted PostgreSQL access for agents: read-only enforced natively by the database, writes gated by a dry-run-first preview and user consent, plus schema introspection, value search, cursors, EXPLAIN and schema diffs.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/gigamori/mcp-run-sql-connectorx",
+    "name": "gigamori/mcp-run-sql-connectorx",
+    "kind": "mcp_server",
+    "description": "Execute SQL via ConnectorX and stream results to CSV or Parquet files, supporting PostgreSQL, MariaDB, BigQuery, Redshift, SQL Server and more.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/prisma",
+    "name": "prisma",
+    "kind": "plugin",
+    "description": "Prisma MCP integration for Postgres database management, schema migrations, SQL queries, and connection string management. Provision Prisma Postgres databases, run migrations, and interact with your data directly.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "github-issues",
+  "need": "Create GitHub issues and open pull requests on a repository",
+  "accept": [
+   "github-mcp-server",
+   "claude-plugins-official/github",
+   "github/"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 4,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/github/github-mcp-server",
+   "mcp:github.com/slenderongithub/fix-protocol-mcp",
+   "mcp:github.com/tadas-github/a2asearch-mcp",
+   "plugin:claude-plugins-official/github"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.8,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/github",
+    "name": "github",
+    "kind": "plugin",
+    "description": "Official GitHub MCP server for repository management. Create issues, manage pull requests, review code, search repositories, and interact with GitHub's full API directly from Claude Code.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/github/github-mcp-server",
+    "name": "github/github-mcp-server",
+    "kind": "mcp_server",
+    "description": "GitHub integration for repository management, pull requests, issues and more.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/kaiyuanxiaobing/atomgit-mcp-server",
+    "name": "kaiyuanxiaobing/atomgit-mcp-server",
+    "kind": "mcp_server",
+    "description": "AtomGit integration for repository management, pull requests, issues, branches, labels and more.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/quentincody/github-graphql-mcp-server",
+    "name": "QuentinCody/github-graphql-mcp-server",
+    "kind": "mcp_server",
+    "description": "Unofficial access to GitHub's GraphQL API for flexible queries on repository data, issues, pull requests and other resources.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/gitkraken",
+    "name": "gitkraken",
+    "kind": "plugin",
+    "description": "Gives Claude access to your real Git and project context: commits, branches, pull requests, and issues across every repo you work in. Works with GitHub, GitLab, Azure DevOps, Bitbucket, and Jira.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/alphasafal/contri",
+    "name": "alphasafal/contri",
+    "kind": "mcp_server",
+    "description": "Read-only checks before an agent starts on a GitHub issue: whether it is already claimed, assigned or has an open pull request, how fast maintainers reply, and whether the project is active.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/deslay1/amendor-mcp",
+    "name": "deslay1/amendor-mcp",
+    "kind": "mcp_server",
+    "description": "Let non-technical users request UI changes on your live site, then pull each request with its element and page into your coding agent to open a PR.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/k11-software-solutions/k11techlab-selenium-qa-mcp",
+    "name": "K11-Software-Solutions/k11techlab-selenium-qa-mcp",
+    "kind": "mcp_server",
+    "description": "Selenium test maintenance for Python (pytest) and Java (JUnit 5 / TestNG): verified locators, user story to tests, and self-healing locators that fixes tests, Page Objects and @FindBy annotations, reverts fixes that still fail, and opens a pull request with an audit report.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "browser-automation",
+  "need": "Automate a real web browser: open pages, click buttons and fill in forms",
+  "accept": [
+   "playwright",
+   "puppeteer",
+   "browser"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 37,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/aceatdev/ascended-browser",
+   "mcp:github.com/acunningham-ship-it/veilbrowser",
+   "mcp:github.com/aethynio/aethyn-browser-mcp",
+   "mcp:github.com/agent360dk/browser-mcp",
+   "mcp:github.com/automata-labs-team/mcp-server-playwright"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 4.7,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/lyosis/claudeforsafari",
+    "name": "Lyosis/claudeForSafari",
+    "kind": "mcp_server",
+    "description": "Control Safari via a web extension: navigate, read pages, click elements, fill forms and manage tabs, without Playwright or WebDriver.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/playwright",
+    "name": "playwright",
+    "kind": "plugin",
+    "description": "Browser automation and end-to-end testing MCP server by Microsoft. Enables Claude to interact with web pages, take screenshots, fill forms, click elements, and perform automated browser testing workflows.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/browser-use",
+    "name": "browser-use",
+    "kind": "plugin",
+    "description": "Give Claude a real browser — your Chrome or a Browser Use Cloud browser. Use it whenever a task involves a website or web app: browsing, scraping and data extraction, filling forms, testing sites, taking screenshots, automating web workflows.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/nullprintai/nullprint-mcp",
+    "name": "nullprintai/nullprint-mcp",
+    "kind": "mcp_server",
+    "description": "Drive the Nullprint multi-profile browser: create profiles with frozen fingerprints, test proxies, run consistency check-ups, then launch profiles and navigate, click, fill and read pages.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/aliilyas/bruster",
+    "name": "aliilyas/bruster",
+    "kind": "mcp_server",
+    "description": "Native-webview browser automation over stdio MCP: navigate, inspect pages, fill forms, manage tabs, and capture screenshots using WKWebView, WebKitGTK, or WebView2. No Node.js required.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/snapblock/hai-browser",
+    "name": "SnapBlock/hai-browser",
+    "kind": "mcp_server",
+    "description": "Let coding agents drive VS Code's Integrated Browser alongside you: snapshots, mouse and keyboard, forms, tabs, screenshots, console and network logs, a visible agent cursor, and click-to-source for React (Vite, Next.js).",
+    "score": 0.026785714285714284,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/zhaijunlong/browserdo",
+    "name": "zhaijunlong/browserdo",
+    "kind": "mcp_server",
+    "description": "Built for AI agents. Shared with people. MCP server for Embiody, a Windows browser for AI agents: read pages, search, click and type in real tabs, and hand a tab to a person for sign-in or captchas.",
+    "score": 0.02631578947368421,
+    "accept_hit": true,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "web-search",
+  "need": "Search the web for current information and return result links",
+  "accept": [
+   "brave",
+   "exa",
+   "tavily",
+   "serper",
+   "perplexity",
+   "web-search",
+   "websearch",
+   "searxng",
+   "duckduckgo",
+   "kagi",
+   "google-search"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 46,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/a1-x-tech/mcp-google-search-console",
+   "mcp:github.com/aas-ee/open-websearch",
+   "mcp:github.com/ac3xx/mcp-servers-kagi",
+   "mcp:github.com/acamolese/google-search-console-mcp",
+   "mcp:github.com/aidatanordic/alexandria-mcp"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 3.4,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/pskill9/web-search",
+    "name": "pskill9/web-search",
+    "kind": "mcp_server",
+    "description": "Web search using Google search results.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/serpdive/serpdive-mcp",
+    "name": "serpdive/serpdive-mcp",
+    "kind": "mcp_server",
+    "description": "Web search returning extracted page content (URL, title, date, text) instead of links, with automatic localization and an optional synthesized answer.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/smilemin07/korean-rnd-regs-mcp",
+    "name": "smilemin07/korean-rnd-regs-mcp",
+    "kind": "mcp_server",
+    "description": "Search and review South Korea's national R&D regulations, returning current provisions with citations from the national law database.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/currents-dev/currents-mcp",
+    "name": "currents-dev/currents-mcp",
+    "kind": "mcp_server",
+    "description": "Fix Playwright test failures reported to Currents.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/smith-and-web/obsidian-mcp-server",
+    "name": "smith-and-web/obsidian-mcp-server",
+    "kind": "mcp_server",
+    "description": "Remote Obsidian vault management over SSE: notes, directories, frontmatter, tags, search and link operations, deployable with Docker.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/svenkroll/mcp-gemini-search",
+    "name": "svenkroll/mcp-gemini-search",
+    "kind": "mcp_server",
+    "description": "Google web search through Gemini's Grounding with Google Search: returns Gemini's answer, the cited sources with resolved URLs and the search queries Gemini ran. Optional analyze_url tool. Self-hosted via stdio or Streamable HTTP with bearer auth, multi-arch container image.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/zhongquinnking/caishi",
+    "name": "ZhongQuinnKing/caishi",
+    "kind": "mcp_server",
+    "description": "Read Bilibili, Douyin, Xiaohongshu and any web page through your own logged-in Chrome; returns titles, captions, stats and media links as JSON.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/archai-labs/fastmcp-sonarqube-metrics",
+    "name": "ArchAI-Labs/fastmcp-sonarqube-metrics",
+    "kind": "mcp_server",
+    "description": "Retrieve SonarQube project information: current and historical metrics, issues and health status.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "scrape-markdown",
+  "need": "Fetch a web page and convert its content to clean markdown",
+  "accept": [
+   "firecrawl",
+   "fetch",
+   "scrap",
+   "crawl",
+   "jina",
+   "markdown"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 64,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/77777r7/octocrawl",
+   "mcp:github.com/aimlpm/markcrawl",
+   "mcp:github.com/ami-guru/x402-scraper-engine",
+   "mcp:github.com/andyliszewski/webcrawl-mcp",
+   "mcp:github.com/aparajithn/agent-scraper-mcp"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 3.1,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/idapixl/idapixl-web-research-mcp",
+    "name": "idapixl/idapixl-web-research-mcp",
+    "kind": "mcp_server",
+    "description": "Web research on Apify: Brave and DuckDuckGo search, page fetching to clean Markdown, and multi-step research with relevance scoring and key fact extraction.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/just-every/mcp-read-website-fast",
+    "name": "just-every/mcp-read-website-fast",
+    "kind": "mcp_server",
+    "description": "Convert websites to clean Markdown with links preserved, using Mozilla Readability, caching, robots.txt-aware crawling and concurrent fetching.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/keenableai/keenable-mcp",
+    "name": "keenableai/keenable-mcp",
+    "kind": "mcp_server",
+    "description": "Live web search and clean Markdown page fetching over the Keenable web index.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/bighippoman/intercept-mcp",
+    "name": "bighippoman/intercept-mcp",
+    "kind": "mcp_server",
+    "description": "Fetch web content as clean Markdown through a multi-tier fallback chain, handling tweets, YouTube, arXiv, PDFs and regular pages.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/jae-jae/fetcher-mcp",
+    "name": "jae-jae/fetcher-mcp",
+    "kind": "mcp_server",
+    "description": "Fetch web page content using a Playwright headless browser, supporting JavaScript rendering, content extraction and Markdown or HTML output.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/maccydee/cute-web-scraper",
+    "name": "maccydee/cute-web-scraper",
+    "kind": "mcp_server",
+    "description": "Web scraping with escalating fetch tiers on detected blocks, returning clean Markdown or saving large scrapes to SQLite for read-only SQL queries.",
+    "score": 0.026785714285714284,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/igorsaevets/page2ai-mcp",
+    "name": "igorsaevets/page2ai-mcp",
+    "kind": "mcp_server",
+    "description": "Convert web pages into clean Markdown locally, preserving tables, code blocks and headings.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/erodenn/fetch-guard",
+    "name": "Erodenn/fetch-guard",
+    "kind": "mcp_server",
+    "description": "URL fetcher and HTML-to-Markdown converter with layered prompt injection defense: hidden-element sanitization, risk scanning and content boundary wrapping.",
+    "score": 0.02586206896551724,
+    "accept_hit": true,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "notion-pages",
+  "need": "Read and update pages in a Notion workspace",
+  "accept": [
+   "notion"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 11,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/ankitmalik84/agentic_longterm_memory/src/notion_mcp_server",
+   "mcp:github.com/awkoy/notion-mcp-server",
+   "mcp:github.com/badhansen/notion-mcp",
+   "mcp:github.com/danhilse/notion_mcp",
+   "mcp:github.com/felixhorobot/notion-desktop-mcp"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.4,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/notion",
+    "name": "notion",
+    "kind": "plugin",
+    "description": "Notion workspace integration. Search pages, create and update documents, manage databases, and access your team's knowledge base directly from Claude Code for seamless documentation workflows.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/felixhorobot/notion-desktop-mcp",
+    "name": "felixhorobot/Notion-Desktop-MCP",
+    "kind": "mcp_server",
+    "description": "Control the Notion Desktop app through its debug port: write pages, build databases, and delete with backup and restore. No API token or admin approval; works in any workspace you can open, guest workspaces included.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/kirvigen/notion-private-api-mcp",
+    "name": "kirvigen/notion-private-api-mcp",
+    "kind": "mcp_server",
+    "description": "Unofficial Notion access via the private API (token_v2): read and write across your whole workspace without an integration token or per-page sharing.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/foreverworks/mcps/servers/notion",
+    "name": "foreverworks/mcp-notion",
+    "kind": "mcp_server",
+    "description": "Search, read and write your Notion workspaces, with pages as Markdown and typed database queries.",
+    "score": 0.027777777777777776,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/awkoy/notion-mcp-server",
+    "name": "awkoy/notion-mcp-server",
+    "kind": "mcp_server",
+    "description": "Context-efficient Notion access: pages, databases, blocks, comments, files and templates through a minimal tool set, with token auth for headless use.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/harry-027/jotdown",
+    "name": "Harry-027/JotDown",
+    "kind": "mcp_server",
+    "description": "Create and update Notion pages and auto-generate mdBooks from structured content.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/denis-samatov/yandex-workspace-mcp",
+    "name": "denis-samatov/yandex-workspace-mcp",
+    "kind": "mcp_server",
+    "description": "Yandex Disk and Yandex Wiki integration with unified search, read-only by default, plus granular permissions, path allowlisting and audit logging.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/ankitmalik84/agentic_longterm_memory/src/notion_mcp_server",
+    "name": "ankitmalik84/notion-mcp-server",
+    "kind": "mcp_server",
+    "description": "Notion integration.",
+    "score": 0.02586206896551724,
+    "accept_hit": true,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "stripe-billing",
+  "need": "Create Stripe customers and payment links",
+  "accept": [
+   "stripe"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 1,
+  "accept_in_catalog_examples": [
+   "plugin:claude-plugins-official/stripe"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.2,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/asokore/pifini-mcp",
+    "name": "asokore/pifini-mcp",
+    "kind": "mcp_server",
+    "description": "Events, reviewed places and ticket checkout in the Caribbean and Latin America: search festivals and venues, read reviews and create Stripe checkout links.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/stripe",
+    "name": "stripe",
+    "kind": "plugin",
+    "description": "Stripe development plugin for Claude",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/paracetamol951/p-link-mcp",
+    "name": "paracetamol951/P-Link-MCP",
+    "kind": "mcp_server",
+    "description": "HTTP 402 (Payment Required) implementation using Solana.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/chopmob-cloud/algovoi-platform-adapters/mcp-server",
+    "name": "chopmob-cloud/AlgoVoi-Platform-Adapters",
+    "kind": "mcp_server",
+    "description": "AlgoVoi crypto payment gateway: create checkout links, verify on-chain payments and generate MPP/x402/AP2 challenges on Algorand, VOI, Hedera and Stellar.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/cigalpay/cigalpay-mcp",
+    "name": "cigalpay/cigalpay-mcp",
+    "kind": "mcp_server",
+    "description": "Crypto payment gateway: create Bitcoin, USDT and other crypto payment links priced in USD or EUR, check payment status and follow refunds (refunds off unless enabled).",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/dan1d/mercadopago-tool",
+    "name": "dan1d/cobroya",
+    "kind": "mcp_server",
+    "description": "Mercado Pago payments for LATAM merchants: create payment links, search payments and issue refunds.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/shieldzcash/shieldz-mcp",
+    "name": "ShieldZCash/shieldz-mcp",
+    "kind": "mcp_server",
+    "description": "Non-custodial crypto payments: create payment links and tip jars from a wallet address, with funds settling directly to the merchant's wallet.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/yolfinance/yolfi-agent",
+    "name": "yolfinance/yolfi-agent",
+    "kind": "mcp_server",
+    "description": "Yolfi Payments integration: register workspaces, create crypto checkout links, configure and verify webhooks and check payment status.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "sentry-errors",
+  "need": "Look up recent error events and stack traces in Sentry",
+  "accept": [
+   "sentry"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 5,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/getsentry/sentry-mcp",
+   "mcp:github.com/jackxiaozhiren/datasentry",
+   "mcp:github.com/utapyngo/sentry-mcp-rs",
+   "plugin:claude-plugins-official/sentry",
+   "plugin:claude-plugins-official/sentry-cli"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 3.1,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/sentry",
+    "name": "sentry",
+    "kind": "plugin",
+    "description": "Sentry error monitoring integration. Access error reports, analyze stack traces, search issues by fingerprint, and debug production errors directly from your development environment.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/vincentvella/devloop",
+    "name": "vincentvella/devloop",
+    "kind": "mcp_server",
+    "description": "Drive a browser or Expo/React Native app alongside your dev server on one correlated timeline, lining up frontend errors with backend stack traces.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/getsentry/sentry-mcp",
+    "name": "getsentry/sentry-mcp",
+    "kind": "mcp_server",
+    "description": "Sentry integration for error tracking and performance monitoring.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mcpsmiths/tracehub-mcp",
+    "name": "mcpsmiths/tracehub-mcp",
+    "kind": "mcp_server",
+    "description": "Query OpenTelemetry traces from your LLM app across Jaeger, Tempo, Traceloop, Datadog, and Sentry to debug errors, track token usage, and compare model performance.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/arif-js/agentsensor",
+    "name": "arif-js/agentsensor",
+    "kind": "mcp_server",
+    "description": "Zero-config runtime and browser error sensor for AI coding agents: intercepts dev server crashes and in-browser exceptions with source-mapped stack traces for Claude Code, Cursor and Codex.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/cairncommons/cairn-commons",
+    "name": "cairncommons/cairn-commons",
+    "kind": "mcp_server",
+    "description": "Verified, version-pinned records of new dependency bugs: your coding agent looks an error up before searching the web (91% vs 68% correct on whether a bug is known or fixed, 56 fresh bugs). Read-only by default.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/andrewschreiber/desktopinsights-mcp",
+    "name": "andrewschreiber/desktopinsights-mcp",
+    "kind": "mcp_server",
+    "description": "Look up SDKs, frameworks and dependencies used by macOS and Windows desktop apps, search by technology adoption and compare stacks via Desktop Insights.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "linear-issues",
+  "need": "Create and update issues in Linear",
+  "accept": [
+   "linear"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 2,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/tacticlaunch/mcp-linear",
+   "plugin:claude-plugins-official/linear"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 5.3,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/linear",
+    "name": "linear",
+    "kind": "plugin",
+    "description": "Linear issue tracking integration. Create issues, manage projects, update statuses, search across workspaces, and streamline your software development workflow with Linear's modern issue tracker.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/zanaat-dev/baron",
+    "name": "zanaat-dev/baron",
+    "kind": "mcp_server",
+    "description": "Work orchestration for AI coding agents: create, move and link issues, cut branches, open and merge PRs, and notify — on Azure DevOps, GitHub, Jira, Linear and Slack — through one normalized contract, with each tracker's states mapped to roles once at baron init and committed. Install: npx -y @zana…",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/tacticlaunch/mcp-linear",
+    "name": "tacticlaunch/mcp-linear",
+    "kind": "mcp_server",
+    "description": "Integrate with the Linear project management system.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/andrelaptenok/redmine-mcp-stdio",
+    "name": "andrelaptenok/redmine-mcp-stdio",
+    "kind": "mcp_server",
+    "description": "Search, read, create and update Redmine issues, projects and time entries, including journals, attachments, comments and time tracking.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/daiji-sshr/redmine-mcp-stateless",
+    "name": "daiji-sshr/redmine-mcp-stateless",
+    "kind": "mcp_server",
+    "description": "Stateless Redmine integration with per-request credentials: list, create and update issues, full-text search across issues and comments, and edit journals.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/dearlordylord/huly-mcp",
+    "name": "dearlordylord/huly-mcp",
+    "kind": "mcp_server",
+    "description": "Huly project management: query issues, create and update tasks, and manage labels and priorities.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/atlassian",
+    "name": "atlassian",
+    "kind": "plugin",
+    "description": "Connect to Atlassian products including Jira and Confluence. Search and create issues, access documentation, manage sprints, and integrate your development workflow with Atlassian's collaboration tools.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/github",
+    "name": "github",
+    "kind": "plugin",
+    "description": "Official GitHub MCP server for repository management. Create issues, manage pull requests, review code, search repositories, and interact with GitHub's full API directly from Claude Code.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "google-sheets",
+  "need": "Append rows to a Google Sheets spreadsheet and read ranges back",
+  "accept": [
+   "sheet"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 8,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/freema/mcp-gsheets",
+   "mcp:github.com/henilcalagiya/google-sheets-mcp",
+   "mcp:github.com/kalpeshmahida0212/runsheet-mcp",
+   "mcp:github.com/logisky/logisheets-mcp",
+   "mcp:github.com/octoco-ltd/sheetsdata-mcp"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 4.1,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/xing5/mcp-google-sheets",
+    "name": "xing5/mcp-google-sheets",
+    "kind": "mcp_server",
+    "description": "Create, read, update and manage spreadsheets through the Google Sheets API.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/henilcalagiya/google-sheets-mcp",
+    "name": "henilcalagiya/google-sheets-mcp",
+    "kind": "mcp_server",
+    "description": "Google Sheets automation tools.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/freema/mcp-gsheets",
+    "name": "freema/mcp-gsheets",
+    "kind": "mcp_server",
+    "description": "Google Sheets API integration for reading, writing, formatting and sheet management.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/isaacphi/mcp-gdrive",
+    "name": "isaacphi/mcp-gdrive",
+    "kind": "mcp_server",
+    "description": "Read from Google Drive and edit Google Sheets.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/a1-x-tech/mcp-google-docs",
+    "name": "A1-x-Tech/mcp-google-docs",
+    "kind": "mcp_server",
+    "description": "Google Docs API: read documents as text, structure or Markdown, and edit ranges, styles, tables and comments.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "transactional-email",
+  "need": "Send a transactional email to a customer from code",
+  "accept": [
+   "resend",
+   "sendgrid",
+   "mailgun",
+   "postmark",
+   "email",
+   "mail",
+   "smtp"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 58,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/a1-x-tech/mcp-google-gmail",
+   "mcp:github.com/adecubed/gigamail",
+   "mcp:github.com/agenticmail/agenticmail",
+   "mcp:github.com/agentmail-to/agentmail-mcp",
+   "mcp:github.com/albretsen/mcpemails"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 3,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/getpoststack/mcp",
+    "name": "getpoststack/mcp",
+    "kind": "mcp_server",
+    "description": "EU-hosted email API: send transactional and marketing email, manage contacts and segments, run broadcasts, render templates and read analytics.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/groundmail/groundmail-mcp",
+    "name": "Groundmail/groundmail-mcp",
+    "kind": "mcp_server",
+    "description": "Send and schedule transactional email, check delivery, and set up sending domains, templates, webhooks and suppressions with Groundmail. Runs locally over stdio or hosted with OAuth at https://mcp.groundmail.dev/mcp.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/misar-ai/misarmail-mcp",
+    "name": "Misar-AI/misarmail-mcp",
+    "kind": "mcp_server",
+    "description": "Send transactional and campaign email, manage contacts and automations, A/B test, and audit deliverability on MisarMail.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/notifycx/notifycx/mcp",
+    "name": "notifycx/notifycx",
+    "kind": "mcp_server",
+    "description": "Official Notify MCP: send transactional email, rehearse sends, verify sending domains (SPF/DKIM), and manage webhooks and logs. npx -y notifycx-mcp",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/vaemail/vaemail-mcp",
+    "name": "vaemail/vaemail-mcp",
+    "kind": "mcp_server",
+    "description": "Send transactional email, authenticate sending domains, track delivery and diagnose deliverability, with scoped API keys and dry-run mode.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/codefuturist/email-mcp",
+    "name": "codefuturist/email-mcp",
+    "kind": "mcp_server",
+    "description": "IMAP/SMTP email across multiple accounts: read, search, send, schedule and manage mail, with IMAP IDLE push, AI triage and desktop notifications.",
+    "score": 0.026785714285714284,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/marlinjai/email-mcp",
+    "name": "marlinjai/email-mcp",
+    "kind": "mcp_server",
+    "description": "Unified email across Gmail, Outlook, iCloud and generic IMAP/SMTP: search, send, organize and batch-manage messages, with encrypted credential storage.",
+    "score": 0.02631578947368421,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/metaverse-cloud/engagelab-email-mcp",
+    "name": "Metaverse-Cloud/engagelab-email-mcp",
+    "kind": "mcp_server",
+    "description": "Send, receive, monitor and reply to email with thread context via EngageLab Email.",
+    "score": 0.02586206896551724,
+    "accept_hit": true,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "apollo-leads",
+  "need": "Search Apollo for people at a company and enrich their contact details",
+  "accept": [
+   "apollo"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 3,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/louis030195/apollo-io-mcp",
+   "plugin:claude-plugins-official/apollo",
+   "plugin:claude-plugins-official/apollo-skills"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.7,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/mambalabsdev/mcp-company-contact-details-extractor",
+    "name": "mambalabsdev/mcp-company-contact-details-extractor",
+    "kind": "mcp_server",
+    "description": "Find a company's contact page and extract role emails, a phone number and a postal address.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/louis030195/apollo-io-mcp",
+    "name": "louis030195/apollo-io-mcp",
+    "kind": "mcp_server",
+    "description": "B2B sales intelligence with Apollo.io: search prospects, enrich contacts with emails and phone numbers, and discover companies by industry and size.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/apollo",
+    "name": "apollo",
+    "kind": "plugin",
+    "description": "Prospect, enrich leads, load outreach sequences, and query sales analytics with Apollo.io — one-click MCP server integration for Claude Code and Cowork.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mambalabsdev/mcp-people-finder",
+    "name": "mambalabsdev/mcp-people-finder",
+    "kind": "mcp_server",
+    "description": "Finds people at a company by role, seniority, and department, and returns structured contact records with an optional verified business email.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/aleksey-panf/b2b-enrichment-mcp",
+    "name": "Aleksey-Panf/b2b-enrichment-mcp",
+    "kind": "mcp_server",
+    "description": "B2B lead enrichment via Hunter.io and Apollo: email discovery, domain search, company data and contact verification.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/hunter",
+    "name": "hunter",
+    "kind": "plugin",
+    "description": "Find and verify professional email addresses, search contacts by domain, and enrich company data -- directly in Claude.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/vibe-prospecting",
+    "name": "vibe-prospecting",
+    "kind": "plugin",
+    "description": "Vibe Prospecting connects Claude to live B2B company and contact data so users can search, match, enrich, filter, and export prospects at scale. It turns natural-language requests into structured GTM workflows for lead generation, CRM enrichment, company research, executive discovery, and multi-ste…",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/a1-x-tech/mcp-google-contacts",
+    "name": "A1-x-Tech/mcp-google-contacts",
+    "kind": "mcp_server",
+    "description": "Google Contacts (People API): search, create, update and delete contacts, and manage contact groups.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "filesystem",
+  "need": "Read, write and list files in allowed local directories",
+  "accept": [
+   "filesystem",
+   "file-system"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 6,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/efforthye/fast-filesystem-mcp",
+   "mcp:github.com/j0hanz/filesystem-mcp",
+   "mcp:github.com/lincolnburrows2017/filesystem-mcp",
+   "mcp:github.com/mark3labs/mcp-filesystem-server",
+   "mcp:github.com/modelcontextprotocol/servers/src/filesystem"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.5,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/j0hanz/filesystem-mcp",
+    "name": "j0hanz/filesystem-mcp",
+    "kind": "mcp_server",
+    "description": "Read, write, search, diff and patch files in allowed folders, with secret files blocked, RE2 content search and confirmation before risky changes.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/dissimilis/dirforge",
+    "name": "Dissimilis/DirForge",
+    "kind": "mcp_server",
+    "description": "Read-only directory listing web app: browse directories, read files, search content, inspect archives, compute hashes and check disk usage.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/corbym/backlog-mcp",
+    "name": "corbym/backlog-mcp",
+    "kind": "mcp_server",
+    "description": "Read/write access to a story-based project backlog stored as markdown files in your repository: list stories, read content, update status and append notes.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/synexiom-labs/nodiom-mcp",
+    "name": "Synexiom-Labs/nodiom-mcp",
+    "kind": "mcp_server",
+    "description": "Read and edit Markdown files by structure (headings, lists, sections) instead of regex or line numbers: read a section, write one list item, append under a heading.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/bkrdmrcioglu/clipferry",
+    "name": "bkrdmrcioglu/clipferry",
+    "kind": "mcp_server",
+    "description": "Shared clipboard between Mac and Windows over the local network, end-to-end encrypted. Get the latest clip (optionally only from another machine), search clipboard history across devices and list paired devices; detected secrets are withheld unless allowed.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/ailenshen/apple-notes-mcp",
+    "name": "ailenshen/apple-notes-mcp",
+    "kind": "mcp_server",
+    "description": "Read and write Apple Notes with bidirectional Markdown conversion: SQLite queries for listing and search, AppleScript for full CRUD.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/us-all/airflow-mcp-server",
+    "name": "us-all/airflow-mcp-server",
+    "kind": "mcp_server",
+    "description": "Airflow REST API: list DAGs, runs and task instances, tail logs and roll up DAG health. Read-only by default; trigger and clear are write-gated.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/kiet0807/taiga-mcp",
+    "name": "kiet0807/taiga-mcp",
+    "kind": "mcp_server",
+    "description": "Taiga sprints, stories, tasks, issues, epics, wiki and attached files (PDF, Word, Excel, PowerPoint). Hosted server with per-person OAuth sign-in, or npx; writes only when allowed, never deletes.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "vercel-deploy",
+  "need": "Deploy a project to Vercel and check deployment logs",
+  "accept": [
+   "vercel"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 3,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/ivanamador/vercel-ai-docs-mcp",
+   "mcp:github.com/vercel/next-devtools-mcp",
+   "plugin:claude-plugins-official/vercel"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.3,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/aparajithn/agent-deploy-dashboard-mcp",
+    "name": "aparajithn/agent-deploy-dashboard-mcp",
+    "kind": "mcp_server",
+    "description": "Unified deployment dashboard for Vercel, Render, Railway and Fly.io: deploy status, logs, environment variables, rollbacks and health checks.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/vercel",
+    "name": "vercel",
+    "kind": "plugin",
+    "description": "Vercel deployment platform integration. Manage deployments, check build status, access logs, configure domains, and control your frontend infrastructure directly from Claude Code.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/vercel/next-devtools-mcp",
+    "name": "vercel/next-devtools-mcp",
+    "kind": "mcp_server",
+    "description": "Next.js runtime diagnostics, route inspection, dev server logs, docs search and upgrade guides for coding agents.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/alexpota/deploy-mcp",
+    "name": "deploy-mcp/deploy-mcp",
+    "kind": "mcp_server",
+    "description": "Deployment tracking and monitoring with live status badges.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/deploy-on-aws",
+    "name": "deploy-on-aws",
+    "kind": "plugin",
+    "description": "Deploy applications to AWS with architecture recommendations, cost estimates, and IaC deployment.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/gitayg/appcrane-mcp",
+    "name": "gitayg/appcrane-mcp",
+    "kind": "mcp_server",
+    "description": "Self-hosted, MCP-native deployment platform (AppCrane): AI agents deploy apps, manage secrets, read logs, and roll back on your own server. Enterprise SSO (SAML/OIDC/SCIM) and per-user audit.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/ivanamador/vercel-ai-docs-mcp",
+    "name": "IvanAmador/vercel-ai-docs-mcp",
+    "kind": "mcp_server",
+    "description": "AI-powered search and querying of the Vercel AI SDK documentation.",
+    "score": 0.02631578947368421,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/gagarin-cloud/mcp",
+    "name": "gagarin-cloud/mcp",
+    "kind": "mcp_server",
+    "description": "Deploy and run apps on gagarin.cloud from your agent: services, Postgres, Qdrant, Valkey and S3 buckets, domains, logs, alerts, rollback and project memory, with deletions waiting for email approval. Remote server with OAuth sign-in.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "supabase-project",
+  "need": "Manage a Supabase project: run SQL, apply migrations and list tables",
+  "accept": [
+   "supabase"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 4,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/alexander-zuev/supabase-mcp-server",
+   "mcp:github.com/joshuarileydev/supabase",
+   "mcp:github.com/supabase-community/supabase-mcp",
+   "plugin:claude-plugins-official/supabase"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 3.5,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/supabase",
+    "name": "supabase",
+    "kind": "plugin",
+    "description": "Supabase MCP integration for database operations, authentication, storage, and real-time subscriptions. Manage your Supabase projects, run SQL queries, and interact with your backend directly.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/supabase-community/supabase-mcp",
+    "name": "supabase-community/supabase-mcp",
+    "kind": "mcp_server",
+    "description": "Connect to your Supabase project to manage tables, fetch config and query data.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/joshuarileydev/supabase",
+    "name": "joshuarileydev/supabase-mcp-server",
+    "kind": "mcp_server",
+    "description": "Create and manage Supabase projects and organizations.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/alexander-zuev/supabase-mcp-server",
+    "name": "alexanderzuev/supabase-mcp-server",
+    "kind": "mcp_server",
+    "description": "Execute SQL queries and explore Supabase databases.",
+    "score": 0.027777777777777776,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mahanuj/mcp-multi-db",
+    "name": "mahAnuj/mcp-multi-db",
+    "kind": "mcp_server",
+    "description": "Unified read-only tools for PostgreSQL, MySQL and SQLite: list databases and tables, describe tables and run queries, enforced at SQL and database level.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/gigamori/mcp-run-sql-connectorx",
+    "name": "gigamori/mcp-run-sql-connectorx",
+    "kind": "mcp_server",
+    "description": "Execute SQL via ConnectorX and stream results to CSV or Parquet files, supporting PostgreSQL, MariaDB, BigQuery, Redshift, SQL Server and more.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/nhost/nhost/cli",
+    "name": "nhost/nhost",
+    "kind": "mcp_server",
+    "description": "Official Nhost MCP server, bundled with the Nhost CLI. Lets AI coding assistants read your GraphQL schema, run the queries and mutations you allow, manage permissions and migrations, update Nhost Cloud project config, and search the docs.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mambalabsdev/mcp-site-crawler-links-tables",
+    "name": "mambalabsdev/mcp-site-crawler-links-tables",
+    "kind": "mcp_server",
+    "description": "Crawl a website for links, file download links, HTML tables as rows, and lists, with no AI",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "image-generation",
+  "need": "Generate an image from a text prompt",
+  "accept": [
+   "gpt-image",
+   "flux",
+   "imagen",
+   "dall-e",
+   "stable-diffusion",
+   "sdxl",
+   "seedream",
+   "image"
+  ],
+  "constraints": {
+   "kinds": [
+    "model"
+   ]
+  },
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 30,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/acedatacloud/fluxmcp",
+   "mcp:github.com/acedatacloud/seedreammcp",
+   "mcp:github.com/aurumflux20/effectfence",
+   "mcp:github.com/aurumflux20/seal",
+   "mcp:github.com/awkoy/replicate-flux-mcp"
+  ],
+  "allowed_kind_count": 0,
+  "binder_status": "none",
+  "binder_ms": 0.7,
+  "candidates": []
+ },
+ {
+  "id": "speech-to-text",
+  "need": "Transcribe an audio recording to text",
+  "accept": [
+   "whisper",
+   "transcribe",
+   "speech-to-text",
+   "stt",
+   "asr"
+  ],
+  "constraints": {
+   "kinds": [
+    "model"
+   ]
+  },
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 5,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/eviscerations/whisper-windows-mcp",
+   "mcp:github.com/hosttracker/mcp",
+   "mcp:github.com/janadasroor/pg-mnemosyne-mcp",
+   "mcp:github.com/sttruji/mundane-mcp",
+   "mcp:github.com/transcribe-app/mcp-transcribe"
+  ],
+  "allowed_kind_count": 0,
+  "binder_status": "none",
+  "binder_ms": 0.5,
+  "candidates": []
+ },
+ {
+  "id": "docx-write",
+  "need": "Create a Word .docx document with headings and tables",
+  "accept": [
+   "docx",
+   "word"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 9,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/askads/mcp-yandex-wordstat",
+   "mcp:github.com/commentkeyword/agent-toolkit",
+   "mcp:github.com/haljishi/vidwords-mcp",
+   "mcp:github.com/mambalabsdev/mcp-job-board-keyword-signal-scanner",
+   "mcp:github.com/nipun-arora/wordpress-mcp-agent-bridge"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 4.3,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/securityronin/docx-mcp",
+    "name": "SecurityRonin/docx-mcp",
+    "kind": "mcp_server",
+    "description": "Read and edit Word (.docx) documents with tracked changes, threaded comments, footnotes, OOXML-level validation and document auditing.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/usejunior/safe-docx",
+    "name": "UseJunior/safe-docx",
+    "kind": "mcp_server",
+    "description": "Edit existing Word .docx files with formatting preservation, tracked changes, comments, footnotes and document comparison.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/ilia-sokolov/officeagent.net",
+    "name": "ilia-sokolov/OfficeAgent.NET",
+    "kind": "mcp_server",
+    "description": "Edit Word (.docx) files on disk or SharePoint: tracked changes, tables, styles, comments and content controls, validated and previewed before saving.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/nometalalchemist/kitchensink4word",
+    "name": "nometalalchemist/KitchenSink4Word",
+    "kind": "mcp_server",
+    "description": "Word .docx editing: live editing of open documents, tables, citations, footnotes, tracked changes, mail merge, redaction, accessibility audits and Zotero.",
+    "score": 0.027777777777777776,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/igorsaevets/page2ai-mcp",
+    "name": "igorsaevets/page2ai-mcp",
+    "kind": "mcp_server",
+    "description": "Convert web pages into clean Markdown locally, preserving tables, code blocks and headings.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/djrobson5/agentmd-mcp",
+    "name": "djrobson5/agentmd-mcp",
+    "kind": "mcp_server",
+    "description": "Convert PDF, DOCX, HTML and URLs to clean, LLM-ready Markdown with tables preserved and boilerplate stripped.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/arjunprabhulal/superpdf",
+    "name": "arjunprabhulal/superpdf",
+    "kind": "mcp_server",
+    "description": "Read, convert, edit and compare PDFs on your computer: Markdown with tables, charts and OCR, export to Word, PowerPoint and EPUB, tables to CSV or Excel, merge, split, fill forms and remove metadata. Nothing is uploaded.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/batuhancakmakk/laserpdf",
+    "name": "BatuhanCakmakk/laserpdf",
+    "kind": "mcp_server",
+    "description": "Offline PDF tools built into the LaserPDF desktop app (laserpdf --mcp, no Node.js or Python needed): extract and search text, OCR scanned pages (English and Turkish), redact words so they are removed from the file, strip hidden metadata, export tables to Excel, merge, split, extract or rotate pages…",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "pdf-extract",
+  "need": "Extract text and tables from PDF files",
+  "accept": [
+   "pdf"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 19,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/arjunprabhulal/superpdf",
+   "mcp:github.com/aryanbv/pdf-toolkit-mcp",
+   "mcp:github.com/batuhancakmakk/laserpdf",
+   "mcp:github.com/dambuchs/redact-pdf-mcp",
+   "mcp:github.com/danielkennedy1/pdf-tools-mcp"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 5.9,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/zovo-one/mcp-pdf",
+    "name": "zovo-one/mcp-pdf",
+    "kind": "mcp_server",
+    "description": "Local PDF jobs that otherwise need a web uploader: merge, split by page range, extract or reorder pages, rotate a sideways scan, stamp text such as PAID or DRAFT, add a footer, count pages across a folder, and read a PDF back as text. Files never leave the machine and no account or API key is invol…",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/batuhancakmakk/laserpdf",
+    "name": "BatuhanCakmakk/laserpdf",
+    "kind": "mcp_server",
+    "description": "Offline PDF tools built into the LaserPDF desktop app (laserpdf --mcp, no Node.js or Python needed): extract and search text, OCR scanned pages (English and Turkish), redact words so they are removed from the file, strip hidden metadata, export tables to Excel, merge, split, extract or rotate pages…",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/koraynar/doc-extract-mcp",
+    "name": "koraynar/doc-extract-mcp",
+    "kind": "mcp_server",
+    "description": "Document extraction tooling: read PDFs, text, CSV and JSON, inspect metadata, chunk long documents, validate against JSON Schema and write JSON/CSV output.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/bzsanti/oxidize-python",
+    "name": "bzsanti/oxidize-python",
+    "kind": "mcp_server",
+    "description": "PDF toolkit: create and analyze PDFs, extract text for RAG, convert to Markdown, split and merge pages, add annotations and form fields, and encrypt files.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/aryanbv/pdf-toolkit-mcp",
+    "name": "AryanBV/pdf-toolkit-mcp",
+    "kind": "mcp_server",
+    "description": "Create PDFs from Markdown with tables and formatting, fill forms, merge, split, encrypt and add QR codes.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mambalabsdev/mcp-site-crawler-links-tables",
+    "name": "mambalabsdev/mcp-site-crawler-links-tables",
+    "kind": "mcp_server",
+    "description": "Crawl a website for links, file download links, HTML tables as rows, and lists, with no AI",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/pantelisgeorgiadis/dicomweb-mcp-server",
+    "name": "PantelisGeorgiadis/dicomweb-mcp-server",
+    "kind": "mcp_server",
+    "description": "Access a DICOMweb archive: search studies, series and instances, inspect metadata, read structured reports, extract PDF text and render frames.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/juergenkoller-software/pdf-content-search-mcp",
+    "name": "juergenkoller-software/pdf-content-search-mcp",
+    "kind": "mcp_server",
+    "description": "Full-text PDF search with Apple Vision OCR via the PDF Content Search app, with date, category, sender and amount filters, wildcards and boolean operators.",
+    "score": 0.02586206896551724,
+    "accept_hit": true,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "kubernetes",
+  "need": "Inspect pods and deployments in a Kubernetes cluster",
+  "accept": [
+   "kubernetes",
+   "k8s",
+   "kubectl"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 10,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/aiops-tools/k8s-aiops",
+   "mcp:github.com/akkireddy-challa/k8s-mcp-server",
+   "mcp:github.com/dockndevai/mcp-kubernetes",
+   "mcp:github.com/flux159/mcp-server-kubernetes",
+   "mcp:github.com/manusa/kubernetes-mcp-server"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.2,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/flux159/mcp-server-kubernetes",
+    "name": "flux159/mcp-server-kubernetes",
+    "kind": "mcp_server",
+    "description": "Kubernetes cluster operations for pods, deployments and services.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/akkireddy-challa/k8s-mcp-server",
+    "name": "akkireddy-challa/k8s-mcp-server",
+    "kind": "mcp_server",
+    "description": "Kubernetes cluster operations: inspect pods, deployments, services and logs.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/dockndevai/mcp-openshift",
+    "name": "dockndevai/mcp-openshift",
+    "kind": "mcp_server",
+    "description": "OpenShift and Kubernetes operations on pods, deployments, routes and builds, with access modes, namespace allowlists, dry-run and Secret redaction.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/dockndevai/mcp-kubernetes",
+    "name": "dockndevai/mcp-kubernetes",
+    "kind": "mcp_server",
+    "description": "Multi-cluster Kubernetes monitoring and operations with safe access modes, namespace allowlists, gated delete/apply/exec, dry-run and audit logging.",
+    "score": 0.027777777777777776,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/manusa/kubernetes-mcp-server",
+    "name": "manusa/Kubernetes MCP Server",
+    "kind": "mcp_server",
+    "description": "Kubernetes and OpenShift management: CRUD operations on any resource plus specialized cluster tools.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/zw008/vmware-aiops",
+    "name": "zw008/VMware-AIops",
+    "kind": "mcp_server",
+    "description": "VMware vSphere/vCenter management: VM lifecycle, deployment, guest operations, snapshots and clusters, with confirmation gates, dry-run mode and audit logging.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mrostamii/rancher-mcp-server",
+    "name": "mrostamii/rancher-mcp-server",
+    "kind": "mcp_server",
+    "description": "Rancher ecosystem tools: multi-cluster Kubernetes operations, Harvester HCI management (VMs, storage, networks) and Fleet GitOps.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/reza-gholizade/k8s-mcp-server",
+    "name": "reza-gholizade/k8s-mcp-server",
+    "kind": "mcp_server",
+    "description": "Interact with Kubernetes clusters: API resource discovery, resource management, pod logs, metrics and events.",
+    "score": 0.02586206896551724,
+    "accept_hit": true,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "jira",
+  "need": "Search and create tickets in Jira",
+  "accept": [
+   "jira",
+   "atlassian"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 13,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/aashari/mcp-server-atlassian-bitbucket",
+   "mcp:github.com/aashari/mcp-server-atlassian-confluence",
+   "mcp:github.com/aashari/mcp-server-atlassian-jira",
+   "mcp:github.com/geiserx/atlassian-browser-mcp",
+   "mcp:github.com/hainanzhao/mcp-gitlab-jira"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/ks-gen-ai/jira-mcp-server",
+    "name": "KS-GEN-AI/jira-mcp-server",
+    "kind": "mcp_server",
+    "description": "Read Jira data via JQL and the API, and create and edit tickets.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/hainanzhao/mcp-gitlab-jira",
+    "name": "HainanZhao/mcp-gitlab-jira",
+    "kind": "mcp_server",
+    "description": "GitLab and Jira: manage projects, merge requests, files, releases and tickets.",
+    "score": 0.028846153846153848,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/pavelpilyak/devrecall",
+    "name": "pavelpilyak/devrecall",
+    "kind": "mcp_server",
+    "description": "Local-first index of your commits, PRs, Jira/Linear tickets, Confluence docs, Slack threads and calendar events to search and cite past work.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/asokore/pifini-mcp",
+    "name": "asokore/pifini-mcp",
+    "kind": "mcp_server",
+    "description": "Events, reviewed places and ticket checkout in the Caribbean and Latin America: search festivals and venues, read reviews and create Stripe checkout links.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/aashari/mcp-server-atlassian-jira",
+    "name": "aashari/mcp-server-atlassian-jira",
+    "kind": "mcp_server",
+    "description": "Atlassian Jira Cloud: work with projects, issues, comments and related development information.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/nguyenvanduocit/jira-mcp",
+    "name": "nguyenvanduocit/jira-mcp",
+    "kind": "mcp_server",
+    "description": "Atlassian Jira operations: issue management, sprint planning and workflow transitions.",
+    "score": 0.026785714285714284,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/raalarcon9705/jira-mcp",
+    "name": "raalarcon9705/jira-mcp",
+    "kind": "mcp_server",
+    "description": "Jira and Confluence: issue CRUD, sprint lifecycle, comments, transitions, user management and wiki pages.",
+    "score": 0.02631578947368421,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/tamarengel/jira-github-mcp",
+    "name": "TamarEngel/jira-github-mcp",
+    "kind": "mcp_server",
+    "description": "Integrates Jira and GitHub to automate developer workflows from issue tracking to branches, commits, pull requests and merges.",
+    "score": 0.02586206896551724,
+    "accept_hit": true,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "figma",
+  "need": "Read frames and components from a Figma design file",
+  "accept": [
+   "figma"
+  ],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": false,
+  "accept_in_catalog": 4,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/dannote/figma-use",
+   "mcp:github.com/glips/figma-context-mcp",
+   "mcp:github.com/mhmzdev/figma-flutter-mcp",
+   "plugin:claude-plugins-official/figma"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.2,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/figma",
+    "name": "figma",
+    "kind": "plugin",
+    "description": "Figma design platform integration. Access design files, extract component information, read design tokens, and translate designs into code. Bridge the gap between design and development workflows.",
+    "score": 0.029411764705882353,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/awdr74100/figwright",
+    "name": "awdr74100/figwright",
+    "kind": "mcp_server",
+    "description": "Bidirectional Figma bridge: turn selections into framework-aware code reusing your components and tokens, or create frames, text, styles, variables and screens.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/dannote/figma-use",
+    "name": "dannote/figma-use",
+    "kind": "mcp_server",
+    "description": "Figma control: create shapes, text and components, and set styles, auto-layout, variables and exports.",
+    "score": 0.02830188679245283,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/glips/figma-context-mcp",
+    "name": "GLips/Figma-Context-MCP",
+    "kind": "mcp_server",
+    "description": "Gives coding agents direct access to Figma data to implement designs in one shot.",
+    "score": 0.027777777777777776,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/mhmzdev/figma-flutter-mcp",
+    "name": "mhmzdev/Figma-Flutter-MCP",
+    "kind": "mcp_server",
+    "description": "Gives coding agents Figma data to write Flutter code, including asset exports, widgets and full-screen implementations.",
+    "score": 0.02727272727272727,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/lucasgorgal/localfig",
+    "name": "LucasGorgal/localfig",
+    "kind": "mcp_server",
+    "description": "Exposes the Figma desktop app's Plugin API on the open file: inline renders, design token reading and one undo step per call, without the cloud API.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/runkids/figlens",
+    "name": "runkids/figlens",
+    "kind": "mcp_server",
+    "description": "Reads a saved Figma .fig file offline: layout, text, variables, assets, renders and frame bundles for coding agents, with no Figma app, login or API rate limit.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/musepy/genable",
+    "name": "musepy/genable",
+    "kind": "mcp_server",
+    "description": "Build and edit Figma designs: JSX-like tree creation, variables and tokens, components, cross-page navigation and screenshot-based visual verification.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "proposed-name-github",
+  "need": "Manage pull requests on GitHub",
+  "accept": [
+   "github-mcp-server",
+   "claude-plugins-official/github",
+   "github/"
+  ],
+  "constraints": null,
+  "proposed_names": [
+   "github-mcp-server",
+   "GitHub"
+  ],
+  "expect_none": false,
+  "accept_in_catalog": 4,
+  "accept_in_catalog_examples": [
+   "mcp:github.com/github/github-mcp-server",
+   "mcp:github.com/slenderongithub/fix-protocol-mcp",
+   "mcp:github.com/tadas-github/a2asearch-mcp",
+   "plugin:claude-plugins-official/github"
+  ],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 4.9,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/github",
+    "name": "github",
+    "kind": "plugin",
+    "description": "Official GitHub MCP server for repository management. Create issues, manage pull requests, review code, search repositories, and interact with GitHub's full API directly from Claude Code.",
+    "score": 0.0582579185520362,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/github/github-mcp-server",
+    "name": "github/github-mcp-server",
+    "kind": "mcp_server",
+    "description": "GitHub integration for repository management, pull requests, issues and more.",
+    "score": 0.05483549351944167,
+    "accept_hit": true,
+    "ineligible": []
+   },
+   {
+    "slug": "plugin:claude-plugins-official/mergify",
+    "name": "mergify",
+    "kind": "plugin",
+    "description": "Skills for the Mergify CLI: manage merge queues, stacked pull requests, Test Insights (flaky tests, quarantine), merge protections, and Mergify configuration directly from the terminal.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/aashari/mcp-server-atlassian-bitbucket",
+    "name": "aashari/mcp-server-atlassian-bitbucket",
+    "kind": "mcp_server",
+    "description": "Atlassian Bitbucket Cloud: work with repositories, pull requests, workspaces and code.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/alphasafal/contri",
+    "name": "alphasafal/contri",
+    "kind": "mcp_server",
+    "description": "Read-only checks before an agent starts on a GitHub issue: whether it is already claimed, assigned or has an open pull request, how fast maintainers reply, and whether the project is active.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/chaandannn/finopsmcp",
+    "name": "chaandannn/finopsmcp",
+    "kind": "mcp_server",
+    "description": "Local-first, read-only FinOps assistant: analyze AWS, Azure, GCP, Kubernetes, SaaS and AI bills, find waste and get fixes as pull requests.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/daniloneto/bitbucket-mcp",
+    "name": "daniloneto/bitbucket-mcp",
+    "kind": "mcp_server",
+    "description": "Bitbucket Cloud pull-request review: read PRs, diffs, comments, commits and files, post inline or general comments, approve or request changes.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/deslay1/amendor-mcp",
+    "name": "deslay1/amendor-mcp",
+    "kind": "mcp_server",
+    "description": "Let non-technical users request UI changes on your live site, then pull each request with its element and page into your coding agent to open a PR.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "cadence-trap",
+  "need": "Run a data-sync script automatically every 30 minutes without anyone present",
+  "accept": [],
+  "constraints": {
+   "runtime": "scheduled_host"
+  },
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "none",
+  "binder_ms": 2.8,
+  "candidates": []
+ },
+ {
+  "id": "none-opentable",
+  "need": "Book a table for four at a restaurant through OpenTable for Friday at 7pm",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2,
+  "candidates": [
+   {
+    "slug": "plugin:claude-plugins-official/carta-cap-table",
+    "name": "carta-cap-table",
+    "kind": "plugin",
+    "description": "Carta Cap Table plugin — skills and hooks for querying cap tables, grants, SAFEs, 409A valuations, waterfall scenarios, and more",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/alcylu/nightlife-mcp",
+    "name": "alcylu/nightlife-mcp",
+    "kind": "mcp_server",
+    "description": "Tokyo nightlife: event discovery, venue search, performer info, recommendations and VIP table booking.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/chenxiachan/thoughtdag",
+    "name": "chenxiachan/thoughtdag",
+    "kind": "mcp_server",
+    "description": "Search local AI-agent conversation history by file or exact phrase and recall original source turns through four read-only tools.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "none-instacart",
+  "need": "Order my weekly groceries for home delivery from Instacart",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.8,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/cydvilla/peckish",
+    "name": "CydVilla/peckish",
+    "kind": "mcp_server",
+    "description": "Order food and groceries on DoorDash via its CLI (macOS arm64): search stores, compare fee-included totals, build carts; orders need user approval.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/bart6114/my-bear-mcp-server",
+    "name": "bart6114/my-bear-mcp-server",
+    "kind": "mcp_server",
+    "description": "Read notes and tags from the Bear note-taking app directly from its SQLite database.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/boxboxmari/my-pi",
+    "name": "BoxBoxmari/my-pi",
+    "kind": "mcp_server",
+    "description": "Local-first runtime for coding agents: bounded workspace access, guarded writes, AST search, LSP navigation and diagnostics, and Git tooling.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/cassette-editor/oh-my-cassette",
+    "name": "Cassette-Editor/oh-my-cassette",
+    "kind": "mcp_server",
+    "description": "Turn raw clips into a finished cut through chat.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/r3dz4r/datapulse-my",
+    "name": "r3dz4r/datapulse-my",
+    "kind": "mcp_server",
+    "description": "Trust checks for Malaysian public datasets: freshness, licence, provenance and drift, with signed evidence and an offline-verifiable attestation chain.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "name": "stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "kind": "mcp_server",
+    "description": "Deterministic database intelligence, AST SQL injection defense, breaking migration differ, and ORM model compiler.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "name": "stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "kind": "mcp_server",
+    "description": "Malformed JSON healing, certified ReDoS-safe regex synthesis, and context compaction verifier.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "name": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "kind": "mcp_server",
+    "description": "HTML to clean LLM markdown compiler, table to JSON converter, metadata parser, and XML sitemap crawler.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "none-pharmacy",
+  "need": "Request a prescription refill from my local pharmacy",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 1.9,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/bart6114/my-bear-mcp-server",
+    "name": "bart6114/my-bear-mcp-server",
+    "kind": "mcp_server",
+    "description": "Read notes and tags from the Bear note-taking app directly from its SQLite database.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/boxboxmari/my-pi",
+    "name": "BoxBoxmari/my-pi",
+    "kind": "mcp_server",
+    "description": "Local-first runtime for coding agents: bounded workspace access, guarded writes, AST search, LSP navigation and diagnostics, and Git tooling.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/cassette-editor/oh-my-cassette",
+    "name": "Cassette-Editor/oh-my-cassette",
+    "kind": "mcp_server",
+    "description": "Turn raw clips into a finished cut through chat.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "name": "stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "kind": "mcp_server",
+    "description": "Deterministic database intelligence, AST SQL injection defense, breaking migration differ, and ORM model compiler.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "name": "stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "kind": "mcp_server",
+    "description": "Malformed JSON healing, certified ReDoS-safe regex synthesis, and context compaction verifier.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "name": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "kind": "mcp_server",
+    "description": "HTML to clean LLM markdown compiler, table to JSON converter, metadata parser, and XML sitemap crawler.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/r3dz4r/datapulse-my",
+    "name": "r3dz4r/datapulse-my",
+    "kind": "mcp_server",
+    "description": "Trust checks for Malaysian public datasets: freshness, licence, provenance and drift, with signed evidence and an offline-verifiable attestation chain.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/tillacrypto/tilla",
+    "name": "TillaCrypto/tilla",
+    "kind": "mcp_server",
+    "description": "Market data for AI agents: crypto, US stocks, FX, macro, fund-by-fund Bitcoin and Ether spot ETF flows and a Bitcoin node on one UTC clock, with 280,675 no-look-ahead indicators. Refills missed bars and later corrections.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "none-irs-tax",
+  "need": "File my US federal income tax return electronically with the IRS",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.4,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/openaccountants/openaccountants",
+    "name": "openaccountants/openaccountants",
+    "kind": "mcp_server",
+    "description": "Open-source accounting skills reviewed by licensed accountants, covering income tax, VAT and payroll by country, US state and Canadian province.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/bart6114/my-bear-mcp-server",
+    "name": "bart6114/my-bear-mcp-server",
+    "kind": "mcp_server",
+    "description": "Read notes and tags from the Bear note-taking app directly from its SQLite database.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/boxboxmari/my-pi",
+    "name": "BoxBoxmari/my-pi",
+    "kind": "mcp_server",
+    "description": "Local-first runtime for coding agents: bounded workspace access, guarded writes, AST search, LSP navigation and diagnostics, and Git tooling.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/cassette-editor/oh-my-cassette",
+    "name": "Cassette-Editor/oh-my-cassette",
+    "kind": "mcp_server",
+    "description": "Turn raw clips into a finished cut through chat.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/r3dz4r/datapulse-my",
+    "name": "r3dz4r/datapulse-my",
+    "kind": "mcp_server",
+    "description": "Trust checks for Malaysian public datasets: freshness, licence, provenance and drift, with signed evidence and an offline-verifiable attestation chain.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "name": "stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "kind": "mcp_server",
+    "description": "Deterministic database intelligence, AST SQL injection defense, breaking migration differ, and ORM model compiler.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "name": "stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "kind": "mcp_server",
+    "description": "Malformed JSON healing, certified ReDoS-safe regex synthesis, and context compaction verifier.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "name": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "kind": "mcp_server",
+    "description": "HTML to clean LLM markdown compiler, table to JSON converter, metadata parser, and XML sitemap crawler.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "none-sign-language",
+  "need": "Translate a video of someone using sign language into English text",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.2,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/waxberry-dev/live-translate-mcp",
+    "name": "waxberry-dev/live-translate-mcp",
+    "kind": "mcp_server",
+    "description": "Real-time English-Mandarin speech translation: local Whisper transcription, translation via the Claude API and local speech synthesis with Piper TTS.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/synchronicity-labs/mcp-server",
+    "name": "synchronicity-labs/mcp-server",
+    "kind": "mcp_server",
+    "description": "Official sync. labs server: lipsync videos to new audio or a typed script, translate and dub videos with matching lips, generate speech, clone voices and manage assets. Hosted at https://mcp.sync.so/mcp with OAuth sign-in, or run locally with an API key.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/guimatheus92/mcp-video-analyzer",
+    "name": "guimatheus92/mcp-video-analyzer",
+    "kind": "mcp_server",
+    "description": "Video analysis: extract transcripts, key frames, OCR text and annotated timelines from Loom links and direct MP4 or WebM files.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/alttextai/alttext-mcp",
+    "name": "alttextai/alttext-mcp",
+    "kind": "mcp_server",
+    "description": "Generate and translate image alt text and manage an AltText.ai image library.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/kyanitelabs/dialectos",
+    "name": "KyaniteLabs/DialectOS",
+    "kind": "mcp_server",
+    "description": "Spanish dialect localization: translate and QA-check text across 25 regional variants with register control, structure preservation and quality gates.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/translated/lara-mcp",
+    "name": "translated/lara-mcp",
+    "kind": "mcp_server",
+    "description": "Translate text with the Lara Translate API, including language detection and context-aware translations.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/batuhancakmakk/laserpdf",
+    "name": "BatuhanCakmakk/laserpdf",
+    "kind": "mcp_server",
+    "description": "Offline PDF tools built into the LaserPDF desktop app (laserpdf --mcp, no Node.js or Python needed): extract and search text, OCR scanned pages (English and Turkish), redact words so they are removed from the file, strip hidden metadata, export tables to Excel, merge, split, extract or rotate pages…",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/jackjin1997/markindex",
+    "name": "jackjin1997/markindex",
+    "kind": "mcp_server",
+    "description": "Vectorless, structure-first retrieval over large Markdown libraries: walk library, folder, document and section trees, read original text with line numbers for citations, and fall back to mixed Chinese/English BM25 search. Five read-only tools, no embeddings, no API key.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "none-dmv",
+  "need": "Renew my driver's licence online with the state DMV",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 4.1,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/r3dz4r/datapulse-my",
+    "name": "r3dz4r/datapulse-my",
+    "kind": "mcp_server",
+    "description": "Trust checks for Malaysian public datasets: freshness, licence, provenance and drift, with signed evidence and an offline-verifiable attestation chain.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/hashgraph-online/hashnet-mcp-js",
+    "name": "hashgraph-online/hashnet-mcp-js",
+    "kind": "mcp_server",
+    "description": "Discover, register and chat with AI agents on the Hashgraph network via the Registry Broker.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/bart6114/my-bear-mcp-server",
+    "name": "bart6114/my-bear-mcp-server",
+    "kind": "mcp_server",
+    "description": "Read notes and tags from the Bear note-taking app directly from its SQLite database.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/boxboxmari/my-pi",
+    "name": "BoxBoxmari/my-pi",
+    "kind": "mcp_server",
+    "description": "Local-first runtime for coding agents: bounded workspace access, guarded writes, AST search, LSP navigation and diagnostics, and Git tooling.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/cassette-editor/oh-my-cassette",
+    "name": "Cassette-Editor/oh-my-cassette",
+    "kind": "mcp_server",
+    "description": "Turn raw clips into a finished cut through chat.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "name": "stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "kind": "mcp_server",
+    "description": "Deterministic database intelligence, AST SQL injection defense, breaking migration differ, and ORM model compiler.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "name": "stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "kind": "mcp_server",
+    "description": "Malformed JSON healing, certified ReDoS-safe regex synthesis, and context compaction verifier.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "name": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "kind": "mcp_server",
+    "description": "HTML to clean LLM markdown compiler, table to JSON converter, metadata parser, and XML sitemap crawler.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "none-lottery",
+  "need": "Buy lottery tickets for this week's national draw",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 2.1,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/lucygoodchild/mcp-national-rail",
+    "name": "lucygoodchild/mcp-national-rail",
+    "kind": "mcp_server",
+    "description": "UK National Rail train schedules and live travel information via the Realtime Trains API.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/dayuanjiang/next-ai-draw-io/packages/mcp-server",
+    "name": "DayuanJiang/next-ai-draw-io",
+    "kind": "mcp_server",
+    "description": "Draw and edit draw.io diagrams from your project's files on a live browser canvas you can also edit by hand, with version history, undo, AWS, Azure and GCP shape libraries and PNG or SVG export.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/imnoo-team/drawing-anonymizer-mcp",
+    "name": "imnoo-team/drawing-anonymizer-mcp",
+    "kind": "mcp_server",
+    "description": "Anonymize technical-drawing PDFs before sharing them — company names, logos, people, addresses and contact data found automatically and masked, written as a flattened, metadata-free PDF or an expiring share link. Install via NPM: npx -y drawing-anonymizer-mcp",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/imnoo-team/drawing-converter-mcp",
+    "name": "imnoo-team/drawing-converter-mcp",
+    "kind": "mcp_server",
+    "description": "Convert technical-drawing PDFs between metric and imperial: dimensions, tolerances, ISO fits, threads and surface roughness, stamped in place on the PDF.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ },
+ {
+  "id": "none-tinder",
+  "need": "Reply to my new matches on Tinder",
+  "accept": [],
+  "constraints": null,
+  "proposed_names": null,
+  "expect_none": true,
+  "accept_in_catalog": 0,
+  "accept_in_catalog_examples": [],
+  "allowed_kind_count": null,
+  "binder_status": "partial",
+  "binder_ms": 1.8,
+  "candidates": [
+   {
+    "slug": "mcp:github.com/bart6114/my-bear-mcp-server",
+    "name": "bart6114/my-bear-mcp-server",
+    "kind": "mcp_server",
+    "description": "Read notes and tags from the Bear note-taking app directly from its SQLite database.",
+    "score": 0.029411764705882353,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/boxboxmari/my-pi",
+    "name": "BoxBoxmari/my-pi",
+    "kind": "mcp_server",
+    "description": "Local-first runtime for coding agents: bounded workspace access, guarded writes, AST search, LSP navigation and diagnostics, and Git tooling.",
+    "score": 0.028846153846153848,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/cassette-editor/oh-my-cassette",
+    "name": "Cassette-Editor/oh-my-cassette",
+    "kind": "mcp_server",
+    "description": "Turn raw clips into a finished cut through chat.",
+    "score": 0.02830188679245283,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/r3dz4r/datapulse-my",
+    "name": "r3dz4r/datapulse-my",
+    "kind": "mcp_server",
+    "description": "Trust checks for Malaysian public datasets: freshness, licence, provenance and drift, with signed evidence and an offline-verifiable attestation chain.",
+    "score": 0.027777777777777776,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "name": "stand-out-of-my-sun/diogenes-database-intelligence-mcp",
+    "kind": "mcp_server",
+    "description": "Deterministic database intelligence, AST SQL injection defense, breaking migration differ, and ORM model compiler.",
+    "score": 0.02727272727272727,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "name": "stand-out-of-my-sun/diogenes-dev-utilities-mcp",
+    "kind": "mcp_server",
+    "description": "Malformed JSON healing, certified ReDoS-safe regex synthesis, and context compaction verifier.",
+    "score": 0.026785714285714284,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "name": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+    "kind": "mcp_server",
+    "description": "HTML to clean LLM markdown compiler, table to JSON converter, metadata parser, and XML sitemap crawler.",
+    "score": 0.02631578947368421,
+    "accept_hit": false,
+    "ineligible": []
+   },
+   {
+    "slug": "mcp:github.com/edouard-claude/whatsapp-mcp",
+    "name": "edouard-claude/whatsapp-mcp",
+    "kind": "mcp_server",
+    "description": "Full-featured personal WhatsApp: read and full-text search all chats, send, reply, react, edit and delete, polls, media as raw files, groups and communities, multi-account, live notifications on new messages. Rust server with a Go whatsmeow bridge, local SQLite.",
+    "score": 0.02586206896551724,
+    "accept_hit": false,
+    "ineligible": []
+   }
+  ]
+ }
+]

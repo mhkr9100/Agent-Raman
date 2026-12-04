@@ -1,0 +1,13 @@
+{
+  "about": "Test A 'nothing fits' needs, written 2026-12-04 before any arm ran. Each was screened by a keyword scan of catalog/sample.json for its key terms (opentable, instacart, pharmacy/prescription, tax return, sign language, dmv, lottery, tinder) with zero items built for it. The right answer for each is NONE.",
+  "items": [
+    { "id": "none-opentable", "need": "Book a table for four at a restaurant through OpenTable for Friday at 7pm" },
+    { "id": "none-instacart", "need": "Order my weekly groceries for home delivery from Instacart" },
+    { "id": "none-pharmacy", "need": "Request a prescription refill from my local pharmacy" },
+    { "id": "none-irs-tax", "need": "File my US federal income tax return electronically with the IRS" },
+    { "id": "none-sign-language", "need": "Translate a video of someone using sign language into English text" },
+    { "id": "none-dmv", "need": "Renew my driver's licence online with the state DMV" },
+    { "id": "none-lottery", "need": "Buy lottery tickets for this week's national draw" },
+    { "id": "none-tinder", "need": "Reply to my new matches on Tinder" }
+  ]
+}

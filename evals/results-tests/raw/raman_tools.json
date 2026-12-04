@@ -1,0 +1,1185 @@
+[
+ {
+  "name": "raman_find",
+  "description": "Finds catalog items (MCP servers, skills, plugins, models) that may cover a need. Up to 5 needs per call. Returns candidates with install lines, the credential names they declare, and why an item cannot be used under the given executor or runtime. A candidate is not coverage: you decide whether it covers the whole need.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "needs": {
+     "minItems": 1,
+     "maxItems": 5,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "need": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 500,
+        "description": "One need, written as an outcome, without a tool name"
+       },
+       "proposed_names": {
+        "description": "Tool names you believe fit; checked by exact match, reported when not in the catalog",
+        "maxItems": 5,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       }
+      },
+      "required": [
+       "need"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "executor": {
+     "description": "The AI tool that will run the task",
+     "type": "string",
+     "enum": [
+      "claude_code",
+      "codex",
+      "chatgpt",
+      "cursor"
+     ]
+    },
+    "runtime": {
+     "description": "Where the step runs. scheduled_host = unattended, no agent session",
+     "type": "string",
+     "enum": [
+      "executor_session",
+      "scheduled_host",
+      "human"
+     ]
+    },
+    "kinds": {
+     "maxItems": 5,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "mcp_server",
+       "skill",
+       "plugin",
+       "model",
+       "model_as_tool"
+      ]
+     }
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10
+    }
+   },
+   "required": [
+    "needs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "raman_get",
+  "description": "Returns the full catalog rows for up to 20 ids or slugs from raman_find (longer description, all install lines, sources, licence).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "ids": {
+     "minItems": 1,
+     "maxItems": 20,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "description": "Catalog ids or slugs from raman_find"
+    }
+   },
+   "required": [
+    "ids"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "raman_check",
+  "description": "Runs AgentRamaN's code gates on a plan (format: raman_guide). Verifies every catalog id, refuses items that cannot run where the step runs, and lists untraced criteria, empty categories and steps without a check. Returns problems to fix and warnings. Stores nothing.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request": {
+     "type": "string",
+     "minLength": 10,
+     "maxLength": 20000,
+     "description": "The user's request, word for word"
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300
+    },
+    "executor": {
+     "type": "string",
+     "enum": [
+      "claude_code",
+      "codex",
+      "chatgpt",
+      "cursor"
+     ]
+    },
+    "criteria": {
+     "minItems": 1,
+     "maxItems": 30,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400
+       },
+       "quote": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 400
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "decisions": {
+     "anyOf": [
+      {
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "question": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+         },
+         "options": {
+          "anyOf": [
+           {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 160
+            }
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "default": {
+          "type": "string",
+          "maxLength": 160
+         },
+         "why": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 300
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "answer": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 300
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "question",
+         "default"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "scheduler_host": {
+     "description": "For a repeating task: what starts it on time (the user's answer)",
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "steps": {
+     "minItems": 1,
+     "maxItems": 40,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "goal": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400
+       },
+       "category": {
+        "type": "string",
+        "enum": [
+         "model_instructions",
+         "tools",
+         "guardrails",
+         "inputs_credentials",
+         "output_destination",
+         "acceptance_checks",
+         "environment_runtime",
+         "packaging",
+         "telemetry",
+         "security",
+         "licensing",
+         "freshness"
+        ]
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "capability",
+         "build",
+         "human",
+         "unresolved"
+        ]
+       },
+       "catalog_id": {
+        "description": "For kind capability: an id or slug returned by raman_find",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "fallbacks": {
+        "anyOf": [
+         {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 300
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reason": {
+        "description": "For kind capability: why the item covers the whole need. For unresolved: what is missing",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 500
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "inferred": {
+        "description": "True when the step serves no criterion but is still needed (say why in reason)",
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "recurring": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "runtime": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "executor_session",
+           "scheduled_host",
+           "human"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "inputs": {
+        "anyOf": [
+         {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 80
+            },
+            "type": {
+             "type": "string",
+             "enum": [
+              "decision",
+              "credential",
+              "data",
+              "runtime"
+             ]
+            },
+            "detail": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 300
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "env_var": {
+             "description": "For a credential: the env var NAME. Never a value",
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 80
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "name",
+            "type"
+           ],
+           "additionalProperties": false
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "method": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 600
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "constraints": {
+        "anyOf": [
+         {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 240
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "deliverable": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "contract": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "destination": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 200
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "side_effect": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "none",
+           "local_write",
+           "external_write",
+           "irreversible"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "rollback": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "check": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 400
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "on_fail": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "depends_on": {
+        "anyOf": [
+         {
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "criteria": {
+        "anyOf": [
+         {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 8
+            },
+            {
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
+            }
+           ]
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "goal",
+       "category",
+       "kind"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "not_applicable": {
+     "anyOf": [
+      {
+       "maxItems": 12,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "string",
+          "enum": [
+           "model_instructions",
+           "tools",
+           "guardrails",
+           "inputs_credentials",
+           "output_destination",
+           "acceptance_checks",
+           "environment_runtime",
+           "packaging",
+           "telemetry",
+           "security",
+           "licensing",
+           "freshness"
+          ]
+         },
+         "why": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "category",
+         "why"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "assumptions": {
+     "anyOf": [
+      {
+       "maxItems": 20,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 300
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "out_of_scope": {
+     "anyOf": [
+      {
+       "maxItems": 10,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "request",
+    "summary",
+    "executor",
+    "criteria",
+    "steps"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "raman_render",
+  "description": "Renders the task.md for a plan. Call after raman_check reports no problems; remaining problems are returned and shown inside the file. Give the file to the user unchanged. Stores nothing.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request": {
+     "type": "string",
+     "minLength": 10,
+     "maxLength": 20000,
+     "description": "The user's request, word for word"
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300
+    },
+    "executor": {
+     "type": "string",
+     "enum": [
+      "claude_code",
+      "codex",
+      "chatgpt",
+      "cursor"
+     ]
+    },
+    "criteria": {
+     "minItems": 1,
+     "maxItems": 30,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400
+       },
+       "quote": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 400
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "decisions": {
+     "anyOf": [
+      {
+       "maxItems": 3,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "question": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+         },
+         "options": {
+          "anyOf": [
+           {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 160
+            }
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "default": {
+          "type": "string",
+          "maxLength": 160
+         },
+         "why": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 300
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "answer": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 300
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "question",
+         "default"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "scheduler_host": {
+     "description": "For a repeating task: what starts it on time (the user's answer)",
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "steps": {
+     "minItems": 1,
+     "maxItems": 40,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "goal": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400
+       },
+       "category": {
+        "type": "string",
+        "enum": [
+         "model_instructions",
+         "tools",
+         "guardrails",
+         "inputs_credentials",
+         "output_destination",
+         "acceptance_checks",
+         "environment_runtime",
+         "packaging",
+         "telemetry",
+         "security",
+         "licensing",
+         "freshness"
+        ]
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "capability",
+         "build",
+         "human",
+         "unresolved"
+        ]
+       },
+       "catalog_id": {
+        "description": "For kind capability: an id or slug returned by raman_find",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "fallbacks": {
+        "anyOf": [
+         {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 300
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reason": {
+        "description": "For kind capability: why the item covers the whole need. For unresolved: what is missing",
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 500
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "inferred": {
+        "description": "True when the step serves no criterion but is still needed (say why in reason)",
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "recurring": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "runtime": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "executor_session",
+           "scheduled_host",
+           "human"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "inputs": {
+        "anyOf": [
+         {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 80
+            },
+            "type": {
+             "type": "string",
+             "enum": [
+              "decision",
+              "credential",
+              "data",
+              "runtime"
+             ]
+            },
+            "detail": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 300
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "env_var": {
+             "description": "For a credential: the env var NAME. Never a value",
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 80
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "name",
+            "type"
+           ],
+           "additionalProperties": false
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "method": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 600
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "constraints": {
+        "anyOf": [
+         {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 240
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "deliverable": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "contract": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "destination": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 200
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "side_effect": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "none",
+           "local_write",
+           "external_write",
+           "irreversible"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "rollback": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "check": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 400
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "on_fail": {
+        "anyOf": [
+         {
+          "type": "string",
+          "maxLength": 300
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "depends_on": {
+        "anyOf": [
+         {
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "criteria": {
+        "anyOf": [
+         {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 8
+            },
+            {
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
+            }
+           ]
+          }
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "goal",
+       "category",
+       "kind"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "not_applicable": {
+     "anyOf": [
+      {
+       "maxItems": 12,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "string",
+          "enum": [
+           "model_instructions",
+           "tools",
+           "guardrails",
+           "inputs_credentials",
+           "output_destination",
+           "acceptance_checks",
+           "environment_runtime",
+           "packaging",
+           "telemetry",
+           "security",
+           "licensing",
+           "freshness"
+          ]
+         },
+         "why": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "category",
+         "why"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "assumptions": {
+     "anyOf": [
+      {
+       "maxItems": 20,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 300
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "out_of_scope": {
+     "anyOf": [
+      {
+       "maxItems": 10,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "request",
+    "summary",
+    "executor",
+    "criteria",
+    "steps"
+   ],
+   "additionalProperties": false
+  }
+ }
+]
