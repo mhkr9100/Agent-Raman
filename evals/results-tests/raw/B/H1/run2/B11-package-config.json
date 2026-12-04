@@ -1,0 +1,82 @@
+{
+ "text": "<part name=\"pyproject\">\n```toml\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[project]\nname = \"tidyrows\"\nversion = \"0.3.1\"\nrequires-python = \">=3.10\"\ndependencies = [\n    \"pandas>=2.1\",\n    \"click>=8\",\n]\n\n[project.optional-dependencies]\ndev = [\n    \"pytest>=8\",\n]\n\n[project.scripts]\ntidyrows = \"tidyrows.cli:main\"\n```\n</part>\n\n<part name=\"gitignore\">\n```gitignore\n# Python bytecode caches and compiled files\n__pycache__/\n*.py[cod]\n*.pyc\n\n# Virtual environment\n.venv/\n\n# Build output\ndist/\n\n# Environment files (keep the example template tracked)\n.env\n```\n</part>\n\n<part name=\"commit\">\n```\nbuild: add pyproject.toml and .gitignore for packaging\n```\n</part>",
+ "usd": 0.0001977,
+ "seconds": 1.3123104179999245,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001977,
+   "seconds": 1.3073364050001146,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 422,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 311,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B11.toml_parses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.name_version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.requires_python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.dependencies",
+   "ok": true,
+   "detail": "['pandas>=2.1', 'click>=8']"
+  },
+  {
+   "req": "B11.optional_dev",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.script",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.build_backend",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.gitignore",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "B11.commit",
+   "ok": true,
+   "detail": "build: add pyproject.toml and .gitignore for packaging"
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "B11-package-config",
+ "kind": "b",
+ "holdout": true
+}

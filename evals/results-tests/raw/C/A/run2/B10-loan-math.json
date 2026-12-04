@@ -1,0 +1,95 @@
+{
+ "text": "<part name=\"answers\">\n```json\n{\"monthly_payment\": 1347.36, \"total_interest\": 154208.00, \"balance_after_12\": 244221.28}\n```\n</part>\n\n<part name=\"code\">\n```python\ndef amortization(principal, annual_rate_pct, years):\n    \"\"\"Return the fixed monthly payment and total interest for a loan.\n\n    principal: loan amount\n    annual_rate_pct: nominal annual interest rate in percent (e.g. 4.2)\n    years: loan term in years\n    \"\"\"\n    n = int(round(years * 12))\n    r = annual_rate_pct / 100 / 12\n\n    if r == 0:\n        payment = round(principal / n, 2)\n    else:\n        payment = principal * r / (1 - (1 + r) ** -n)\n        payment = round(payment, 2)\n\n    total_interest = round(payment * n - principal, 2)\n\n    return {\"payment\": float(payment), \"total_interest\": float(total_interest)}\n```\n</part>",
+ "usd": 0.023453300000000003,
+ "seconds": 30.813858965999316,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.021376000000000003,
+   "seconds": 15.495982878000177,
+   "usage": {
+    "input_tokens": 588,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2020,
+    "output_tokens_details": {
+     "thinking_tokens": 784
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0020773,
+   "seconds": 15.306319288999475,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1763,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3802,
+    "output_tokens_details": {
+     "thinking_tokens": 3485
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\n**Elements**\n1. Numeric answers (monthly payment, total interest, balance after 12 payments).\n2. A Python module defining `amortization`.\n3. Output in the required tagged parts.\n\n**1. Numeric answers (no tools, so be careful)**\n- Set P = 250000, r = 0.042/12 = 0.0035 exactly, n = 25\u00b712 = 300.\n- Compute (1.0035)^300 to at least 8 significant digits. Use ln(1.0035) \u2248 0.0035 \u2212 0.0035\u00b2/2 + 0.0035\u00b3/3, multiply by 300, then exponentiate. Alternatively, repeated squaring with many decimals.\n- Then (1+r)^-300 = 1/(1+r)^300 and M = P\u00b7r / (1 \u2212 (1+r)^-300) = 875 / (1 \u2212 (1+r)^-300).\n- **Round M to the cent first.** That rounded value is used for everything after.\n- Total interest = (rounded M \u00d7 300) \u2212 250000, rounded to the cent. Multiply the *rounded* M, not the unrounded one.\n- Balance after 12 = P\u00b7(1+r)^12 \u2212 M\u00b7((1+r)^12 \u2212 1)/r, with the rounded M. Compute (1.0035)^12 accurately, to about 10 digits (about 1.0428). Cancellation is significant, so keep many digits. Round the result to the cent.\n- Sanity ranges, to catch arithmetic slips only (do not copy them as answers):\n  - M is a little above 1,347.\n  - Total interest is roughly 154,000.\n  - Balance after 12 is roughly 244,000\u2013245,000. It must be below 250,000 by about the first year's principal repayment: payments of about 16,170 minus interest of about 10,400.\n- Cross-check: M\u00b7300 should be about 404,000. Also check that interest in month 1 is 875.00 and principal in month 1 is M \u2212 875. Roughly 12 times that principal, plus a little growth, should match the drop in balance.\n- In the JSON, give plain numbers with two decimals (for example `1234.56`), not strings.\n\n**2. Code**\n- Write a complete module with `def amortization(principal, annual_rate_pct, years):`.\n- Compute `n = int(round(years * 12))` and `r = annual_rate_pct / 100 / 12`.\n- If `annual_rate_pct == 0` (so r == 0), set payment = round(principal / n, 2). Do not apply the general formula, which would divide by zero.\n- Otherwise use `payment = principal * r / (1 - (1 + r) ** -n)`, then round to 2 decimals.\n- Compute `total_interest = round(payment_rounded * n - principal, 2)`. Use the already-rounded payment.\n- Return `{\"payment\": payment_rounded, \"total_interest\": total_interest}`, with exactly those keys and float values.\n- Keep it self-contained (no I/O at import time, no extra dependencies). A brief docstring is fine.\n- Pitfalls: don't round the payment only at the end while computing interest from the unrounded value; don't forget the zero-rate branch; don't make the rate a fraction (it is a percent).\n\n**3. Final check before answering**\n- Confirm the code's formula reproduces the same M you computed by hand, and that the total_interest in `answers` equals 300\u00b7M \u2212 250000.\n- Confirm `answers` is valid JSON with exactly the keys `monthly_payment`, `total_interest`, `balance_after_12`.\n- Format: `<part name=\"answers\">\u2026</part>` and `<part name=\"code\">\u2026</part>`. Put only the content inside the tags (a code fence is allowed in `code`). Nothing else is graded.",
+ "scores": [
+  {
+   "req": "B10.payment",
+   "ok": true,
+   "detail": "1347.36"
+  },
+  {
+   "req": "B10.total_interest",
+   "ok": true,
+   "detail": "154208.0"
+  },
+  {
+   "req": "B10.balance_12",
+   "ok": true,
+   "detail": "244221.28"
+  },
+  {
+   "req": "B10.fn_30y",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_2y",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_zero_rate",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_task",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "B10-loan-math",
+ "kind": "b",
+ "holdout": true
+}

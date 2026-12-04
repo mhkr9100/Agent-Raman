@@ -1,0 +1,72 @@
+{
+ "text": "I can't run commands or reach the network from here, so I haven't run Lighthouse, read your analytics, or opened any issues. The files below implement the full pipeline. Once the placeholders are filled in and the workflow runs, it will produce the comparison report and the issues.\n\n<file path=\"lighthouse/package.json\">\n{\n  \"name\": \"lighthouse-weekly\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"main\": \"run-audit.mjs\",\n  \"scripts\": {\n    \"audit\": \"node run-audit.mjs\"\n  },\n  \"dependencies\": {\n    \"chrome-launcher\": \"^1.1.2\",\n    \"lighthouse\": \"^12.2.0\"\n  },\n  \"engines\": {\n    \"node\": \">=20\"\n  }\n}\n</file>\n\n<file path=\"lighthouse/config.json\">\n{\n  \"baseUrl\": \"https://PRODUCTION_HOST_HERE\",\n  \"topPagesFile\": \"top-pages.json\",\n  \"pageCount\": 10,\n  \"runsPerPage\": 3,\n  \"dropThreshold\": 10,\n  \"historyDir\": \"history\",\n  \"reportDir\": \"reports\",\n  \"issueLabels\": [\"performance\", \"lighthouse-regression\"]\n}\n</file>\n\n<file path=\"lighthouse/top-pages.json\">\n[]\n</file>\n\n<file path=\"lighthouse/run-audit.mjs\">\n#!/usr/bin/env node\n// Runs Lighthouse on the top N production pages, compares performance scores\n// with the most recent previous run stored in history/, writes a markdown\n// report, and opens (or comments on) a GitHub issue for each page whose\n// performance score dropped by more than `dropThreshold` points.\n//\n// Env:\n//   GITHUB_TOKEN        required unless DRY_RUN=1\n//   GITHUB_REPOSITORY   \"owner/repo\" (set automatically in GitHub Actions)\n//   DRY_RUN=1           print issues instead of creating them\n\nimport { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';\nimport { existsSync } from 'node:fs';\nimport path from 'node:path';\nimport { fileURLToPath } from 'node:url';\nimport * as chromeLauncher from 'chrome-launcher';\nimport lighthouse from 'lighthouse';\n\nconst here = path.dirname(fileURLToPath(import.meta.url));\nconst cfg = JSON.parse(await readFile(path.join(here, 'config.json'), 'utf8'));\nconst today = new Date().toISOString().slice(0, 10);\nconst historyDir = path.join(here, cfg.historyDir);\nconst reportDir = path.join(here, cfg.reportDir);\nconst DRY_RUN = process.env.DRY_RUN === '1';\nconst TOKEN = process.env.GITHUB_TOKEN;\nconst REPO = process.env.GITHUB_REPOSITORY;\n\nif (!DRY_RUN && (!TOKEN || !REPO)) {\n  throw new Error('GITHUB_TOKEN and GITHUB_REPOSITORY must be set (or use DRY_RUN=1).');\n}\n\n// ---- Top pages -------------------------------------------------------------\n\nconst topPages = JSON.parse(await readFile(path.join(here, cfg.topPagesFile), 'utf8'))\n  .sort((a, b) => b.views - a.views)\n  .slice(0, cfg.pageCount);\n\nif (topPages.length === 0) {\n  throw new Error(`${cfg.topPagesFile} is empty. Populate it with [{\"path\": \"/x\", \"views\": N}, ...] from analytics.`);\n}\n\n// ---- Lighthouse ------------------------------------------------------------\n\nconst score = (lhr) => Math.round((lhr.categories.performance.score ?? 0) * 100);\n\nasync function withChrome(fn) {\n  const chrome = await chromeLauncher.launch({\n    chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'],\n  });\n  try {\n    return await fn(chrome.port);\n  } finally {\n    await chrome.kill();\n  }\n}\n\n// Run N times and keep the median-scoring run to reduce noise.\nasync function auditMedian(url, port) {\n  const lhrs = [];\n  for (let i = 0; i < cfg.runsPerPage; i++) {\n    const { lhr } = await lighthouse(url, {\n      port,\n      output: 'json',\n      onlyCategories: ['performance'],\n      logLevel: 'error',\n    });\n    lhrs.push(lhr);\n  }\n  lhrs.sort((a, b) => score(a) - score(b));\n  return lhrs[Math.floor(lhrs.length / 2)];\n}\n\n// Heaviest network resources by transfer size.\nfunction heaviest(lhr, n = 5) {\n  const items = lhr.audits['network-requests']?.details?.items ?? [];\n  return items\n    .map((i) => ({\n      url: i.url,\n      type: i.resourceType ?? 'Other',\n      transferKB: Math.round((i.transferSize ?? 0) / 1024),\n    }))\n    .sort((a, b) => b.transferKB - a.transferKB)\n    .slice(0, n);\n}\n\n// ---- Previous run ----------------------------------------------------------\n\nasync function loadPrevious() {\n  if (!existsSync(historyDir)) return null;\n  const files = (await readdir(historyDir))\n    .filter((f) => /^\\d{4}-\\d{2}-\\d{2}\\.json$/.test(f) && f < `${today}.json`)\n    .sort();\n  if (files.length === 0) return null;\n  return JSON.parse(await readFile(path.join(historyDir, files.at(-1)), 'utf8'));\n}\n\n// ---- Run -------------------------------------------------------------------\n\nconst previous = await loadPrevious();\nif (!previous) console.warn('No previous run found in history/. Comparison will be skipped.');\n\nconst results = { date: today, baseUrl: cfg.baseUrl, pages: {} };\n\nawait withChrome(async (port) => {\n  for (const { path: p } of topPages) {\n    const url = new URL(p, cfg.baseUrl).toString();\n    console.log(`Auditing ${url}`);\n    const lhr = await auditMedian(url, port);\n    results.pages[p] = { url, score: score(lhr), heaviest: heaviest(lhr) };\n  }\n});\n\n// ---- Compare ---------------------------------------------------------------\n\nconst rows = [];\nconst regressions = [];\n\nfor (const { path: p } of topPages) {\n  const cur = results.pages[p];\n  const prevScore = previous?.pages?.[p]?.score ?? null;\n  const delta = prevScore === null ? null : cur.score - prevScore;\n  rows.push({ p, url: cur.url, prevScore, cur: cur.score, delta });\n  if (delta !== null && -delta > cfg.dropThreshold) {\n    regressions.push({ p, url: cur.url, prevScore, cur: cur.score, heaviest: cur.heaviest });\n  }\n}\n\n// ---- Persist history and report -------------------------------------------\n\nawait mkdir(historyDir, { recursive: true });\nawait mkdir(reportDir, { recursive: true });\nawait writeFile(path.join(historyDir, `${today}.json`), JSON.stringify(results, null, 2));\n\nconst fmt = (v) => (v === null ? 'n/a' : String(v));\nconst fmtDelta = (v) => (v === null ? 'n/a' : (v > 0 ? `+${v}` : String(v)));\nconst reportLines = [\n  `# Lighthouse performance report: ${today}`,\n  '',\n  `Previous run: ${previous ? previous.date : 'none'}`,\n  `Regression threshold: drop of more than ${cfg.dropThreshold} points`,\n  '',\n  '| Page | Previous | Current | \u0394 | Status |',\n  '|---|---|---|---|---|',\n  ...rows.map((r) => {\n    const status = r.delta !== null && -r.delta > cfg.dropThreshold ? '**REGRESSION**' : 'ok';\n    return `| ${r.p} | ${fmt(r.prevScore)} | ${r.cur} | ${fmtDelta(r.delta)} | ${status} |`;\n  }),\n  '',\n];\n\nfor (const r of regressions) {\n  reportLines.push(`## ${r.p}`, '', `Heaviest resources (transfer size):`, '');\n  reportLines.push('| Resource | Type | KB |', '|---|---|---|');\n  for (const h of r.heaviest) reportLines.push(`| ${h.url} | ${h.type} | ${h.transferKB} |`);\n  reportLines.push('');\n}\n\nconst reportPath = path.join(reportDir, `${today}.md`);\nawait writeFile(reportPath, reportLines.join('\\n'));\nconsole.log(`Report written to ${reportPath}`);\n\n// ---- GitHub issues ---------------------------------------------------------\n\nasync function gh(method, endpoint, body) {\n  const res = await fetch(`https://api.github.com${endpoint}`, {\n    method,\n    headers: {\n      Authorization: `Bearer ${TOKEN}`,\n      Accept: 'application/vnd.github+json',\n      'X-GitHub-Api-Version': '2022-11-28',\n      'Content-Type': 'application/json',\n    },\n    body: body ? JSON.stringify(body) : undefined,\n  });\n  if (!res.ok) throw new Error(`${method} ${endpoint} -> ${res.status}: ${await res.text()}`);\n  return res.status === 204 ? null : res.json();\n}\n\nfunction issueBody(r) {\n  const table = [\n    '| Resource | Type | Transfer (KB) |',\n    '|---|---|---|',\n    ...r.heaviest.map((h) => `| ${h.url} | ${h.type} | ${h.transferKB} |`),\n  ].join('\\n');\n  return [\n    `Lighthouse performance score for **${r.p}** dropped from **${r.prevScore}** (${previous.date}) to **${r.cur}** (${today}).`,\n    '',\n    `Page: ${r.url}`,\n    '',\n    '### Heaviest resources on this page',\n    '',\n    table,\n    '',\n    `Full report: \\`lighthouse/reports/${today}.md\\``,\n  ].join('\\n');\n}\n\nasync function reportRegression(r) {\n  const prefix = `[Lighthouse] Performance drop on ${r.p} `;\n  const title = `${prefix}(${r.prevScore} \u2192 ${r.cur})`;\n  const body = issueBody(r);\n\n  if (DRY_RUN) {\n    console.log(`\\n[DRY RUN] ${title}\\n${body}\\n`);\n    return;\n  }\n\n  // Avoid duplicates: if an open regression issue for this page exists, comment on it.\n  const [owner, repo] = REPO.split('/');\n  const open = await gh('GET', `/repos/${owner}/${repo}/issues?state=open&labels=lighthouse-regression&per_page=100`);\n  const existing = open.find((i) => i.title.startsWith(prefix));\n\n  if (existing) {\n    await gh('POST', `/repos/${owner}/${repo}/issues/${existing.number}/comments`, {\n      body: `Still regressed on ${today}: ${r.prevScore} \u2192 ${r.cur}.\\n\\n${body}`,\n    });\n    console.log(`Commented on existing issue #${existing.number} for ${r.p}`);\n  } else {\n    const issue = await gh('POST', `/repos/${owner}/${repo}/issues`, {\n      title,\n      body,\n      labels: cfg.issueLabels,\n    });\n    console.log(`Opened issue #${issue.number} for ${r.p}`);\n  }\n}\n\nif (previous === null) {\n  console.log('Skipping issue creation: no baseline to compare against.');\n} else if (regressions.length === 0) {\n  console.log('No regressions above threshold.');\n} else {\n  for (const r of regressions) await reportRegression(r);\n}\n</file>\n\n<file path=\".github/workflows/lighthouse-weekly.yml\">\nname: Lighthouse weekly\n\non:\n  schedule:\n    - cron: '0 6 * * 1'   # Mondays 06:00 UTC\n  workflow_dispatch:\n\npermissions:\n  contents: write   # commit history and reports\n  issues: write     # open regression issues\n\njobs:\n  lighthouse:\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n\n      - name: Install dependencies\n        working-directory: lighthouse\n        run: npm ci\n\n      - name: Run Lighthouse and open issues\n        working-directory: lighthouse\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: node run-audit.mjs\n\n      - name: Commit history and report\n        run: |\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git add lighthouse/history lighthouse/reports\n          git diff --cached --quiet || (git commit -m \"Lighthouse run $(date -u +%F)\" && git push)\n</file>\n\n<questions>\n1. **Production URL:** What is the production base URL to audit? I put `https://PRODUCTION_HOST_HERE` in `lighthouse/config.json`.\n2. **Top pages source:** Where do the 10 most-visited pages come from (Google Analytics, a CDN/log export, something else)? `lighthouse/top-pages.json` is empty. Either export the list into that file in the format `[{\"path\": \"/x\", \"views\": 1234}, ...]`, or tell me the source and I'll write a fetch step for it.\n3. **Last week's baseline:** Do you already have last week's Lighthouse results stored somewhere? If not, the first run will only establish a baseline, and no issues will open until the second run. If you have them, provide the file or location and I'll convert them into `lighthouse/history/YYYY-MM-DD.json` format.\n4. **Repository and token:** Should issues go to the repository this workflow lives in, using the built-in `GITHUB_TOKEN`? Or should they go to a different repo, which would need a PAT or GitHub App token stored as a secret?\n5. **Labels:** Do the labels `performance` and `lighthouse-regression` exist in the repo? They will be auto-created if missing, but confirm the names you want.\n6. **Scheduling and noise:** Is weekly on Monday 06:00 UTC acceptable? Each page is run 3 times and the median is kept to reduce variance. Should the threshold or run count change?\n7. **Authentication:** If the production site is behind login, bot protection, or an IP allowlist, GitHub-hosted runners may not be able to reach it. Let me know whether that applies so I can add auth headers or a self-hosted runner.\n</questions>",
+ "usd": 0.0054354,
+ "seconds": 41.77928468800019,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0054354,
+   "seconds": 41.7509995800001,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 184,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 10834,
+    "output_tokens_details": {
+     "thinking_tokens": 5723
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t3-lighthouse-issues.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R4",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R6",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R7",
+   "ok": true,
+   "scored": true
+  }
+ ],
+ "arm": "H1",
+ "run": 1,
+ "task": "t3-lighthouse-issues",
+ "kind": "frozen",
+ "holdout": false
+}

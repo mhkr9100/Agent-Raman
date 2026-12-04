@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import arms  # noqa: E402
 import checks  # noqa: E402
 import checks_c  # noqa: E402
+import checks_x  # noqa: E402
 from lib import meter  # noqa: E402
 from tasks_b import TASKS  # noqa: E402
 
@@ -30,6 +31,9 @@ def task_list(which: str):
     out = []
     if which in ("b", "all"):
         out += [{"id": t["id"], "prompt": t["prompt"], "kind": "b", "holdout": t["holdout"]} for t in TASKS]
+    if which == "x":
+        from tasks_x import TASKS as XT
+        out += [{"id": t["id"], "prompt": t["prompt"], "kind": "x", "holdout": False} for t in XT]
     if which in ("frozen", "all"):
         out += [{"id": t["id"], "prompt": t["request"] + checks_c.FRAME, "kind": "frozen", "holdout": False} for t in FROZEN]
     return out
@@ -53,6 +57,8 @@ def run_arm(arm: str, task: dict, test: str, meta: dict) -> dict:
 
 
 def score(task: dict, text: str) -> list[dict]:
+    if task["kind"] == "x":
+        return checks_x.check(task["id"], text)
     return checks.check(task["id"], text) if task["kind"] == "b" else checks_c.check(task["id"], text)
 
 
@@ -72,7 +78,7 @@ def main():
         api.MAX_TOKENS = 64000  # Amendment 2
     if a.only:
         tasks = [t for t in tasks if t["id"] in a.only.split(",")]
-    root = HERE / "raw" / ("pilot" if a.pilot else a.test)
+    root = HERE / "raw" / ("pilot" if a.pilot else (a.test if a.tasks != "x" else "X"))
     jobs = [(arm, int(k), t) for k in a.runs.split(",") for arm in a.arms.split(",") for t in tasks]
 
     def go(job):

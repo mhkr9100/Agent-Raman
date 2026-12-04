@@ -1,0 +1,308 @@
+{
+ "text": "<part name=\"pyproject\">\n```toml\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[project]\nname = \"tidyrows\"\nversion = \"0.3.1\"\nrequires-python = \">=3.10\"\ndependencies = [\n    \"pandas>=2.1\",\n    \"click>=8\",\n]\n\n[project.optional-dependencies]\ndev = [\n    \"pytest>=8\",\n]\n\n[project.scripts]\ntidyrows = \"tidyrows.cli:main\"\n```\n</part>\n<part name=\"gitignore\">\n```\n# Python bytecode caches\n__pycache__/\n*.pyc\n\n# Virtual environment\n.venv/\n\n# Build output\ndist/\n\n# Environment files\n.env\n.env.*\n!.env.example\n```\n</part>\n<part name=\"commit\">\nbuild: add pyproject.toml and .gitignore\n</part>",
+ "usd": 0.014063842,
+ "seconds": 8.312613110000257,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.006522,
+   "seconds": 3.626013936000163,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Produce the pyproject.toml for package tidyrows v0.3.1 with requires-python >=3.10, dependencies pandas>=2.1 and click>=8, optional-dependencies group dev with pytest>=8, console script tidyrows = tidyrows.cli:main, and hatchling build backend ([build-system] requires hatchling, build-backend hatchling.build). Output in the <part name=\\\"pyproject\\\"> tags per the answer format.\", \"model\": \"haiku\", \"reason\": \"Standard, fully specified TOML boilerplate.\"}, {\"instruction\": \"Produce the .gitignore ignoring __pycache__ directories, *.pyc files, .venv/, dist/, and .env files, while keeping .env.example tracked (use a negation line like !.env.example after .env patterns). Output in the <part name=\\\"gitignore\\\"> tags per the answer format.\", \"id\": \"e2\", \"model\": \"haiku\", \"reason\": \"Simple gitignore with one negation rule; easy to get right.\"}, {\"id\": \"e3\", \"instruction\": \"Write a one-line Conventional Commits message (type from feat, fix, chore, build; optional scope) of at most 72 characters for adding the packaging files (pyproject.toml and .gitignore). E.g. 'build: add pyproject.toml and .gitignore'. Output in the <part name=\\\"commit\\\"> tags per the answer format.\", \"model\": \"haiku\", \"reason\": \"Trivial one-liner with simple constraints.\"}]}",
+   "usage": {
+    "input_tokens": 716,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 509,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.7170000000000005e-05,
+   "seconds": 0.21042533900026683,
+   "usage": {
+    "input_tokens": 885,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.5784e-05,
+   "seconds": 0.3753941519998989,
+   "usage": {
+    "input_tokens": 852,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.6288e-05,
+   "seconds": 0.15600228799985416,
+   "usage": {
+    "input_tokens": 864,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001525,
+   "seconds": 0.8034624980000444,
+   "stop": "end_turn",
+   "output": "<part name=\"pyproject\">\n```toml\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[project]\nname = \"tidyrows\"\nversion = \"0.3.1\"\nrequires-python = \">=3.10\"\ndependencies = [\n    \"pandas>=2.1\",\n    \"click>=8\",\n]\n\n[project.optional-dependencies]\ndev = [\n    \"pytest>=8\",\n]\n\n[project.scripts]\ntidyrows = \"tidyrows.cli:main\"\n```\n</part>",
+   "usage": {
+    "input_tokens": 650,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 175,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001059,
+   "seconds": 0.5968367229997966,
+   "stop": "end_turn",
+   "output": "<part name=\"gitignore\">\n```\n# Python bytecode caches\n__pycache__/\n*.py[cod]\n*.pyc\n\n# Virtual environment\n.venv/\n\n# Build output\ndist/\n\n# Environment files\n.env\n.env.*\n!.env.example\n```\n</part>",
+   "usage": {
+    "input_tokens": 599,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 92,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-haiku-5-5",
+   "usd": 7.620000000000001e-05,
+   "seconds": 0.7888165899998967,
+   "stop": "end_turn",
+   "output": "<part name=\"commit\">\nbuild: add pyproject.toml and .gitignore\n</part>",
+   "usage": {
+    "input_tokens": 612,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.007098,
+   "seconds": 3.469595087000016,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1209,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 468,
+    "output_tokens_details": {
+     "thinking_tokens": 181
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Produce the pyproject.toml for package tidyrows v0.3.1 with requires-python >=3.10, dependencies pandas>=2.1 and click>=8, optional-dependencies group dev with pytest>=8, console script tidyrows = tidyrows.cli:main, and hatchling build backend ([build-system] requires hatchling, build-backend hatchling.build). Output in the <part name=\"pyproject\"> tags per the answer format.",
+   "model": "haiku",
+   "reason": "Standard, fully specified TOML boilerplate.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.86,
+     "sonnet": 0.14,
+     "opus": 0.0
+    },
+    "simple": 0.88
+   }
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the .gitignore ignoring __pycache__ directories, *.pyc files, .venv/, dist/, and .env files, while keeping .env.example tracked (use a negation line like !.env.example after .env patterns). Output in the <part name=\"gitignore\"> tags per the answer format.",
+   "model": "haiku",
+   "reason": "Simple gitignore with one negation rule; easy to get right.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.97,
+     "sonnet": 0.03,
+     "opus": 0.0
+    },
+    "simple": 0.89
+   }
+  },
+  {
+   "id": "e3",
+   "instruction": "Write a one-line Conventional Commits message (type from feat, fix, chore, build; optional scope) of at most 72 characters for adding the packaging files (pyproject.toml and .gitignore). E.g. 'build: add pyproject.toml and .gitignore'. Output in the <part name=\"commit\"> tags per the answer format.",
+   "model": "haiku",
+   "reason": "Trivial one-liner with simple constraints.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.98,
+     "sonnet": 0.02,
+     "opus": 0.0
+    },
+    "simple": 0.83
+   }
+  }
+ ],
+ "raw_concat": "<part name=\"pyproject\">\n```toml\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[project]\nname = \"tidyrows\"\nversion = \"0.3.1\"\nrequires-python = \">=3.10\"\ndependencies = [\n    \"pandas>=2.1\",\n    \"click>=8\",\n]\n\n[project.optional-dependencies]\ndev = [\n    \"pytest>=8\",\n]\n\n[project.scripts]\ntidyrows = \"tidyrows.cli:main\"\n```\n</part>\n\n<part name=\"gitignore\">\n```\n# Python bytecode caches\n__pycache__/\n*.py[cod]\n*.pyc\n\n# Virtual environment\n.venv/\n\n# Build output\ndist/\n\n# Environment files\n.env\n.env.*\n!.env.example\n```\n</part>\n\n<part name=\"commit\">\nbuild: add pyproject.toml and .gitignore\n</part>",
+ "scores": [
+  {
+   "req": "B11.toml_parses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.name_version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.requires_python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.dependencies",
+   "ok": true,
+   "detail": "['pandas>=2.1', 'click>=8']"
+  },
+  {
+   "req": "B11.optional_dev",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.script",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.build_backend",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.gitignore",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "B11.commit",
+   "ok": true,
+   "detail": "build: add pyproject.toml and .gitignore"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B11.toml_parses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.name_version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.requires_python",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.dependencies",
+   "ok": true,
+   "detail": "['pandas>=2.1', 'click>=8']"
+  },
+  {
+   "req": "B11.optional_dev",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.script",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.build_backend",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B11.gitignore",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "B11.commit",
+   "ok": true,
+   "detail": "build: add pyproject.toml and .gitignore"
+  }
+ ],
+ "arm": "OJ",
+ "run": 1,
+ "task": "B11-package-config",
+ "kind": "b",
+ "holdout": true
+}

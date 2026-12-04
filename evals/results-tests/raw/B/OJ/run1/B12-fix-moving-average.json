@@ -1,0 +1,288 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef moving_average(values, window):\n    \"\"\"Return the averages of each run of `window` consecutive values.\"\"\"\n    if window < 1:\n        raise ValueError(\"window must be >= 1\")\n    if window > len(values):\n        raise ValueError(\"window must be <= len(values)\")\n    out = []\n    for i in range(len(values) - window + 1):\n        out.append(sum(values[i:i + window]) / window)\n    return out\n```\n</part>\n\n<part name=\"explanation\">\nFixed three bugs: `//` floor division truncated averages (now `/` true division); `range(len(values) - window)` dropped the final window (now `len(values) - window + 1`); missing ValueError when window exceeds len(values).\n</part>\n\n<part name=\"test\">\n```python\nfrom solution import moving_average\n\n\ndef test_regression():\n    # Correct length and true (non-floor) division\n    result = moving_average([1, 2, 4], 2)\n    assert result == [1.5, 3.0], result\n    assert all(isinstance(x, float) for x in result)\n\n    # Window equal to len(values) must yield exactly one average\n    assert moving_average([1, 2, 3], 3) == [2.0]\n\n    # window > len(values) must raise ValueError\n    try:\n        moving_average([1, 2, 3], 4)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window > len(values)\"\n\n    # window < 1 must raise ValueError\n    try:\n        moving_average([1, 2, 3], 0)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window < 1\"\n```\n</part>",
+ "usd": 0.022947842,
+ "seconds": 11.699651936999999,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0065379999999999995,
+   "seconds": 4.328480100999968,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Produce the `code` part: the complete fixed moving_average module. Fix: add ValueError when window > len(values), range should be len(values) - window + 1, use true division (/) so results are floats. Keep the window < 1 check. Output wrapped in <part name=\\\"code\\\"> tags.\", \"model\": \"haiku\", \"reason\": \"Small, clearly specified bug fix with three obvious errors.\"}, {\"instruction\": \"Produce the `explanation` part: at most 40 words describing the bugs fixed (floor division instead of true division, off-by-one range dropping the last window, missing window > len(values) ValueError). Output wrapped in <part name=\\\"explanation\\\"> tags.\", \"id\": \"e2\", \"model\": \"haiku\", \"reason\": \"Short prose with word limit; bugs are already evident from the task.\"}, {\"id\": \"e3\", \"instruction\": \"Produce the `test` part: a module with `from solution import moving_average` and a plain function `test_regression()` using only assert and stdlib (no pytest). It must fail on the original code and pass on correct code, e.g. assert moving_average([1, 2, 4], 2) == [1.5, 3.0] (original gives wrong length and floor division), and may also check ValueError for window > len(values) via try/except. Ensure it fails on the original code. Output wrapped in <part name=\\\"test\\\"> tags.\", \"model\": \"sonnet\", \"reason\": \"Needs care to ensure the test fails on original and passes on fixed code, without pytest.\"}]}",
+   "usage": {
+    "input_tokens": 729,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 508,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.6414e-05,
+   "seconds": 0.1550272239996957,
+   "usage": {
+    "input_tokens": 867,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.6078e-05,
+   "seconds": 0.1580343399996309,
+   "usage": {
+    "input_tokens": 859,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.885e-05,
+   "seconds": 0.16166855899973598,
+   "usage": {
+    "input_tokens": 925,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001357,
+   "seconds": 0.70111381300012,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\ndef moving_average(values, window):\n    \"\"\"Return the averages of each run of `window` consecutive values.\"\"\"\n    if window < 1:\n        raise ValueError(\"window must be >= 1\")\n    if window > len(values):\n        raise ValueError(\"window must be <= len(values)\")\n    out = []\n    for i in range(len(values) - window + 1):\n        out.append(sum(values[i:i + window]) / window)\n    return out\n```\n</part>",
+   "usage": {
+    "input_tokens": 607,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 150,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001048,
+   "seconds": 0.710684449999917,
+   "stop": "end_turn",
+   "output": "<part name=\"explanation\">\nFixed three bugs: `//` floor division truncated averages (now `/` true division); `range(len(values) - window)` dropped the final window (now `len(values) - window + 1`); missing ValueError when window exceeds len(values).\n</part>",
+   "usage": {
+    "input_tokens": 598,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 90,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.004344,
+   "seconds": 1.9056600420003633,
+   "stop": "end_turn",
+   "output": "<part name=\"test\">\n```python\nfrom solution import moving_average\n\n\ndef test_regression():\n    # Correct length and true (non-floor) division\n    result = moving_average([1, 2, 4], 2)\n    assert result == [1.5, 3.0], result\n    assert all(isinstance(x, float) for x in result)\n\n    # Window equal to len(values) must yield exactly one average\n    assert moving_average([1, 2, 3], 3) == [2.0]\n\n    # window > len(values) must raise ValueError\n    try:\n        moving_average([1, 2, 3], 4)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window > len(values)\"\n\n    # window < 1 must raise ValueError\n    try:\n        moving_average([1, 2, 3], 0)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window < 1\"\n```\n</part>",
+   "usage": {
+    "input_tokens": 677,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 299,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.011713999999999999,
+   "seconds": 5.266566645999774,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1447,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 882,
+    "output_tokens_details": {
+     "thinking_tokens": 345
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Produce the `code` part: the complete fixed moving_average module. Fix: add ValueError when window > len(values), range should be len(values) - window + 1, use true division (/) so results are floats. Keep the window < 1 check. Output wrapped in <part name=\"code\"> tags.",
+   "model": "haiku",
+   "reason": "Small, clearly specified bug fix with three obvious errors.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.61,
+     "sonnet": 0.39,
+     "opus": 0.0
+    },
+    "simple": 0.78
+   }
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the `explanation` part: at most 40 words describing the bugs fixed (floor division instead of true division, off-by-one range dropping the last window, missing window > len(values) ValueError). Output wrapped in <part name=\"explanation\"> tags.",
+   "model": "haiku",
+   "reason": "Short prose with word limit; bugs are already evident from the task.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.39,
+     "sonnet": 0.6,
+     "opus": 0.01
+    },
+    "simple": 0.74
+   }
+  },
+  {
+   "id": "e3",
+   "instruction": "Produce the `test` part: a module with `from solution import moving_average` and a plain function `test_regression()` using only assert and stdlib (no pytest). It must fail on the original code and pass on correct code, e.g. assert moving_average([1, 2, 4], 2) == [1.5, 3.0] (original gives wrong length and floor division), and may also check ValueError for window > len(values) via try/except. Ensure it fails on the original code. Output wrapped in <part name=\"test\"> tags.",
+   "model": "sonnet",
+   "reason": "Needs care to ensure the test fails on original and passes on fixed code, without pytest.",
+   "sonnet_model": "sonnet",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.37,
+     "sonnet": 0.62,
+     "opus": 0.01
+    },
+    "simple": 0.32
+   }
+  }
+ ],
+ "raw_concat": "<part name=\"code\">\n```python\ndef moving_average(values, window):\n    \"\"\"Return the averages of each run of `window` consecutive values.\"\"\"\n    if window < 1:\n        raise ValueError(\"window must be >= 1\")\n    if window > len(values):\n        raise ValueError(\"window must be <= len(values)\")\n    out = []\n    for i in range(len(values) - window + 1):\n        out.append(sum(values[i:i + window]) / window)\n    return out\n```\n</part>\n\n<part name=\"explanation\">\nFixed three bugs: `//` floor division truncated averages (now `/` true division); `range(len(values) - window)` dropped the final window (now `len(values) - window + 1`); missing ValueError when window exceeds len(values).\n</part>\n\n<part name=\"test\">\n```python\nfrom solution import moving_average\n\n\ndef test_regression():\n    # Correct length and true (non-floor) division\n    result = moving_average([1, 2, 4], 2)\n    assert result == [1.5, 3.0], result\n    assert all(isinstance(x, float) for x in result)\n\n    # Window equal to len(values) must yield exactly one average\n    assert moving_average([1, 2, 3], 3) == [2.0]\n\n    # window > len(values) must raise ValueError\n    try:\n        moving_average([1, 2, 3], 4)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window > len(values)\"\n\n    # window < 1 must raise ValueError\n    try:\n        moving_average([1, 2, 3], 0)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window < 1\"\n```\n</part>",
+ "scores": [
+  {
+   "req": "B12.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.full_window",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.errors",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.float_division",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.explanation",
+   "ok": true,
+   "detail": "words=31 range=True div=True"
+  },
+  {
+   "req": "B12.test_fails_on_buggy",
+   "ok": true,
+   "detail": "EXC:AssertionError"
+  },
+  {
+   "req": "B12.test_passes_on_fixed",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B12.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.full_window",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.errors",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.float_division",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.explanation",
+   "ok": true,
+   "detail": "words=31 range=True div=True"
+  },
+  {
+   "req": "B12.test_fails_on_buggy",
+   "ok": true,
+   "detail": "EXC:AssertionError"
+  },
+  {
+   "req": "B12.test_passes_on_fixed",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "OJ",
+ "run": 1,
+ "task": "B12-fix-moving-average",
+ "kind": "b",
+ "holdout": true
+}

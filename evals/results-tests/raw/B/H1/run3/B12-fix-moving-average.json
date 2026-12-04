@@ -1,0 +1,72 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef moving_average(values, window):\n    \"\"\"Return the averages of each run of `window` consecutive values.\"\"\"\n    if window < 1:\n        raise ValueError(\"window must be >= 1\")\n    if window > len(values):\n        raise ValueError(\"window must be <= len(values)\")\n    out = []\n    for i in range(len(values) - window + 1):\n        out.append(sum(values[i:i + window]) / window)\n    return out\n```\n</part>\n\n<part name=\"explanation\">\nFixed three bugs: the loop range was off by one (it dropped the last window), integer `//` truncated the averages instead of giving true float division, and `window > len(values)` didn't raise ValueError.\n</part>\n\n<part name=\"test\">\n```python\nfrom solution import moving_average\n\n\ndef test_regression():\n    # Averages must be true floats, and the last window must be included.\n    assert moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]\n    # window larger than the input must raise ValueError.\n    try:\n        moving_average([1, 2], 3)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"expected ValueError when window > len(values)\")\n```\n</part>",
+ "usd": 0.0005780000000000001,
+ "seconds": 4.344256800000039,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0005780000000000001,
+   "seconds": 4.338901031000205,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 435,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1069,
+    "output_tokens_details": {
+     "thinking_tokens": 673
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B12.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.full_window",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.errors",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.float_division",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.explanation",
+   "ok": true,
+   "detail": "words=33 range=True div=True"
+  },
+  {
+   "req": "B12.test_fails_on_buggy",
+   "ok": true,
+   "detail": "EXC:AssertionError"
+  },
+  {
+   "req": "B12.test_passes_on_fixed",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "H1",
+ "run": 3,
+ "task": "B12-fix-moving-average",
+ "kind": "b",
+ "holdout": true
+}

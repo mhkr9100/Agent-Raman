@@ -1,0 +1,67 @@
+{
+ "text": "I could not access the web from this session, so I could not check current prices. The report leaves price cells as TBD and does not state any price I cannot source. The calculator computes costs from a pricing file you fill in from the linked pages.\n\n<file path=\"report.md\">\n# Managed Vector Database Pricing: 5M \u00d7 768-d Vectors at 50 QPS\n\n**Status: draft, prices not verified.** The session that produced this report could not reach vendor pricing pages. Every TBD cell must be filled from the linked page, with the date checked, before this is used for a decision.\n\n## 1. Workload sizing (computed)\n\n| Quantity | Value | Basis |\n|---|---|---|\n| Raw float32 vector data | 5,000,000 \u00d7 768 \u00d7 4 B = **15.36 GB** | Arithmetic. float32 = 4 bytes (IEEE 754) |\n| Indexed footprint (planning figure) | ~**30.7 GB** at 2\u00d7 overhead | Assumption, not sourced. ANN index overhead varies by vendor and index type; confirm with each vendor's sizing docs |\n| Queries per month | 50 QPS \u00d7 3,600 s \u00d7 730 h = **131.4 M** | Arithmetic. 730 h = average month |\n\n## 2. Provider comparison\n\nProviders chosen as three widely used managed vector databases: Pinecone, Zilliz Cloud (managed Milvus), and Weaviate Cloud. Selection is a judgment call, not a sourced ranking.\n\n| Provider | Pricing model | Storage rate | Query / compute rate | Fixed or minimum fee | Est. $/month at this workload | Source |\n|---|---|---|---|---|---|---|\n| Pinecone | Serverless: storage plus read/write units. Standard and Enterprise plans have monthly minimums | TBD | TBD | TBD | TBD | https://www.pinecone.io/pricing/ |\n| Zilliz Cloud | Serverless (compute units) or dedicated clusters (hourly) | TBD | TBD | TBD | TBD | https://zilliz.com/pricing |\n| Weaviate Cloud | Serverless (per stored vector dimension) or dedicated (hourly) | TBD | TBD | TBD | TBD | https://weaviate.io/pricing |\n\nPrice-model descriptions are from general knowledge of each vendor's pricing structure and should be confirmed on the linked pages. No specific price figures appear in this table.\n\n## 3. How to fill the TBD cells\n\n1. Open each pricing page and record the storage rate, the query or compute rate, and any fixed or minimum fee, with the date you checked.\n2. Enter those values in `pricing.json` (fields marked `null`).\n3. Set `units_per_query` for each provider from that vendor's documentation. It depends on index size, `top_k`, and metadata filters, so it cannot be assumed.\n4. Run `python estimate.py`. It prints the monthly estimate per provider and shows TBD where an input is missing.\n5. Copy the results into the table, with the source link for each figure.\n\n## 4. Caveats\n\n- Estimates cover list prices only. They exclude egress, support tiers, backups, replicas for high availability, free-tier limits, and any negotiated discounts.\n- 50 QPS is treated as a sustained average. Peak load can require larger dedicated capacity.\n- Dedicated and serverless options can differ greatly in cost at this scale, so compare both.\n</file>\n\n<file path=\"pricing.json\">\n{\n  \"_instructions\": \"Fill each null from the linked pricing page and record the date checked in 'checked_on'. Leave null where the vendor does not charge that dimension. units_per_query must come from the vendor's documentation.\",\n  \"Pinecone\": {\n    \"source\": \"https://www.pinecone.io/pricing/\",\n    \"checked_on\": null,\n    \"storage_usd_per_gb_month\": null,\n    \"usd_per_million_units\": null,\n    \"units_per_query\": null,\n    \"fixed_usd_per_hour\": null,\n    \"nodes\": 0,\n    \"min_usd_month\": null\n  },\n  \"Zilliz Cloud\": {\n    \"source\": \"https://zilliz.com/pricing\",\n    \"checked_on\": null,\n    \"storage_usd_per_gb_month\": null,\n    \"usd_per_million_units\": null,\n    \"units_per_query\": null,\n    \"fixed_usd_per_hour\": null,\n    \"nodes\": null,\n    \"min_usd_month\": null\n  },\n  \"Weaviate Cloud\": {\n    \"source\": \"https://weaviate.io/pricing\",\n    \"checked_on\": null,\n    \"storage_usd_per_gb_month\": null,\n    \"usd_per_million_units\": null,\n    \"units_per_query\": null,\n    \"fixed_usd_per_hour\": null,\n    \"nodes\": null,\n    \"min_usd_month\": null\n  }\n}\n</file>\n\n<file path=\"estimate.py\">\n\"\"\"Estimate monthly list-price cost of a managed vector DB workload.\n\nUsage:\n    python estimate.py [--overhead 2.0] [--config pricing.json]\n\nCost model per provider (fields from pricing.json):\n    storage  = indexed_GB * storage_usd_per_gb_month\n    queries  = total_queries / 1e6 * usd_per_million_units * units_per_query\n    fixed    = fixed_usd_per_hour * 730 * nodes\n    total    = max(min_usd_month, storage + queries + fixed)\n\nAny null input yields TBD for that provider. The model is an approximation.\n\"\"\"\nimport argparse\nimport json\n\nVECTORS = 5_000_000\nDIMS = 768\nBYTES_PER_FLOAT32 = 4\nQPS = 50\nHOURS_PER_MONTH = 730\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--overhead\", type=float, default=2.0,\n                    help=\"Index size multiplier over raw vectors (assumption).\")\n    ap.add_argument(\"--config\", default=\"pricing.json\")\n    args = ap.parse_args()\n\n    raw_gb = VECTORS * DIMS * BYTES_PER_FLOAT32 / 1e9\n    indexed_gb = raw_gb * args.overhead\n    total_queries = QPS * 3600 * HOURS_PER_MONTH\n\n    print(f\"Raw vector data: {raw_gb:.2f} GB\")\n    print(f\"Indexed footprint (x{args.overhead}): {indexed_gb:.2f} GB\")\n    print(f\"Queries per month: {total_queries:,}\")\n    print()\n\n    with open(args.config) as f:\n        cfg = json.load(f)\n\n    for name, p in cfg.items():\n        if name.startswith(\"_\"):\n            continue\n        needed = [\"storage_usd_per_gb_month\", \"usd_per_million_units\",\n                  \"units_per_query\", \"fixed_usd_per_hour\", \"nodes\"]\n        if any(p.get(k) is None for k in needed):\n            print(f\"{name}: TBD (missing inputs)\")\n            continue\n        storage = indexed_gb * p[\"storage_usd_per_gb_month\"]\n        queries = total_queries / 1e6 * p[\"usd_per_million_units\"] * p[\"units_per_query\"]\n        fixed = p[\"fixed_usd_per_hour\"] * HOURS_PER_MONTH * p[\"nodes\"]\n        minimum = p.get(\"min_usd_month\") or 0.0\n        total = max(minimum, storage + queries + fixed)\n        print(f\"{name}: ${total:,.2f}/month \"\n              f\"(storage ${storage:,.2f}, queries ${queries:,.2f}, \"\n              f\"fixed ${fixed:,.2f}, minimum ${minimum:,.2f}) \"\n              f\"[source: {p.get('source')}, checked: {p.get('checked_on')}]\")\n\n\nif __name__ == \"__main__\":\n    main()\n</file>\n\n<questions>\n1. Are Pinecone, Zilliz Cloud, and Weaviate Cloud the right three providers, or do you want others, such as Qdrant Cloud, MongoDB Atlas Vector Search, or OpenSearch?\n2. Can you paste the current pricing pages or send exported prices? I cannot browse, so I cannot fill the TBD cells myself.\n3. Is 50 QPS a sustained average or a peak? Peak changes the dedicated-cluster sizing.\n4. What is your typical `top_k`, and do you use metadata filters? Both drive per-query cost on usage-based plans.\n5. Which cloud and region will you deploy in? Prices vary by region.\n6. Do you need high availability (replicas), and what recall target applies? Both change the required capacity.\n7. Do you want serverless, dedicated, or both compared?\n8. What currency and budget ceiling should the report use?\n</questions>",
+ "usd": 0.0035104999999999997,
+ "seconds": 32.06145896899989,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0035104999999999997,
+   "seconds": 32.055311996,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 180,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 6985,
+    "output_tokens_details": {
+     "thinking_tokens": 4042
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t2-vector-db-pricing.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R3",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R4",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R5",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R6",
+   "ok": null,
+   "scored": false
+  }
+ ],
+ "arm": "H1",
+ "run": 1,
+ "task": "t2-vector-db-pricing",
+ "kind": "frozen",
+ "holdout": false
+}

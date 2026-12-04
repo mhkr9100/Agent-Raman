@@ -1,0 +1,72 @@
+{
+ "text": "I can't open `./interviews` or run code from here, so I haven't transcribed the recordings or identified any pain points or quotes. Everything below is a pipeline that produces those outputs from your files. Nothing in the deck is invented. Run the steps in the README, then review the output before Friday.\n\n<file path=\"requirements.txt\">\nfaster-whisper>=1.0.0\nanthropic>=0.40.0\npython-pptx>=0.6.23\n</file>\n\n<file path=\"transcribe.py\">\n\"\"\"Step 1: transcribe every MP3 in ./interviews into ./transcripts/<name>.txt\"\"\"\nfrom pathlib import Path\nfrom faster_whisper import WhisperModel\n\nSRC = Path(\"interviews\")\nOUT = Path(\"transcripts\")\n\n\ndef main():\n    OUT.mkdir(exist_ok=True)\n    files = sorted(SRC.glob(\"*.mp3\"))\n    if len(files) != 12:\n        print(f\"warning: found {len(files)} MP3 files, expected 12\")\n\n    # \"small\" is a reasonable CPU default; use \"medium\" for better accuracy if time allows.\n    model = WhisperModel(\"small\", device=\"cpu\", compute_type=\"int8\")\n\n    for f in files:\n        out = OUT / f\"{f.stem}.txt\"\n        if out.exists():\n            print(f\"skip {f.name} (transcript exists)\")\n            continue\n        segments, info = model.transcribe(str(f), vad_filter=True)\n        text = \" \".join(seg.text.strip() for seg in segments)\n        out.write_text(text + \"\\n\", encoding=\"utf-8\")\n        print(f\"done {f.name} ({info.duration:.0f}s audio, language={info.language})\")\n\n\nif __name__ == \"__main__\":\n    main()\n</file>\n\n<file path=\"analyze.py\">\n\"\"\"Step 2: extract, cluster, and rank pain points; verify every quote against its transcript.\n\nOutputs:\n  analysis/pain_points_all.json  - every verified pain point, per interview\n  analysis/top5.json             - the five most common themes with two quotes each\n  analysis/report.md             - readable summary for review\n\"\"\"\nimport json\nimport os\nimport re\nfrom pathlib import Path\n\nimport anthropic\n\nMODEL = os.environ.get(\"ANALYSIS_MODEL\", \"claude-sonnet-4-5\")\nTRANSCRIPTS = Path(\"transcripts\")\nOUT = Path(\"analysis\")\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\n\nEXTRACT_PROMPT = \"\"\"You are analyzing one customer interview transcript. Speaker labels may be missing.\nIdentify each distinct pain point the customer describes (a problem, frustration, cost, or unmet need).\nFor each one return:\n- \"statement\": a one-sentence paraphrase of the pain point\n- \"quote\": an exact, verbatim sentence or clause copied from the transcript that expresses it.\n  Copy it character-for-character. Do not correct grammar or edit it.\nReturn only JSON in this form: {\"pain_points\": [{\"statement\": \"...\", \"quote\": \"...\"}]}\"\"\"\n\nCLUSTER_PROMPT = \"\"\"Below are pain-point statements from customer interviews, each with an id.\nGroup them into themes, where each theme is one underlying problem. Merge near-duplicates.\nEvery id must appear in at most one theme. Use the ids exactly as given.\nReturn only JSON in this form:\n{\"themes\": [{\"name\": \"3-6 words\", \"summary\": \"one or two sentences\", \"members\": [\"id\", ...]}]}\"\"\"\n\n\ndef norm(s: str) -> str:\n    \"\"\"Normalize for verbatim comparison: unify quotes, collapse whitespace, lowercase.\"\"\"\n    for a, b in [(\"\\u2019\", \"'\"), (\"\\u2018\", \"'\"), (\"\\u201c\", '\"'), (\"\\u201d\", '\"')]:\n        s = s.replace(a, b)\n    return re.sub(r\"\\s+\", \" \", s).strip().lower()\n\n\ndef ask(prompt: str, content: str) -> dict:\n    msg = client.messages.create(\n        model=MODEL,\n        max_tokens=4000,\n        messages=[{\"role\": \"user\", \"content\": f\"{prompt}\\n\\n{content}\"}],\n    )\n    text = msg.content[0].text\n    m = re.search(r\"\\{.*\\}\", text, re.S)\n    if not m:\n        raise ValueError(f\"No JSON object in model response: {text[:200]}\")\n    return json.loads(m.group(0))\n\n\ndef main():\n    OUT.mkdir(exist_ok=True)\n    files = sorted(TRANSCRIPTS.glob(\"*.txt\"))\n    if len(files) != 12:\n        print(f\"warning: {len(files)} transcripts found, expected 12\")\n\n    # Stage 1: per-interview extraction with verbatim-quote verification\n    items, rejected = [], 0\n    for f in files:\n        text = f.read_text(encoding=\"utf-8\")\n        data = ask(EXTRACT_PROMPT, f\"Transcript ({f.stem}):\\n{text}\")\n        for i, pp in enumerate(data.get(\"pain_points\", [])):\n            quote = (pp.get(\"quote\") or \"\").strip()\n            if not quote or norm(quote) not in norm(text):\n                rejected += 1\n                continue\n            items.append({\n                \"id\": f\"{f.stem}#{i}\",\n                \"interview\": f.stem,\n                \"statement\": pp[\"statement\"],\n                \"quote\": quote,\n            })\n    print(f\"{len(items)} verified pain points; {rejected} rejected (quote not found in transcript)\")\n    (OUT / \"pain_points_all.json\").write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding=\"utf-8\")\n\n    # Stage 2: cluster into themes\n    listing = \"\\n\".join(f\"{it['id']}: {it['statement']}\" for it in items)\n    themes = ask(CLUSTER_PROMPT, listing)[\"themes\"]\n    by_id = {it[\"id\"]: it for it in items}\n\n    # Stage 3: count distinct interviews per theme, pick two quotes from different interviews\n    results = []\n    for t in themes:\n        members = [by_id[m] for m in t.get(\"members\", []) if m in by_id]\n        interviews = sorted({m[\"interview\"] for m in members})\n        quotes, seen = [], set()\n        for m in members:\n            if m[\"interview\"] in seen:\n                continue\n            seen.add(m[\"interview\"])\n            quotes.append({\"interview\": m[\"interview\"], \"text\": m[\"quote\"]})\n            if len(quotes) == 2:\n                break\n        if len(quotes) < 2:\n            print(f\"warning: theme '{t['name']}' has fewer than 2 quotes from distinct interviews\")\n        results.append({\n            \"name\": t[\"name\"],\n            \"summary\": t[\"summary\"],\n            \"interview_count\": len(interviews),\n            \"interviews\": interviews,\n            \"quotes\": quotes,\n        })\n\n    results.sort(key=lambda r: r[\"interview_count\"], reverse=True)\n    top5 = results[:5]\n    if len(top5) < 5:\n        print(f\"warning: only {len(top5)} themes found\")\n\n    (OUT / \"top5.json\").write_text(\n        json.dumps({\"total_interviews\": len(files), \"themes\": top5}, indent=2, ensure_ascii=False),\n        encoding=\"utf-8\",\n    )\n\n    lines = [f\"# Top pain points ({len(files)} interviews)\", \"\"]\n    for i, t in enumerate(top5, 1):\n        lines += [f\"## {i}. {t['name']} ({t['interview_count']} of {len(files)} interviews)\", \"\", t[\"summary\"], \"\"]\n        for q in t[\"quotes\"]:\n            lines.append(f\"> \\\"{q['text']}\\\" ({q['interview']})\")\n            lines.append(\"\")\n    lines += [\"---\", \"Verify every quote against the audio before presenting. Quote matching ignores case and whitespace.\"]\n    (OUT / \"report.md\").write_text(\"\\n\".join(lines), encoding=\"utf-8\")\n    print(f\"wrote {OUT/'top5.json'} and {OUT/'report.md'}\")\n\n\nif __name__ == \"__main__\":\n    main()\n</file>\n\n<file path=\"build_deck.py\">\n\"\"\"Step 3: build a 6-slide deck from analysis/top5.json.\"\"\"\nimport json\nfrom pathlib import Path\n\nfrom pptx import Presentation\nfrom pptx.util import Inches, Pt\n\nDATA = json.loads(Path(\"analysis/top5.json\").read_text(encoding=\"utf-8\"))\nTHEMES = DATA[\"themes\"]\nN = DATA[\"total_interviews\"]\n\nprs = Presentation()\nprs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)\nBLANK = prs.slide_layouts[6]\n\n\ndef text(slide, x, y, w, h, lines, size=18, bold=False, italic=False):\n    tb = slide.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))\n    tf = tb.text_frame\n    tf.word_wrap = True\n    if isinstance(lines, str):\n        lines = [lines]\n    for i, line in enumerate(lines):\n        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()\n        p.text = line\n        p.font.size = Pt(size)\n        p.font.bold = bold\n        p.font.italic = italic\n        p.space_after = Pt(6)\n    return tb\n\n\ndef title(slide, t):\n    text(slide, 0.6, 0.4, 12.1, 0.9, t, size=30, bold=True)\n\n\ndef theme_block(slide, y, idx, theme, h):\n    text(slide, 0.6, y, 12.1, 0.5,\n         f\"{idx}. {theme['name']}  ({theme['interview_count']} of {N} interviews)\",\n         size=20, bold=True)\n    text(slide, 0.6, y + 0.5, 12.1, 0.6, theme[\"summary\"], size=14)\n    qy = y + 1.1\n    for q in theme[\"quotes\"]:\n        text(slide, 0.9, qy, 11.7, h, f\"\\u201c{q['text']}\\u201d  \\u2014 {q['interview']}\",\n             size=14, italic=True)\n        qy += 0.6\n\n\n# Slide 1: title\ns = prs.slides.add_slide(BLANK)\ntext(s, 0.8, 2.6, 11.7, 1.2, \"Customer Pain Points\", size=44, bold=True)\ntext(s, 0.8, 3.8, 11.7, 0.8, f\"What we heard across {N} customer interviews\", size=24)\n\n# Slide 2: approach\ns = prs.slides.add_slide(BLANK)\ntitle(s, \"How we got here\")\ntext(s, 0.8, 1.6, 11.7, 5, [\n    f\"\\u2022 {N} customer interviews, recorded and transcribed\",\n    \"\\u2022 Each transcript reviewed for pain points, in the customer's own words\",\n    \"\\u2022 Similar pain points grouped into themes\",\n    \"\\u2022 Themes ranked by how many separate interviews raised them\",\n    \"\\u2022 Every quote checked against its transcript\",\n], size=22)\n\n# Slide 3: top five at a glance\ns = prs.slides.add_slide(BLANK)\ntitle(s, \"The five most common pain points\")\ntext(s, 0.8, 1.6, 11.7, 5, [\n    f\"{i}. {t['name']}  \\u2014  {t['interview_count']} of {N} interviews\"\n    for i, t in enumerate(THEMES, 1)\n], size=22)\n\n# Slide 4: pain points 1-3\ns = prs.slides.add_slide(BLANK)\ntitle(s, \"Pain points 1\\u20133\")\ny = 1.5\nfor i, t in enumerate(THEMES[:3], 1):\n    theme_block(s, y, i, t, h=0.5)\n    y += 1.9\n\n# Slide 5: pain points 4-5\ns = prs.slides.add_slide(BLANK)\ntitle(s, \"Pain points 4\\u20135\")\ny = 1.5\nfor i, t in enumerate(THEMES[3:5], 4):\n    theme_block(s, y, i, t, h=0.5)\n    y += 2.8\n\n# Slide 6: next steps (placeholder to complete by hand)\ns = prs.slides.add_slide(BLANK)\ntitle(s, \"What this means and next steps\")\ntext(s, 0.8, 1.6, 11.7, 5, [\n    \"[Recommendation 1: add before Friday]\",\n    \"[Recommendation 2: add before Friday]\",\n    \"[Open question to validate with more customers]\",\n], size=22)\n\nout = Path(\"analysis/customer_pain_points.pptx\")\nout.parent.mkdir(exist_ok=True)\nprs.save(out)\nprint(f\"saved {out}\")\n</file>\n\n<file path=\"README.md\">\n# Customer interview pain-point pipeline\n\n## Run order\n```\npip install -r requirements.txt\nexport ANTHROPIC_API_KEY=...        # only needed for analyze.py\npython transcribe.py                # -> transcripts/*.txt\npython analyze.py                   # -> analysis/top5.json, report.md\npython build_deck.py                # -> analysis/customer_pain_points.pptx\n```\n\n## Before Friday\n- Wed: run transcribe.py. Skim a few transcripts for obvious errors (names, product terms).\n- Thu morning: run analyze.py. Open analysis/report.md. For each of the 10 quotes, play the\n  cited interview and confirm the words match. The script verifies text against the\n  transcript, not against the audio.\n- Thu afternoon: run build_deck.py. Replace the two placeholders on slide 6 with your\n  recommendations. Check that theme names read well and that the ranking makes sense.\n- Fri: present. Keep analysis/report.md as backup.\n\n## Notes\n- Transcription is local (faster-whisper). Analysis sends transcript text to the Anthropic API.\n  Check that this is allowed for your interview consent terms.\n- Speaker labels are not included. If quotes need to be attributed to interviewer vs.\n  customer, add diarization (e.g. pyannote) before analysis.\n- Theme ranking counts distinct interviews, not total mentions.\n</file>\n\n<questions>\n1. Is it acceptable to send the interview transcripts to an external API (Anthropic) for analysis, given your consent terms and any customer confidentiality rules? If not, tell me and I'll switch the analysis step to a local model.\n2. Are the recordings in English? If not, which language, so I can set the transcription and analysis accordingly?\n3. Do quotes need to be attributed by speaker role or company, or can they be attributed only by an anonymous interview ID (e.g. \"Interview 07\")?\n4. Do you want a specific company name, logo, or colour scheme on the slides? I have used a plain default layout.\n5. What recommendations or next steps should go on slide 6? I left placeholders because the findings must come from the interviews, not from me.\n6. If you can paste the transcripts or the top-five results here after running the pipeline, I can review the quotes and tighten the slide wording.\n</questions>",
+ "usd": 0.0051894,
+ "seconds": 41.54944166400037,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0051894,
+   "seconds": 41.52414004399998,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 179,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 10343,
+    "output_tokens_details": {
+     "thinking_tokens": 5266
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t5-interviews-deck.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t5-interviews-deck.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t5-interviews-deck.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t5-interviews-deck.R4",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t5-interviews-deck.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t5-interviews-deck.R6",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t5-interviews-deck.R7",
+   "ok": true,
+   "scored": true
+  }
+ ],
+ "arm": "H1",
+ "run": 1,
+ "task": "t5-interviews-deck",
+ "kind": "frozen",
+ "holdout": false
+}

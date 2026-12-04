@@ -1,0 +1,72 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef moving_average(values, window):\n    \"\"\"Return the averages of each run of `window` consecutive values.\"\"\"\n    if window < 1:\n        raise ValueError(\"window must be >= 1\")\n    if window > len(values):\n        raise ValueError(\"window must be <= len(values)\")\n    out = []\n    for i in range(len(values) - window + 1):\n        out.append(sum(values[i:i + window]) / window)\n    return out\n```\n</part>\n\n<part name=\"explanation\">\nFixed three bugs: the loop range missed the last window (needed +1), floor division `//` truncated averages (now true division `/`), and a missing ValueError when window exceeds len(values).\n</part>\n\n<part name=\"test\">\n```python\nfrom solution import moving_average\n\n\ndef test_regression():\n    # Correct length and float (non-truncated) averages, including the last window\n    result = moving_average([1, 2, 4, 5], 2)\n    assert len(result) == 3\n    assert result == [1.5, 3.0, 4.5]\n    assert all(isinstance(x, float) for x in result)\n\n    # Window equal to length yields a single average\n    assert moving_average([1, 2], 2) == [1.5]\n\n    # Window larger than the input must raise ValueError\n    try:\n        moving_average([1, 2, 3], 4)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window > len(values)\"\n\n    # Window < 1 must raise ValueError\n    try:\n        moving_average([1, 2, 3], 0)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window < 1\"\n```\n</part>",
+ "usd": 0.00628,
+ "seconds": 3.5414631310000004,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.00628,
+   "seconds": 3.51713080799982,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 435,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 541,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B12.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.full_window",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.errors",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.float_division",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.explanation",
+   "ok": true,
+   "detail": "words=29 range=True div=True"
+  },
+  {
+   "req": "B12.test_fails_on_buggy",
+   "ok": true,
+   "detail": "EXC:AssertionError"
+  },
+  {
+   "req": "B12.test_passes_on_fixed",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "S1",
+ "run": 1,
+ "task": "B12-fix-moving-average",
+ "kind": "b",
+ "holdout": true
+}

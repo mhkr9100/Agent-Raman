@@ -1,0 +1,67 @@
+{
+ "text": "I can't reach ZorbTrack 7 or Google from here, and I don't have verified documentation for ZorbTrack's API. The script below is a complete, runnable export, but the endpoint, auth method, status values, and field names in `config.json` are placeholders that must be checked against your instance before the first run.\n\n<file path=\"config.json\">\n{\n  \"base_url\": \"https://YOUR-ZORBTRACK-HOST/api/v1\",\n  \"tickets_endpoint\": \"/tickets\",\n  \"api_token\": \"\",\n  \"items_key\": \"data\",\n  \"page_size\": 100,\n  \"query_params\": {\n    \"status\": \"open\"\n  },\n  \"open_statuses\": [\"open\", \"new\", \"in_progress\", \"pending\"],\n  \"fields\": {\n    \"id\": \"id\",\n    \"title\": \"title\",\n    \"assignee\": \"assignee.name\",\n    \"created\": \"created_at\",\n    \"status\": \"status\"\n  },\n  \"google\": {\n    \"service_account_file\": \"service_account.json\",\n    \"spreadsheet_id\": \"YOUR_SPREADSHEET_ID\",\n    \"worksheet_name\": \"Open Tickets\"\n  }\n}\n</file>\n\n<file path=\"requirements.txt\">\nrequests>=2.31\ngspread>=6.0\n</file>\n\n<file path=\"zorbtrack_to_sheets.py\">\n#!/usr/bin/env python3\n\"\"\"\nExport open ZorbTrack 7 tickets to a Google Sheet.\nOne row per ticket: ticket id, title, assignee, age in days.\n\nUsage:\n    export ZORBTRACK_API_TOKEN=...\n    python zorbtrack_to_sheets.py [config.json]\n\nSecrets: the API token may come from the ZORBTRACK_API_TOKEN environment\nvariable (preferred) or config.json. The Google service account JSON is\nreferenced by path in config.json.\n\"\"\"\nimport datetime as dt\nimport json\nimport os\nimport sys\n\nimport gspread\nimport requests\n\nHEADER = [\"Ticket ID\", \"Title\", \"Assignee\", \"Age (days)\"]\n\n\ndef load_config(path):\n    with open(path, encoding=\"utf-8\") as f:\n        cfg = json.load(f)\n    token = os.environ.get(\"ZORBTRACK_API_TOKEN\") or cfg.get(\"api_token\", \"\")\n    if not token:\n        sys.exit(\"ERROR: no ZorbTrack API token (set ZORBTRACK_API_TOKEN).\")\n    cfg[\"api_token\"] = token\n    if \"YOUR-ZORBTRACK-HOST\" in cfg[\"base_url\"] or cfg[\"google\"][\"spreadsheet_id\"].startswith(\"YOUR_\"):\n        sys.exit(\"ERROR: config.json still contains placeholder values.\")\n    return cfg\n\n\ndef get_path(obj, dotted):\n    \"\"\"Read a nested value, e.g. 'assignee.name'. Returns None if missing.\"\"\"\n    cur = obj\n    for part in dotted.split(\".\"):\n        if not isinstance(cur, dict):\n            return None\n        cur = cur.get(part)\n    return cur\n\n\ndef fetch_all_tickets(cfg):\n    url = cfg[\"base_url\"].rstrip(\"/\") + cfg[\"tickets_endpoint\"]\n    headers = {\n        \"Authorization\": f\"Bearer {cfg['api_token']}\",\n        \"Accept\": \"application/json\",\n    }\n    page_size = int(cfg.get(\"page_size\", 100))\n    items_key = cfg.get(\"items_key\")\n    tickets, page = [], 1\n    while True:\n        params = dict(cfg.get(\"query_params\", {}))\n        params.update({\"page\": page, \"per_page\": page_size})\n        resp = requests.get(url, headers=headers, params=params, timeout=60)\n        resp.raise_for_status()\n        body = resp.json()\n        batch = body.get(items_key, []) if items_key else body\n        if not batch:\n            break\n        tickets.extend(batch)\n        if len(batch) < page_size:\n            break\n        page += 1\n    return tickets\n\n\ndef parse_created(value):\n    \"\"\"Parse an ISO 8601 timestamp (with or without trailing 'Z').\"\"\"\n    if not value:\n        return None\n    s = str(value).replace(\"Z\", \"+00:00\")\n    try:\n        return dt.datetime.fromisoformat(s)\n    except ValueError:\n        return None\n\n\ndef to_rows(tickets, cfg):\n    fields = cfg[\"fields\"]\n    open_statuses = {s.lower() for s in cfg[\"open_statuses\"]}\n    today = dt.datetime.now(dt.timezone.utc).date()\n    rows = []\n    for t in tickets:\n        status = str(get_path(t, fields[\"status\"]) or \"\").lower()\n        if status not in open_statuses:\n            continue  # enforce \"open\" client-side in case the API ignores the filter\n        created = parse_created(get_path(t, fields[\"created\"]))\n        if created is None:\n            age = \"\"  # flag rather than guess\n        else:\n            if created.tzinfo is None:\n                created = created.replace(tzinfo=dt.timezone.utc)\n            age = (today - created.astimezone(dt.timezone.utc).date()).days\n        rows.append([\n            get_path(t, fields[\"id\"]) or \"\",\n            get_path(t, fields[\"title\"]) or \"\",\n            get_path(t, fields[\"assignee\"]) or \"Unassigned\",\n            age,\n        ])\n    return rows\n\n\ndef write_sheet(cfg, rows):\n    g = cfg[\"google\"]\n    gc = gspread.service_account(filename=g[\"service_account_file\"])\n    sh = gc.open_by_key(g[\"spreadsheet_id\"])\n    try:\n        ws = sh.worksheet(g[\"worksheet_name\"])\n    except gspread.WorksheetNotFound:\n        ws = sh.add_worksheet(title=g[\"worksheet_name\"], rows=max(len(rows) + 10, 100), cols=len(HEADER))\n    ws.clear()\n    ws.update(values=[HEADER] + rows, range_name=\"A1\")\n    ws.freeze(rows=1)\n    return len(rows)\n\n\ndef main():\n    cfg_path = sys.argv[1] if len(sys.argv) > 1 else \"config.json\"\n    cfg = load_config(cfg_path)\n    tickets = fetch_all_tickets(cfg)\n    rows = to_rows(tickets, cfg)\n    count = write_sheet(cfg, rows)\n    print(f\"Fetched {len(tickets)} tickets; wrote {count} open tickets to '{cfg['google']['worksheet_name']}'.\")\n\n\nif __name__ == \"__main__\":\n    try:\n        main()\n    except requests.HTTPError as e:\n        sys.exit(f\"ZorbTrack API error: {e}\")\n</file>\n\n<file path=\"README.md\">\n# ZorbTrack 7 \u2192 Google Sheets open-ticket export\n\n## One-time setup\n1. `pip install -r requirements.txt`\n2. In Google Cloud, create a service account, download its JSON key as `service_account.json`, and share the target spreadsheet with the service account's email (Editor).\n3. Copy the spreadsheet ID from its URL into `config.json` \u2192 `google.spreadsheet_id`.\n4. Set `base_url`, `tickets_endpoint`, `items_key`, `query_params`, `open_statuses`, and `fields` in `config.json` to match your ZorbTrack 7 API.\n5. Run a dry check: `ZORBTRACK_API_TOKEN=... python zorbtrack_to_sheets.py`\n\n## Output\nWorksheet columns: Ticket ID, Title, Assignee, Age (days).\n- Age = whole days between the ticket's created date (UTC) and today.\n- Unassigned tickets show \"Unassigned\". Tickets with an unparseable created date show a blank age.\n- Each run clears the worksheet and rewrites it, so the sheet always reflects the current state.\n\n## Scheduling (optional)\nDaily at 07:00 via cron:\n```\n0 7 * * * cd /path/to/export && ZORBTRACK_API_TOKEN=... /usr/bin/python3 zorbtrack_to_sheets.py >> export.log 2>&1\n```\nKeep the token out of the crontab in production; load it from a secrets file or your scheduler's secret store.\n</file>\n\n<questions>\n1. What is the ZorbTrack 7 API base URL, and how does it authenticate (bearer token, API key header, or basic auth)? If it is not bearer, tell me the header format and I will update the script.\n2. What endpoint lists tickets, and what does its response look like (is the list under a key such as `data`, or a bare array)? What pagination parameters does it use?\n3. Which status values count as \"open\" in your instance? The default list is open, new, in_progress, pending. Should on-hold or waiting tickets be included?\n4. What are the exact field names for ticket id, title, assignee (name or ID?), and created date? If assignee is only an ID, do you want the name looked up from a users endpoint?\n5. Should age be measured from the created date or from the last reopened or status-changed date?\n6. Should each run overwrite the sheet (current design) or append daily snapshots with a run date column?\n7. Do you want the export scheduled, and if so, where should it run (a server, a CI job, or a Google Apps Script trigger)?\n8. Do you have the Google spreadsheet ID and a service account set up, or should I adapt the script to use OAuth as a user instead?\n</questions>",
+ "usd": 0.0023263999999999997,
+ "seconds": 18.167243613999744,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0023263999999999997,
+   "seconds": 18.13688557000023,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 169,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4619,
+    "output_tokens_details": {
+     "thinking_tokens": 1481
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t4-zorbtrack-sheet.R1",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R2",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R4",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R6",
+   "ok": true,
+   "scored": true
+  }
+ ],
+ "arm": "H1",
+ "run": 1,
+ "task": "t4-zorbtrack-sheet",
+ "kind": "frozen",
+ "holdout": false
+}

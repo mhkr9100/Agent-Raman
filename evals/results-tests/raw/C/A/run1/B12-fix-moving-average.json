@@ -1,0 +1,95 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef moving_average(values, window):\n    \"\"\"Return the averages of each run of `window` consecutive values.\"\"\"\n    if window < 1:\n        raise ValueError(\"window must be >= 1\")\n    if window > len(values):\n        raise ValueError(\"window must be <= len(values)\")\n    out = []\n    for i in range(len(values) - window + 1):\n        out.append(sum(values[i:i + window]) / window)\n    return out\n```\n</part>\n\n<part name=\"explanation\">\nFixed the off-by-one range that dropped the last window, replaced floor division with true division so averages are floats, and added a ValueError when window exceeds len(values).\n</part>\n\n<part name=\"test\">\n```python\nfrom solution import moving_average\n\n\ndef test_regression():\n    assert moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]\n    assert moving_average([2, 4], 2) == [3.0]\n\n    for bad in (0, -1):\n        try:\n            moving_average([1, 2], bad)\n        except ValueError:\n            pass\n        else:\n            assert False, \"expected ValueError for window < 1\"\n\n    try:\n        moving_average([1, 2], 3)\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for window > len\"\n```\n</part>",
+ "usd": 0.013099799999999998,
+ "seconds": 13.722067336000237,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.012363999999999998,
+   "seconds": 9.807692132999819,
+   "usage": {
+    "input_tokens": 547,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1127,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0007358,
+   "seconds": 3.8980452380001225,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1613,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1149,
+    "output_tokens_details": {
+     "thinking_tokens": 720
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "Handoff plan for the moving_average task\n\n**What is wrong in the original (find these yourself and confirm):**\n1. Range bound is off by one. `range(len(values) - window)` yields len-window items, but the result needs len-window+1 items. The last window is dropped.\n2. `//` is floor division, so averages are truncated, and for int inputs they come out as ints. Averages must be true division (`/`) and return floats.\n3. The upper check is missing. `window > len(values)` must raise ValueError. The `window < 1` check already exists, so keep it.\n\n**Part 1: `code`**\n- Keep the function name and signature `moving_average(values, window)`.\n- Keep the docstring and the `window < 1` check. Add a check that raises ValueError when `window > len(values)`, with a clear message.\n- Change the loop to `range(len(values) - window + 1)`.\n- Use `/` instead of `//`. Optionally wrap the result in `float(...)`. With `/` on ints Python already returns floats, so that is fine.\n- Do the validation before the loop. No imports are needed. Output is the full module only, ready to save as solution.py.\n- Edge case to think through: an empty `values` with window >= 1 gives window > 0 = len, so it raises. That is correct. A window equal to len gives exactly one item.\n\n**Part 2: `explanation`**\n- At most 40 words. Count them before answering. Mention all three fixes: the off-by-one range, floor division changed to true division, and the missing window > len check. A sample: \"Fixed range off-by-one that dropped the last window, replaced floor division with true division so averages are floats, and added ValueError when window exceeds len(values).\" Check that your own wording stays under 40 words.\n\n**Part 3: `test`**\n- A full module that starts with `from solution import moving_average`. Do not import pytest. Use only the standard library, and `assert` only.\n- Define `test_regression()` with no arguments.\n- The test must fail on the original code. Include assertions that each hit a different bug:\n  - `moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]`. This catches both the missing last item and the floor division.\n  - A check that the length is len-window+1, for example window equal to len returning one item: `moving_average([2, 4], 2) == [3.0]`.\n  - The ValueError for window > len. Use try/except with a flag, or a `for` over the bad inputs. For example, try `moving_average([1, 2], 3)`, and if it does not raise, `assert False`. Be careful that the `assert False` is not inside the `try` block that catches the exception, or use an `else:` clause. Also check window 0 raises.\n- Choose values where the exact float equality is safe, such as halves, so no tolerance is needed.\n- Do not add a `__main__` runner. It is not required.\n\n**Final check before answering:**\n- Mentally run the original on `[1,2,3,4], 2`. It gives `[1, 2]`, so the test fails. Run your fixed code on the same input. It gives `[1.5, 2.5, 3.5]`, so the test passes.\n- Confirm that the fixed code raises for window 0, for negative windows, and for window > len.\n- Confirm that each part is wrapped in `<part name=\"code\">`, `<part name=\"explanation\">`, and `<part name=\"test\">`, with closing `</part>` tags, and that nothing else is inside the tags.",
+ "scores": [
+  {
+   "req": "B12.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.full_window",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.errors",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.float_division",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B12.explanation",
+   "ok": true,
+   "detail": "words=27 range=True div=True"
+  },
+  {
+   "req": "B12.test_fails_on_buggy",
+   "ok": true,
+   "detail": "EXC:AssertionError"
+  },
+  {
+   "req": "B12.test_passes_on_fixed",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "A",
+ "run": 1,
+ "task": "B12-fix-moving-average",
+ "kind": "b",
+ "holdout": true
+}

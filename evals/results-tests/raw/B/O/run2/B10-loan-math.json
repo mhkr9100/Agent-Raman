@@ -1,0 +1,197 @@
+{
+ "text": "<part name=\"answers\">\n{\"monthly_payment\": 1347.36, \"total_interest\": 154208.00, \"balance_after_12\": 244221.28}\n</part>\n\n<part name=\"code\">\n```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef _round_cents(value):\n    return float(Decimal(repr(value)).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))\n\n\ndef amortization(principal, annual_rate_pct, years):\n    n = int(round(years * 12))\n    r = annual_rate_pct / 100 / 12\n\n    if r == 0:\n        payment = _round_cents(principal / n)\n    else:\n        payment_raw = principal * r / (1 - (1 + r) ** (-n))\n        payment = _round_cents(payment_raw)\n\n    total_interest = _round_cents(round(payment * n - principal, 6))\n\n    return {\"payment\": payment, \"total_interest\": total_interest}\n```\n</part>",
+ "usd": 0.0830959,
+ "seconds": 40.25581041500027,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.00634,
+   "seconds": 3.8902271249999103,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Compute with high-precision arithmetic (step by step, carefully): r = 0.042/12 = 0.0035, n = 300, monthly payment M = P*r/(1-(1+r)^-n) rounded to the cent; total interest = (rounded M * 300) - 250000 rounded to the cent; balance after 12 payments = P*(1+r)^12 - M*((1+r)^12 - 1)/r using the rounded M, rounded to the cent. Output the three numbers as a JSON object with keys monthly_payment, total_interest, balance_after_12.\", \"model\": \"opus\", \"reason\": \"Requires accurate multi-digit manual arithmetic with powers; errors are likely in cheaper models.\"}, {\"id\": \"e2\", \"instruction\": \"Write the complete Python module defining amortization(principal, annual_rate_pct, years) returning a dict with keys payment and total_interest per the spec: monthly rate = annual_rate_pct/100/12, n = years*12, payment = P*r/(1-(1+r)**-n) rounded to 2 decimals; total_interest = round(payment*n - principal, 2); if rate is 0 payment = round(principal/n, 2). Handle float rounding sensibly (e.g. round the product before the final rounding) and include no extraneous output.\", \"model\": \"haiku\", \"reason\": \"Simple, well-specified function with a standard formula.\"}]}",
+   "usage": {
+    "input_tokens": 770,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 480,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-opus-5-5",
+   "usd": 0.060296,
+   "seconds": 27.37915236300023,
+   "stop": "end_turn",
+   "output": "<part name=\"answers\">\n{\"monthly_payment\": 1347.36, \"total_interest\": 154208.00, \"balance_after_12\": 244221.28}\n</part>\n\n**Inputs:** r = 0.042 / 12 = 0.0035, n = 300, P = 250,000.\n\n**1. Monthly payment**\n- (1.0035)^300 = 2.8524172033, so (1.0035)^-300 = 0.3505798524.\n- 1 \u2212 (1.0035)^-300 = 0.6494201476.\n- P\u00b7r = 250,000 \u00d7 0.0035 = 875.\n- M = 875 / 0.6494201476 = 1347.3558, which rounds to **1347.36**.\n\n**2. Total interest**\n- 1347.36 \u00d7 300 = 404,208.00.\n- 404,208.00 \u2212 250,000 = **154,208.00**.\n\n**3. Balance after 12 payments (using M = 1347.36)**\n- (1.0035)^12 = 1.0428180073.\n- P\u00b7(1+r)^12 = 250,000 \u00d7 1.0428180073 = 260,704.5018.\n- ((1+r)^12 \u2212 1) / r = 0.0428180073 / 0.0035 = 12.2337163.\n- M \u00d7 12.2337163 = 1347.36 \u00d7 12.2337163 = 16,483.2201.\n- Balance = 260,704.5018 \u2212 16,483.2201 = 244,221.2817, which rounds to **244,221.28**.",
+   "usage": {
+    "input_tokens": 744,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2866,
+    "output_tokens_details": {
+     "thinking_tokens": 2385
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-haiku-5-5",
+   "usd": 0.00020789999999999998,
+   "seconds": 1.1210502179997093,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef _round_cents(value):\n    return float(Decimal(repr(value)).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))\n\n\ndef amortization(principal, annual_rate_pct, years):\n    n = int(round(years * 12))\n    r = annual_rate_pct / 100 / 12\n\n    if r == 0:\n        payment = _round_cents(principal / n)\n    else:\n        payment_raw = principal * r / (1 - (1 + r) ** (-n))\n        payment = _round_cents(payment_raw)\n\n    total_interest = _round_cents(round(payment * n - principal, 6))\n\n    return {\"payment\": payment, \"total_interest\": total_interest}\n```\n</part>",
+   "usage": {
+    "input_tokens": 734,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 269,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.016252,
+   "seconds": 8.962931385000047,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1701,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1285,
+    "output_tokens_details": {
+     "thinking_tokens": 962
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Compute with high-precision arithmetic (step by step, carefully): r = 0.042/12 = 0.0035, n = 300, monthly payment M = P*r/(1-(1+r)^-n) rounded to the cent; total interest = (rounded M * 300) - 250000 rounded to the cent; balance after 12 payments = P*(1+r)^12 - M*((1+r)^12 - 1)/r using the rounded M, rounded to the cent. Output the three numbers as a JSON object with keys monthly_payment, total_interest, balance_after_12.",
+   "model": "opus",
+   "reason": "Requires accurate multi-digit manual arithmetic with powers; errors are likely in cheaper models."
+  },
+  {
+   "id": "e2",
+   "instruction": "Write the complete Python module defining amortization(principal, annual_rate_pct, years) returning a dict with keys payment and total_interest per the spec: monthly rate = annual_rate_pct/100/12, n = years*12, payment = P*r/(1-(1+r)**-n) rounded to 2 decimals; total_interest = round(payment*n - principal, 2); if rate is 0 payment = round(principal/n, 2). Handle float rounding sensibly (e.g. round the product before the final rounding) and include no extraneous output.",
+   "model": "haiku",
+   "reason": "Simple, well-specified function with a standard formula."
+  }
+ ],
+ "raw_concat": "<part name=\"answers\">\n{\"monthly_payment\": 1347.36, \"total_interest\": 154208.00, \"balance_after_12\": 244221.28}\n</part>\n\n**Inputs:** r = 0.042 / 12 = 0.0035, n = 300, P = 250,000.\n\n**1. Monthly payment**\n- (1.0035)^300 = 2.8524172033, so (1.0035)^-300 = 0.3505798524.\n- 1 \u2212 (1.0035)^-300 = 0.6494201476.\n- P\u00b7r = 250,000 \u00d7 0.0035 = 875.\n- M = 875 / 0.6494201476 = 1347.3558, which rounds to **1347.36**.\n\n**2. Total interest**\n- 1347.36 \u00d7 300 = 404,208.00.\n- 404,208.00 \u2212 250,000 = **154,208.00**.\n\n**3. Balance after 12 payments (using M = 1347.36)**\n- (1.0035)^12 = 1.0428180073.\n- P\u00b7(1+r)^12 = 250,000 \u00d7 1.0428180073 = 260,704.5018.\n- ((1+r)^12 \u2212 1) / r = 0.0428180073 / 0.0035 = 12.2337163.\n- M \u00d7 12.2337163 = 1347.36 \u00d7 12.2337163 = 16,483.2201.\n- Balance = 260,704.5018 \u2212 16,483.2201 = 244,221.2817, which rounds to **244,221.28**.\n\n<part name=\"code\">\n```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef _round_cents(value):\n    return float(Decimal(repr(value)).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))\n\n\ndef amortization(principal, annual_rate_pct, years):\n    n = int(round(years * 12))\n    r = annual_rate_pct / 100 / 12\n\n    if r == 0:\n        payment = _round_cents(principal / n)\n    else:\n        payment_raw = principal * r / (1 - (1 + r) ** (-n))\n        payment = _round_cents(payment_raw)\n\n    total_interest = _round_cents(round(payment * n - principal, 6))\n\n    return {\"payment\": payment, \"total_interest\": total_interest}\n```\n</part>",
+ "scores": [
+  {
+   "req": "B10.payment",
+   "ok": true,
+   "detail": "1347.36"
+  },
+  {
+   "req": "B10.total_interest",
+   "ok": true,
+   "detail": "154208.0"
+  },
+  {
+   "req": "B10.balance_12",
+   "ok": true,
+   "detail": "244221.28"
+  },
+  {
+   "req": "B10.fn_30y",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_2y",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_zero_rate",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_task",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B10.payment",
+   "ok": true,
+   "detail": "1347.36"
+  },
+  {
+   "req": "B10.total_interest",
+   "ok": true,
+   "detail": "154208.0"
+  },
+  {
+   "req": "B10.balance_12",
+   "ok": true,
+   "detail": "244221.28"
+  },
+  {
+   "req": "B10.fn_30y",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_2y",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_zero_rate",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B10.fn_task",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "O",
+ "run": 2,
+ "task": "B10-loan-math",
+ "kind": "b",
+ "holdout": true
+}
