@@ -1,0 +1,67 @@
+{
+ "text": "<part name=\"q1\">\n```sql\nSELECT c.name AS customer_name,\n       SUM(o.amount) AS total_paid\nFROM customers AS c\nJOIN orders AS o ON o.customer_id = c.id\nWHERE o.status = 'paid'\n  AND o.order_date >= '2025-01-01'\n  AND o.order_date <  '2026-01-01'\nGROUP BY c.id, c.name\nORDER BY total_paid DESC\nLIMIT 3;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nSELECT strftime('%Y-%m', order_date) AS month,\n       COUNT(*) AS refunds\nFROM orders\nWHERE status = 'refunded'\n  AND order_date >= '2025-01-01'\n  AND order_date <  '2026-01-01'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;\n```\n</part>\n\n<part name=\"index\">\n```sql\nCREATE INDEX idx_orders_status_order_date ON orders (status, order_date);\n```\n</part>\n\n<part name=\"explanation\">\nFilters orders to status 'paid' with order_date in 2025 using a half-open date range, joins to customers, sums amount per customer by id, sorts totals descending, and keeps the top three with LIMIT 3.\n</part>",
+ "usd": 0.0005947999999999999,
+ "seconds": 3.826719060999949,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0005947999999999999,
+   "seconds": 3.822285465999812,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 503,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1089,
+    "output_tokens_details": {
+     "thinking_tokens": 647
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B05.q1_runs_columns",
+   "ok": true,
+   "detail": "['customer_name', 'total_paid'] "
+  },
+  {
+   "req": "B05.q1_rows",
+   "ok": true,
+   "detail": "[('Bo', 350.0), ('Cy', 150.0), ('Ada', 120.0)]"
+  },
+  {
+   "req": "B05.q2_runs_columns",
+   "ok": true,
+   "detail": "['month', 'refunds'] "
+  },
+  {
+   "req": "B05.q2_rows",
+   "ok": true,
+   "detail": "[('2025-02', 2), ('2025-03', 1), ('2025-05', 1)]"
+  },
+  {
+   "req": "B05.index",
+   "ok": true,
+   "detail": "CREATE INDEX idx_orders_status_order_date ON orders (status, order_date);"
+  },
+  {
+   "req": "B05.explanation",
+   "ok": true,
+   "detail": "words=34"
+  }
+ ],
+ "arm": "H1",
+ "run": 3,
+ "task": "B05-sql-reports",
+ "kind": "b",
+ "holdout": false
+}

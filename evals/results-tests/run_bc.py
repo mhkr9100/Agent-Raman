@@ -67,6 +67,9 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     tasks = task_list(a.tasks)
+    if a.tasks == "frozen":
+        from lib import api
+        api.MAX_TOKENS = 64000  # Amendment 2
     if a.only:
         tasks = [t for t in tasks if t["id"] in a.only.split(",")]
     root = HERE / "raw" / ("pilot" if a.pilot else a.test)

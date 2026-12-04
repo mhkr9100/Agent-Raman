@@ -1,0 +1,67 @@
+{
+ "text": "<part name=\"regex\">[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?</part>\n\n<part name=\"code\">\n```python\nimport re\n\n_ID = re.compile(r'(?<![\\w-])[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?(?![\\w-])')\n\n\ndef extract_ids(text):\n    \"\"\"Return valid ticket ids in order of first appearance, without duplicates.\"\"\"\n    return list(dict.fromkeys(m.group(0) for m in _ID.finditer(text)))\n```\n</part>\n\n<part name=\"explanation\">Three uppercase letters, a hyphen, a digit 1-9 followed by three digits, then an optional group: \"-R\" plus a digit 1-9. In extraction, lookarounds reject a letter, digit, underscore or hyphen immediately before or after.</part>",
+ "usd": 0.009455999999999999,
+ "seconds": 6.401094513999851,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.009455999999999999,
+   "seconds": 6.395800592999876,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 443,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 857,
+    "output_tokens_details": {
+     "thinking_tokens": 565
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B06.regex_accepts",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.regex_rejects",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.extract_basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_dedupe_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_boundaries",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.explanation",
+   "ok": true,
+   "detail": "words=35"
+  }
+ ],
+ "arm": "S1",
+ "run": 3,
+ "task": "B06-ticket-ids",
+ "kind": "b",
+ "holdout": false
+}

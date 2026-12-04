@@ -1,0 +1,92 @@
+{
+ "text": "<part name=\"facts\">\n```json\n{\n  \"founded_year\": 2011,\n  \"founders\": [\"Mart Kask\", \"Liis Tamm\"],\n  \"hq_city_now\": \"Lisbon\",\n  \"ipo_year\": 2021,\n  \"ceo\": \"Ana Ribeiro\",\n  \"revenue_2023_eur_m\": 48.2,\n  \"revenue_2024_eur_m\": 61.7,\n  \"employees_end_2024\": 365\n}\n```\n</part>\n\n<part name=\"answers\">\n```json\n{\n  \"revenue_growth_pct_2024\": 28.0,\n  \"revenue_per_employee_2024_eur\": 169041,\n  \"years_founding_to_ipo\": 10,\n  \"headcount_added_2024\": 55,\n  \"revenue_gap_to_northgrid_2024_eur_m\": 13.3\n}\n```\n</part>",
+ "usd": 0.00639,
+ "seconds": 3.448359586999686,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.00639,
+   "seconds": 3.444903831999909,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 785,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 482,
+    "output_tokens_details": {
+     "thinking_tokens": 197
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B04.years",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B04.founders",
+   "ok": true,
+   "detail": "['Mart Kask', 'Liis Tamm']"
+  },
+  {
+   "req": "B04.hq",
+   "ok": true,
+   "detail": "Lisbon"
+  },
+  {
+   "req": "B04.ceo",
+   "ok": true,
+   "detail": "Ana Ribeiro"
+  },
+  {
+   "req": "B04.revenues",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B04.employees",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B04.growth",
+   "ok": true,
+   "detail": "28.0"
+  },
+  {
+   "req": "B04.rev_per_employee",
+   "ok": true,
+   "detail": "169041"
+  },
+  {
+   "req": "B04.years_to_ipo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B04.headcount_added",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B04.gap",
+   "ok": true,
+   "detail": "13.3"
+  }
+ ],
+ "arm": "S1",
+ "run": 2,
+ "task": "B04-extract-and-compute",
+ "kind": "b",
+ "holdout": false
+}

@@ -1,0 +1,67 @@
+{
+ "text": "<part name=\"code\">\n```python\nALLOWED_ROLES = {\"admin\", \"editor\", \"viewer\"}\nKNOWN_KEYS = {\"id\", \"email\", \"age\", \"roles\"}\n\n\ndef _is_int(x):\n    return isinstance(x, int) and not isinstance(x, bool)\n\n\ndef _valid_email(s):\n    if not isinstance(s, str):\n        return False\n    if s.count(\"@\") != 1:\n        return False\n    local, domain = s.split(\"@\")\n    if len(local) < 1:\n        return False\n    n = len(domain)\n    for i, ch in enumerate(domain):\n        if ch == \".\" and 0 < i < n - 1:\n            return True\n    return False\n\n\ndef validate_user(obj):\n    errors = []\n\n    for k in obj:\n        if k not in KNOWN_KEYS:\n            errors.append(f\"unknown_key:{k}\")\n\n    # id\n    if \"id\" not in obj:\n        errors.append(\"id_missing\")\n    else:\n        v = obj[\"id\"]\n        if not (_is_int(v) and v > 0):\n            errors.append(\"id_invalid\")\n\n    # email\n    if \"email\" not in obj:\n        errors.append(\"email_missing\")\n    else:\n        if not _valid_email(obj[\"email\"]):\n            errors.append(\"email_invalid\")\n\n    # age (optional)\n    if \"age\" in obj:\n        v = obj[\"age\"]\n        if not (_is_int(v) and 13 <= v <= 120):\n            errors.append(\"age_invalid\")\n\n    # roles\n    if \"roles\" not in obj:\n        errors.append(\"roles_missing\")\n    else:\n        v = obj[\"roles\"]\n        valid = (\n            isinstance(v, list)\n            and len(v) > 0\n            and all(isinstance(r, str) and r in ALLOWED_ROLES for r in v)\n        )\n        if not valid:\n            errors.append(\"roles_invalid\")\n        elif len(set(v)) != len(v):\n            errors.append(\"roles_duplicate\")\n\n    return sorted(errors)\n```\n</part>\n\n<part name=\"examples\">\n```json\n[\n  {\"id\": 1, \"email\": \"alice@example.com\", \"age\": 30, \"roles\": [\"admin\", \"editor\"]},\n  {\"id\": 0, \"email\": \"no-at-sign\", \"roles\": [\"viewer\"]}\n]\n```\n</part>",
+ "usd": 0.0008562999999999999,
+ "seconds": 6.331705361999866,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0008562999999999999,
+   "seconds": 6.327236857000116,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 503,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1612,
+    "output_tokens_details": {
+     "thinking_tokens": 860
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B09.valid",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.missing",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.types",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.email",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.roles_unknown",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.examples",
+   "ok": true,
+   "detail": "[{'id': 1, 'email': 'alice@example.com', 'age': 30, 'roles': ['admin', 'editor']}, {'id': 0, 'email': 'no-at-sign', 'roles': ['viewer']}]"
+  }
+ ],
+ "arm": "H1",
+ "run": 3,
+ "task": "B09-validate-user",
+ "kind": "b",
+ "holdout": false
+}

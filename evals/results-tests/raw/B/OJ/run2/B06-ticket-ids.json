@@ -1,0 +1,278 @@
+{
+ "text": "<part name=\"regex\">\n[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?\n</part>\n\n<part name=\"code\">\n```python\nimport re\n\n_ID_RE = re.compile(\n    r'(?<![A-Za-z0-9_-])'\n    r'[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?'\n    r'(?![A-Za-z0-9_-])'\n)\n\n\ndef extract_ids(text):\n    \"\"\"Return valid ticket ids in order of first appearance, without duplicates.\"\"\"\n    seen = set()\n    result = []\n    for m in _ID_RE.finditer(text):\n        ticket = m.group(0)\n        if ticket not in seen:\n            seen.add(ticket)\n            result.append(ticket)\n    return result\n```\n</part>\n\n<part name=\"explanation\">\nThree uppercase letters, a hyphen, then four digits with the first being 1-9, optionally followed by a group of \"-R\" and one digit 1-9. fullmatch requires the whole string to match.\n</part>",
+ "usd": 0.028235993999999997,
+ "seconds": 16.52340573599986,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.007963999999999999,
+   "seconds": 4.6795977930000845,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Produce the `regex` part: a raw Python regex (no quotes, no r prefix) for use with re.fullmatch that matches a valid ticket id: three uppercase ASCII letters [A-Z]{3}, hyphen, four digits with first digit 1-9, optionally followed by -R and a digit 1-9. Output it wrapped in <part name=\\\"regex\\\"></part>.\", \"model\": \"haiku\", \"reason\": \"Simple, well-specified regex; low risk of error.\"}, {\"id\": \"e2\", \"instruction\": \"Produce the `code` part: a complete Python module defining extract_ids(text) that returns every valid id in order of first appearance without duplicates. Use a regex with lookbehind (?<![A-Za-z0-9_-]) and lookahead (?![A-Za-z0-9_-]) around the id pattern [A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?, using ASCII-only classes (not \\\\w, which matches Unicode), and take care that the optional -R suffix is matched greedily and that the lookahead prevents partial matches like ABC-1234-R10 or ABC-1234-X yielding ABC-1234 (hyphen after is disallowed). Deduplicate preserving order with a seen set or dict.fromkeys. Wrap it in <part name=\\\"code\\\"></part>.\", \"model\": \"sonnet\", \"reason\": \"Needs care with lookarounds, ASCII-only classes, and edge cases, but is moderate difficulty.\"}, {\"id\": \"e3\", \"instruction\": \"Produce the `explanation` part: an explanation of the regex [A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])? in at most 40 words. Wrap it in <part name=\\\"explanation\\\"></part>.\", \"model\": \"haiku\", \"reason\": \"Short, simple prose with a word limit.\"}]}",
+   "usage": {
+    "input_tokens": 737,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 649,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.738e-05,
+   "seconds": 0.20686289800005397,
+   "usage": {
+    "input_tokens": 890,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 4.1916e-05,
+   "seconds": 0.16784261100019648,
+   "usage": {
+    "input_tokens": 998,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.6498e-05,
+   "seconds": 0.16423527599999943,
+   "usage": {
+    "input_tokens": 869,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-haiku-5-5",
+   "usd": 8.84e-05,
+   "seconds": 0.5125746140001866,
+   "stop": "end_turn",
+   "output": "<part name=\"regex\">\n[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?\n</part>",
+   "usage": {
+    "input_tokens": 649,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 47,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.006791999999999999,
+   "seconds": 4.6904680460002055,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\nimport re\n\n_ID_RE = re.compile(\n    r'(?<![A-Za-z0-9_-])'\n    r'[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?'\n    r'(?![A-Za-z0-9_-])'\n)\n\n\ndef extract_ids(text):\n    \"\"\"Return valid ticket ids in order of first appearance, without duplicates.\"\"\"\n    seen = set()\n    result = []\n    for m in _ID_RE.finditer(text):\n        ticket = m.group(0)\n        if ticket not in seen:\n            seen.add(ticket)\n            result.append(ticket)\n    return result\n```\n</part>",
+   "usage": {
+    "input_tokens": 796,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 520,
+    "output_tokens_details": {
+     "thinking_tokens": 291
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001158,
+   "seconds": 0.8700524350001615,
+   "stop": "end_turn",
+   "output": "<part name=\"explanation\">\nThree uppercase letters, a hyphen, then a four-digit number whose first digit is 1-9 (no leading zero). The optional group (?:-R[1-9]) allows a suffix of -R followed by one digit from 1 to 9. The re.fullmatch call requires the entire string to match.\n</part>",
+   "usage": {
+    "input_tokens": 603,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 111,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.01316,
+   "seconds": 6.92429740200032,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1445,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1027,
+    "output_tokens_details": {
+     "thinking_tokens": 674
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Produce the `regex` part: a raw Python regex (no quotes, no r prefix) for use with re.fullmatch that matches a valid ticket id: three uppercase ASCII letters [A-Z]{3}, hyphen, four digits with first digit 1-9, optionally followed by -R and a digit 1-9. Output it wrapped in <part name=\"regex\"></part>.",
+   "model": "haiku",
+   "reason": "Simple, well-specified regex; low risk of error.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.71,
+     "sonnet": 0.28,
+     "opus": 0.01
+    },
+    "simple": 0.8
+   }
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the `code` part: a complete Python module defining extract_ids(text) that returns every valid id in order of first appearance without duplicates. Use a regex with lookbehind (?<![A-Za-z0-9_-]) and lookahead (?![A-Za-z0-9_-]) around the id pattern [A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?, using ASCII-only classes (not \\w, which matches Unicode), and take care that the optional -R suffix is matched greedily and that the lookahead prevents partial matches like ABC-1234-R10 or ABC-1234-X yielding ABC-1234 (hyphen after is disallowed). Deduplicate preserving order with a seen set or dict.fromkeys. Wrap it in <part name=\"code\"></part>.",
+   "model": "sonnet",
+   "reason": "Needs care with lookarounds, ASCII-only classes, and edge cases, but is moderate difficulty.",
+   "sonnet_model": "sonnet",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.17,
+     "sonnet": 0.8,
+     "opus": 0.03
+    },
+    "simple": 0.43
+   }
+  },
+  {
+   "id": "e3",
+   "instruction": "Produce the `explanation` part: an explanation of the regex [A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])? in at most 40 words. Wrap it in <part name=\"explanation\"></part>.",
+   "model": "haiku",
+   "reason": "Short, simple prose with a word limit.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.88,
+     "sonnet": 0.12,
+     "opus": 0.0
+    },
+    "simple": 0.83
+   }
+  }
+ ],
+ "raw_concat": "<part name=\"regex\">\n[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?\n</part>\n\n<part name=\"code\">\n```python\nimport re\n\n_ID_RE = re.compile(\n    r'(?<![A-Za-z0-9_-])'\n    r'[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?'\n    r'(?![A-Za-z0-9_-])'\n)\n\n\ndef extract_ids(text):\n    \"\"\"Return valid ticket ids in order of first appearance, without duplicates.\"\"\"\n    seen = set()\n    result = []\n    for m in _ID_RE.finditer(text):\n        ticket = m.group(0)\n        if ticket not in seen:\n            seen.add(ticket)\n            result.append(ticket)\n    return result\n```\n</part>\n\n<part name=\"explanation\">\nThree uppercase letters, a hyphen, then a four-digit number whose first digit is 1-9 (no leading zero). The optional group (?:-R[1-9]) allows a suffix of -R followed by one digit from 1 to 9. The re.fullmatch call requires the entire string to match.\n</part>",
+ "scores": [
+  {
+   "req": "B06.regex_accepts",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.regex_rejects",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.extract_basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_dedupe_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_boundaries",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.explanation",
+   "ok": true,
+   "detail": "words=31"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B06.regex_accepts",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.regex_rejects",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.extract_basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_dedupe_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_boundaries",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.explanation",
+   "ok": false,
+   "detail": "words=43"
+  }
+ ],
+ "arm": "OJ",
+ "run": 2,
+ "task": "B06-ticket-ids",
+ "kind": "b",
+ "holdout": false
+}

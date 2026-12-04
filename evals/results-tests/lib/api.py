@@ -21,6 +21,7 @@ SECRETS = Path("/tmp/claude-0/-home-user/2fb52bc8-8ca0-59a2-9cc5-3486e47e5f75/sc
 
 MODELS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
 JEV_MODEL = "jev-1.14.0"
+MAX_TOKENS = 32000  # Amendment 1; the runner sets 64000 for the frozen requests (Amendment 2)
 
 
 def _key(name: str) -> str:
@@ -54,13 +55,13 @@ def _post(url: str, headers: dict, body: dict, timeout: float) -> tuple[dict, fl
     raise CallFailed(last)
 
 
-def claude(model: str, messages: list, *, system: str | None = None, max_tokens: int = 32000,
+def claude(model: str, messages: list, *, system: str | None = None, max_tokens: int | None = None,
            tools: list | None = None, test: str, arm: str, meta: dict | None = None, timeout: float = 600) -> dict:
     """One Messages API call with provider defaults (no effort, no thinking params set).
     Returns {text, content, stop_reason, usage, usd, seconds, model}."""
     model_id = MODELS.get(model, model)
     meter.guard()
-    body: dict = {"model": model_id, "max_tokens": max_tokens, "messages": messages}
+    body: dict = {"model": model_id, "max_tokens": max_tokens or MAX_TOKENS, "messages": messages}
     if system:
         body["system"] = system
     if tools:

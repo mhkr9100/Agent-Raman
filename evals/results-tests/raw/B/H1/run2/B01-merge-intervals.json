@@ -1,0 +1,82 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching intervals.\n\n    Args:\n        intervals: a list of (start, end) integer tuples, in any order.\n            The list is not modified. Each tuple must satisfy start <= end.\n\n    Returns:\n        A new list of (start, end) tuples with all overlapping or touching\n        intervals merged, sorted by start.\n\n    Raises:\n        ValueError: if any interval has start > end.\n    \"\"\"\n    for start, end in intervals:\n        if start > end:\n            raise ValueError(f\"invalid interval: start {start} > end {end}\")\n\n    merged = []\n    # sorted() returns a new list, so the caller's list is left untouched.\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            # Overlapping or touching the previous merged interval.\n            if end > merged[-1][1]:\n                merged[-1] = (merged[-1][0], end)\n        else:\n            merged.append((start, end))\n    return merged\n```\n</part>\n\n<part name=\"tests\">\n```python\nfrom solution import merge_intervals\n\n\ndef test_merges_overlapping_and_touching_and_sorts():\n    # Unsorted input; chain of touching intervals and an overlap merge,\n    # while the disjoint interval (5, 7) stays separate.\n    result = merge_intervals([(5, 7), (1, 2), (2, 3), (3, 4)])\n    assert result == [(1, 4), (5, 7)], result\n\n    # Disjoint intervals are kept apart and sorted by start.\n    result = merge_intervals([(10, 12), (1, 2)])\n    assert result == [(1, 2), (10, 12)], result\n\n\ndef test_containment_uses_max_end_and_input_not_modified():\n    # (2, 3) and (4, 5) are contained in (1, 10); the merged end must be 10,\n    # not the end of the last-seen interval.\n    data = [(1, 10), (2, 3), (4, 5)]\n    original = list(data)\n    result = merge_intervals(data)\n    assert result == [(1, 10)], result\n    # The input must not be modified.\n    assert data == original, data\n\n    # Empty input returns an empty list.\n    assert merge_intervals([]) == []\n\n\ndef test_invalid_interval_raises_value_error():\n    # An interval with start > end must raise ValueError.\n    try:\n        merge_intervals([(1, 2), (5, 3)])\n    except ValueError:\n        pass\n    else:\n        assert False, \"expected ValueError for start > end\"\n```\n</part>",
+ "usd": 0.0008581999999999999,
+ "seconds": 6.6575954509999065,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0008581999999999999,
+   "seconds": 6.653790587000003,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 417,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1633,
+    "output_tokens_details": {
+     "thinking_tokens": 781
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B01.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.touch_unsorted",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.empty_nested",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.valueerror",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.no_mutation_tuples",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.docstring",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.three_tests",
+   "ok": true,
+   "detail": "n=3 "
+  },
+  {
+   "req": "B01.tests_pass",
+   "ok": true,
+   "detail": "own=3 ref=3 "
+  },
+  {
+   "req": "B01.tests_catch_mutant",
+   "ok": true,
+   "detail": "m_touch=2 m_sort=2 of 3"
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "B01-merge-intervals",
+ "kind": "b",
+ "holdout": false
+}

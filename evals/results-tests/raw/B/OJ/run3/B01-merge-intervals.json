@@ -1,0 +1,257 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching integer intervals.\n\n    Args:\n        intervals: A list of (start, end) integer tuples. It may be unsorted\n            and is not modified. Every interval must satisfy start <= end.\n\n    Returns:\n        A new list of (start, end) tuples sorted by start, in which\n        overlapping intervals and touching intervals (e.g. (1, 2) and (2, 3))\n        are merged. An empty input returns an empty list.\n\n    Raises:\n        ValueError: If any interval has start > end.\n    \"\"\"\n    items = []\n    for interval in intervals:\n        start, end = interval\n        if start > end:\n            raise ValueError(\n                \"Invalid interval %r: start must not be greater than end\"\n                % (interval,)\n            )\n        items.append((start, end))\n\n    if not items:\n        return []\n\n    items = sorted(items)\n    merged = []\n    current_start, current_end = items[0]\n    for start, end in items[1:]:\n        if start <= current_end:\n            if end > current_end:\n                current_end = end\n        else:\n            merged.append((current_start, current_end))\n            current_start, current_end = start, end\n    merged.append((current_start, current_end))\n    return merged\n```\n</part>\n\n<part name=\"tests\">\n```python\nfrom solution import merge_intervals\n\n\ndef test_merging_overlap_touching_contained_and_unsorted():\n    # Overlapping\n    assert merge_intervals([(1, 3), (2, 6)]) == [(1, 6)]\n    # Touching intervals are merged\n    assert merge_intervals([(1, 2), (2, 3)]) == [(1, 3)]\n    # Contained interval: next one ends before the current end\n    assert merge_intervals([(1, 10), (2, 3)]) == [(1, 10)]\n    assert merge_intervals([(1, 10), (2, 3), (4, 5), (9, 12)]) == [(1, 12)]\n    # Unsorted input, mixed merges, sorted tuple output\n    result = merge_intervals([(8, 10), (15, 18), (1, 3), (2, 6), (17, 20)])\n    assert result == [(1, 6), (8, 10), (15, 20)]\n    assert all(isinstance(item, tuple) for item in result)\n    # Chained merges in unsorted order\n    assert merge_intervals([(5, 7), (1, 2), (3, 5), (2, 3)]) == [(1, 7)]\n    # Unsorted with a contained interval appearing first\n    assert merge_intervals([(2, 3), (1, 10)]) == [(1, 10)]\n    # Negative numbers\n    assert merge_intervals([(-5, -1), (-2, 2), (4, 6)]) == [(-5, 2), (4, 6)]\n\n\ndef test_input_not_mutated_and_edge_cases():\n    original = [(5, 6), (1, 3), (2, 4), (10, 12), (6, 7)]\n    snapshot = list(original)\n    result = merge_intervals(original)\n    assert original == snapshot  # same contents and same order\n    assert result == [(1, 4), (5, 7), (10, 12)]\n    assert result is not original\n\n    # Empty input\n    assert merge_intervals([]) == []\n\n    # Single interval\n    assert merge_intervals([(3, 4)]) == [(3, 4)]\n\n    # Degenerate intervals\n    assert merge_intervals([(5, 5)]) == [(5, 5)]\n    assert merge_intervals([(5, 5), (5, 5)]) == [(5, 5)]\n    assert merge_intervals([(1, 5), (5, 5)]) == [(1, 5)]\n    assert merge_intervals([(5, 5), (6, 6)]) == [(5, 5), (6, 6)]\n\n    # Disjoint intervals with a gap stay separate\n    assert merge_intervals([(1, 2), (3, 4)]) == [(1, 2), (3, 4)]\n    assert merge_intervals([(3, 4), (1, 2)]) == [(1, 2), (3, 4)]\n\n\ndef test_invalid_interval_raises_value_error():\n    # Single bad interval\n    raised = False\n    try:\n        merge_intervals([(3, 2)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected for (3, 2)\"\n\n    # Bad interval among valid ones, at the end\n    raised = False\n    try:\n        merge_intervals([(1, 2), (2, 3), (9, 4)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is last\"\n\n    # Bad interval among valid ones, at the start\n    raised = False\n    try:\n        merge_intervals([(7, 1), (1, 2), (3, 4)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is first\"\n\n    # Bad interval in the middle that would otherwise be swallowed by a merge\n    raised = False\n    try:\n        merge_intervals([(1, 10), (5, 4), (2, 3)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is contained in another\"\n\n    # Valid equal start/end must not raise\n    raised = False\n    try:\n        merge_intervals([(4, 4)])\n    except ValueError:\n        raised = True\n    assert not raised, \"(4, 4) is valid and must not raise\"\n```\n</part>",
+ "usd": 0.05833988400000001,
+ "seconds": 25.324433725999825,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0074719999999999995,
+   "seconds": 5.2357561499998155,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Write the complete solution.py module containing merge_intervals(intervals): validate each interval (start > end raises ValueError, including for otherwise unsorted input), do not mutate the input (use sorted on a copy), merge overlapping and touching intervals (next start <= current end), return a sorted list of tuples, return [] for empty input, and include a docstring of at least two lines describing the argument and the return value. Output it as the `code` part wrapped in <part name=\\\"code\\\"> tags.\", \"model\": \"haiku\", \"reason\": \"Classic well-specified interval merge; simple enough for the cheapest model.\"}, {\"id\": \"e2\", \"instruction\": \"Write the complete test module with exactly three plain functions named test_..., using assert only (no pytest import, standard library only), importing via `from solution import merge_intervals`. Design the three tests to catch real implementation mistakes: (1) overlapping, touching (e.g. (1,2),(2,3)), contained intervals (e.g. (1,10),(2,3)), and unsorted input giving a sorted merged result of tuples, including chained merges and a case where the next interval ends before the current end; (2) input not mutated (compare to a copy and the same list order), empty input returns [], single interval, degenerate intervals like (5,5), disjoint intervals stay separate (e.g. (1,2),(3,4) not merged since gap); (3) ValueError raised for start > end using try/except with an assert/flag that fails if no exception is raised, including when the bad interval is among valid ones. Output it as the `tests` part wrapped in <part name=\\\"tests\\\"> tags.\", \"model\": \"sonnet\", \"reason\": \"Test design needs care to catch subtle bugs but is not deeply hard; sonnet is reliable and cheaper than opus.\"}]}",
+   "usage": {
+    "input_tokens": 711,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 605,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.7506e-05,
+   "seconds": 0.3565137240002514,
+   "usage": {
+    "input_tokens": 893,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 4.2378e-05,
+   "seconds": 0.48311047199968016,
+   "usage": {
+    "input_tokens": 1009,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.005484000000000001,
+   "seconds": 2.864787236000211,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching integer intervals.\n\n    Args:\n        intervals: A list of (start, end) integer tuples. It may be unsorted\n            and is not modified. Every interval must satisfy start <= end.\n\n    Returns:\n        A new list of (start, end) tuples sorted by start, in which\n        overlapping intervals and touching intervals (e.g. (1, 2) and (2, 3))\n        are merged. An empty input returns an empty list.\n\n    Raises:\n        ValueError: If any interval has start > end.\n    \"\"\"\n    items = []\n    for interval in intervals:\n        start, end = interval\n        if start > end:\n            raise ValueError(\n                \"Invalid interval %r: start must not be greater than end\"\n                % (interval,)\n            )\n        items.append((start, end))\n\n    if not items:\n        return []\n\n    items = sorted(items)\n    merged = []\n    current_start, current_end = items[0]\n    for start, end in items[1:]:\n        if start <= current_end:\n            if end > current_end:\n                current_end = end\n        else:\n            merged.append((current_start, current_end))\n            current_start, current_end = start, end\n    merged.append((current_start, current_end))\n    return merged\n```\n</part>",
+   "usage": {
+    "input_tokens": 652,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 418,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.01589,
+   "seconds": 8.220079834999979,
+   "stop": "end_turn",
+   "output": "<part name=\"tests\">\n```python\nfrom solution import merge_intervals\n\n\ndef test_merging_overlap_touching_contained_and_unsorted():\n    # Overlapping\n    assert merge_intervals([(1, 3), (2, 6)]) == [(1, 6)]\n    # Touching intervals are merged\n    assert merge_intervals([(1, 2), (2, 3)]) == [(1, 3)]\n    # Contained interval: next one ends before the current end\n    assert merge_intervals([(1, 10), (2, 3)]) == [(1, 10)]\n    assert merge_intervals([(1, 10), (2, 3), (4, 5), (9, 12)]) == [(1, 12)]\n    # Unsorted input, mixed merges, sorted tuple output\n    result = merge_intervals([(8, 10), (15, 18), (1, 3), (2, 6), (17, 20)])\n    assert result == [(1, 6), (8, 10), (15, 20)]\n    assert all(isinstance(item, tuple) for item in result)\n    # Chained merges in unsorted order\n    assert merge_intervals([(5, 7), (1, 2), (3, 5), (2, 3)]) == [(1, 7)]\n    # Unsorted with a contained interval appearing first\n    assert merge_intervals([(2, 3), (1, 10)]) == [(1, 10)]\n    # Negative numbers\n    assert merge_intervals([(-5, -1), (-2, 2), (4, 6)]) == [(-5, 2), (4, 6)]\n\n\ndef test_input_not_mutated_and_edge_cases():\n    original = [(5, 6), (1, 3), (2, 4), (10, 12), (6, 7)]\n    snapshot = list(original)\n    result = merge_intervals(original)\n    assert original == snapshot  # same contents and same order\n    assert result == [(1, 4), (5, 7), (10, 12)]\n    assert result is not original\n\n    # Empty input\n    assert merge_intervals([]) == []\n\n    # Single interval\n    assert merge_intervals([(3, 4)]) == [(3, 4)]\n\n    # Degenerate intervals\n    assert merge_intervals([(5, 5)]) == [(5, 5)]\n    assert merge_intervals([(5, 5), (5, 5)]) == [(5, 5)]\n    assert merge_intervals([(1, 5), (5, 5)]) == [(1, 5)]\n    assert merge_intervals([(5, 5), (6, 6)]) == [(5, 5), (6, 6)]\n\n    # Disjoint intervals with a gap stay separate (integers 2 and 3 not merged)\n    assert merge_intervals([(1, 2), (3, 4)]) == [(1, 2), (3, 4)]\n    assert merge_intervals([(3, 4), (1, 2)]) == [(1, 2), (3, 4)]\n\n\ndef test_invalid_interval_raises_value_error():\n    # Single bad interval\n    raised = False\n    try:\n        merge_intervals([(3, 2)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected for (3, 2)\"\n\n    # Bad interval among valid ones, at the end\n    raised = False\n    try:\n        merge_intervals([(1, 2), (2, 3), (9, 4)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is last\"\n\n    # Bad interval among valid ones, at the start\n    raised = False\n    try:\n        merge_intervals([(7, 1), (1, 2), (3, 4)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is first\"\n\n    # Bad interval in the middle that would otherwise be swallowed by a merge\n    raised = False\n    try:\n        merge_intervals([(1, 10), (5, 4), (2, 3)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is contained in another\"\n\n    # Valid equal start/end must not raise\n    raised = False\n    try:\n        merge_intervals([(4, 4)])\n    except ValueError:\n        raised = True\n    assert not raised, \"(4, 4) is valid and must not raise\"\n```\n</part>",
+   "usage": {
+    "input_tokens": 810,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1427,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.029414000000000003,
+   "seconds": 11.359938600999612,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2842,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2373,
+    "output_tokens_details": {
+     "thinking_tokens": 543
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Write the complete solution.py module containing merge_intervals(intervals): validate each interval (start > end raises ValueError, including for otherwise unsorted input), do not mutate the input (use sorted on a copy), merge overlapping and touching intervals (next start <= current end), return a sorted list of tuples, return [] for empty input, and include a docstring of at least two lines describing the argument and the return value. Output it as the `code` part wrapped in <part name=\"code\"> tags.",
+   "model": "sonnet",
+   "reason": "Classic well-specified interval merge; simple enough for the cheapest model.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.27,
+     "sonnet": 0.73,
+     "opus": 0.0
+    },
+    "simple": 0.19
+   }
+  },
+  {
+   "id": "e2",
+   "instruction": "Write the complete test module with exactly three plain functions named test_..., using assert only (no pytest import, standard library only), importing via `from solution import merge_intervals`. Design the three tests to catch real implementation mistakes: (1) overlapping, touching (e.g. (1,2),(2,3)), contained intervals (e.g. (1,10),(2,3)), and unsorted input giving a sorted merged result of tuples, including chained merges and a case where the next interval ends before the current end; (2) input not mutated (compare to a copy and the same list order), empty input returns [], single interval, degenerate intervals like (5,5), disjoint intervals stay separate (e.g. (1,2),(3,4) not merged since gap); (3) ValueError raised for start > end using try/except with an assert/flag that fails if no exception is raised, including when the bad interval is among valid ones. Output it as the `tests` part wrapped in <part name=\"tests\"> tags.",
+   "model": "sonnet",
+   "reason": "Test design needs care to catch subtle bugs but is not deeply hard; sonnet is reliable and cheaper than opus.",
+   "sonnet_model": "sonnet",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.14,
+     "sonnet": 0.85,
+     "opus": 0.01
+    },
+    "simple": 0.17
+   }
+  }
+ ],
+ "raw_concat": "<part name=\"code\">\n```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching integer intervals.\n\n    Args:\n        intervals: A list of (start, end) integer tuples. It may be unsorted\n            and is not modified. Every interval must satisfy start <= end.\n\n    Returns:\n        A new list of (start, end) tuples sorted by start, in which\n        overlapping intervals and touching intervals (e.g. (1, 2) and (2, 3))\n        are merged. An empty input returns an empty list.\n\n    Raises:\n        ValueError: If any interval has start > end.\n    \"\"\"\n    items = []\n    for interval in intervals:\n        start, end = interval\n        if start > end:\n            raise ValueError(\n                \"Invalid interval %r: start must not be greater than end\"\n                % (interval,)\n            )\n        items.append((start, end))\n\n    if not items:\n        return []\n\n    items = sorted(items)\n    merged = []\n    current_start, current_end = items[0]\n    for start, end in items[1:]:\n        if start <= current_end:\n            if end > current_end:\n                current_end = end\n        else:\n            merged.append((current_start, current_end))\n            current_start, current_end = start, end\n    merged.append((current_start, current_end))\n    return merged\n```\n</part>\n\n<part name=\"tests\">\n```python\nfrom solution import merge_intervals\n\n\ndef test_merging_overlap_touching_contained_and_unsorted():\n    # Overlapping\n    assert merge_intervals([(1, 3), (2, 6)]) == [(1, 6)]\n    # Touching intervals are merged\n    assert merge_intervals([(1, 2), (2, 3)]) == [(1, 3)]\n    # Contained interval: next one ends before the current end\n    assert merge_intervals([(1, 10), (2, 3)]) == [(1, 10)]\n    assert merge_intervals([(1, 10), (2, 3), (4, 5), (9, 12)]) == [(1, 12)]\n    # Unsorted input, mixed merges, sorted tuple output\n    result = merge_intervals([(8, 10), (15, 18), (1, 3), (2, 6), (17, 20)])\n    assert result == [(1, 6), (8, 10), (15, 20)]\n    assert all(isinstance(item, tuple) for item in result)\n    # Chained merges in unsorted order\n    assert merge_intervals([(5, 7), (1, 2), (3, 5), (2, 3)]) == [(1, 7)]\n    # Unsorted with a contained interval appearing first\n    assert merge_intervals([(2, 3), (1, 10)]) == [(1, 10)]\n    # Negative numbers\n    assert merge_intervals([(-5, -1), (-2, 2), (4, 6)]) == [(-5, 2), (4, 6)]\n\n\ndef test_input_not_mutated_and_edge_cases():\n    original = [(5, 6), (1, 3), (2, 4), (10, 12), (6, 7)]\n    snapshot = list(original)\n    result = merge_intervals(original)\n    assert original == snapshot  # same contents and same order\n    assert result == [(1, 4), (5, 7), (10, 12)]\n    assert result is not original\n\n    # Empty input\n    assert merge_intervals([]) == []\n\n    # Single interval\n    assert merge_intervals([(3, 4)]) == [(3, 4)]\n\n    # Degenerate intervals\n    assert merge_intervals([(5, 5)]) == [(5, 5)]\n    assert merge_intervals([(5, 5), (5, 5)]) == [(5, 5)]\n    assert merge_intervals([(1, 5), (5, 5)]) == [(1, 5)]\n    assert merge_intervals([(5, 5), (6, 6)]) == [(5, 5), (6, 6)]\n\n    # Disjoint intervals with a gap stay separate (integers 2 and 3 not merged)\n    assert merge_intervals([(1, 2), (3, 4)]) == [(1, 2), (3, 4)]\n    assert merge_intervals([(3, 4), (1, 2)]) == [(1, 2), (3, 4)]\n\n\ndef test_invalid_interval_raises_value_error():\n    # Single bad interval\n    raised = False\n    try:\n        merge_intervals([(3, 2)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected for (3, 2)\"\n\n    # Bad interval among valid ones, at the end\n    raised = False\n    try:\n        merge_intervals([(1, 2), (2, 3), (9, 4)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is last\"\n\n    # Bad interval among valid ones, at the start\n    raised = False\n    try:\n        merge_intervals([(7, 1), (1, 2), (3, 4)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is first\"\n\n    # Bad interval in the middle that would otherwise be swallowed by a merge\n    raised = False\n    try:\n        merge_intervals([(1, 10), (5, 4), (2, 3)])\n    except ValueError:\n        raised = True\n    assert raised, \"ValueError expected when a bad interval is contained in another\"\n\n    # Valid equal start/end must not raise\n    raised = False\n    try:\n        merge_intervals([(4, 4)])\n    except ValueError:\n        raised = True\n    assert not raised, \"(4, 4) is valid and must not raise\"\n```\n</part>",
+ "scores": [
+  {
+   "req": "B01.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.touch_unsorted",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.empty_nested",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.valueerror",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.no_mutation_tuples",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.docstring",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.three_tests",
+   "ok": true,
+   "detail": "n=3 "
+  },
+  {
+   "req": "B01.tests_pass",
+   "ok": true,
+   "detail": "own=3 ref=3 "
+  },
+  {
+   "req": "B01.tests_catch_mutant",
+   "ok": true,
+   "detail": "m_touch=1 m_sort=1 of 3"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B01.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.touch_unsorted",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.empty_nested",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.valueerror",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.no_mutation_tuples",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.docstring",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.three_tests",
+   "ok": true,
+   "detail": "n=3 "
+  },
+  {
+   "req": "B01.tests_pass",
+   "ok": true,
+   "detail": "own=3 ref=3 "
+  },
+  {
+   "req": "B01.tests_catch_mutant",
+   "ok": true,
+   "detail": "m_touch=1 m_sort=1 of 3"
+  }
+ ],
+ "arm": "OJ",
+ "run": 3,
+ "task": "B01-merge-intervals",
+ "kind": "b",
+ "holdout": false
+}

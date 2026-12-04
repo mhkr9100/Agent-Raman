@@ -584,3 +584,16 @@ so far $1.02 (Test A $0.14 of it).
    per arm (A, R; S1 and H1 on the frozen requests)**. H1 on the B tasks in Test C reuses Test B's 3 runs.
    Projected total about $25, under the $32 planning line. No scaling down is needed.
 3. Order unchanged: development tasks first, frozen requests, holdouts (B10 to B12) last for every arm.
+
+### Amendment 2 (2026-12-04, after the development-task runs of Tests B and C, before any main run on the frozen requests or the holdouts)
+
+1. **`max_tokens` 64000 for every Claude call on the 6 frozen requests** (all arms: H1, A, R, S1). Reason: a
+   re-pilot of A and R on t1 at 32000 still ended with A's Haiku executor at `max_tokens` (26,800 characters of
+   visible output, scored 3/3). A one-token probe confirmed that non-streaming requests with `max_tokens` 64000
+   are accepted for Haiku 5.5 and Sonnet 5.5. The Test B tasks stay at 32000 (no call on them reached the cap).
+2. **Check-sensitivity probes** (`probe_checks.py`, no API calls) fed one realistic wrong answer per requirement
+   group. 21 of 22 wrong answers fail the intended requirement. The gap: B08's hidden tests have no busy interval
+   nested inside another, so a `free_slots` that does `cur = b` instead of `cur = max(cur, b)` passes. Under the
+   checker-fix rule this is not a checker bug (no correct answer fails), so the B08 check is not changed; the gap
+   is reported. (A 23rd probe, `.env*` in B11, turned out to be a correct answer, not a wrong one.)
+3. Unchanged: arms, prompts, pass rules, run counts. Order: frozen requests, then holdouts, then RESULTS.md.

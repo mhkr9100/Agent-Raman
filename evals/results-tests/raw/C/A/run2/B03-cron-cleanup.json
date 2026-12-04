@@ -1,0 +1,100 @@
+{
+ "text": "<part name=\"script\">\n```bash\n#!/bin/bash\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n  echo \"error: '$dir' is not an existing directory\" >&2\n  exit 1\nfi\n\ncase $dir in\n  -*) dir=./$dir ;;\nesac\n\ncount=0\nwhile IFS= read -r -d '' f; do\n  if rm -- \"$f\"; then\n    count=$((count + 1))\n  fi\ndone < <(find \"$dir\" -maxdepth 1 -type f -name '*.log' -mtime +14 -print0)\n\necho \"deleted $count\"\n```\n</part>\n\n<part name=\"cron\">\n```\n45 7,19 * * 1-5 /opt/cleanup.sh /var/log/myapp\n```\n</part>\n\n<part name=\"explanation\">\nEach run deletes regular .log files directly inside /var/log/myapp whose last modification is more than 14 days ago, running at 07:45 and 19:45 on weekdays only.\n</part>",
+ "usd": 0.0159068,
+ "seconds": 16.061334619999798,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.015115999999999997,
+   "seconds": 11.022338107999985,
+   "usage": {
+    "input_tokens": 553,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1401,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0007908,
+   "seconds": 5.031027988999995,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1893,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1203,
+    "output_tokens_details": {
+     "thinking_tokens": 877
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "Handoff plan for the log cleanup task\n\nDeliver three parts, each wrapped in `<part name=\"NAME\">...</part>`, with the names `script`, `cron` and `explanation`. Put nothing inside the tags except the part's content (a code fence is allowed). Write the deliverable yourself. This plan does not contain it.\n\n**1. `script` (bash)**\n\nElements, in order:\n- Start with the shebang `#!/bin/bash`.\n- Validate `$1` before anything else. Use `[ -d \"$1\" ]` with the argument quoted. If it is missing, empty, or not a directory, print a message to stderr (`>&2`), `exit 1`, and delete nothing. Handle the no-argument case too, since `-d \"\"` is false, so the same test covers it.\n- Initialize a counter to 0.\n- Find the candidates with `find \"$dir\" -maxdepth 1 -type f -name '*.log' -mtime +14`.\n  - `-maxdepth 1` keeps it out of subdirectories.\n  - `-type f` keeps out directories. A directory named `x.log` must not be deleted.\n  - Use `-mtime +14` exactly as given. Do not use `-mmin` or compute days yourself.\n  - Quote the pattern `'*.log'`.\n- Handle names with spaces (and newlines) safely by using `-print0` piped into `while IFS= read -r -d '' f`. But a pipe runs the loop in a subshell, so the counter is lost. Avoid this with process substitution: `done < <(find ... -print0)`.\n- Inside the loop, run `rm -f -- \"$f\"`. Increment the counter only if the `rm` succeeded (`if rm -- \"$f\"; then count=$((count+1)); fi`). This keeps the count honest.\n- Finish with `echo \"deleted $count\"` as the last stdout line. Print nothing after it. Do not print other things to stdout, or keep them before it. It is simplest to print nothing else.\n- If `$1` has a trailing slash, or starts with `-`, it should still work. The `-d` test and quoting handle this. Optionally use `find \"$dir\"/ ...` or leave as is. Do not over-engineer.\n\nPitfalls:\n- Counting with `find ... | wc -l` or `ls` parsing breaks on spaces and miscounts.\n- Don't use `-delete` and then try to count. It is possible, but the loop is simpler to get right.\n- Do not use `set -e`, which can abort the script mid-way on a failed `rm` or on the `(( ))` arithmetic returning 0.\n- Do not use `((count++))` while `set -e` is active.\n- Names ending in `.log` only. `*.log` is correct. Do not match `.log.1` or `.logx`.\n\n**2. `cron`**\n\nGive exactly one line with five time fields, then the command.\n- Minute 45, hours 7 and 19 as `7,19`, day-of-month `*`, month `*`, day-of-week `1-5`.\n- Command: `/opt/cleanup.sh /var/log/myapp`.\n- Do not add a user column (this is a user crontab line). Do not add comments, redirects or extra lines.\n- Check the field order: minute comes before hour. A common mistake is `7 45`.\n\n**3. `explanation`**\n\n- One sentence, at most 40 words. Count the words.\n- It must contain the number `14` as a digit, as in \"14 days\". Do not write it as \"two weeks\".\n- Mention that it deletes `.log` files directly in `/var/log/myapp` older than 14 days, running at 07:45 and 19:45 on weekdays.\n\n**Final check before answering**\n- Walk through the script mentally with these cases: a nonexistent path (exit 1, stderr message, no deletions), a file given instead of a directory, an old `a b.log` (deleted and counted), a new `.log` file (kept), an old `.txt` file (kept), an old `.log` file in a subdirectory (kept), and an old directory named `d.log` (kept). With nothing to delete, the output is `deleted 0`.\n- Confirm that the error message goes to stderr and that `deleted N` is the last stdout line.\n- Confirm that the three parts have the exact tag names.",
+ "scores": [
+  {
+   "req": "B03.cron_schedule",
+   "ok": true,
+   "detail": "45 7,19 * * 1-5 /opt/cleanup.sh /var/log/myapp"
+  },
+  {
+   "req": "B03.cron_command",
+   "ok": true,
+   "detail": "45 7,19 * * 1-5 /opt/cleanup.sh /var/log/myapp"
+  },
+  {
+   "req": "B03.bash_parses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B03.deletes_old_logs",
+   "ok": true,
+   "detail": "rc=0 "
+  },
+  {
+   "req": "B03.keeps_others",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B03.prints_count",
+   "ok": true,
+   "detail": "deleted 2"
+  },
+  {
+   "req": "B03.bad_dir",
+   "ok": true,
+   "detail": "rc=1"
+  },
+  {
+   "req": "B03.explanation",
+   "ok": true,
+   "detail": "words=26"
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "B03-cron-cleanup",
+ "kind": "b",
+ "holdout": false
+}

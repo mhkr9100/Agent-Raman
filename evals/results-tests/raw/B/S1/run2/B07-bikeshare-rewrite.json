@@ -1,0 +1,72 @@
+{
+ "text": "<part name=\"title\">\nRiverton Bike-Share Beats Its First-Year Forecast\n</part>\n\n<part name=\"bullets\">\n- Riverton's bike-share logged 412,000 trips in its first full year, beating the 250,000 forecast.\n- Docking stations grew from 40 to 65, and the fleet from 600 to 950 bikes.\n- 300 of the bikes are electric; average trip length was 3.2 kilometres.\n- 18 percent of riders replaced a car journey; 20 more stations are planned next year.\n- Running cost was 2.4 million pounds; fares and sponsorship earned 1.9 million pounds.\n</part>\n\n<part name=\"numbers\">\n[\"412,000\", \"250,000\", \"40\", \"65\", \"600\", \"950\", \"300\", \"3.2\", \"18\", \"2.4\", \"1.9\", \"20\"]\n</part>\n\n<part name=\"post\">\nRiverton's bike-share logged 412,000 trips in its first full year, far above forecast! #Riverton #BikeShare\n</part>",
+ "usd": 0.012889999999999999,
+ "seconds": 7.989713612999822,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.012889999999999999,
+   "seconds": 7.987083300999984,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 475,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1194,
+    "output_tokens_details": {
+     "thinking_tokens": 863
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B07.title",
+   "ok": true,
+   "detail": "Riverton Bike-Share Beats Its First-Year Forecast"
+  },
+  {
+   "req": "B07.five_bullets",
+   "ok": true,
+   "detail": "n=5"
+  },
+  {
+   "req": "B07.bullet_length",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B07.no_new_numbers",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "B07.numbers_list",
+   "ok": true,
+   "detail": "['412,000', '250,000', '40', '65', '600', '950', '300', '3.2', '18', '2.4', '1.9', '20']"
+  },
+  {
+   "req": "B07.post_shape",
+   "ok": true,
+   "detail": "len=107"
+  },
+  {
+   "req": "B07.post_largest",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "arm": "S1",
+ "run": 2,
+ "task": "B07-bikeshare-rewrite",
+ "kind": "b",
+ "holdout": false
+}

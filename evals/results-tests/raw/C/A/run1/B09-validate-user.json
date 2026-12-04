@@ -1,0 +1,90 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef validate_user(obj):\n    \"\"\"Validate a user record and return a sorted list of error codes.\n\n    An empty list means the record is valid.\n    \"\"\"\n    errors = set()\n    allowed_keys = {\"id\", \"email\", \"age\", \"roles\"}\n    allowed_roles = {\"admin\", \"editor\", \"viewer\"}\n\n    # id: required, int (not bool), > 0\n    if \"id\" not in obj:\n        errors.add(\"id_missing\")\n    else:\n        v = obj[\"id\"]\n        if not (isinstance(v, int) and not isinstance(v, bool) and v > 0):\n            errors.add(\"id_invalid\")\n\n    # email: required, str with exactly one \"@\", non-empty local part,\n    # domain containing \".\" that is neither first nor last character\n    if \"email\" not in obj:\n        errors.add(\"email_missing\")\n    else:\n        v = obj[\"email\"]\n        ok = False\n        if isinstance(v, str) and v.count(\"@\") == 1:\n            local, domain = v.split(\"@\")\n            if len(local) >= 1 and \".\" in domain[1:-1]:\n                ok = True\n        if not ok:\n            errors.add(\"email_invalid\")\n\n    # age: optional, int (not bool) in 13..120\n    if \"age\" in obj:\n        v = obj[\"age\"]\n        if not (isinstance(v, int) and not isinstance(v, bool) and 13 <= v <= 120):\n            errors.add(\"age_invalid\")\n\n    # roles: required, non-empty list of allowed role strings\n    if \"roles\" not in obj:\n        errors.add(\"roles_missing\")\n    else:\n        v = obj[\"roles\"]\n        valid = (\n            isinstance(v, list)\n            and len(v) > 0\n            and all(isinstance(r, str) and r in allowed_roles for r in v)\n        )\n        if not valid:\n            errors.add(\"roles_invalid\")\n        elif len(set(v)) != len(v):\n            errors.add(\"roles_duplicate\")\n\n    # unknown keys\n    for k in obj:\n        if k not in allowed_keys:\n            errors.add(f\"unknown_key:{k}\")\n\n    return sorted(errors)\n```\n</part>\n\n<part name=\"examples\">\n[\n  {\"id\": 1, \"email\": \"a@b.com\", \"roles\": [\"viewer\"]},\n  {\"id\": 0, \"email\": \"nodomain\", \"roles\": [\"admin\"]}\n]\n</part>",
+ "usd": 0.0233064,
+ "seconds": 22.38845068699993,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.02222,
+   "seconds": 16.388360793000174,
+   "usage": {
+    "input_tokens": 615,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2099,
+    "output_tokens_details": {
+     "thinking_tokens": 549
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0010864,
+   "seconds": 5.995429692000016,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2104,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1752,
+    "output_tokens_details": {
+     "thinking_tokens": 970
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\nOutput two parts, `code` and `examples`, each wrapped in `<part name=\"...\">\u2026</part>`. Put nothing else inside the tags. A code fence inside the `code` part is fine.\n\n**1. `code` part: a complete module defining `validate_user(obj)`**\n\nCollect error codes in a list or set. At the end return `sorted(errors)`, which uses Python's default string order. Emit each code at most once. Implement each rule as follows.\n\n- **Presence checks.** Use `\"key\" in obj`, not `obj.get(...)` truthiness. A key that is present with value `None`, `0` or `\"\"` counts as present, so it gets the `_invalid` code, not `_missing`.\n- **id**\n  - Missing gives `id_missing`.\n  - Otherwise it is valid only if `type(v) is int and v > 0`, or `isinstance(v, int) and not isinstance(v, bool) and v > 0`. Otherwise `id_invalid`.\n  - `True` must be invalid. Floats such as `3.0` and strings are invalid.\n- **email**\n  - Missing gives `email_missing`.\n  - Otherwise it must be a `str` with `count(\"@\") == 1`.\n  - Split into local and domain. Local must be non-empty.\n  - The domain needs a \".\" at some index from 1 to `len(domain)-2`. The simple test is `\".\" in domain[1:-1]`.\n  - Failing any of these gives `email_invalid`. Do not add other checks, such as whitespace checks.\n  - Check `isinstance(str)` before calling string methods.\n- **age**\n  - Optional, so no error if the key is absent.\n  - If present, it must be an int and not a bool, with `13 <= v <= 120`. Otherwise `age_invalid`.\n  - `None` is invalid when the key is present.\n- **roles**\n  - Missing gives `roles_missing`.\n  - Otherwise it must be a `list` (not a tuple), non-empty, and every item must be a `str` in `{\"admin\",\"editor\",\"viewer\"}`.\n  - Test `isinstance(item, str)` before testing set membership. An unhashable item such as a list would raise `TypeError` in a set lookup.\n  - Failing any of these gives `roles_invalid`.\n  - Only if the list is fully valid, and `len(set(v)) != len(v)`, emit `roles_duplicate`.\n  - An invalid list never also gets `roles_duplicate`.\n- **Unknown keys**\n  - For every key not in `{\"id\",\"email\",\"age\",\"roles\"}`, add `f\"unknown_key:{k}\"`.\n  - Keys are case-sensitive, so `\"ID\"` is unknown, and `id` is then also missing.\n\nDo not mutate the input. Keep the module self-contained, with no I/O, no `main`, and no extra output. You may include a short docstring.\n\n**2. `examples` part: a JSON array of exactly two objects**\n\n- It must be strict JSON: lowercase `true`/`false`/`null`, double quotes, no comments, no trailing commas.\n- **First object:** a valid record. It needs a positive int `id`, a good email such as `\"a@b.com\"`, and `roles` as a non-empty list of distinct valid roles. `age` may be included if it is within 13 to 120. Include no other keys.\n- **Second object:** a record with exactly two errors. Pick two independent faults, for example `id` equal to 0 plus an `email` of `\"nodomain\"`, while `roles` stays valid. Make sure no third error arises: `roles` must be present and valid, and there must be no unknown keys unless one is deliberately one of the two errors.\n\n**3. Check before answering**\n\nTrace both examples through your own code line by line.\n- The first example must give `[]`.\n- The second must give exactly two codes.\n\nThen mentally test these edge cases against the code:\n- `{\"id\": True, ...}` gives `id_invalid`.\n- `\"a@b.c\"` is valid, because the domain `b.c` has a \".\" at an interior index? No: in `b.c` the dot is at index 1 and the length is 3, so it is valid.\n- `\"a@.bc\"`, `\"a@bc.\"` and `\"a@@b.c\"` are invalid.\n- `\"@b.com\"` is invalid.\n- `roles: []` gives `roles_invalid`.\n- `roles: [\"admin\",\"admin\"]` gives `roles_duplicate`.\n- `roles: [\"admin\", 5]` gives `roles_invalid`.\n- `{}` gives `[\"email_missing\",\"id_missing\",\"roles_missing\"]`, in sorted order.\n\nConfirm the code has no syntax errors and that the part tags are named exactly `code` and `examples`.",
+ "scores": [
+  {
+   "req": "B09.valid",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.missing",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.types",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.email",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.roles_unknown",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.examples",
+   "ok": true,
+   "detail": "[{'id': 1, 'email': 'a@b.com', 'roles': ['viewer']}, {'id': 0, 'email': 'nodomain', 'roles': ['admin']}]"
+  }
+ ],
+ "arm": "A",
+ "run": 1,
+ "task": "B09-validate-user",
+ "kind": "b",
+ "holdout": false
+}

@@ -1,0 +1,227 @@
+{
+ "text": "<part name=\"code\">\n```python\nALLOWED_ROLES = {\"admin\", \"editor\", \"viewer\"}\nKNOWN_KEYS = {\"id\", \"email\", \"age\", \"roles\"}\n\n\ndef _is_int(value):\n    return isinstance(value, int) and not isinstance(value, bool)\n\n\ndef _email_valid(email):\n    if not isinstance(email, str):\n        return False\n    if email.count(\"@\") != 1:\n        return False\n    local, domain = email.split(\"@\")\n    if len(local) < 1:\n        return False\n    if len(domain) < 3:\n        return False\n    # need a \".\" that is neither first nor last character of the domain\n    last = len(domain) - 1\n    for i, ch in enumerate(domain):\n        if ch == \".\" and i != 0 and i != last:\n            return True\n    return False\n\n\ndef validate_user(obj):\n    errors = set()\n\n    # id\n    if \"id\" not in obj:\n        errors.add(\"id_missing\")\n    else:\n        v = obj[\"id\"]\n        if not (_is_int(v) and v > 0):\n            errors.add(\"id_invalid\")\n\n    # email\n    if \"email\" not in obj:\n        errors.add(\"email_missing\")\n    elif not _email_valid(obj[\"email\"]):\n        errors.add(\"email_invalid\")\n\n    # age (optional)\n    if \"age\" in obj:\n        v = obj[\"age\"]\n        if not (_is_int(v) and 13 <= v <= 120):\n            errors.add(\"age_invalid\")\n\n    # roles\n    if \"roles\" not in obj:\n        errors.add(\"roles_missing\")\n    else:\n        roles = obj[\"roles\"]\n        if (\n            not isinstance(roles, list)\n            or len(roles) == 0\n            or not all(isinstance(r, str) and r in ALLOWED_ROLES for r in roles)\n        ):\n            errors.add(\"roles_invalid\")\n        elif len(set(roles)) != len(roles):\n            errors.add(\"roles_duplicate\")\n\n    # unknown keys\n    for k in obj:\n        if k not in KNOWN_KEYS:\n            errors.add(\"unknown_key:\" + str(k))\n\n    return sorted(errors)\n```\n</part>\n\n<part name=\"examples\">\n[\n  {\n    \"id\": 1,\n    \"email\": \"alice@example.com\",\n    \"age\": 30,\n    \"roles\": [\"admin\", \"editor\"]\n  },\n  {\n    \"id\": 0,\n    \"email\": \"bob@example.com\",\n    \"age\": 5,\n    \"roles\": [\"viewer\"]\n  }\n]\n</part>",
+ "usd": 0.030458272,
+ "seconds": 16.360772619999807,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.005414,
+   "seconds": 5.9300006670000585,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Write the complete Python module defining validate_user(obj) per the task rules, with careful handling of edge cases (bool is not int, exactly one '@', domain dot not first/last, roles non-empty list of allowed strings, duplicates only reported when otherwise valid, unknown_key:k for other keys, sorted output). Output it wrapped in <part name=\\\"code\\\"> and </part> tags.\", \"model\": \"sonnet\", \"reason\": \"Moderate-complexity validation logic with several edge cases; sonnet is reliable and cheaper than opus.\"}, {\"id\": \"e2\", \"instruction\": \"Produce the 'examples' part: a JSON array of exactly two objects, the first a fully valid user record (id, email, roles, optionally age), the second a record with exactly two validation errors per the task rules (e.g. invalid id and invalid age, with no other issues). Double-check by applying the rules manually. Output it wrapped in <part name=\\\"examples\\\"> and </part> tags.\", \"model\": \"haiku\", \"reason\": \"Simple, well-specified small JSON output that is easy to verify by hand.\"}]}",
+   "usage": {
+    "input_tokens": 797,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 382,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.8010000000000004e-05,
+   "seconds": 0.2507995169999049,
+   "usage": {
+    "input_tokens": 905,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.8262e-05,
+   "seconds": 0.17672816200001762,
+   "usage": {
+    "input_tokens": 911,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.00844,
+   "seconds": 3.7663069229997745,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\nALLOWED_ROLES = {\"admin\", \"editor\", \"viewer\"}\nKNOWN_KEYS = {\"id\", \"email\", \"age\", \"roles\"}\n\n\ndef _is_int(value):\n    return isinstance(value, int) and not isinstance(value, bool)\n\n\ndef _email_valid(email):\n    if not isinstance(email, str):\n        return False\n    if email.count(\"@\") != 1:\n        return False\n    local, domain = email.split(\"@\")\n    if len(local) < 1:\n        return False\n    if len(domain) < 3:\n        return False\n    # need a \".\" that is neither first nor last character of the domain\n    last = len(domain) - 1\n    for i, ch in enumerate(domain):\n        if ch == \".\" and i != 0 and i != last:\n            return True\n    return False\n\n\ndef validate_user(obj):\n    errors = set()\n\n    # id\n    if \"id\" not in obj:\n        errors.add(\"id_missing\")\n    else:\n        v = obj[\"id\"]\n        if not (_is_int(v) and v > 0):\n            errors.add(\"id_invalid\")\n\n    # email\n    if \"email\" not in obj:\n        errors.add(\"email_missing\")\n    elif not _email_valid(obj[\"email\"]):\n        errors.add(\"email_invalid\")\n\n    # age (optional)\n    if \"age\" in obj:\n        v = obj[\"age\"]\n        if not (_is_int(v) and 13 <= v <= 120):\n            errors.add(\"age_invalid\")\n\n    # roles\n    if \"roles\" not in obj:\n        errors.add(\"roles_missing\")\n    else:\n        roles = obj[\"roles\"]\n        if (\n            not isinstance(roles, list)\n            or len(roles) == 0\n            or not all(isinstance(r, str) and r in ALLOWED_ROLES for r in roles)\n        ):\n            errors.add(\"roles_invalid\")\n        elif len(set(roles)) != len(roles):\n            errors.add(\"roles_duplicate\")\n\n    # unknown keys\n    for k in obj:\n        if k not in KNOWN_KEYS:\n            errors.add(\"unknown_key:\" + str(k))\n\n    return sorted(errors)\n```\n</part>",
+   "usage": {
+    "input_tokens": 710,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 702,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.002572,
+   "seconds": 1.7160096520001389,
+   "stop": "end_turn",
+   "output": "<part name=\"examples\">\n[\n  {\n    \"id\": 1,\n    \"email\": \"alice@example.com\",\n    \"age\": 30,\n    \"roles\": [\"admin\", \"editor\"]\n  },\n  {\n    \"id\": 0,\n    \"email\": \"bob@example.com\",\n    \"age\": 5,\n    \"roles\": [\"viewer\"]\n  }\n]\n</part>",
+   "usage": {
+    "input_tokens": 706,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 116,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.013956,
+   "seconds": 6.392224105999958,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1683,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1059,
+    "output_tokens_details": {
+     "thinking_tokens": 242
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Write the complete Python module defining validate_user(obj) per the task rules, with careful handling of edge cases (bool is not int, exactly one '@', domain dot not first/last, roles non-empty list of allowed strings, duplicates only reported when otherwise valid, unknown_key:k for other keys, sorted output). Output it wrapped in <part name=\"code\"> and </part> tags.",
+   "model": "sonnet",
+   "reason": "Moderate-complexity validation logic with several edge cases; sonnet is reliable and cheaper than opus.",
+   "sonnet_model": "sonnet",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.03,
+     "sonnet": 0.95,
+     "opus": 0.02
+    },
+    "simple": 0.11
+   }
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the 'examples' part: a JSON array of exactly two objects, the first a fully valid user record (id, email, roles, optionally age), the second a record with exactly two validation errors per the task rules (e.g. invalid id and invalid age, with no other issues). Double-check by applying the rules manually. Output it wrapped in <part name=\"examples\"> and </part> tags.",
+   "model": "sonnet",
+   "reason": "Simple, well-specified small JSON output that is easy to verify by hand.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.35,
+     "sonnet": 0.64,
+     "opus": 0.01
+    },
+    "simple": 0.19
+   }
+  }
+ ],
+ "raw_concat": "<part name=\"code\">\n```python\nALLOWED_ROLES = {\"admin\", \"editor\", \"viewer\"}\nKNOWN_KEYS = {\"id\", \"email\", \"age\", \"roles\"}\n\n\ndef _is_int(value):\n    return isinstance(value, int) and not isinstance(value, bool)\n\n\ndef _email_valid(email):\n    if not isinstance(email, str):\n        return False\n    if email.count(\"@\") != 1:\n        return False\n    local, domain = email.split(\"@\")\n    if len(local) < 1:\n        return False\n    if len(domain) < 3:\n        return False\n    # need a \".\" that is neither first nor last character of the domain\n    last = len(domain) - 1\n    for i, ch in enumerate(domain):\n        if ch == \".\" and i != 0 and i != last:\n            return True\n    return False\n\n\ndef validate_user(obj):\n    errors = set()\n\n    # id\n    if \"id\" not in obj:\n        errors.add(\"id_missing\")\n    else:\n        v = obj[\"id\"]\n        if not (_is_int(v) and v > 0):\n            errors.add(\"id_invalid\")\n\n    # email\n    if \"email\" not in obj:\n        errors.add(\"email_missing\")\n    elif not _email_valid(obj[\"email\"]):\n        errors.add(\"email_invalid\")\n\n    # age (optional)\n    if \"age\" in obj:\n        v = obj[\"age\"]\n        if not (_is_int(v) and 13 <= v <= 120):\n            errors.add(\"age_invalid\")\n\n    # roles\n    if \"roles\" not in obj:\n        errors.add(\"roles_missing\")\n    else:\n        roles = obj[\"roles\"]\n        if (\n            not isinstance(roles, list)\n            or len(roles) == 0\n            or not all(isinstance(r, str) and r in ALLOWED_ROLES for r in roles)\n        ):\n            errors.add(\"roles_invalid\")\n        elif len(set(roles)) != len(roles):\n            errors.add(\"roles_duplicate\")\n\n    # unknown keys\n    for k in obj:\n        if k not in KNOWN_KEYS:\n            errors.add(\"unknown_key:\" + str(k))\n\n    return sorted(errors)\n```\n</part>\n\n<part name=\"examples\">\n[\n  {\n    \"id\": 1,\n    \"email\": \"alice@example.com\",\n    \"age\": 30,\n    \"roles\": [\"admin\", \"editor\"]\n  },\n  {\n    \"id\": 0,\n    \"email\": \"bob@example.com\",\n    \"age\": 5,\n    \"roles\": [\"viewer\"]\n  }\n]\n</part>",
+ "scores": [
+  {
+   "req": "B09.valid",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.missing",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.types",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.email",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.roles_unknown",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.examples",
+   "ok": true,
+   "detail": "[{'id': 1, 'email': 'alice@example.com', 'age': 30, 'roles': ['admin', 'editor']}, {'id': 0, 'email': 'bob@example.com', 'age': 5, 'roles': ['viewer']"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B09.valid",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.missing",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.types",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.email",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.roles_unknown",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B09.examples",
+   "ok": true,
+   "detail": "[{'id': 1, 'email': 'alice@example.com', 'age': 30, 'roles': ['admin', 'editor']}, {'id': 0, 'email': 'bob@example.com', 'age': 5, 'roles': ['viewer']"
+  }
+ ],
+ "arm": "OJ",
+ "run": 2,
+ "task": "B09-validate-user",
+ "kind": "b",
+ "holdout": false
+}

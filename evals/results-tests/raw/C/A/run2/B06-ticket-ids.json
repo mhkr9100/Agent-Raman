@@ -1,0 +1,90 @@
+{
+ "text": "<part name=\"regex\">\n[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?\n</part>\n\n<part name=\"code\">\n```python\nimport re\n\n_ID = r\"[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?\"\n_PATTERN = re.compile(r\"(?<![\\w-])\" + _ID + r\"(?![\\w-])\")\n\n\ndef extract_ids(text):\n    seen = set()\n    result = []\n    for m in _PATTERN.finditer(text):\n        ticket = m.group(0)\n        if ticket not in seen:\n            seen.add(ticket)\n            result.append(ticket)\n    return result\n```\n</part>\n\n<part name=\"explanation\">\nA valid id is three uppercase letters, a hyphen, and a four-digit number whose first digit is 1-9. It may end with an optional -R followed by one digit from 1 to 9.\n</part>",
+ "usd": 0.0225615,
+ "seconds": 19.782393590000083,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.02177,
+   "seconds": 15.097253524999815,
+   "usage": {
+    "input_tokens": 555,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2066,
+    "output_tokens_details": {
+     "thinking_tokens": 855
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0007915,
+   "seconds": 4.675346316000287,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1705,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1242,
+    "output_tokens_details": {
+     "thinking_tokens": 934
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\n**Elements**\n1. `regex`: the id pattern, used with `re.fullmatch`.\n2. `code`: a module with `extract_ids(text)`.\n3. `explanation`: at most 40 words.\n\n**1. Regex**\n- Build it from these pieces in order:\n  - three uppercase ASCII letters, written `[A-Z]{3}`;\n  - a literal hyphen;\n  - a first digit `[1-9]`, then three more digits `[0-9]{3}`;\n  - an optional group `(?:-R[1-9])?`.\n- Write the digits as `[0-9]`, not `\\d`. In Python 3, `\\d` and `\\w` match Unicode digits and letters by default.\n- Do not use `re.IGNORECASE`.\n- Do not add lookarounds to this part. Anchors are unnecessary with `fullmatch`. Avoid `$`, which tolerates a trailing newline.\n- Output the raw pattern only, with no quotes, no `r` prefix and no fences.\n\n**2. Code**\n- Import `re`. Compile one pattern that is the id pattern wrapped as `(?<![\\w-])` + id + `(?![\\w-])`.\n  - `\\w` already covers letters, digits and underscore. Adding `-` gives the exact forbidden-neighbor set. Use `\\w` here, not an ASCII-only class, because the task says \"a letter\" for neighbors, so `\u00e9ABC-1234` should be rejected.\n  - Keep the id body itself ASCII-only, as in part 1.\n- Reuse the same id body so the two patterns can't drift apart. Build it in a string constant, but write the code in a plain, readable way.\n- Do not put a capturing group in the pattern. If you use `findall`, groups change what it returns. Prefer `finditer` and `m.group(0)`.\n- Deduplicate while keeping first-appearance order. Use a `seen` set plus a result list, or `dict.fromkeys`. Return a list.\n- The lookahead handles the suffix edge cases, because the regex backtracks to the shorter match and then fails on the following hyphen or digit. Do not add special handling for them.\n- Do not use `re.MULTILINE` or `re.DOTALL`; they are not needed. Newlines count as valid boundaries.\n\n**3. Explanation**\n- Count the words and keep it to 40 or fewer. Cover:\n  - three capital letters;\n  - a hyphen;\n  - a four-digit number not starting with 0;\n  - an optional `-R` plus a digit 1\u20139.\n- Use plain prose with no code needed.\n\n**Check before answering**\nMentally run these through `extract_ids`:\n- `ABC-1234` \u2192 matches.\n- `QRS-1000-R1` \u2192 matches the whole id, not just `QRS-1000`.\n- `XABC-1234` \u2192 nothing.\n- `ABC-12345` \u2192 nothing.\n- `ABC-0123` \u2192 nothing.\n- `ABC-1234-R0` \u2192 nothing.\n- `ABC-1234-R12` \u2192 nothing.\n- `ABC-1234-` \u2192 nothing.\n- `_ABC-1234` \u2192 nothing.\n- `abc-1234` \u2192 nothing.\n- `(ABC-1234), ABC-1234.` \u2192 one result, because of the dedup.\n- `ABC-1234 DEF-2000-R3 ABC-1234` \u2192 `['ABC-1234', 'DEF-2000-R3']`.\n\nAlso confirm that:\n- the `regex` part contains no lookarounds;\n- all three parts are wrapped in `<part name=\"regex\">`, `<part name=\"code\">` and `<part name=\"explanation\">` tags.",
+ "scores": [
+  {
+   "req": "B06.regex_accepts",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.regex_rejects",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.extract_basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_dedupe_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_boundaries",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.explanation",
+   "ok": true,
+   "detail": "words=33"
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "B06-ticket-ids",
+ "kind": "b",
+ "holdout": false
+}

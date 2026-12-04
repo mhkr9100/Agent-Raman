@@ -1,0 +1,218 @@
+{
+ "text": "<part name=\"regex\">\n[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?\n</part>\n\n<part name=\"code\">\n```python\nimport re\n\n_ID_RE = re.compile(\n    r\"(?<![\\w-])[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?(?![\\w-])\"\n)\n\n\ndef extract_ids(text):\n    seen = set()\n    result = []\n    for m in _ID_RE.finditer(text):\n        ticket = m.group(0)\n        if ticket not in seen:\n            seen.add(ticket)\n            result.append(ticket)\n    return result\n```\n</part>\n\n<part name=\"explanation\">\n`[A-Z]{3}-[1-9][0-9]{3}` matches three uppercase letters, a hyphen, and a four-digit number whose first digit is 1\u20139. `(?:-R[1-9])?` optionally adds `-R` and a digit 1\u20139. `re.fullmatch` forces the whole string to match.\n</part>",
+ "usd": 0.0308509,
+ "seconds": 17.2887933359998,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.008474,
+   "seconds": 5.371581032999984,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Produce the `regex` part: a raw Python regular expression (no quotes, no r prefix) for use with re.fullmatch matching a valid ticket id: three uppercase ASCII letters [A-Z]{3}, hyphen, four digits with first digit 1-9, optionally followed by -R and a digit 1-9. Output it wrapped in <part name=\\\"regex\\\"></part> tags.\", \"model\": \"haiku\", \"reason\": \"Simple, well-specified regex that is easy to get right.\"}, {\"id\": \"e2\", \"instruction\": \"Produce the `code` part: a complete Python module defining extract_ids(text) that returns all valid ids in order of first appearance, deduplicated. Each id must be preceded and followed (if any char exists) by a char that is not a letter, digit, hyphen or underscore (use ASCII classes like [A-Za-z0-9_-] in lookarounds, and be careful that the optional -R suffix is matched greedily so that e.g. 'ABC-1234-R1' is found whole and 'ABC-1234-R10' or 'ABC-1234-' yield no id, since the following char must not be a hyphen/digit). Use re.finditer with lookbehind (?<![A-Za-z0-9_-]) and lookahead (?![A-Za-z0-9_-]), ASCII-only uppercase letters, and [0-9] rather than \\\\d to avoid Unicode digits. Wrap it in <part name=\\\"code\\\"></part> tags.\", \"model\": \"sonnet\", \"reason\": \"Needs careful lookaround and boundary edge-case reasoning, but not the hardest tier.\"}, {\"id\": \"e3\", \"instruction\": \"Produce the `explanation` part: an explanation of the regular expression for the ticket id in at most 40 words (three uppercase ASCII letters, hyphen, four digits with nonzero first digit, optional -R plus digit 1-9). Wrap it in <part name=\\\"explanation\\\"></part> tags.\", \"model\": \"haiku\", \"reason\": \"Short simple prose with a word limit.\"}]}",
+   "usage": {
+    "input_tokens": 737,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 700,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-haiku-5-5",
+   "usd": 8.77e-05,
+   "seconds": 0.4904198770000221,
+   "stop": "end_turn",
+   "output": "<part name=\"regex\">\n[A-Z]{3}-[1-9][0-9]{3}(-R[1-9])?\n</part>",
+   "usage": {
+    "input_tokens": 652,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 45,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0061200000000000004,
+   "seconds": 3.1110870990000876,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\nimport re\n\n_ID_RE = re.compile(\n    r\"(?<![A-Za-z0-9_-])[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?(?![A-Za-z0-9_-])\"\n)\n\n\ndef extract_ids(text):\n    seen = set()\n    result = []\n    for m in _ID_RE.finditer(text):\n        ticket = m.group(0)\n        if ticket not in seen:\n            seen.add(ticket)\n            result.append(ticket)\n    return result\n```\n</part>",
+   "usage": {
+    "input_tokens": 830,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 446,
+    "output_tokens_details": {
+     "thinking_tokens": 254
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001232,
+   "seconds": 0.8029761870002403,
+   "stop": "end_turn",
+   "output": "<part name=\"explanation\">\n`[A-Z]{3}-[1-9][0-9]{3}` matches three uppercase letters, a hyphen, and a four-digit number whose first digit is 1\u20139. `(?:-R[1-9])?` optionally adds `-R` and a digit 1\u20139. `re.fullmatch` forces the whole string to match.\n</part>",
+   "usage": {
+    "input_tokens": 622,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 122,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.016046,
+   "seconds": 8.794855196999833,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1473,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1310,
+    "output_tokens_details": {
+     "thinking_tokens": 967
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Produce the `regex` part: a raw Python regular expression (no quotes, no r prefix) for use with re.fullmatch matching a valid ticket id: three uppercase ASCII letters [A-Z]{3}, hyphen, four digits with first digit 1-9, optionally followed by -R and a digit 1-9. Output it wrapped in <part name=\"regex\"></part> tags.",
+   "model": "haiku",
+   "reason": "Simple, well-specified regex that is easy to get right."
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the `code` part: a complete Python module defining extract_ids(text) that returns all valid ids in order of first appearance, deduplicated. Each id must be preceded and followed (if any char exists) by a char that is not a letter, digit, hyphen or underscore (use ASCII classes like [A-Za-z0-9_-] in lookarounds, and be careful that the optional -R suffix is matched greedily so that e.g. 'ABC-1234-R1' is found whole and 'ABC-1234-R10' or 'ABC-1234-' yield no id, since the following char must not be a hyphen/digit). Use re.finditer with lookbehind (?<![A-Za-z0-9_-]) and lookahead (?![A-Za-z0-9_-]), ASCII-only uppercase letters, and [0-9] rather than \\d to avoid Unicode digits. Wrap it in <part name=\"code\"></part> tags.",
+   "model": "sonnet",
+   "reason": "Needs careful lookaround and boundary edge-case reasoning, but not the hardest tier."
+  },
+  {
+   "id": "e3",
+   "instruction": "Produce the `explanation` part: an explanation of the regular expression for the ticket id in at most 40 words (three uppercase ASCII letters, hyphen, four digits with nonzero first digit, optional -R plus digit 1-9). Wrap it in <part name=\"explanation\"></part> tags.",
+   "model": "haiku",
+   "reason": "Short simple prose with a word limit."
+  }
+ ],
+ "raw_concat": "<part name=\"regex\">\n[A-Z]{3}-[1-9][0-9]{3}(-R[1-9])?\n</part>\n\n<part name=\"code\">\n```python\nimport re\n\n_ID_RE = re.compile(\n    r\"(?<![A-Za-z0-9_-])[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?(?![A-Za-z0-9_-])\"\n)\n\n\ndef extract_ids(text):\n    seen = set()\n    result = []\n    for m in _ID_RE.finditer(text):\n        ticket = m.group(0)\n        if ticket not in seen:\n            seen.add(ticket)\n            result.append(ticket)\n    return result\n```\n</part>\n\n<part name=\"explanation\">\n`[A-Z]{3}-[1-9][0-9]{3}` matches three uppercase letters, a hyphen, and a four-digit number whose first digit is 1\u20139. `(?:-R[1-9])?` optionally adds `-R` and a digit 1\u20139. `re.fullmatch` forces the whole string to match.\n</part>",
+ "scores": [
+  {
+   "req": "B06.regex_accepts",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.regex_rejects",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.extract_basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_dedupe_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_boundaries",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.explanation",
+   "ok": true,
+   "detail": "words=31"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B06.regex_accepts",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(-R[1-9])?"
+  },
+  {
+   "req": "B06.regex_rejects",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(-R[1-9])?"
+  },
+  {
+   "req": "B06.extract_basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_dedupe_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_boundaries",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.explanation",
+   "ok": true,
+   "detail": "words=31"
+  }
+ ],
+ "arm": "O",
+ "run": 1,
+ "task": "B06-ticket-ids",
+ "kind": "b",
+ "holdout": false
+}

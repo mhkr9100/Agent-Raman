@@ -1,0 +1,67 @@
+{
+ "text": "<part name=\"code\">\n\n```python\ndef _to_min(t):\n    h, m = t.split(\":\")\n    return int(h) * 60 + int(m)\n\n\ndef _to_str(x):\n    return \"%02d:%02d\" % (x // 60, x % 60)\n\n\ndef free_slots(busy, day_start, day_end, min_minutes):\n    ds = _to_min(day_start)\n    de = _to_min(day_end)\n    if de <= ds:\n        return []\n\n    # Clamp busy intervals to the day and drop empty/invalid ones.\n    intervals = []\n    for pair in busy:\n        s = _to_min(pair[0])\n        e = _to_min(pair[1])\n        s = max(s, ds)\n        e = min(e, de)\n        if e > s:\n            intervals.append((s, e))\n    intervals.sort()\n\n    # Merge overlapping or touching intervals.\n    merged = []\n    for s, e in intervals:\n        if merged and s <= merged[-1][1]:\n            if e > merged[-1][1]:\n                merged[-1][1] = e\n        else:\n            merged.append([s, e])\n\n    # Collect gaps.\n    result = []\n    cur = ds\n    for s, e in merged:\n        if s - cur > 0 and s - cur >= min_minutes:\n            result.append([_to_str(cur), _to_str(s)])\n        cur = max(cur, e)\n    if de - cur > 0 and de - cur >= min_minutes:\n        result.append([_to_str(cur), _to_str(de)])\n    return result\n```\n\n</part>\n<part name=\"answer\">\n{\"start_utc\": \"14:15\", \"end_utc\": \"15:00\", \"ana_local\": \"15:15\", \"ben_local\": \"09:15\", \"chen_local\": \"22:15\"}\n</part>",
+ "usd": 0.012585999999999998,
+ "seconds": 7.531358022999939,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.012585999999999998,
+   "seconds": 7.528883237000173,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 528,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1153,
+    "output_tokens_details": {
+     "thinking_tokens": 579
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B08.merge_overlap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.unsorted_short_gap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.empty_and_full",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.outside_and_touching",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.slot_utc",
+   "ok": true,
+   "detail": "{'start_utc': '14:15', 'end_utc': '15:00', 'ana_local': '15:15', 'ben_local': '09:15', 'chen_local': '22:15'}"
+  },
+  {
+   "req": "B08.slot_local",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "arm": "S1",
+ "run": 1,
+ "task": "B08-meeting-slots",
+ "kind": "b",
+ "holdout": false
+}

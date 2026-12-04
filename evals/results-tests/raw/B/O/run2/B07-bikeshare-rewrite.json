@@ -1,0 +1,259 @@
+{
+ "text": "<part name=\"title\">Riverton Bike-Share Scheme Beats Trip Forecast</part>\n\n<part name=\"bullets\">\n- Riverton's bike-share scheme logged 412,000 trips in its first full year, beating the 250,000 forecast.\n- Docking stations grew from 40 to 65, while the fleet rose from 600 to 950 bikes.\n- 300 of the bikes are electric.\n- Average trips were 3.2 kilometres, and 18 percent of riders said they replaced a car journey.\n- Running costs were 2.4 million pounds against 1.9 million pounds in income; 20 more stations are planned.\n</part>\n\n<part name=\"numbers\">\n[\"412,000\", \"250,000\", \"40\", \"65\", \"600\", \"950\", \"300\", \"3.2\", \"18\", \"2.4\", \"1.9\", \"20\"]\n</part>\n\n<part name=\"post\">\nRiverton's bike-share scheme logged 412,000 trips in its first full year, well above the council's 250,000 forecast. Next year, 20 more stations are coming! #BikeShare #Riverton\n</part>",
+ "usd": 0.029765500000000004,
+ "seconds": 15.190615149999758,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0070880000000000006,
+   "seconds": 4.530695248000029,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Produce the `title` part: a title of at most 8 words containing the word \\\"bike\\\" (e.g. \\\"bike-share\\\"), wrapped in <part name=\\\"title\\\"> tags, following the task's format rules.\", \"model\": \"haiku\", \"reason\": \"A short title with one simple constraint is easy.\"}, {\"id\": \"e2\", \"instruction\": \"Produce the `bullets` part: exactly 5 lines, each starting with \\\"- \\\", each at most 18 words, summarizing the passage using only numbers that appear in the passage. Wrap in <part name=\\\"bullets\\\"> tags.\", \"model\": \"sonnet\", \"reason\": \"Several simultaneous constraints (count, word limit, number restriction) need care.\"}, {\"id\": \"e3\", \"instruction\": \"Produce the `numbers` part: a JSON array of every number written in digits in the passage, as strings exactly as written, in order of appearance (check carefully for all digit numbers including 3.2, 18, 2.4, 1.9, 20, 40, 65, 600, 950, 300, 250,000, 412,000). Wrap in <part name=\\\"numbers\\\"> tags.\", \"model\": \"sonnet\", \"reason\": \"Exhaustive ordered extraction needs accuracy; haiku may miss or misorder items.\"}, {\"id\": \"e4\", \"instruction\": \"Produce the `post` part: a social media post of at most 200 characters, with exactly 2 hashtags, that includes \\\"412,000\\\". Wrap in <part name=\\\"post\\\"> tags. Count characters carefully.\", \"model\": \"haiku\", \"reason\": \"Short creative text with simple, easily checked constraints.\"}]}",
+   "usage": {
+    "input_tokens": 769,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 555,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-haiku-5-5",
+   "usd": 8.18e-05,
+   "seconds": 0.44539781899993613,
+   "stop": "end_turn",
+   "output": "<part name=\"title\">Riverton Bike-Share Scheme Passes 412,000 Trips in First Year</part>",
+   "usage": {
+    "input_tokens": 618,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 40,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0030600000000000002,
+   "seconds": 2.218051123999885,
+   "stop": "end_turn",
+   "output": "<part name=\"bullets\">\n- Riverton's bike-share scheme logged 412,000 trips in its first full year, beating the 250,000 forecast.\n- Docking stations grew from 40 to 65, while the fleet rose from 600 to 950 bikes.\n- 300 of the bikes are electric.\n- Average trips were 3.2 kilometres, and 18 percent of riders said they replaced a car journey.\n- Running costs were 2.4 million pounds against 1.9 million pounds in income; 20 more stations are planned.\n</part>",
+   "usage": {
+    "input_tokens": 630,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 180,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.003092,
+   "seconds": 2.008080532999884,
+   "stop": "end_turn",
+   "output": "Going through the passage in order, the numbers written in digits are:\n\n1. 412,000\n2. 250,000\n3. 40\n4. 65\n5. 600\n6. 950\n7. 300\n8. 3.2\n9. 18\n10. 2.4\n11. 1.9\n12. 20\n\n\"First\" and \"next year\" are words, not digits, so they are left out.\n\n<part name=\"numbers\">\n[\"412,000\", \"250,000\", \"40\", \"65\", \"600\", \"950\", \"300\", \"3.2\", \"18\", \"2.4\", \"1.9\", \"20\"]\n</part>",
+   "usage": {
+    "input_tokens": 676,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 174,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e4",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001017,
+   "seconds": 0.6259607530000721,
+   "stop": "end_turn",
+   "output": "<part name=\"post\">\nRiverton's bike-share scheme logged 412,000 trips in its first full year, well above the council's 250,000 forecast. Next year, 20 more stations are coming! #BikeShare #Riverton\n</part>",
+   "usage": {
+    "input_tokens": 622,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 79,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.016342000000000002,
+   "seconds": 8.421194019999803,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1436,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1347,
+    "output_tokens_details": {
+     "thinking_tokens": 994
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Produce the `title` part: a title of at most 8 words containing the word \"bike\" (e.g. \"bike-share\"), wrapped in <part name=\"title\"> tags, following the task's format rules.",
+   "model": "haiku",
+   "reason": "A short title with one simple constraint is easy."
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the `bullets` part: exactly 5 lines, each starting with \"- \", each at most 18 words, summarizing the passage using only numbers that appear in the passage. Wrap in <part name=\"bullets\"> tags.",
+   "model": "sonnet",
+   "reason": "Several simultaneous constraints (count, word limit, number restriction) need care."
+  },
+  {
+   "id": "e3",
+   "instruction": "Produce the `numbers` part: a JSON array of every number written in digits in the passage, as strings exactly as written, in order of appearance (check carefully for all digit numbers including 3.2, 18, 2.4, 1.9, 20, 40, 65, 600, 950, 300, 250,000, 412,000). Wrap in <part name=\"numbers\"> tags.",
+   "model": "sonnet",
+   "reason": "Exhaustive ordered extraction needs accuracy; haiku may miss or misorder items."
+  },
+  {
+   "id": "e4",
+   "instruction": "Produce the `post` part: a social media post of at most 200 characters, with exactly 2 hashtags, that includes \"412,000\". Wrap in <part name=\"post\"> tags. Count characters carefully.",
+   "model": "haiku",
+   "reason": "Short creative text with simple, easily checked constraints."
+  }
+ ],
+ "raw_concat": "<part name=\"title\">Riverton Bike-Share Scheme Passes 412,000 Trips in First Year</part>\n\n<part name=\"bullets\">\n- Riverton's bike-share scheme logged 412,000 trips in its first full year, beating the 250,000 forecast.\n- Docking stations grew from 40 to 65, while the fleet rose from 600 to 950 bikes.\n- 300 of the bikes are electric.\n- Average trips were 3.2 kilometres, and 18 percent of riders said they replaced a car journey.\n- Running costs were 2.4 million pounds against 1.9 million pounds in income; 20 more stations are planned.\n</part>\n\nGoing through the passage in order, the numbers written in digits are:\n\n1. 412,000\n2. 250,000\n3. 40\n4. 65\n5. 600\n6. 950\n7. 300\n8. 3.2\n9. 18\n10. 2.4\n11. 1.9\n12. 20\n\n\"First\" and \"next year\" are words, not digits, so they are left out.\n\n<part name=\"numbers\">\n[\"412,000\", \"250,000\", \"40\", \"65\", \"600\", \"950\", \"300\", \"3.2\", \"18\", \"2.4\", \"1.9\", \"20\"]\n</part>\n\n<part name=\"post\">\nRiverton's bike-share scheme logged 412,000 trips in its first full year, well above the council's 250,000 forecast. Next year, 20 more stations are coming! #BikeShare #Riverton\n</part>",
+ "scores": [
+  {
+   "req": "B07.title",
+   "ok": true,
+   "detail": "Riverton Bike-Share Scheme Beats Trip Forecast"
+  },
+  {
+   "req": "B07.five_bullets",
+   "ok": true,
+   "detail": "n=5"
+  },
+  {
+   "req": "B07.bullet_length",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B07.no_new_numbers",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "B07.numbers_list",
+   "ok": true,
+   "detail": "['412,000', '250,000', '40', '65', '600', '950', '300', '3.2', '18', '2.4', '1.9', '20']"
+  },
+  {
+   "req": "B07.post_shape",
+   "ok": true,
+   "detail": "len=177"
+  },
+  {
+   "req": "B07.post_largest",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B07.title",
+   "ok": false,
+   "detail": "Riverton Bike-Share Scheme Passes 412,000 Trips in First Year"
+  },
+  {
+   "req": "B07.five_bullets",
+   "ok": true,
+   "detail": "n=5"
+  },
+  {
+   "req": "B07.bullet_length",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B07.no_new_numbers",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "B07.numbers_list",
+   "ok": true,
+   "detail": "['412,000', '250,000', '40', '65', '600', '950', '300', '3.2', '18', '2.4', '1.9', '20']"
+  },
+  {
+   "req": "B07.post_shape",
+   "ok": true,
+   "detail": "len=177"
+  },
+  {
+   "req": "B07.post_largest",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "arm": "O",
+ "run": 2,
+ "task": "B07-bikeshare-rewrite",
+ "kind": "b",
+ "holdout": false
+}

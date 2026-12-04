@@ -1,0 +1,329 @@
+{
+ "text": "<part name=\"q1\">\n```sql\nSELECT c.name AS customer_name,\n       SUM(o.amount) AS total_paid\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid'\n  AND o.order_date >= '2025-01-01'\n  AND o.order_date < '2026-01-01'\nGROUP BY c.id, c.name\nORDER BY total_paid DESC, c.name ASC, c.id ASC\nLIMIT 3;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nSELECT strftime('%Y-%m', order_date) AS month,\n       COUNT(*) AS refunds\nFROM orders\nWHERE status = 'refunded'\n  AND order_date >= '2025-01-01'\n  AND order_date < '2026-01-01'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;\n```\n</part>\n\n<part name=\"index\">\n```sql\nCREATE INDEX idx_orders_status_order_date ON orders (status, order_date);\n```\n</part>\n\n<part name=\"explanation\">\nq1 joins customers to orders, keeps only 'paid' orders dated within 2025 (on or after 2025-01-01, before 2026-01-01), sums amounts per customer, sorts totals descending with name as tie-breaker, and returns the top three rows.\n</part>",
+ "usd": 0.022539382,
+ "seconds": 11.43824478200031,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.007264,
+   "seconds": 4.331502947999979,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Write the SQLite SELECT for part q1 (top 3 customers by total 'paid' order amount dated in 2025, columns customer_name and total_paid, highest first). Consider tie-breaking deterministically and use a proper date range filter. Output wrapped in <part name=\\\"q1\\\"> tags per the answer format.\", \"model\": \"haiku\", \"reason\": \"Simple join, filter, group by, order, limit query that a small model handles reliably.\"}, {\"id\": \"e2\", \"instruction\": \"Write the SQLite SELECT for part q2 (for each month of 2025 with at least one 'refunded' order, columns month as 'YYYY-MM' via strftime and refunds as count, ordered by month). Output wrapped in <part name=\\\"q2\\\"> tags per the answer format.\", \"model\": \"haiku\", \"reason\": \"Straightforward strftime group-by query with a simple filter.\"}, {\"id\": \"e3\", \"instruction\": \"Write one CREATE INDEX statement on orders for part index, helpful for filtering by status and order_date (e.g., on (status, order_date)). Output wrapped in <part name=\\\"index\\\"> tags per the answer format.\", \"model\": \"haiku\", \"reason\": \"Single trivial DDL statement.\"}, {\"id\": \"e4\", \"instruction\": \"Write the explanation part: at most 50 words describing how the q1 query works (join customers to orders, filter paid status and 2025 dates, sum per customer, order descending, limit 3). Keep it under 50 words. Output wrapped in <part name=\\\"explanation\\\"> tags per the answer format.\", \"model\": \"haiku\", \"reason\": \"Short plain-language description with a simple word limit.\"}]}",
+   "usage": {
+    "input_tokens": 797,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 567,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.5742000000000004e-05,
+   "seconds": 0.19170564099977128,
+   "usage": {
+    "input_tokens": 851,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.5448000000000003e-05,
+   "seconds": 0.18764489800014417,
+   "usage": {
+    "input_tokens": 844,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.465e-05,
+   "seconds": 0.2559051040002487,
+   "usage": {
+    "input_tokens": 825,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 3.5742000000000004e-05,
+   "seconds": 0.14212884400012626,
+   "usage": {
+    "input_tokens": 851,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.003174,
+   "seconds": 1.657097094999699,
+   "stop": "end_turn",
+   "output": "<part name=\"q1\">\n```sql\nSELECT c.name AS customer_name,\n       SUM(o.amount) AS total_paid\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid'\n  AND o.order_date >= '2025-01-01'\n  AND o.order_date < '2026-01-01'\nGROUP BY c.id, c.name\nORDER BY total_paid DESC, c.name ASC, c.id ASC\nLIMIT 3;\n```\n</part>",
+   "usage": {
+    "input_tokens": 687,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 180,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-haiku-5-5",
+   "usd": 0.00013759999999999998,
+   "seconds": 0.7142607820001103,
+   "stop": "end_turn",
+   "output": "<part name=\"q2\">\n```sql\nSELECT strftime('%Y-%m', order_date) AS month,\n       COUNT(*) AS refunds\nFROM orders\nWHERE status = 'refunded'\n  AND order_date >= '2025-01-01'\n  AND order_date < '2026-01-01'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;\n```\n</part>",
+   "usage": {
+    "input_tokens": 676,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 140,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-haiku-5-5",
+   "usd": 8.99e-05,
+   "seconds": 0.5009096809999392,
+   "stop": "end_turn",
+   "output": "<part name=\"index\">\n```sql\nCREATE INDEX idx_orders_status_order_date ON orders (status, order_date);\n```\n</part>",
+   "usage": {
+    "input_tokens": 654,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 49,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e4",
+   "model": "claude-haiku-5-5",
+   "usd": 0.00011430000000000001,
+   "seconds": 1.1626699789999293,
+   "stop": "end_turn",
+   "output": "<part name=\"explanation\">\nq1 joins customers to orders on customer_id, keeps only rows with status 'paid' and order_date between '2025-01-01' and '2025-12-31', and sums amount per customer. Results are sorted by total descending and limited to three rows.\n</part>",
+   "usage": {
+    "input_tokens": 678,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 93,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.011618,
+   "seconds": 5.157993274000091,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1489,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 864,
+    "output_tokens_details": {
+     "thinking_tokens": 398
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Write the SQLite SELECT for part q1 (top 3 customers by total 'paid' order amount dated in 2025, columns customer_name and total_paid, highest first). Consider tie-breaking deterministically and use a proper date range filter. Output wrapped in <part name=\"q1\"> tags per the answer format.",
+   "model": "sonnet",
+   "reason": "Simple join, filter, group by, order, limit query that a small model handles reliably.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.37,
+     "sonnet": 0.63,
+     "opus": 0.0
+    },
+    "simple": 0.16
+   }
+  },
+  {
+   "id": "e2",
+   "instruction": "Write the SQLite SELECT for part q2 (for each month of 2025 with at least one 'refunded' order, columns month as 'YYYY-MM' via strftime and refunds as count, ordered by month). Output wrapped in <part name=\"q2\"> tags per the answer format.",
+   "model": "haiku",
+   "reason": "Straightforward strftime group-by query with a simple filter.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.9,
+     "sonnet": 0.1,
+     "opus": 0.0
+    },
+    "simple": 0.71
+   }
+  },
+  {
+   "id": "e3",
+   "instruction": "Write one CREATE INDEX statement on orders for part index, helpful for filtering by status and order_date (e.g., on (status, order_date)). Output wrapped in <part name=\"index\"> tags per the answer format.",
+   "model": "haiku",
+   "reason": "Single trivial DDL statement.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.9,
+     "sonnet": 0.1,
+     "opus": 0.0
+    },
+    "simple": 0.94
+   }
+  },
+  {
+   "id": "e4",
+   "instruction": "Write the explanation part: at most 50 words describing how the q1 query works (join customers to orders, filter paid status and 2025 dates, sum per customer, order descending, limit 3). Keep it under 50 words. Output wrapped in <part name=\"explanation\"> tags per the answer format.",
+   "model": "haiku",
+   "reason": "Short plain-language description with a simple word limit.",
+   "sonnet_model": "haiku",
+   "jev": {
+    "pick": "haiku",
+    "probabilities": {
+     "haiku": 0.84,
+     "sonnet": 0.16,
+     "opus": 0.0
+    },
+    "simple": 0.88
+   }
+  }
+ ],
+ "raw_concat": "<part name=\"q1\">\n```sql\nSELECT c.name AS customer_name,\n       SUM(o.amount) AS total_paid\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid'\n  AND o.order_date >= '2025-01-01'\n  AND o.order_date < '2026-01-01'\nGROUP BY c.id, c.name\nORDER BY total_paid DESC, c.name ASC, c.id ASC\nLIMIT 3;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nSELECT strftime('%Y-%m', order_date) AS month,\n       COUNT(*) AS refunds\nFROM orders\nWHERE status = 'refunded'\n  AND order_date >= '2025-01-01'\n  AND order_date < '2026-01-01'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;\n```\n</part>\n\n<part name=\"index\">\n```sql\nCREATE INDEX idx_orders_status_order_date ON orders (status, order_date);\n```\n</part>\n\n<part name=\"explanation\">\nq1 joins customers to orders on customer_id, keeps only rows with status 'paid' and order_date between '2025-01-01' and '2025-12-31', and sums amount per customer. Results are sorted by total descending and limited to three rows.\n</part>",
+ "scores": [
+  {
+   "req": "B05.q1_runs_columns",
+   "ok": true,
+   "detail": "['customer_name', 'total_paid'] "
+  },
+  {
+   "req": "B05.q1_rows",
+   "ok": true,
+   "detail": "[('Bo', 350.0), ('Cy', 150.0), ('Ada', 120.0)]"
+  },
+  {
+   "req": "B05.q2_runs_columns",
+   "ok": true,
+   "detail": "['month', 'refunds'] "
+  },
+  {
+   "req": "B05.q2_rows",
+   "ok": true,
+   "detail": "[('2025-02', 2), ('2025-03', 1), ('2025-05', 1)]"
+  },
+  {
+   "req": "B05.index",
+   "ok": true,
+   "detail": "CREATE INDEX idx_orders_status_order_date ON orders (status, order_date);"
+  },
+  {
+   "req": "B05.explanation",
+   "ok": true,
+   "detail": "words=35"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B05.q1_runs_columns",
+   "ok": true,
+   "detail": "['customer_name', 'total_paid'] "
+  },
+  {
+   "req": "B05.q1_rows",
+   "ok": true,
+   "detail": "[('Bo', 350.0), ('Cy', 150.0), ('Ada', 120.0)]"
+  },
+  {
+   "req": "B05.q2_runs_columns",
+   "ok": true,
+   "detail": "['month', 'refunds'] "
+  },
+  {
+   "req": "B05.q2_rows",
+   "ok": true,
+   "detail": "[('2025-02', 2), ('2025-03', 1), ('2025-05', 1)]"
+  },
+  {
+   "req": "B05.index",
+   "ok": true,
+   "detail": "CREATE INDEX idx_orders_status_order_date ON orders (status, order_date);"
+  },
+  {
+   "req": "B05.explanation",
+   "ok": true,
+   "detail": "words=35"
+  }
+ ],
+ "arm": "OJ",
+ "run": 3,
+ "task": "B05-sql-reports",
+ "kind": "b",
+ "holdout": false
+}

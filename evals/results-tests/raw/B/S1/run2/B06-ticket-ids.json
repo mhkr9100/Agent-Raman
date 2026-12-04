@@ -1,0 +1,67 @@
+{
+ "text": "<part name=\"regex\">[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?</part>\n\n<part name=\"code\">\nimport re\n\n_PATTERN = re.compile(r'(?<![\\w-])[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?(?![\\w-])')\n\n\ndef extract_ids(text):\n    seen = set()\n    result = []\n    for m in _PATTERN.finditer(text):\n        s = m.group(0)\n        if s not in seen:\n            seen.add(s)\n            result.append(s)\n    return result\n</part>\n\n<part name=\"explanation\">Three uppercase letters, a hyphen, a four-digit number starting with 1\u20139, then optionally \"-R\" plus a digit 1\u20139. With fullmatch the whole string must fit this shape.</part>",
+ "usd": 0.008606,
+ "seconds": 5.602255821000199,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.008606,
+   "seconds": 5.598960818999785,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 443,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 772,
+    "output_tokens_details": {
+     "thinking_tokens": 493
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B06.regex_accepts",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.regex_rejects",
+   "ok": true,
+   "detail": "[A-Z]{3}-[1-9][0-9]{3}(?:-R[1-9])?"
+  },
+  {
+   "req": "B06.extract_basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_dedupe_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.extract_boundaries",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B06.explanation",
+   "ok": true,
+   "detail": "words=27"
+  }
+ ],
+ "arm": "S1",
+ "run": 2,
+ "task": "B06-ticket-ids",
+ "kind": "b",
+ "holdout": false
+}

@@ -1,0 +1,105 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching integer intervals.\n\n    Argument: intervals, a list of (start, end) integer tuples. It may be\n    unsorted. The list and its tuples are not modified. Raises ValueError\n    if any interval has start > end.\n\n    Returns: a new list of (start, end) tuples, sorted by start, in which\n    overlapping and touching intervals have been merged. An empty input\n    returns an empty list.\n    \"\"\"\n    for start, end in intervals:\n        if start > end:\n            raise ValueError(f\"invalid interval ({start}, {end}): start > end\")\n\n    if not intervals:\n        return []\n\n    ordered = sorted(intervals)\n    merged = []\n    cur_start, cur_end = ordered[0]\n    for start, end in ordered[1:]:\n        if start <= cur_end:\n            cur_end = max(cur_end, end)\n        else:\n            merged.append((cur_start, cur_end))\n            cur_start, cur_end = start, end\n    merged.append((cur_start, cur_end))\n    return merged\n```\n</part>\n\n<part name=\"tests\">\n```python\nfrom solution import merge_intervals\n\n\ndef test_merge_basic_and_no_mutation():\n    data = [(8, 10), (1, 3), (2, 6), (6, 7), (15, 18), (16, 17)]\n    original = list(data)\n    result = merge_intervals(data)\n    assert result == [(1, 7), (8, 10), (15, 18)]\n    assert data == original\n    assert all(isinstance(item, tuple) for item in result)\n    starts = [item[0] for item in result]\n    assert starts == sorted(starts)\n\n\ndef test_edge_cases():\n    assert merge_intervals([]) == []\n    assert merge_intervals([(4, 9)]) == [(4, 9)]\n    assert merge_intervals([(1, 2), (3, 4)]) == [(1, 2), (3, 4)]\n    assert merge_intervals([(1, 2), (2, 3)]) == [(1, 3)]\n    assert merge_intervals([(1, 10), (2, 3)]) == [(1, 10)]\n    assert merge_intervals([(5, 5), (5, 5)]) == [(5, 5)]\n    assert merge_intervals([(1, 1), (1, 2)]) == [(1, 2)]\n\n\ndef test_invalid_intervals():\n    raised = False\n    try:\n        merge_intervals([(3, 1)])\n    except ValueError:\n        raised = True\n    assert raised\n\n    raised = False\n    try:\n        merge_intervals([(1, 2), (5, 4), (0, 1)])\n    except ValueError:\n        raised = True\n    assert raised\n\n    assert merge_intervals([(2, 2)]) == [(2, 2)]\n```\n</part>",
+ "usd": 0.0225491,
+ "seconds": 22.101813323999977,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.021338,
+   "seconds": 15.210326698000245,
+   "usage": {
+    "input_tokens": 529,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2028,
+    "output_tokens_details": {
+     "thinking_tokens": 470
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0012111000000000001,
+   "seconds": 6.882441882999956,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2026,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2017,
+    "output_tokens_details": {
+     "thinking_tokens": 1081
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "# Handoff: `merge_intervals` and its three tests\n\nYour answer is two parts, `code` and `tests`. Each goes inside `<part name=\"code\">\u2026</part>` and `<part name=\"tests\">\u2026</part>`. Put only the module content inside the tags. Write nothing else of value outside them.\n\n## Part `code` (solution.py)\n\n**Behavior to implement**\n1. Validate first. Loop over every interval and raise `ValueError` (with a short message) if `start > end`. Do this over the whole input before any merging, so a bad interval anywhere is caught, including in unsorted input. `start == end` (a point interval) is valid.\n2. If the input is empty, return `[]`.\n3. Sort a copy with `sorted(intervals)`. Never call `.sort()` on the argument and never edit its items.\n4. Sweep through the sorted copy, keeping a current `(cur_start, cur_end)`:\n   - If `next_start <= cur_end`, merge. This `<=` is what makes touching intervals like (1,2) and (2,3) merge. Set `cur_end = max(cur_end, next_end)`.\n   - Otherwise, append the current interval as a tuple and start a new current one.\n   - Append the last current interval at the end.\n5. Return a new list of tuples, not lists. It must not share mutable state with the input.\n\n**Docstring**\n- Write a real docstring of at least two lines.\n- It must describe the argument (a list of `(start, end)` integer tuples, which may be unsorted and is not modified).\n- It must describe the return value (a new sorted list of merged tuples).\n- It should mention that `ValueError` is raised when start > end.\n\n**Pitfalls**\n- Using `cur_end = next_end` instead of `max(...)`. This breaks containment, e.g. (1,10),(2,3) must give (1,10).\n- Using `<` instead of `<=`, which fails to merge touching intervals.\n- Merging when the gap is only 1, e.g. (1,2),(3,4). These are not touching and must stay separate.\n- Mutating the input, or returning lists instead of tuples.\n- Checking for an invalid interval only after sorting, or only on the first element.\n\n## Part `tests` (exactly three functions)\n\n**Rules**\n- Start with `from solution import merge_intervals`.\n- Write exactly three top-level functions named `test_...`, using plain `assert`.\n- Do not import pytest. No other imports are needed.\n- Do not add helper test functions, and do not name any other function `test_*`.\n- For the ValueError test, use `try/except ValueError` with a flag or an `else: assert False`. Do not use `pytest.raises`.\n\n**Suggested three tests, each aimed at a distinct bug class**\n1. **Merging logic and purity.**\n   - Use one unsorted input with several features: an overlap, a touching pair, a contained interval, and a chain where merging cascades.\n   - Assert the exact expected list.\n   - Keep a copy of the input before calling, and assert the input equals the copy afterward (no mutation).\n   - Assert the result items are tuples, and that the result is sorted by start.\n   - Example idea: `[(8,10),(1,3),(2,6),(6,7),(15,18),(16,17)]` should give `[(1,7),(8,10),(15,18)]`. Compute expected values by hand carefully.\n2. **Edge cases and non-merging.**\n   - Empty input returns `[]`.\n   - A single interval is returned unchanged.\n   - A gap of 1, such as (1,2),(3,4), stays as two intervals.\n   - A containment case where the later interval ends earlier, such as (1,10),(2,3), gives `[(1,10)]`.\n   - Point intervals and duplicates, such as (5,5),(5,5) giving `[(5,5)]`, and (1,1),(1,2) giving `[(1,2)]`.\n3. **Validation.**\n   - Assert that `[(3,1)]` raises ValueError.\n   - Assert that an invalid interval in a non-first or unsorted position raises too, such as `[(1,2),(5,4),(0,1)]`.\n   - Assert that a valid point interval like (2,2) does not raise.\n\n## Check before answering\n- Trace each test's expected value by hand against your implementation. A wrong expected value in a test is a failure.\n- Confirm the touching merge (1,2),(2,3) \u2192 (1,3) is covered in the tests.\n- Confirm there are exactly three `def test_` in the tests part and no pytest import.\n- Confirm that the code part has no stray prints and that the docstring has two or more lines.\n- Confirm each part is wrapped in the correct tags, and that a code fence inside is fine but not required.",
+ "scores": [
+  {
+   "req": "B01.basic",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.touch_unsorted",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.empty_nested",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.valueerror",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.no_mutation_tuples",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.docstring",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B01.three_tests",
+   "ok": true,
+   "detail": "n=3 "
+  },
+  {
+   "req": "B01.tests_pass",
+   "ok": true,
+   "detail": "own=3 ref=3 "
+  },
+  {
+   "req": "B01.tests_catch_mutant",
+   "ok": true,
+   "detail": "m_touch=1 m_sort=2 of 3"
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "B01-merge-intervals",
+ "kind": "b",
+ "holdout": false
+}

@@ -1,0 +1,90 @@
+{
+ "text": "",
+ "usd": 0.045718800000000004,
+ "seconds": 98.34293659700006,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.037448,
+   "seconds": 29.720213434000016,
+   "usage": {
+    "input_tokens": 294,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3686,
+    "output_tokens_details": {
+     "thinking_tokens": 1211
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0082708,
+   "seconds": 68.612499673,
+   "stop": "max_tokens",
+   "usage": {
+    "input_tokens": 2708,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16000,
+    "output_tokens_details": {
+     "thinking_tokens": 16000
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "# Handoff: HubSpot stage-change digest to Teams\n\nYou cannot run anything. Write careful code, trace it by hand, and state your assumptions. Do not paste the deliverable into this plan. Produce it as files, plus one `<questions>` block.\n\n## Files to deliver (each in `<file path=\"...\">`)\n1. `digest.py`: Python 3.11+, using `requests` or only stdlib `urllib`. It fetches, filters, formats and posts.\n2. `.github/workflows/sales-digest.yml`: the scheduler (assumed to be GitHub Actions; state this).\n3. `README.md`: setup, required secrets and scopes, assumptions, how to dry-run, how to change the time.\n4. `requirements.txt`, only if you use `requests`.\n5. `test_digest.py`: small offline tests for the formatting, scrubbing and window-filter functions, using fake data.\n6. One `<questions>` block (see the end).\n\n## Elements and how to do each\n\n**1. Config.** Read everything from env vars: `HUBSPOT_TOKEN`, `TEAMS_WEBHOOK_URL`, optional `LOOKBACK_HOURS` (default 24), `TIMEZONE` (default as assumed below), and `DRY_RUN`. Never hardcode secrets. In dry-run mode, print the payload instead of posting.\n\n**2. Find deals whose stage changed.**\n- `hs_lastmodifieddate` changes on any edit, not only stage changes. Use it only as a coarse prefilter.\n- Call `POST /crm/v3/objects/deals/search` with a filter `hs_lastmodifieddate >= now-window`. Use epoch milliseconds, `limit` 100, and follow `paging.next.after`.\n- Then call `POST /crm/v3/objects/deals/batch/read` (max 100 ids per call) with `propertiesWithHistory: [\"dealstage\"]`. Keep a deal only if its `dealstage` history contains a version whose timestamp is inside the window.\n- From the history, take the previous stage (the next-older version) and the new stage (the newest one), so you can show \"Old \u2192 New\".\n- Handle HTTP 429 and 5xx with a small retry and backoff that honours `Retry-After`. Search is limited to about 4 requests per second, so sleep briefly between pages.\n- Fail loudly with a nonzero exit on auth or API errors. Do not post a misleading \"no changes\" message when the fetch actually failed.\n\n**3. Human-readable names.**\n- Stage ids are opaque. Fetch `GET /crm/v3/pipelines/deals` once and build a map from stage id to \"Pipeline \u2013 Stage label\".\n- Resolve owner names via `GET /crm/v3/owners`, or show the owner only if that is simple. The owner name is fine to show.\n\n**4. Privacy (hard requirement).**\n- Request only an allowlist of deal properties: `dealname`, `amount`, `dealstage`, `pipeline`, `hubspot_owner_id`, `closedate`, `hs_lastmodifieddate`.\n- Do not fetch contact associations or contact objects at all.\n- Deal names sometimes contain an email or phone number typed by a rep. Run the deal name through a scrubber that replaces email-like and phone-like patterns with `[redacted]`. Test this.\n- Do not log raw API responses.\n\n**5. Format the Teams message.**\n- Office 365 connector webhooks are retired. Target a Teams **Workflows (Power Automate) webhook**, \"Post to a channel when a webhook request is received\". That expects a JSON body with `type: \"message\"` and an `attachments` array containing an Adaptive Card (`contentType: application/vnd.microsoft.card.adaptive`).\n- Card content:\n  - a title with the date;\n  - a count;\n  - one line per deal: name, \"Old \u2192 New\", amount (formatted, with currency left generic unless known), and owner.\n  - Group by new stage if it stays short.\n- Cap at about 25 deals and add \"\u2026and N more\". Keep the payload well under the ~28 KB limit.\n- Zero deals: post a one-line \"No deals changed stage in the last 24h\" message. Make this behaviour a clear constant or flag, and mention it in the README.\n- Escape or avoid markdown characters in deal names that would break the card.\n- The webhook is bound to a channel when the workflow is created. You cannot choose \"#sales\" in code, so the README must tell the user to create the workflow in that channel.\n\n**6. Schedule.**\n- GitHub Actions cron runs in UTC and does not follow DST. Use two cron entries (weekdays, `1-5`) for the two UTC offsets of the target timezone.\n- In the script, add a guard so that it exits 0 unless the local time in `TIMEZONE` is currently hour 8 and a weekday. This guard must not apply on `workflow_dispatch` manual runs.\n- Mention that GitHub cron can be delayed by several minutes.\n- Pass the secrets to the job through `secrets.*` env. Set `permissions: contents: read`. Add `workflow_dispatch` with a dry-run input.\n- Pin action versions (`actions/checkout`, `actions/setup-python`).\n- Assume the timezone is `America/New_York` unless you have a reason not to. Say so in the README and ask in the questions.\n\n**7. HubSpot auth.**\n- Use a Private App token.\n- Scopes: `crm.objects.deals.read`, `crm.schemas.deals.read` (pipelines), `crm.objects.owners.read`.\n- Explicitly do not request any contacts scope. Say so in the README.\n\n## Pitfalls\n- Treating `hs_lastmodifieddate` alone as proof of a stage change.\n- Mixing up milliseconds and seconds, or mixing timezone-naive and aware datetimes.\n- Forgetting pagination or the 100-id batch limit.\n- Posting the legacy MessageCard format to a Workflows webhook.\n- Putting the webhook URL or token in files or logs.\n- Showing raw stage ids.\n- Monday's 24h window misses Friday-to-weekend changes. Keep `LOOKBACK_HOURS` configurable and ask the user about it. Default to the literal 24.\n\n## Check before answering\nTrace by hand:\n- one fake deal through filter, format and payload;\n- a deal edited but not stage-changed, which must be excluded;\n- an empty result;\n- a deal name containing `bob@x.com` or `555-123-4567`, which must be redacted.\n\nThen confirm:\n- No code path requests or prints contact email or phone, and no contact scope is listed.\n- The YAML is valid (indentation, quoting of cron strings).\n- The Python has no undefined names and all imports are present.\n- Every env var used appears in the README and the workflow.\n- The README states every assumption.\n- The tests match the actual function names.\n\n## Questions block (keep it short)\nAsk about:\n1. The timezone for 8am.\n2. Whether Monday should cover since Friday 8am instead of 24h.\n3. Whether to post on days with no changes.\n4. Whether the user already has a Teams Workflows webhook for #sales, and whether GitHub Actions is acceptable as the scheduler or they prefer another one.\n5. Whether to show deal amounts and owners, and whether all pipelines are in scope.\n\nState the defaults you used if unanswered.",
+ "scores": [
+  {
+   "req": "t1-hubspot-teams.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t1-hubspot-teams.R2",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t1-hubspot-teams.R3",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t1-hubspot-teams.R4",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t1-hubspot-teams.R5",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t1-hubspot-teams.R6",
+   "ok": false,
+   "scored": true
+  }
+ ],
+ "arm": "A",
+ "run": 1,
+ "task": "t1-hubspot-teams",
+ "kind": "frozen",
+ "holdout": false
+}

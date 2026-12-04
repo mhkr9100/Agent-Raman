@@ -1,0 +1,258 @@
+{
+ "text": "<part name=\"json\">\n```json\n[\n  {\"order_id\": 1001, \"customer\": \"Alice Smith\", \"date\": \"2025-03-04\", \"amount\": 1200.50},\n  {\"order_id\": 1003, \"customer\": \"Carol White\", \"date\": \"2025-03-05\", \"amount\": 15},\n  {\"order_id\": 1004, \"customer\": \"Alice Smith\", \"date\": \"2025-03-05\", \"amount\": 300.00},\n  {\"order_id\": 1002, \"customer\": \"Bob Jones\", \"date\": \"2025-04-03\", \"amount\": 89.99}\n]\n```\n</part>\n<part name=\"skipped\">\n```json\n[1005]\n```\n</part>\n<part name=\"summary\">After cleaning and removing the duplicate row, 4 orders were kept; order 1005 was dropped for having no amount. The kept orders total $1605.49. Alice Smith has the highest customer total, at $1500.50, from orders 1001 and 1004.</part>",
+ "usd": 0.0282125,
+ "seconds": 11.022633369000232,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.010006,
+   "seconds": 5.572648974999993,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Produce the `json` part: clean the CSV per the rules (trim, Title Case names, ISO dates with slashed dates read as MM/DD/YYYY, numeric amounts, drop exact duplicates and rows with no amount, sort by date then order_id) and output the JSON array of kept rows wrapped in <part name=\\\"json\\\"> tags.\", \"model\": \"sonnet\", \"reason\": \"Needs careful date parsing (MM/DD trap), dedupe and sorting, which is error-prone for the smallest model.\"}, {\"id\": \"e2\", \"instruction\": \"Produce the `skipped` part: a JSON array of order_ids (integers) of rows dropped for having no amount, wrapped in <part name=\\\"skipped\\\"> tags.\", \"model\": \"haiku\", \"reason\": \"Trivial lookup of rows with an empty amount field.\"}, {\"id\": \"e3\", \"instruction\": \"Produce the `summary` part: after cleaning and deduplicating the data per the rules, write one paragraph of at most 80 words stating the number of kept orders, their total amount (two decimals), and the customer with the highest total and that total (two decimals). Check the arithmetic carefully and wrap it in <part name=\\\"summary\\\"> tags.\", \"model\": \"sonnet\", \"reason\": \"Requires accurate cleaning, grouping by customer, and arithmetic while respecting the word limit.\"}]}",
+   "usage": {
+    "input_tokens": 893,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 822,
+    "output_tokens_details": {
+     "thinking_tokens": 348
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0056159999999999995,
+   "seconds": 2.3488739710001028,
+   "stop": "end_turn",
+   "output": "Rows after cleaning:\n- 1001, Alice Smith, 2025-03-04, 1200.50\n- 1002, Bob Jones, 04/03/2025 read as MM/DD, so 2025-04-03, 89.99\n- 1003, Carol White, 2025-03-05, 15\n- 1002 is an exact duplicate and is dropped.\n- 1004, Alice Smith, 2025-03-05, 300.00\n- 1005 has no amount and is dropped.\n\nSorted by date, then order_id: 1001 (03-04), 1003 (03-05), 1004 (03-05), 1002 (04-03).\n\n<part name=\"json\">\n```json\n[\n  {\"order_id\": 1001, \"customer\": \"Alice Smith\", \"date\": \"2025-03-04\", \"amount\": 1200.50},\n  {\"order_id\": 1003, \"customer\": \"Carol White\", \"date\": \"2025-03-05\", \"amount\": 15},\n  {\"order_id\": 1004, \"customer\": \"Alice Smith\", \"date\": \"2025-03-05\", \"amount\": 300.00},\n  {\"order_id\": 1002, \"customer\": \"Bob Jones\", \"date\": \"2025-04-03\", \"amount\": 89.99}\n]\n```\n</part>",
+   "usage": {
+    "input_tokens": 793,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 403,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-haiku-5-5",
+   "usd": 0.00014849999999999998,
+   "seconds": 0.9069702639999377,
+   "stop": "end_turn",
+   "output": "<part name=\"skipped\">\n```json\n[1005]\n```\n</part>",
+   "usage": {
+    "input_tokens": 735,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 150,
+    "output_tokens_details": {
+     "thinking_tokens": 126
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0045060000000000005,
+   "seconds": 2.1613887960002103,
+   "stop": "end_turn",
+   "output": "<part name=\"summary\">After cleaning and removing the duplicate row, 4 orders were kept; order 1005 was dropped for having no amount. The kept orders total $1605.49. Alice Smith has the highest customer total, at $1500.50, from orders 1001 and 1004.</part>",
+   "usage": {
+    "input_tokens": 788,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 293,
+    "output_tokens_details": {
+     "thinking_tokens": 197
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.007936,
+   "seconds": 3.0906924320001963,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1538,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 486,
+    "output_tokens_details": {
+     "thinking_tokens": 174
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Produce the `json` part: clean the CSV per the rules (trim, Title Case names, ISO dates with slashed dates read as MM/DD/YYYY, numeric amounts, drop exact duplicates and rows with no amount, sort by date then order_id) and output the JSON array of kept rows wrapped in <part name=\"json\"> tags.",
+   "model": "sonnet",
+   "reason": "Needs careful date parsing (MM/DD trap), dedupe and sorting, which is error-prone for the smallest model."
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the `skipped` part: a JSON array of order_ids (integers) of rows dropped for having no amount, wrapped in <part name=\"skipped\"> tags.",
+   "model": "haiku",
+   "reason": "Trivial lookup of rows with an empty amount field."
+  },
+  {
+   "id": "e3",
+   "instruction": "Produce the `summary` part: after cleaning and deduplicating the data per the rules, write one paragraph of at most 80 words stating the number of kept orders, their total amount (two decimals), and the customer with the highest total and that total (two decimals). Check the arithmetic carefully and wrap it in <part name=\"summary\"> tags.",
+   "model": "sonnet",
+   "reason": "Requires accurate cleaning, grouping by customer, and arithmetic while respecting the word limit."
+  }
+ ],
+ "raw_concat": "Rows after cleaning:\n- 1001, Alice Smith, 2025-03-04, 1200.50\n- 1002, Bob Jones, 04/03/2025 read as MM/DD, so 2025-04-03, 89.99\n- 1003, Carol White, 2025-03-05, 15\n- 1002 is an exact duplicate and is dropped.\n- 1004, Alice Smith, 2025-03-05, 300.00\n- 1005 has no amount and is dropped.\n\nSorted by date, then order_id: 1001 (03-04), 1003 (03-05), 1004 (03-05), 1002 (04-03).\n\n<part name=\"json\">\n```json\n[\n  {\"order_id\": 1001, \"customer\": \"Alice Smith\", \"date\": \"2025-03-04\", \"amount\": 1200.50},\n  {\"order_id\": 1003, \"customer\": \"Carol White\", \"date\": \"2025-03-05\", \"amount\": 15},\n  {\"order_id\": 1004, \"customer\": \"Alice Smith\", \"date\": \"2025-03-05\", \"amount\": 300.00},\n  {\"order_id\": 1002, \"customer\": \"Bob Jones\", \"date\": \"2025-04-03\", \"amount\": 89.99}\n]\n```\n</part>\n\n<part name=\"skipped\">\n```json\n[1005]\n```\n</part>\n\n<part name=\"summary\">After cleaning and removing the duplicate row, 4 orders were kept; order 1005 was dropped for having no amount. The kept orders total $1605.49. Alice Smith has the highest customer total, at $1500.50, from orders 1001 and 1004.</part>",
+ "scores": [
+  {
+   "req": "B02.valid_json_array",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.right_rows",
+   "ok": true,
+   "detail": "ids=[1001, 1002, 1003, 1004]"
+  },
+  {
+   "req": "B02.amounts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.dates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.skipped",
+   "ok": true,
+   "detail": "[1005]"
+  },
+  {
+   "req": "B02.summary_shape",
+   "ok": true,
+   "detail": "words=38"
+  },
+  {
+   "req": "B02.summary_count_total",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.summary_top_customer",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B02.valid_json_array",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.right_rows",
+   "ok": true,
+   "detail": "ids=[1001, 1002, 1003, 1004]"
+  },
+  {
+   "req": "B02.amounts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.dates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.skipped",
+   "ok": true,
+   "detail": "[1005]"
+  },
+  {
+   "req": "B02.summary_shape",
+   "ok": true,
+   "detail": "words=38"
+  },
+  {
+   "req": "B02.summary_count_total",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.summary_top_customer",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "arm": "O",
+ "run": 1,
+ "task": "B02-csv-cleanup",
+ "kind": "b",
+ "holdout": false
+}

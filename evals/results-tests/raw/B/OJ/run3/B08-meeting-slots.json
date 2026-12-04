@@ -1,0 +1,227 @@
+{
+ "text": "<part name=\"code\">\n```python\n\"\"\"Find free meeting windows within a day.\"\"\"\n\n\ndef _to_minutes(t):\n    \"\"\"Convert 'HH:MM' to minutes since midnight.\"\"\"\n    h, m = t.strip().split(\":\")\n    return int(h) * 60 + int(m)\n\n\ndef _to_str(minutes):\n    \"\"\"Convert minutes since midnight to 'HH:MM'.\"\"\"\n    h, m = divmod(minutes, 60)\n    return \"%02d:%02d\" % (h, m)\n\n\ndef free_slots(busy, day_start, day_end, min_minutes):\n    \"\"\"Return free [start, end] windows inside [day_start, day_end].\n\n    busy: list of [start, end] \"HH:MM\" pairs; may be unsorted, overlapping,\n          touching, zero-length, or extend outside the day.\n    Only windows of positive length that are at least min_minutes long\n    are returned, sorted, as \"HH:MM\" strings.\n    \"\"\"\n    ds = _to_minutes(day_start)\n    de = _to_minutes(day_end)\n    if de <= ds:\n        return []\n\n    # Clamp busy intervals to the day window, dropping empty/outside ones.\n    clamped = []\n    for pair in busy or []:\n        s = _to_minutes(pair[0])\n        e = _to_minutes(pair[1])\n        s = max(s, ds)\n        e = min(e, de)\n        if e > s:\n            clamped.append((s, e))\n\n    clamped.sort()\n\n    # Merge overlapping or touching intervals.\n    merged = []\n    for s, e in clamped:\n        if merged and s <= merged[-1][1]:\n            if e > merged[-1][1]:\n                merged[-1][1] = e\n        else:\n            merged.append([s, e])\n\n    # Compute gaps.\n    result = []\n    cursor = ds\n    for s, e in merged:\n        if s > cursor and s - cursor >= min_minutes:\n            result.append([_to_str(cursor), _to_str(s)])\n        cursor = max(cursor, e)\n    if de > cursor and de - cursor >= min_minutes:\n        result.append([_to_str(cursor), _to_str(de)])\n\n    return result\n```\n</part>\n<part name=\"answer\">\n{\"start_utc\": \"14:15\", \"end_utc\": \"15:00\", \"ana_local\": \"15:15\", \"ben_local\": \"09:15\", \"chen_local\": \"22:15\"}\n</part>",
+ "usd": 0.040999806,
+ "seconds": 21.079547538000043,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.006554000000000001,
+   "seconds": 7.692388779999874,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Write the complete Python module defining free_slots(busy, day_start, day_end, min_minutes) per the task: parse HH:MM, clamp busy intervals to the day window, sort and merge overlapping/touching intervals, compute gaps within [day_start, day_end] of at least min_minutes, return sorted [start, end] lists of HH:MM strings. Handle edge cases (empty busy, busy fully outside the day, zero-length intervals, min_minutes of 0). Output only the code for the `code` part.\", \"model\": \"sonnet\", \"reason\": \"Interval merging with edge cases is routine code that sonnet handles reliably; haiku risks subtle edge-case bugs.\"}, {\"id\": \"e2\", \"instruction\": \"Solve part 2: convert each person's working hours and busy times to UTC (Ana UTC+1, Ben UTC-5, Chen UTC+8), find the intersection of all three people's free working windows on the same day, and pick the earliest 45-minute slot. Be careful that the UTC windows may cross dates; verify with a step-by-step check. Output the `answer` JSON object with keys start_utc, end_utc, ana_local, ben_local, chen_local (all HH:MM; local values are the slot's start time in each person's local time).\", \"model\": \"sonnet\", \"reason\": \"Small multi-step timezone arithmetic that needs care but is not deeply hard; sonnet should get it right.\"}]}",
+   "usage": {
+    "input_tokens": 822,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 491,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 4.2630000000000004e-05,
+   "seconds": 0.16541449899978033,
+   "usage": {
+    "input_tokens": 1015,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "tier",
+   "model": "jev-1.14.0",
+   "usd": 4.317600000000001e-05,
+   "seconds": 0.14973543299993253,
+   "usage": {
+    "input_tokens": 1028,
+    "output_tokens": 58
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.011506,
+   "seconds": 6.283431754000048,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\n\"\"\"Find free meeting windows within a day.\"\"\"\n\n\ndef _to_minutes(t):\n    \"\"\"Convert 'HH:MM' to minutes since midnight.\"\"\"\n    h, m = t.strip().split(\":\")\n    return int(h) * 60 + int(m)\n\n\ndef _to_str(minutes):\n    \"\"\"Convert minutes since midnight to 'HH:MM'.\"\"\"\n    h, m = divmod(minutes, 60)\n    return \"%02d:%02d\" % (h, m)\n\n\ndef free_slots(busy, day_start, day_end, min_minutes):\n    \"\"\"Return free [start, end] windows inside [day_start, day_end].\n\n    busy: list of [start, end] \"HH:MM\" pairs; may be unsorted, overlapping,\n          touching, zero-length, or extend outside the day.\n    Only windows of positive length that are at least min_minutes long\n    are returned, sorted, as \"HH:MM\" strings.\n    \"\"\"\n    ds = _to_minutes(day_start)\n    de = _to_minutes(day_end)\n    if de <= ds:\n        return []\n\n    # Clamp busy intervals to the day window, dropping empty/outside ones.\n    clamped = []\n    for pair in busy or []:\n        s = _to_minutes(pair[0])\n        e = _to_minutes(pair[1])\n        s = max(s, ds)\n        e = min(e, de)\n        if e > s:\n            clamped.append((s, e))\n\n    clamped.sort()\n\n    # Merge overlapping or touching intervals.\n    merged = []\n    for s, e in clamped:\n        if merged and s <= merged[-1][1]:\n            if e > merged[-1][1]:\n                merged[-1][1] = e\n        else:\n            merged.append([s, e])\n\n    # Compute gaps.\n    result = []\n    cursor = ds\n    for s, e in merged:\n        if s > cursor and s - cursor >= min_minutes:\n            result.append([_to_str(cursor), _to_str(s)])\n        cursor = max(cursor, e)\n    if de > cursor and de - cursor >= min_minutes:\n        result.append([_to_str(cursor), _to_str(de)])\n\n    return result\n```\n</part>",
+   "usage": {
+    "input_tokens": 778,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 995,
+    "output_tokens_details": {
+     "thinking_tokens": 276
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.00686,
+   "seconds": 4.292938333000166,
+   "stop": "end_turn",
+   "output": "<part name=\"answer\">\n{\"start_utc\": \"14:15\", \"end_utc\": \"15:00\", \"ana_local\": \"15:15\", \"ben_local\": \"09:15\", \"chen_local\": \"22:15\"}\n</part>",
+   "usage": {
+    "input_tokens": 785,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 529,
+    "output_tokens_details": {
+     "thinking_tokens": 458
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.015994,
+   "seconds": 6.909814924999864,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1777,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1244,
+    "output_tokens_details": {
+     "thinking_tokens": 455
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Write the complete Python module defining free_slots(busy, day_start, day_end, min_minutes) per the task: parse HH:MM, clamp busy intervals to the day window, sort and merge overlapping/touching intervals, compute gaps within [day_start, day_end] of at least min_minutes, return sorted [start, end] lists of HH:MM strings. Handle edge cases (empty busy, busy fully outside the day, zero-length intervals, min_minutes of 0). Output only the code for the `code` part.",
+   "model": "sonnet",
+   "reason": "Interval merging with edge cases is routine code that sonnet handles reliably; haiku risks subtle edge-case bugs.",
+   "sonnet_model": "sonnet",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.04,
+     "sonnet": 0.94,
+     "opus": 0.02
+    },
+    "simple": 0.06
+   }
+  },
+  {
+   "id": "e2",
+   "instruction": "Solve part 2: convert each person's working hours and busy times to UTC (Ana UTC+1, Ben UTC-5, Chen UTC+8), find the intersection of all three people's free working windows on the same day, and pick the earliest 45-minute slot. Be careful that the UTC windows may cross dates; verify with a step-by-step check. Output the `answer` JSON object with keys start_utc, end_utc, ana_local, ben_local, chen_local (all HH:MM; local values are the slot's start time in each person's local time).",
+   "model": "sonnet",
+   "reason": "Small multi-step timezone arithmetic that needs care but is not deeply hard; sonnet should get it right.",
+   "sonnet_model": "sonnet",
+   "jev": {
+    "pick": "sonnet",
+    "probabilities": {
+     "haiku": 0.0,
+     "sonnet": 0.86,
+     "opus": 0.14
+    },
+    "simple": 0.05
+   }
+  }
+ ],
+ "raw_concat": "<part name=\"code\">\n```python\n\"\"\"Find free meeting windows within a day.\"\"\"\n\n\ndef _to_minutes(t):\n    \"\"\"Convert 'HH:MM' to minutes since midnight.\"\"\"\n    h, m = t.strip().split(\":\")\n    return int(h) * 60 + int(m)\n\n\ndef _to_str(minutes):\n    \"\"\"Convert minutes since midnight to 'HH:MM'.\"\"\"\n    h, m = divmod(minutes, 60)\n    return \"%02d:%02d\" % (h, m)\n\n\ndef free_slots(busy, day_start, day_end, min_minutes):\n    \"\"\"Return free [start, end] windows inside [day_start, day_end].\n\n    busy: list of [start, end] \"HH:MM\" pairs; may be unsorted, overlapping,\n          touching, zero-length, or extend outside the day.\n    Only windows of positive length that are at least min_minutes long\n    are returned, sorted, as \"HH:MM\" strings.\n    \"\"\"\n    ds = _to_minutes(day_start)\n    de = _to_minutes(day_end)\n    if de <= ds:\n        return []\n\n    # Clamp busy intervals to the day window, dropping empty/outside ones.\n    clamped = []\n    for pair in busy or []:\n        s = _to_minutes(pair[0])\n        e = _to_minutes(pair[1])\n        s = max(s, ds)\n        e = min(e, de)\n        if e > s:\n            clamped.append((s, e))\n\n    clamped.sort()\n\n    # Merge overlapping or touching intervals.\n    merged = []\n    for s, e in clamped:\n        if merged and s <= merged[-1][1]:\n            if e > merged[-1][1]:\n                merged[-1][1] = e\n        else:\n            merged.append([s, e])\n\n    # Compute gaps.\n    result = []\n    cursor = ds\n    for s, e in merged:\n        if s > cursor and s - cursor >= min_minutes:\n            result.append([_to_str(cursor), _to_str(s)])\n        cursor = max(cursor, e)\n    if de > cursor and de - cursor >= min_minutes:\n        result.append([_to_str(cursor), _to_str(de)])\n\n    return result\n```\n</part>\n\n<part name=\"answer\">\n{\"start_utc\": \"14:15\", \"end_utc\": \"15:00\", \"ana_local\": \"15:15\", \"ben_local\": \"09:15\", \"chen_local\": \"22:15\"}\n</part>",
+ "scores": [
+  {
+   "req": "B08.merge_overlap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.unsorted_short_gap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.empty_and_full",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.outside_and_touching",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.slot_utc",
+   "ok": true,
+   "detail": "{'start_utc': '14:15', 'end_utc': '15:00', 'ana_local': '15:15', 'ben_local': '09:15', 'chen_local': '22:15'}"
+  },
+  {
+   "req": "B08.slot_local",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "B08.merge_overlap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.unsorted_short_gap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.empty_and_full",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.outside_and_touching",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.slot_utc",
+   "ok": true,
+   "detail": "{'start_utc': '14:15', 'end_utc': '15:00', 'ana_local': '15:15', 'ben_local': '09:15', 'chen_local': '22:15'}"
+  },
+  {
+   "req": "B08.slot_local",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "arm": "OJ",
+ "run": 3,
+ "task": "B08-meeting-slots",
+ "kind": "b",
+ "holdout": false
+}

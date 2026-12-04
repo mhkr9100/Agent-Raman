@@ -1,0 +1,90 @@
+{
+ "text": "<part name=\"q1\">\n```sql\nSELECT c.name AS customer_name, SUM(o.amount) AS total_paid\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nWHERE o.status = 'paid'\n  AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'\nGROUP BY c.id\nORDER BY total_paid DESC, c.id\nLIMIT 3;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nSELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS refunds\nFROM orders\nWHERE status = 'refunded'\n  AND order_date >= '2025-01-01' AND order_date < '2026-01-01'\nGROUP BY strftime('%Y-%m', order_date)\nORDER BY month;\n```\n</part>\n\n<part name=\"index\">\n```sql\nCREATE INDEX idx_orders_status_date ON orders(status, order_date);\n```\n</part>\n\n<part name=\"explanation\">\nFilters to paid orders dated in 2025, joins each order to its customer, sums amounts per customer, sorts totals descending, and keeps the top three rows.\n</part>",
+ "usd": 0.014292099999999999,
+ "seconds": 12.895144454999809,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.013609999999999999,
+   "seconds": 9.319599619999735,
+   "usage": {
+    "input_tokens": 615,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1238,
+    "output_tokens_details": {
+     "thinking_tokens": 126
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0006821,
+   "seconds": 3.570579109999926,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1666,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1031,
+    "output_tokens_details": {
+     "thinking_tokens": 623
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\nDeliver four parts: `q1`, `q2`, `index`, `explanation`. Each goes inside `<part name=\"NAME\">\u2026</part>`, with only that part's content inside. A code fence inside the tags is allowed. Write no SQL comments or prose inside the SQL parts.\n\n**q1: top 3 customers by paid total in 2025**\n- Join `orders` to `customers` on `orders.customer_id = customers.id`.\n- Filter `status = 'paid'` and a 2025 date range. Dates are 'YYYY-MM-DD' text, so use `order_date >= '2025-01-01' AND order_date < '2026-01-01'`. This is index-friendly and correct. `BETWEEN '2025-01-01' AND '2025-12-31'` also works for this format.\n- Group by `customers.id`, not only by name, because two customers may share a name. You may select `customers.name` alongside it, which SQLite allows.\n- Output columns must be named exactly `customer_name` and `total_paid`, using `SUM(amount)` and aliases.\n- Order by `total_paid DESC`, then `LIMIT 3`. Optionally add a tiebreaker such as the customer id or name so the output is deterministic.\n- Pitfall: do not filter the status or year in a way that includes refunded or pending orders. Do not use `HAVING` for the filters. Use `WHERE`.\n\n**q2: refunds per month of 2025**\n- Use only `orders` with `status = 'refunded'` and the same 2025 range filter.\n- Month text is `strftime('%Y-%m', order_date)`, aliased `month`. Count rows with `COUNT(*)`, aliased `refunds`.\n- Group by that month expression (or by the alias, which SQLite accepts) and `ORDER BY month`.\n- Because the grouping comes from existing rows, months with zero refunds are naturally absent. That is what the task wants, so don't generate a calendar and don't use a LEFT JOIN.\n- Pitfall: don't forget the year restriction, or months from other years will merge together or appear.\n\n**index: one CREATE INDEX on `orders`**\n- Write a single statement, for example with a name like `idx_orders_status_date`, on `orders(status, order_date)`.\n- The equality column (`status`) goes first and the range column (`order_date`) second.\n- Optionally append `amount` and/or `customer_id` to make it covering, but the simple two-column version is safest. Write exactly one statement.\n\n**explanation: at most 50 words about q1**\n- Cover: it filters to paid 2025 orders, joins to customers, sums the amounts per customer, sorts descending and keeps the top three.\n- Write plain prose of roughly 35\u201345 words, then count the words. It must be 50 or fewer.\n\n**Check before answering**\n- Every column name and alias matches the spec exactly: `customer_name`, `total_paid`, `month`, `refunds`.\n- Each SQL part is a single valid SQLite statement, with no unsupported functions (no `DATE_TRUNC`, `TOP`, or `EXTRACT`). Semicolons are fine.\n- The status string literals are lowercase and single-quoted: 'paid' and 'refunded'.\n- There are exactly four parts with correct tag names, and nothing else you rely on sits outside the tags.",
+ "scores": [
+  {
+   "req": "B05.q1_runs_columns",
+   "ok": true,
+   "detail": "['customer_name', 'total_paid'] "
+  },
+  {
+   "req": "B05.q1_rows",
+   "ok": true,
+   "detail": "[('Bo', 350.0), ('Cy', 150.0), ('Ada', 120.0)]"
+  },
+  {
+   "req": "B05.q2_runs_columns",
+   "ok": true,
+   "detail": "['month', 'refunds'] "
+  },
+  {
+   "req": "B05.q2_rows",
+   "ok": true,
+   "detail": "[('2025-02', 2), ('2025-03', 1), ('2025-05', 1)]"
+  },
+  {
+   "req": "B05.index",
+   "ok": true,
+   "detail": "CREATE INDEX idx_orders_status_date ON orders(status, order_date);"
+  },
+  {
+   "req": "B05.explanation",
+   "ok": true,
+   "detail": "words=26"
+  }
+ ],
+ "arm": "A",
+ "run": 1,
+ "task": "B05-sql-reports",
+ "kind": "b",
+ "holdout": false
+}

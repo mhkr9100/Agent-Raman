@@ -1,0 +1,90 @@
+{
+ "text": "<part name=\"code\">\n```python\ndef _to_min(s):\n    h, m = s.split(\":\")\n    return int(h) * 60 + int(m)\n\n\ndef _to_str(t):\n    return f\"{t // 60:02d}:{t % 60:02d}\"\n\n\ndef free_slots(busy, day_start, day_end, min_minutes):\n    ds = _to_min(day_start)\n    de = _to_min(day_end)\n    if de <= ds:\n        return []\n\n    # Build new lists; do not mutate the caller's busy list.\n    ivs = []\n    for pair in busy:\n        s = max(_to_min(pair[0]), ds)\n        e = min(_to_min(pair[1]), de)\n        if e > s:\n            ivs.append((s, e))\n\n    ivs.sort()\n\n    merged = []\n    for s, e in ivs:\n        if merged and s <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], e)\n        else:\n            merged.append([s, e])\n\n    out = []\n    cursor = ds\n    for s, e in merged:\n        if s > cursor and s - cursor >= min_minutes:\n            out.append([_to_str(cursor), _to_str(s)])\n        cursor = max(cursor, e)\n\n    if de > cursor and de - cursor >= min_minutes:\n        out.append([_to_str(cursor), _to_str(de)])\n\n    return out\n```\n</part>\n\n<part name=\"answer\">\n{\"start_utc\": \"14:15\", \"end_utc\": \"15:00\", \"ana_local\": \"15:15\", \"ben_local\": \"09:15\", \"chen_local\": \"22:15\"}\n</part>",
+ "usd": 0.0246508,
+ "seconds": 23.396159416000046,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.02359,
+   "seconds": 17.45395832899976,
+   "usage": {
+    "input_tokens": 640,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2231,
+    "output_tokens_details": {
+     "thinking_tokens": 757
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0010608,
+   "seconds": 5.93525760700004,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2053,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1711,
+    "output_tokens_details": {
+     "thinking_tokens": 1180
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\n**Output format**\n- Give two parts: `<part name=\"code\">\u2026</part>` and `<part name=\"answer\">\u2026</part>`.\n- Put only the content inside the tags. A code fence is fine in `code`.\n- `answer` must be a bare JSON object with keys `start_utc`, `end_utc`, `ana_local`, `ben_local`, `chen_local`. All values are zero-padded \"HH:MM\" strings.\n\n**Part 1: `free_slots(busy, day_start, day_end, min_minutes)`**\n\nWrite a complete module. Helpers are fine: a parse function from \"HH:MM\" to minutes, and a format function back to zero-padded \"HH:MM\".\n\nSteps:\n1. Convert `day_start` and `day_end` to minutes. If `day_end <= day_start`, return `[]`.\n2. Convert each busy pair to minutes. Build new lists and do not mutate the caller's `busy`.\n3. Clamp each interval to the day: `s = max(s, ds)` and `e = min(e, de)`. Drop it if `e <= s`. This covers intervals entirely outside the day and zero-length ones.\n4. Sort by start.\n5. Merge intervals that overlap or touch, i.e. merge when `next.start <= cur.end`, taking the max of the ends. Make sure a short interval nested inside a longer one doesn't shrink the end.\n6. Sweep with a cursor starting at `day_start`:\n   - For each merged busy interval, if `start - cursor >= min_minutes` and `start > cursor`, emit `[cursor, start]`.\n   - Then set `cursor = end`.\n   - After the loop, emit `[cursor, day_end]` if it qualifies.\n7. Use `>=` for the length test, because a window of exactly `min_minutes` counts.\n8. Never emit zero-length windows, even when `min_minutes` is 0.\n9. Return a list of `[start_str, end_str]` lists of strings, already in sorted order.\n\nPitfalls:\n- Comparing \"HH:MM\" strings works only when they are zero-padded. Use integer minutes anyway.\n- An empty `busy` should return the whole day if it is long enough.\n- Busy intervals that cover the whole day should return `[]`.\n\n**Part 2: earliest 45-minute common slot**\n\nConvert everything to UTC by subtracting the offset from local time: UTC = local \u2212 offset.\n- Ana is UTC+1, so subtract 1h.\n- Ben is UTC\u22125, so add 5h.\n- Chen is UTC+8, so subtract 8h.\n\nFor each person, convert both the working hours and the busy intervals to UTC. Then compute their free windows as working hours minus busy time. Intersect the three free-window lists, and take the earliest intersection of length \u2265 45 minutes. The slot is `start_utc` to `start_utc + 45 min`.\n\nConvert `start_utc` back to each person's local time: Ana = UTC+1h, Ben = UTC\u22125h, Chen = UTC+8h. Check that no result wraps past midnight. Report only start times for the local fields.\n\nPitfalls:\n- Getting the sign of the offset wrong. Sanity check: Ben's 08:00 local must be 13:00 UTC, and Chen's 13:00 local must be 05:00 UTC.\n- Busy times touching a boundary, such as 09:00\u201310:30 starting exactly at the start of work, leave no free time there.\n- Intersect free times, not busy times, and don't forget each person's working hours.\n\n**Checks before answering**\n- Cross-check by hand, as a self-test for your answer: Ben's working hours are the latest start in UTC (13:00), and Chen's end at 15:00 UTC. The window is tight, so the common free time should be exactly one 45-minute stretch. I expect it to be 14:15\u201315:00 UTC, giving local starts of 15:15 (Ana), 09:15 (Ben) and 22:15 (Chen). Confirm this by deriving it yourself.\n- Verify that the slot sits inside every person's working hours and free windows, and doesn't overlap any busy block, in both local and UTC terms.\n- Mentally run `free_slots` on a small test: unsorted, overlapping, touching and out-of-day busy intervals. Check that the output is sorted and uses the right `>=` boundary.\n- Confirm the JSON is valid, with double quotes and no trailing text.",
+ "scores": [
+  {
+   "req": "B08.merge_overlap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.unsorted_short_gap",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.empty_and_full",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.outside_and_touching",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "B08.slot_utc",
+   "ok": true,
+   "detail": "{'start_utc': '14:15', 'end_utc': '15:00', 'ana_local': '15:15', 'ben_local': '09:15', 'chen_local': '22:15'}"
+  },
+  {
+   "req": "B08.slot_local",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "arm": "A",
+ "run": 1,
+ "task": "B08-meeting-slots",
+ "kind": "b",
+ "holdout": false
+}

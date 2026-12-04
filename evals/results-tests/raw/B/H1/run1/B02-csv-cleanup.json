@@ -1,0 +1,87 @@
+{
+ "text": "<part name=\"json\">\n```json\n[\n  {\"order_id\": 1001, \"customer\": \"Alice Smith\", \"date\": \"2025-03-04\", \"amount\": 1200.5},\n  {\"order_id\": 1003, \"customer\": \"Carol White\", \"date\": \"2025-03-05\", \"amount\": 15},\n  {\"order_id\": 1004, \"customer\": \"Alice Smith\", \"date\": \"2025-03-05\", \"amount\": 300},\n  {\"order_id\": 1002, \"customer\": \"Bob Jones\", \"date\": \"2025-04-03\", \"amount\": 89.99}\n]\n```\n</part>\n\n<part name=\"skipped\">\n```json\n[1005]\n```\n</part>\n\n<part name=\"summary\">\nFour orders were kept, with a total amount of 1605.49. Alice Smith has the highest total amount at 1500.50. Order 1005 was dropped because it has no amount, and the repeated row for order 1002 was removed as an exact duplicate.\n</part>",
+ "usd": 0.0005714,
+ "seconds": 4.282600300000013,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0005714,
+   "seconds": 4.280653118999908,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 599,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1023,
+    "output_tokens_details": {
+     "thinking_tokens": 714
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "B02.valid_json_array",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.right_rows",
+   "ok": true,
+   "detail": "ids=[1001, 1002, 1003, 1004]"
+  },
+  {
+   "req": "B02.amounts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.dates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.skipped",
+   "ok": true,
+   "detail": "[1005]"
+  },
+  {
+   "req": "B02.summary_shape",
+   "ok": true,
+   "detail": "words=41"
+  },
+  {
+   "req": "B02.summary_count_total",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "B02.summary_top_customer",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "arm": "H1",
+ "run": 1,
+ "task": "B02-csv-cleanup",
+ "kind": "b",
+ "holdout": false
+}
