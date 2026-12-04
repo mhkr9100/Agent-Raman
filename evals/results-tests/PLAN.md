@@ -711,3 +711,13 @@ Parts:
 ````
 
 Each ends with the same answer-format paragraph as the Test B tasks.
+
+### Amendment 4 (2026-12-04, after outputs existed): one checker fix under the checker-fix rule
+
+`B12.explanation` required the explanation to name the off-by-one with one of a few phrasings. Arm R, run 2,
+wrote "the loop ran to len-window, dropping the last average; floor division // truncated averages ...", which
+names both bugs correctly and failed only because "last average" was not in the list. The pattern now also
+accepts "last average/result/one" and "dropping the last". Every saved output of every arm was rescored
+(`rescore.py`); exactly one requirement changed (that one, fail → pass). The previous scores are kept in each
+output file as `scores_v1`. Before the fix, R on the 12 Test B tasks was 99.5% [98.9–100]; after, 100%. No
+verdict changes.

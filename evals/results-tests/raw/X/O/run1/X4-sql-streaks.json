@@ -1,0 +1,208 @@
+{
+ "text": "<part name=\"q1\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day FROM logins\n),\nr AS (\n  SELECT user_id,\n         day,\n         CAST(julianday(day) AS INTEGER) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS grp\n  FROM d\n),\nstreaks AS (\n  SELECT user_id, grp, COUNT(*) AS len\n  FROM r\n  GROUP BY user_id, grp\n)\nSELECT user_id, MAX(len) AS longest_streak\nFROM streaks\nGROUP BY user_id\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day\n  FROM logins\n),\nn AS (\n  SELECT user_id, day,\n         CAST(julianday(day) AS INTEGER)\n           - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS grp\n  FROM d\n),\nislands AS (\n  SELECT user_id,\n         MIN(day) AS streak_start,\n         COUNT(*) AS len\n  FROM n\n  GROUP BY user_id, grp\n),\nranked AS (\n  SELECT user_id, streak_start,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, streak_start ASC) AS rn\n  FROM islands\n)\nSELECT user_id, streak_start\nFROM ranked\nWHERE rn = 1\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q3\">\n```sql\nWITH RECURSIVE days(day) AS (\n  SELECT '2026-01-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days WHERE day < '2026-01-07'\n)\nSELECT d.day AS day,\n       COUNT(DISTINCT l.user_id) AS active_users\nFROM days d\nLEFT JOIN logins l ON l.day = d.day\nGROUP BY d.day\nORDER BY d.day;\n```\n</part>",
+ "usd": 0.0301353,
+ "seconds": 13.70745664900005,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.008504,
+   "seconds": 5.157137236999915,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Write the SQLite query for part q1 (longest streak of consecutive login days per user, columns user_id, longest_streak, ordered by user_id). Use the gaps-and-islands technique: dedupe days with DISTINCT, use ROW_NUMBER over julianday(day) and group by user_id and (julianday(day) - rn), then take MAX of the group counts per user. Output the answer wrapped in <part name=\\\"q1\\\"> and </part> tags.\", \"model\": \"sonnet\", \"reason\": \"Gaps-and-islands with dedupe of same-day logins is standard but needs care in SQLite date handling.\"}, {\"id\": \"e2\", \"instruction\": \"Write the SQLite query for part q2 (first day of each user's longest run of consecutive login days; if ties, the earliest such run; columns user_id, streak_start, ordered by user_id). Dedupe days, compute islands via julianday(day) - ROW_NUMBER(), get per-island start (MIN day) and length (COUNT), then pick per user the island with the greatest length and, for ties, the earliest start (e.g., ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, start ASC) = 1). Output the answer wrapped in <part name=\\\"q2\\\"> and </part> tags.\", \"model\": \"sonnet\", \"reason\": \"Needs islands plus tie-breaking ranking; moderately tricky but well within sonnet.\"}, {\"id\": \"e3\", \"instruction\": \"Write the SQLite query for part q3 (for every day from 2026-01-01 to 2026-01-07 inclusive, count of distinct users who logged in, including zero-count days; columns day, active_users, ordered by day). Use a recursive CTE or VALUES to generate the 7 dates, LEFT JOIN to logins on day, and COUNT(DISTINCT l.user_id). Output the answer wrapped in <part name=\\\"q3\\\"> and </part> tags.\", \"model\": \"haiku\", \"reason\": \"Simple calendar generation with LEFT JOIN and COUNT DISTINCT.\"}]}",
+   "usage": {
+    "input_tokens": 677,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 715,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.003596,
+   "seconds": 2.1308207140000377,
+   "stop": "end_turn",
+   "output": "<part name=\"q1\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day FROM logins\n),\nr AS (\n  SELECT user_id,\n         day,\n         CAST(julianday(day) AS INTEGER) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS grp\n  FROM d\n),\nstreaks AS (\n  SELECT user_id, grp, COUNT(*) AS len\n  FROM r\n  GROUP BY user_id, grp\n)\nSELECT user_id, MAX(len) AS longest_streak\nFROM streaks\nGROUP BY user_id\nORDER BY user_id;\n```\n</part>",
+   "usage": {
+    "input_tokens": 613,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 237,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.004576,
+   "seconds": 2.4232751150002514,
+   "stop": "end_turn",
+   "output": "<part name=\"q2\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day\n  FROM logins\n),\nn AS (\n  SELECT user_id, day,\n         CAST(julianday(day) AS INTEGER)\n           - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS grp\n  FROM d\n),\nislands AS (\n  SELECT user_id,\n         MIN(day) AS streak_start,\n         COUNT(*) AS len\n  FROM n\n  GROUP BY user_id, grp\n),\nranked AS (\n  SELECT user_id, streak_start,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, streak_start ASC) AS rn\n  FROM islands\n)\nSELECT user_id, streak_start\nFROM ranked\nWHERE rn = 1\nORDER BY user_id;\n```\n</part>",
+   "usage": {
+    "input_tokens": 673,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 323,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001513,
+   "seconds": 1.1257460090000677,
+   "stop": "end_turn",
+   "output": "<part name=\"q3\">\n```sql\nWITH RECURSIVE days(day) AS (\n  SELECT '2026-01-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days WHERE day < '2026-01-07'\n)\nSELECT d.day AS day,\n       COUNT(DISTINCT l.user_id) AS active_users\nFROM days d\nLEFT JOIN logins l ON l.day = d.day\nGROUP BY d.day\nORDER BY d.day;\n```\n</part>",
+   "usage": {
+    "input_tokens": 618,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 179,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.013308,
+   "seconds": 6.09626025200032,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1774,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 976,
+    "output_tokens_details": {
+     "thinking_tokens": 239
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Write the SQLite query for part q1 (longest streak of consecutive login days per user, columns user_id, longest_streak, ordered by user_id). Use the gaps-and-islands technique: dedupe days with DISTINCT, use ROW_NUMBER over julianday(day) and group by user_id and (julianday(day) - rn), then take MAX of the group counts per user. Output the answer wrapped in <part name=\"q1\"> and </part> tags.",
+   "model": "sonnet",
+   "reason": "Gaps-and-islands with dedupe of same-day logins is standard but needs care in SQLite date handling."
+  },
+  {
+   "id": "e2",
+   "instruction": "Write the SQLite query for part q2 (first day of each user's longest run of consecutive login days; if ties, the earliest such run; columns user_id, streak_start, ordered by user_id). Dedupe days, compute islands via julianday(day) - ROW_NUMBER(), get per-island start (MIN day) and length (COUNT), then pick per user the island with the greatest length and, for ties, the earliest start (e.g., ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, start ASC) = 1). Output the answer wrapped in <part name=\"q2\"> and </part> tags.",
+   "model": "sonnet",
+   "reason": "Needs islands plus tie-breaking ranking; moderately tricky but well within sonnet."
+  },
+  {
+   "id": "e3",
+   "instruction": "Write the SQLite query for part q3 (for every day from 2026-01-01 to 2026-01-07 inclusive, count of distinct users who logged in, including zero-count days; columns day, active_users, ordered by day). Use a recursive CTE or VALUES to generate the 7 dates, LEFT JOIN to logins on day, and COUNT(DISTINCT l.user_id). Output the answer wrapped in <part name=\"q3\"> and </part> tags.",
+   "model": "haiku",
+   "reason": "Simple calendar generation with LEFT JOIN and COUNT DISTINCT."
+  }
+ ],
+ "raw_concat": "<part name=\"q1\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day FROM logins\n),\nr AS (\n  SELECT user_id,\n         day,\n         CAST(julianday(day) AS INTEGER) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS grp\n  FROM d\n),\nstreaks AS (\n  SELECT user_id, grp, COUNT(*) AS len\n  FROM r\n  GROUP BY user_id, grp\n)\nSELECT user_id, MAX(len) AS longest_streak\nFROM streaks\nGROUP BY user_id\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day\n  FROM logins\n),\nn AS (\n  SELECT user_id, day,\n         CAST(julianday(day) AS INTEGER)\n           - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS grp\n  FROM d\n),\nislands AS (\n  SELECT user_id,\n         MIN(day) AS streak_start,\n         COUNT(*) AS len\n  FROM n\n  GROUP BY user_id, grp\n),\nranked AS (\n  SELECT user_id, streak_start,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, streak_start ASC) AS rn\n  FROM islands\n)\nSELECT user_id, streak_start\nFROM ranked\nWHERE rn = 1\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q3\">\n```sql\nWITH RECURSIVE days(day) AS (\n  SELECT '2026-01-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days WHERE day < '2026-01-07'\n)\nSELECT d.day AS day,\n       COUNT(DISTINCT l.user_id) AS active_users\nFROM days d\nLEFT JOIN logins l ON l.day = d.day\nGROUP BY d.day\nORDER BY d.day;\n```\n</part>",
+ "scores": [
+  {
+   "req": "X4.q1_columns",
+   "ok": true,
+   "detail": "['user_id', 'longest_streak'] "
+  },
+  {
+   "req": "X4.q1_rows",
+   "ok": true,
+   "detail": "[(1, 3), (2, 4), (3, 1), (4, 2), (5, 2)]"
+  },
+  {
+   "req": "X4.q2_rows",
+   "ok": true,
+   "detail": "['user_id', 'streak_start'] [(1, '2026-01-01'), (2, '2025-12-30'), (3, '2026-01-07'), (4, '2026-01-10'), (5, '2026-01-13')] "
+  },
+  {
+   "req": "X4.q3_columns",
+   "ok": true,
+   "detail": "['day', 'active_users'] "
+  },
+  {
+   "req": "X4.q3_rows",
+   "ok": true,
+   "detail": "[('2026-01-01', 2), ('2026-01-02', 2), ('2026-01-03', 2), ('2026-01-04', 0), ('2026-01-05', 2), ('2026-01-06', 2), ('2026-01-07', 2)]"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "X4.q1_columns",
+   "ok": true,
+   "detail": "['user_id', 'longest_streak'] "
+  },
+  {
+   "req": "X4.q1_rows",
+   "ok": true,
+   "detail": "[(1, 3), (2, 4), (3, 1), (4, 2), (5, 2)]"
+  },
+  {
+   "req": "X4.q2_rows",
+   "ok": true,
+   "detail": "['user_id', 'streak_start'] [(1, '2026-01-01'), (2, '2025-12-30'), (3, '2026-01-07'), (4, '2026-01-10'), (5, '2026-01-13')] "
+  },
+  {
+   "req": "X4.q3_columns",
+   "ok": true,
+   "detail": "['day', 'active_users'] "
+  },
+  {
+   "req": "X4.q3_rows",
+   "ok": true,
+   "detail": "[('2026-01-01', 2), ('2026-01-02', 2), ('2026-01-03', 2), ('2026-01-04', 0), ('2026-01-05', 2), ('2026-01-06', 2), ('2026-01-07', 2)]"
+  }
+ ],
+ "arm": "O",
+ "run": 1,
+ "task": "X4-sql-streaks",
+ "kind": "x",
+ "holdout": false
+}

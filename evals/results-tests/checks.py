@@ -605,7 +605,8 @@ def check_b12(text: str) -> list[dict]:
     r = py(part(text, "code") or "", h)
     out = [R(f"B12.{k}", r.get(k) is True, str(r.get(k, r.get("_error", "")))) for k in ["basic", "full_window", "errors", "float_division"]]
     ex = part(text, "explanation") or ""
-    names_range = re.search(r"off[- ]by[- ]one|range|last (window|element|item|value)|\+ ?1", ex, re.I) is not None
+    # Amendment 4: "last average/result/one" and "dropping the last ..." added (a correct answer failed the first version)
+    names_range = re.search(r"off[- ]by[- ]one|range|last (window|element|item|value|average|result|one)|dropp(ed|ing|s) the last|\+ ?1", ex, re.I) is not None
     names_div = re.search(r"//|integer|floor|true division|float", ex, re.I) is not None
     out.append(R("B12.explanation", 0 < words(ex) <= 40 and names_range and names_div, f"words={words(ex)} range={names_range} div={names_div}"))
     test = part(text, "test") or ""

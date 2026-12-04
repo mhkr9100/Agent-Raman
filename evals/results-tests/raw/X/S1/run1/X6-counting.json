@@ -1,0 +1,67 @@
+{
+ "text": "<part name=\"answers\">\n{\"strings\": 24816, \"tilings\": 2731, \"divisible\": 400000}\n</part>\n\n<part name=\"code\">\n```python\ndef no_adjacent_a(n, k):\n    \"\"\"Count strings of length n over a k-letter alphabet (one letter is 'a')\n    that contain at least one 'a' and no two adjacent 'a's.\"\"\"\n    if n < 0 or k < 1:\n        raise ValueError(\"require n >= 0 and k >= 1\")\n    m = k - 1  # number of non-'a' letters\n    # f(n): strings with no two adjacent a's\n    # f(n) = m*f(n-1) + m*f(n-2), f(0)=1, f(1)=k\n    if n == 0:\n        f = 1\n    else:\n        prev, cur = 1, k\n        for _ in range(2, n + 1):\n            prev, cur = cur, m * cur + m * prev\n        f = cur\n    # subtract strings with no 'a' at all: m**n (0**0 == 1 in Python)\n    return f - m ** n\n```\n</part>",
+ "usd": 0.012356000000000002,
+ "seconds": 8.480250264999995,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.012356000000000002,
+   "seconds": 8.47308570899986,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 408,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1154,
+    "output_tokens_details": {
+     "thinking_tokens": 803
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X6.strings",
+   "ok": true,
+   "detail": "24816"
+  },
+  {
+   "req": "X6.tilings",
+   "ok": true,
+   "detail": "2731"
+  },
+  {
+   "req": "X6.divisible",
+   "ok": true,
+   "detail": "400000"
+  },
+  {
+   "req": "X6.small",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X6.large_fast",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X6.edges",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "S1",
+ "run": 1,
+ "task": "X6-counting",
+ "kind": "x",
+ "holdout": false
+}

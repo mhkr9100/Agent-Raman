@@ -1,0 +1,95 @@
+{
+ "text": "<part name=\"acrostic\">\nSilver moonlight spreads across the quiet bay.\nIcy winds drift past sleeping harbors tonight.\nGulls circle slowly above the rocky shoreline.\nNight settles softly over the sleepy villages.\nAcross the dark fields, lanterns gleam warmly.\nLamps flicker softly along the empty road.\n</part>\n\n<part name=\"lipogram\">\nSalt winds roll across a vast blue plain. Dolphins jump in calm bays. Gulls cry, cliffs stand tall, and tidal swirls roll. Foam rolls on rocks, ships drift, sails shining. Salt air is cool, and sun glows bright. Our tides hum at dawn, a gift to all.\n</part>\n\n<part name=\"sentence\">\nBright waves crash, but Maya sails home slowly before the sunset tonight.\n</part>\n\n<part name=\"reverse\">\n6202-noitartsehcro\n</part>",
+ "usd": 0.021040100000000003,
+ "seconds": 30.094715387999713,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.019514000000000004,
+   "seconds": 18.450583324000036,
+   "usage": {
+    "input_tokens": 417,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1868,
+    "output_tokens_details": {
+     "thinking_tokens": 738
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0015261,
+   "seconds": 11.632359301999713,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1486,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2755,
+    "output_tokens_details": {
+     "thinking_tokens": 2440
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\nOutput four parts, each wrapped exactly as `<part name=\"NAME\">\u2026</part>`. The names are `acrostic`, `lipogram`, `sentence`, `reverse`. Put only the content inside the tags, with no labels or commentary. Draft each part, run the checks below, fix it, then answer.\n\n**1. acrostic**\n- Write 6 lines. The first letters must be S, I, G, N, A, L in that order, each uppercase.\n- Each line must have exactly 7 words, where words are separated by spaces.\n- Avoid hyphenated words, dashes surrounded by spaces, and stray standalone symbols, since they make the count ambiguous.\n- Use a simple theme, such as signals or the night.\n- Check by numbering the words in each line (1 to 7) and confirming the first letter of each line. Do not add a blank line between lines.\n\n**2. lipogram**\n- Write one paragraph of 40\u201360 words about the sea. Aim for about 48 so there is margin on both sides.\n- The letter \"e\" must not appear in any word, in either case.\n- Many common words contain \"e\", including the, he, she, we, be, are, were, there, they, here, have, where, water, wave(s), shore, and, surprisingly, even \"sea\" and \"ocean\". Do not use any of them.\n- Safe words include: a, an, and, is, was, as, at, by, in, on, of, to, with, from, our, my, not, but, no, so, it, its, this, that, upon, around, I, you, salt, salty, tidal, foam, surf, gulls, ships, sails, sailing, crashing, vast, blue, calm, stormy, dolphins, shoals, cliffs, harbor, drifts, swirls, rolls, roars, though, through, high, low, night, dawn, moon, sun, shining, tosses, glows.\n- You can refer to the sea with words like \"brine\", \"tidal flow\", or \"the blue vastness\" only if every letter is checked. \"The\" is not allowed, so avoid articles other than a/an.\n- Check by going word by word and spelling each one, looking for \"e\". Then count the words and confirm the total is 40\u201360. Keep it as a single paragraph with no line breaks.\n\n**3. sentence**\n- Write one sentence of exactly 12 words with exactly 3 words starting with b or B.\n- Count every word that starts with b, including small ones such as \"but\", \"by\", \"between\", \"be\", \"because\", \"before\", \"bright\". Use exactly 3 of them in total.\n- Make the other 9 words start with other letters. Put the period only at the end, with no internal sentence breaks.\n- Check by numbering the 12 words, then listing the words that begin with b. There must be exactly 3.\n\n**4. reverse**\n- Reverse `orchestration-2026` character by character. The string has 18 characters: the 13 letters of \"orchestration\", the hyphen, and the digits 2026.\n- Method: write the characters out in order, then read them from the last to the first. The reversed string starts with the digits (reversed), then the hyphen, then the letters of \"orchestration\" reversed.\n- Check that the length is 18, that it starts with \"6\" and ends with \"o\", and that the hyphen is in position 5. Put just the string inside the tags, with no quotes.\n\n**Final check before answering**\n- Confirm there are four parts, all properly opened and closed, with the correct names.\n- Confirm nothing outside the tags matters and nothing extra is inside them.",
+ "scores": [
+  {
+   "req": "X2.acrostic_letters",
+   "ok": true,
+   "detail": "['Silver moonl', 'Icy winds dr', 'Gulls circle', 'Night settle', 'Across the d', 'Lamps flicke']"
+  },
+  {
+   "req": "X2.acrostic_7_words",
+   "ok": true,
+   "detail": "[7, 7, 7, 7, 7, 7]"
+  },
+  {
+   "req": "X2.lipogram_no_e",
+   "ok": false,
+   "detail": "['blue', 'tides']"
+  },
+  {
+   "req": "X2.lipogram_length",
+   "ok": true,
+   "detail": "words=47"
+  },
+  {
+   "req": "X2.sentence_12_words",
+   "ok": true,
+   "detail": "words=12"
+  },
+  {
+   "req": "X2.sentence_3_b",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "X2.reverse",
+   "ok": true,
+   "detail": "6202-noitartsehcro"
+  }
+ ],
+ "arm": "A",
+ "run": 1,
+ "task": "X2-constrained-writing",
+ "kind": "x",
+ "holdout": false
+}

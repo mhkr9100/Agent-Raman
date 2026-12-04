@@ -1,0 +1,67 @@
+{
+ "text": "I couldn't reach the network, so I have no verified prices, and I won't fill the table from memory because each number needs a live source link. Instead I'm delivering a pipeline that captures the official pricing pages, takes the prices you read off them, and builds the one-page report. The generator refuses to print any price that has no source URL, and the draft report shows what it produces today.\n\n<file path=\"pricing_compare/workload.json\">\n{\n  \"vectors\": 5000000,\n  \"dimensions\": 768,\n  \"bytes_per_float\": 4,\n  \"queries_per_second\": 50,\n  \"seconds_per_month\": 2592000,\n  \"notes\": \"Derived from the request: 5M x 768-dim vectors, ~50 QPS sustained, 30-day month, float32, no replicas, metadata ignored.\"\n}\n</file>\n\n<file path=\"pricing_compare/prices.json\">\n{\n  \"_instructions\": \"Fill each null from the vendor page in source_url. Record the date in retrieved. quantity_key is one of: storage_gb, queries_millions_month, flat_month. If a vendor bills by a unit that is not derivable from the workload (e.g. Pinecone read units, Qdrant node-hours), set quantity_override and explain it in quantity_basis with a source_url for the formula.\",\n  \"vendors\": [\n    {\n      \"name\": \"Pinecone (Serverless)\",\n      \"model\": \"Usage-based: storage + read/write units\",\n      \"items\": {\n        \"storage\": {\"unit_price\": null, \"unit\": \"USD per GB-month\", \"quantity_key\": \"storage_gb\", \"quantity_override\": null, \"quantity_basis\": \"\", \"source_url\": \"https://www.pinecone.io/pricing/\", \"retrieved\": null},\n        \"queries\": {\"unit_price\": null, \"unit\": \"USD per million read units\", \"quantity_key\": \"queries_millions_month\", \"quantity_override\": null, \"quantity_basis\": \"Read units per query depend on index size; cite the doc that gives the formula (https://docs.pinecone.io/guides/manage-cost/understanding-cost)\", \"source_url\": \"https://www.pinecone.io/pricing/\", \"retrieved\": null},\n        \"base_minimum\": {\"unit_price\": null, \"unit\": \"USD per month minimum for the chosen plan\", \"quantity_key\": \"flat_month\", \"quantity_override\": null, \"quantity_basis\": \"\", \"source_url\": \"https://www.pinecone.io/pricing/\", \"retrieved\": null}\n      }\n    },\n    {\n      \"name\": \"Weaviate Cloud\",\n      \"model\": \"Per stored dimensions by tier, plus plan minimum\",\n      \"items\": {\n        \"storage\": {\"unit_price\": null, \"unit\": \"USD per million dimensions-month (check actual unit)\", \"quantity_key\": \"flat_month\", \"quantity_override\": null, \"quantity_basis\": \"Stored dimensions = 5M x 768 = 3.84B; convert to the vendor's unit and cite\", \"source_url\": \"https://weaviate.io/pricing\", \"retrieved\": null},\n        \"queries\": {\"unit_price\": null, \"unit\": \"USD (if billed separately)\", \"quantity_key\": \"flat_month\", \"quantity_override\": null, \"quantity_basis\": \"\", \"source_url\": \"https://weaviate.io/pricing\", \"retrieved\": null},\n        \"base_minimum\": {\"unit_price\": null, \"unit\": \"USD per month minimum\", \"quantity_key\": \"flat_month\", \"quantity_override\": null, \"quantity_basis\": \"\", \"source_url\": \"https://weaviate.io/pricing\", \"retrieved\": null}\n      }\n    },\n    {\n      \"name\": \"Qdrant Cloud\",\n      \"model\": \"Provisioned cluster (resource-based hourly)\",\n      \"items\": {\n        \"storage\": {\"unit_price\": null, \"unit\": \"USD per month for a cluster with enough RAM/disk\", \"quantity_key\": \"flat_month\", \"quantity_override\": null, \"quantity_basis\": \"Pick node size from the vendor's calculator/docs for 15.36 GB raw vectors (+ HNSW overhead); cite\", \"source_url\": \"https://qdrant.tech/pricing/\", \"retrieved\": null},\n        \"queries\": {\"unit_price\": null, \"unit\": \"USD (extra nodes/replicas for 50 QPS, if needed)\", \"quantity_key\": \"flat_month\", \"quantity_override\": null, \"quantity_basis\": \"\", \"source_url\": \"https://qdrant.tech/pricing/\", \"retrieved\": null},\n        \"base_minimum\": {\"unit_price\": null, \"unit\": \"USD\", \"quantity_key\": \"flat_month\", \"quantity_override\": null, \"quantity_basis\": \"\", \"source_url\": \"https://qdrant.tech/pricing/\", \"retrieved\": null}\n      }\n    }\n  ]\n}\n</file>\n\n<file path=\"pricing_compare/fetch_pages.py\">\n#!/usr/bin/env python3\n\"\"\"Save dated snapshots of each vendor pricing page as evidence for the report.\nUsage: python fetch_pages.py   (needs network; stdlib only)\"\"\"\nimport datetime, json, pathlib, urllib.request\n\nroot = pathlib.Path(__file__).parent\nsnap = root / \"snapshots\" / datetime.date.today().isoformat()\nsnap.mkdir(parents=True, exist_ok=True)\ndata = json.loads((root / \"prices.json\").read_text())\nurls = {i[\"source_url\"] for v in data[\"vendors\"] for i in v[\"items\"].values()}\nurls.add(\"https://docs.pinecone.io/guides/manage-cost/understanding-cost\")\nfor u in sorted(urls):\n    name = u.replace(\"https://\", \"\").replace(\"/\", \"_\") + \".html\"\n    try:\n        req = urllib.request.Request(u, headers={\"User-Agent\": \"Mozilla/5.0\"})\n        (snap / name).write_bytes(urllib.request.urlopen(req, timeout=30).read())\n        print(\"saved\", u)\n    except Exception as e:\n        print(\"FAILED\", u, e)\nprint(\"Snapshots in\", snap, \"- read prices from the pages (some render client-side; use a browser if empty).\")\n</file>\n\n<file path=\"pricing_compare/generate_report.py\">\n#!/usr/bin/env python3\n\"\"\"Build report.md from workload.json + prices.json.\nRule: a cost is shown only if unit_price AND source_url are present; otherwise 'PENDING'.\nUsage: python generate_report.py > report.md\"\"\"\nimport json, pathlib, datetime\n\nroot = pathlib.Path(__file__).parent\nw = json.loads((root / \"workload.json\").read_text())\np = json.loads((root / \"prices.json\").read_text())\n\nstorage_gb = w[\"vectors\"] * w[\"dimensions\"] * w[\"bytes_per_float\"] / 1e9\nq_month_m = w[\"queries_per_second\"] * w[\"seconds_per_month\"] / 1e6\nqty = {\"storage_gb\": storage_gb, \"queries_millions_month\": q_month_m, \"flat_month\": 1}\n\ndef cell(item):\n    if item[\"unit_price\"] is None or not item[\"source_url\"]:\n        return None, \"PENDING\"\n    q = item[\"quantity_override\"] if item[\"quantity_override\"] is not None else qty[item[\"quantity_key\"]]\n    cost = item[\"unit_price\"] * q\n    return cost, f\"${cost:,.2f} ([source]({item['source_url']}), {item['retrieved'] or 'date?'})\"\n\nrows = []\nfor v in p[\"vendors\"]:\n    parts, total, ok = [], 0.0, True\n    for k in (\"storage\", \"queries\", \"base_minimum\"):\n        c, txt = cell(v[\"items\"][k])\n        parts.append(txt)\n        if c is None: ok = False\n        else: total += c\n    # Plan minimum applies as a floor rather than an add-on is vendor-specific: review by hand.\n    rows.append(f\"| {v['name']} | {v['model']} | {parts[0]} | {parts[1]} | {parts[2]} | \"\n                + (f\"**${total:,.2f}**\" if ok else \"PENDING\") + \" |\")\n\nprint(f\"\"\"# Managed vector DB pricing: 5M x 768-dim vectors, ~50 QPS\n\n_Generated {datetime.date.today().isoformat()}. Prices come from the linked vendor pages; verify before purchase._\n\n## Workload (derived from the request)\n- Raw vector data: 5,000,000 x 768 x 4 B = **{storage_gb:.2f} GB** (float32, before index/metadata overhead)\n- Query volume: 50 QPS x 2,592,000 s = **{q_month_m:.1f} M queries/month** (30 days, sustained)\n\n## Estimated monthly cost (USD)\n| Vendor | Pricing model | Storage | Queries / compute | Base / minimum | Est. total |\n|---|---|---|---|---|---|\n\"\"\" + \"\\n\".join(rows) + \"\"\"\n\n## Caveats\n- Models differ: Pinecone and Weaviate bill by usage/dimensions, Qdrant by provisioned cluster size; totals are estimates, not quotes.\n- Index overhead, replicas, metadata, and quantization change the real size. Plan minimums may replace (not add to) usage charges; check each vendor page.\n- Vendor selection: Pinecone, Weaviate Cloud, Qdrant Cloud (assumed; Zilliz Cloud is the main alternative).\n\"\"\")\n</file>\n\n<file path=\"pricing_compare/report.md\">\n# Managed vector DB pricing: 5M x 768-dim vectors, ~50 QPS\n\n_DRAFT: prices not yet filled. Run the steps in README to populate._\n\n## Workload (derived from the request)\n- Raw vector data: 5,000,000 x 768 x 4 B = **15.36 GB** (float32, before index/metadata overhead)\n- Query volume: 50 QPS x 2,592,000 s = **129.6 M queries/month** (30 days, sustained)\n\n## Estimated monthly cost (USD)\n| Vendor | Pricing model | Storage | Queries / compute | Base / minimum | Est. total |\n|---|---|---|---|---|---|\n| Pinecone (Serverless) | Usage-based: storage + read/write units | PENDING ([pricing page](https://www.pinecone.io/pricing/)) | PENDING | PENDING | PENDING |\n| Weaviate Cloud | Per stored dimensions by tier | PENDING ([pricing page](https://weaviate.io/pricing)) | PENDING | PENDING | PENDING |\n| Qdrant Cloud | Provisioned cluster, hourly | PENDING ([pricing page](https://qdrant.tech/pricing/)) | PENDING | PENDING | PENDING |\n\n## Caveats\n- Vendors are assumed (Pinecone, Weaviate Cloud, Qdrant Cloud); see questions.\n- No price appears here without a source link; PENDING means it has not been verified.\n</file>\n\n<file path=\"pricing_compare/README.md\">\n# How to produce the final report\n1. `python fetch_pages.py` to save dated snapshots of the pricing pages (or open them in a browser).\n2. Edit `prices.json`: enter `unit_price`, `retrieved` date, and where needed `quantity_override` plus `quantity_basis`.\n3. `python generate_report.py > report.md`\n4. Check the report fits one page and that every price has a link.\n\nOptional re-run schedule (monthly, since pricing changes): `0 9 1 * * cd /path/pricing_compare && python fetch_pages.py && python generate_report.py > report.md`\n</file>\n\n<questions>\n1. Which three vendors should I compare? I assumed Pinecone, Weaviate Cloud and Qdrant Cloud. Zilliz Cloud (managed Milvus) is arguably as widely used as any of them, and you may also want pgvector or Elasticsearch/OpenSearch services.\n2. Should the estimate include replicas or high availability, and what recall and latency target should it assume? These change node sizing, especially for Qdrant.\n3. Is 50 QPS a sustained average or a peak? I assumed sustained 24/7 (129.6M queries/month).\n4. Are you on a specific cloud or region, and do you need a particular plan tier (e.g. Standard vs. Enterprise or a dedicated tier)?\n5. Can you run the steps in the README, or paste the pricing page text or screenshots here? I can then fill in `prices.json` and finalize the report.\n</questions>",
+ "usd": 0.058870000000000006,
+ "seconds": 40.4411580750002,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.058870000000000006,
+   "seconds": 40.434919607000666,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 180,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5851,
+    "output_tokens_details": {
+     "thinking_tokens": 1672
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t2-vector-db-pricing.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R3",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R4",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R5",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R6",
+   "ok": null,
+   "scored": false
+  }
+ ],
+ "arm": "S1",
+ "run": 1,
+ "task": "t2-vector-db-pricing",
+ "kind": "frozen",
+ "holdout": false
+}

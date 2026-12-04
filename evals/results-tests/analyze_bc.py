@@ -139,6 +139,34 @@ def main():
             if a in Fx and b in Fx:
                 rf["plain"].append(compare(Fx, a, b))
     res["frozen_requests_secondary"] = rf
+    # Extension X (Amendment 3): same rules on the harder tasks
+    X = {a: load("X", a) for a in ["S1", "O", "H1", "A", "R"]}
+    Xx = {a: summarise(runs_stats(X[a], None, kind="x")) for a in X}
+    Xx["O_raw_concat (diagnostic)"] = summarise(runs_stats(X["O"], None, kind="x", score_key="scores_raw_concat"))
+    Xx = {k: v for k, v in Xx.items() if v}
+    rx = {"arms": Xx, "verdicts": {}, "plain": []}
+    if "S1" in Xx:
+        rx["informative"] = Xx["S1"]["quality_pct"]["mean"] < 95
+    if all(k in Xx for k in ["S1", "O"]):
+        cs1 = cost(Xx, "S1"); ca = cost(Xx, "O")
+        rx["verdicts"]["X_orchestration_O_vs_S1"] = three_way(lambda q, s1: (q >= s1 and ca <= 1.5 * cs1) or (q - s1 >= 10 and ca < 3 * cs1), "O", "S1", Xx) | {"cost_ratio": ca / cs1}
+    if all(k in Xx for k in ["S1", "A"]):
+        cs1 = cost(Xx, "S1")
+        sub = {}
+        for arm in [x for x in ["A", "R"] if x in Xx]:
+            ca = cost(Xx, arm)
+            sub[arm] = three_way(lambda q, s1, ca=ca: q >= 0.9 * s1 and ca <= 0.6 * cs1, arm, "S1", Xx) | {"cost_ratio_vs_S1": ca / cs1}
+        fav = any(v["favourable"] for v in sub.values()); unf = any(v["unfavourable"] for v in sub.values())
+        rx["verdicts"]["X_advisor_pattern_real"] = {"per_arm": sub, "verdict": "inconclusive" if fav != unf else ("pass" if fav else "fail")}
+        if "R" in Xx:
+            cA, cR = cost(Xx, "A"), cost(Xx, "R")
+            rx["verdicts"]["X_agent_raman_adds_value"] = three_way(lambda qr, qa: (qr - qa >= 10) or (qr >= qa and cR <= 0.8 * cA), "R", "A", Xx) | {"cost_ratio_R_over_A": cR / cA}
+    for a, b in [("O", "S1"), ("H1", "S1"), ("O", "H1"), ("A", "S1"), ("R", "S1"), ("R", "A"), ("A", "H1"), ("R", "H1")]:
+        if a in Xx and b in Xx:
+            rx["plain"].append(compare(Xx, a, b))
+    # per-task pass rates for the extension (mean over runs), to show where arms differ
+    rx["per_task"] = {a: {tid: st.mean(sum(1 for s in X[a][k][tid]["scores"] if s["ok"]) for k in X[a] if tid in X[a][k]) for tid in sorted({t for k in X[a] for t in X[a][k]})} for a in X if X[a]}
+    res["extension_X"] = rx
     (HERE / "results_bc.json").write_text(json.dumps(res, indent=1))
     for name, r in res.items():
         print(f"\n=== {name}")

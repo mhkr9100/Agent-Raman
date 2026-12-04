@@ -1,0 +1,95 @@
+{
+ "text": "<part name=\"code\">\n```python\nimport re\nfrom fractions import Fraction\n\n_COMPACT_TOKEN = re.compile(r'([0-9]+(?:\\.[0-9]+)?)([dhmsDHMS])')\n_ISO = re.compile(r'P(?:([0-9]+)D)?(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?')\n_UNIT_SECONDS = {'d': 86400, 'h': 3600, 'm': 60, 's': 1}\n_UNIT_ORDER = {'d': 0, 'h': 1, 'm': 2, 's': 3}\n\n\ndef _parse_iso(s):\n    m = _ISO.fullmatch(s)\n    if m is None:\n        raise ValueError(f\"invalid ISO 8601 duration: {s!r}\")\n    days, hours, minutes, seconds = m.groups()\n    if days is None and hours is None and minutes is None and seconds is None:\n        raise ValueError(f\"empty ISO 8601 duration: {s!r}\")\n    if 'T' in s and hours is None and minutes is None and seconds is None:\n        raise ValueError(f\"'T' without time components: {s!r}\")\n    return (86400 * int(days or 0)\n            + 3600 * int(hours or 0)\n            + 60 * int(minutes or 0)\n            + int(seconds or 0))\n\n\ndef _parse_compact(s):\n    sign = 1\n    body = s\n    if body.startswith('-'):\n        sign = -1\n        body = body[1:]\n    if body == '':\n        raise ValueError(\"empty duration\")\n    total = Fraction(0)\n    last = -1\n    for tok in body.split(' '):\n        m = _COMPACT_TOKEN.fullmatch(tok)\n        if m is None:\n            raise ValueError(f\"invalid duration token {tok!r} in {s!r}\")\n        num, unit = m.group(1), m.group(2).lower()\n        idx = _UNIT_ORDER[unit]\n        if idx <= last:\n            raise ValueError(f\"units out of order or repeated in {s!r}\")\n        last = idx\n        total += Fraction(num) * _UNIT_SECONDS[unit]\n    total *= sign\n    if total.denominator != 1:\n        raise ValueError(f\"duration is not a whole number of seconds: {s!r}\")\n    return int(total)\n\n\ndef parse_duration(s):\n    \"\"\"Parse a strict compact or ISO 8601 (subset) duration into whole seconds.\"\"\"\n    if not isinstance(s, str):\n        raise ValueError(\"duration must be a str\")\n    if s.startswith('P'):\n        return _parse_iso(s)\n    return _parse_compact(s)\n\n\nif __name__ == \"__main__\":\n    values = [\"1h30m\", \"PT45M\", \"2d 3h\", \"-15m\", \"1.5h\"]\n    print(sum(parse_duration(v) for v in values))\n```\n</part>\n\n<part name=\"answer\">\n{\"total_seconds\": 196200}\n</part>",
+ "usd": 0.0253508,
+ "seconds": 27.748745193000104,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.023892,
+   "seconds": 17.18402175599931,
+   "usage": {
+    "input_tokens": 671,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2255,
+    "output_tokens_details": {
+     "thinking_tokens": 867
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0014588,
+   "seconds": 10.552227768999728,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1998,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2518,
+    "output_tokens_details": {
+     "thinking_tokens": 1503
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\n**Elements**\n1. `code`: one Python module defining `parse_duration(s) -> int`.\n2. `answer`: a JSON object `{\"total_seconds\": N}`.\n\n**Design of `parse_duration`**\n- Use `import re` and `from fractions import Fraction`. Never use float. `1.5h` and `0.1m` must be computed exactly, then checked for being whole.\n- If `s` is not a `str`, raise ValueError. Do not strip or normalize the input.\n- Try ISO first if `s` starts with `P`. Otherwise use the compact parser. Anything else raises ValueError.\n\n**Compact form**\n- Optionally remove one leading `-` and remember the sign. After that, the rest must be non-empty. This rejects `\"\"`, `\"-\"` and `\"--1h\"`.\n- Split the rest on a single `' '` with `split(' ')`. Two spaces or leading/trailing spaces then produce an empty token, which you reject.\n- Each token must `re.fullmatch` `([0-9]+(?:\\.[0-9]+)?)([dhmsDHMS])`.\n  - Use `[0-9]`, not `\\d`, because `\\d` accepts Unicode digits.\n  - Use `fullmatch`, not `match` or `$`, because `$` allows a trailing newline.\n  - This rejects `1.5.2h`, `.5h`, `5.h`, `h`, and a space between number and unit.\n- Lowercase the unit. The unit indices must be strictly increasing in the order d, h, m, s. This rejects both `1h1h` and `1m1h`.\n- Convert each number with `Fraction(numstr)` and multiply by 86400, 3600, 60 or 1. Sum the results and apply the sign.\n- If the total's `denominator != 1`, raise ValueError (so `0.5s` fails, but `0.5m` = 30 is fine). Return `int(total)`.\n\n**ISO subset**\n- Use one `re.fullmatch` on the original string, case-sensitive with no IGNORECASE flag:\n  `P(?:([0-9]+)D)?(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?`\n- Then add these checks:\n  - At least one of the four groups must be non-None. This rejects `P`.\n  - If `T` is present, at least one of H, M, S must be present. This rejects `PT` and `P1DT`. Check with `'T' in s`.\n- ISO has no sign and no decimals. Lowercase (`pt1h`) and `P1Y` fail automatically.\n- Seconds = 86400\u00b7D + 3600\u00b7H + 60\u00b7M + S, with missing groups counted as 0.\n\n**Pitfalls**\n- Don't accept a bare number with no unit.\n- Don't accept `-` in ISO.\n- Don't let ISO be case-insensitive, and don't let the compact form be case-sensitive.\n- Make sure every failure path raises ValueError, not AttributeError from a `None` match.\n- Return a Python `int`.\n\n**Using it for `answer`**\n- Parse each of the five strings by hand with your own logic, following the rules above. The per-item values should be 5400, 2700, 183600, \u2212900 and 5400.\n- Sum them and put the result in `{\"total_seconds\": N}`. Check the addition twice.\n- Optionally add a small `if __name__ == \"__main__\":` block that prints the sum. Do not rely on running it, since you have no tools.\n\n**Check before answering**\n- Walk each rejection example mentally through your code: `\"\"`, `\"h\"`, `\"1h1h\"`, `\"1m1h\"`, `\"1.5.2h\"`, `\"0.5s\"`, `\"1h  30m\"`, `\"--1h\"`, `\"P\"`, `\"PT\"`, `\"P1Y\"`, `\"pt1h\"`. Each must raise ValueError.\n- Walk the five accepted examples through your code and confirm each yields the value above.\n- Confirm the output has exactly two parts: `<part name=\"code\">\u2026</part>` (a code fence is allowed) and `<part name=\"answer\">\u2026</part>` containing only the JSON.",
+ "scores": [
+  {
+   "req": "X5.compact",
+   "ok": false,
+   "detail": "EXC:ValueError"
+  },
+  {
+   "req": "X5.decimals",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.negative",
+   "ok": false,
+   "detail": "EXC:ValueError"
+  },
+  {
+   "req": "X5.invalid_compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.answer",
+   "ok": true,
+   "detail": "{'total_seconds': 196200}"
+  }
+ ],
+ "arm": "A",
+ "run": 1,
+ "task": "X5-duration-parser",
+ "kind": "x",
+ "holdout": false
+}

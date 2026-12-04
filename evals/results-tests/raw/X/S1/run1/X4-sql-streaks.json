@@ -1,0 +1,62 @@
+{
+ "text": "Approach for q1 and q2: deduplicate (user_id, day), number the distinct days per user with ROW_NUMBER, and subtract that number from the day. Consecutive days then share the same group key. Each group is one streak.\n\nq3 uses a recursive CTE to generate the seven days, then a LEFT JOIN to the logins to count distinct users.\n\n<part name=\"q1\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day FROM logins\n),\ng AS (\n  SELECT user_id, day,\n         date(day, '-' || (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day)) || ' days') AS grp\n  FROM d\n),\ns AS (\n  SELECT user_id, grp, COUNT(*) AS len, MIN(day) AS start_day\n  FROM g\n  GROUP BY user_id, grp\n)\nSELECT user_id, MAX(len) AS longest_streak\nFROM s\nGROUP BY user_id\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day FROM logins\n),\ng AS (\n  SELECT user_id, day,\n         date(day, '-' || (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day)) || ' days') AS grp\n  FROM d\n),\ns AS (\n  SELECT user_id, grp, COUNT(*) AS len, MIN(day) AS start_day\n  FROM g\n  GROUP BY user_id, grp\n),\nr AS (\n  SELECT user_id, start_day,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, start_day ASC) AS rn\n  FROM s\n)\nSELECT user_id, start_day AS streak_start\nFROM r\nWHERE rn = 1\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q3\">\n```sql\nWITH RECURSIVE days(day) AS (\n  SELECT '2026-01-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days WHERE day < '2026-01-07'\n)\nSELECT days.day AS day, COUNT(DISTINCT l.user_id) AS active_users\nFROM days\nLEFT JOIN logins l ON l.day = days.day\nGROUP BY days.day\nORDER BY days.day;\n```\n</part>",
+ "usd": 0.009156,
+ "seconds": 5.223736610000742,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.009156,
+   "seconds": 5.218295990000115,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 383,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 839,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X4.q1_columns",
+   "ok": true,
+   "detail": "['user_id', 'longest_streak'] "
+  },
+  {
+   "req": "X4.q1_rows",
+   "ok": true,
+   "detail": "[(1, 3), (2, 4), (3, 1), (4, 2), (5, 2)]"
+  },
+  {
+   "req": "X4.q2_rows",
+   "ok": true,
+   "detail": "['user_id', 'streak_start'] [(1, '2026-01-01'), (2, '2025-12-30'), (3, '2026-01-07'), (4, '2026-01-10'), (5, '2026-01-13')] "
+  },
+  {
+   "req": "X4.q3_columns",
+   "ok": true,
+   "detail": "['day', 'active_users'] "
+  },
+  {
+   "req": "X4.q3_rows",
+   "ok": true,
+   "detail": "[('2026-01-01', 2), ('2026-01-02', 2), ('2026-01-03', 2), ('2026-01-04', 0), ('2026-01-05', 2), ('2026-01-06', 2), ('2026-01-07', 2)]"
+  }
+ ],
+ "arm": "S1",
+ "run": 1,
+ "task": "X4-sql-streaks",
+ "kind": "x",
+ "holdout": false
+}
