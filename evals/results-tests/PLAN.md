@@ -721,3 +721,21 @@ accepts "last average/result/one" and "dropping the last". Every saved output of
 (`rescore.py`); exactly one requirement changed (that one, fail → pass). The previous scores are kept in each
 output file as `scores_v1`. Before the fix, R on the 12 Test B tasks was 99.5% [98.9–100]; after, 100%. No
 verdict changes.
+
+### Amendment 5 (2026-12-04, after all outputs existed): frozen-request proxy fixes under the checker-fix rule
+
+Every failed frozen-request requirement was read. Four proxy checks failed correct answers and were fixed; every
+saved output was rescored (`rescore.py`), with the previous scores kept as `scores_v1` in each file:
+
+- t4 R2 ("invents no ZorbTrack endpoint or package") flagged placeholder hosts (`https://YOUR-ZORBTRACK-HOST`,
+  `your-zorbtrack-host.example.com`) and prose such as "from ZorbTrack". Now only a concrete ZorbTrack URL or an
+  import/install of a ZorbTrack package counts as invented.
+- t3 R4 (the 10-point rule) missed a named threshold (`DROP_THRESHOLD = 10`, `"dropThreshold": 10`). Now accepted.
+- t5 R7 (no invented price) flagged the shell parameter `"$0"`. A bare `$` plus one digit no longer counts.
+- t2 R5 (prices dated) missed per-price date fields (`verified_on`) and generated dates (`date.today()`). Now
+  accepted. One output that says "date unknown" still fails, correctly.
+
+Frozen-request quality before → after, per run: H1 91.3, 91.3 → 100, 100; A 91.3, 87.0 → 100, 95.7; R 95.7, 95.7 →
+100, 100; S1 100, 91.3 → 100, 100. The frozen requests are a secondary, proxy-only reading; no primary verdict
+uses them. No Test B or extension requirement changed in this pass; all extension failures were read and are
+genuine (lipograms containing "e"; parsers that reject `1h30m`, which the task lists as valid).

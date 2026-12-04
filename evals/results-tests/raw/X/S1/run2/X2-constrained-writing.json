@@ -1,0 +1,72 @@
+{
+ "text": "<part name=\"acrostic\">\nSalt winds carry stories across the water.\nIn the harbor, small boats rest quietly.\nGulls circle above the shining morning waves.\nNets dry slowly along the wooden pier.\nAnchors sleep deep beneath the quiet tide.\nLanterns glow softly as evening settles in.\n</part>\n\n<part name=\"lipogram\">\nA vast, salty sea rolls and swirls through day and night. Waves climb, crash, and fall onto shining sand, as gulls wail high up. Fish swim in dark, cool pools far down, and ships sail past islands. I miss its calm, loyal, mighty roar.\n</part>\n\n<part name=\"sentence\">\nBright birds soar over distant hills while a baker walks slowly home.\n</part>\n\n<part name=\"reverse\">\n6202-noitartsehcro\n</part>",
+ "usd": 0.019569999999999997,
+ "seconds": 18.726943891999326,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.019569999999999997,
+   "seconds": 18.72068296299949,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 305,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1896,
+    "output_tokens_details": {
+     "thinking_tokens": 1615
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X2.acrostic_letters",
+   "ok": true,
+   "detail": "['Salt winds c', 'In the harbo', 'Gulls circle', 'Nets dry slo', 'Anchors slee', 'Lanterns glo']"
+  },
+  {
+   "req": "X2.acrostic_7_words",
+   "ok": true,
+   "detail": "[7, 7, 7, 7, 7, 7]"
+  },
+  {
+   "req": "X2.lipogram_no_e",
+   "ok": false,
+   "detail": "['sea', 'Waves']"
+  },
+  {
+   "req": "X2.lipogram_length",
+   "ok": true,
+   "detail": "words=44"
+  },
+  {
+   "req": "X2.sentence_12_words",
+   "ok": true,
+   "detail": "words=12"
+  },
+  {
+   "req": "X2.sentence_3_b",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "X2.reverse",
+   "ok": true,
+   "detail": "6202-noitartsehcro"
+  }
+ ],
+ "arm": "S1",
+ "run": 2,
+ "task": "X2-constrained-writing",
+ "kind": "x",
+ "holdout": false
+}

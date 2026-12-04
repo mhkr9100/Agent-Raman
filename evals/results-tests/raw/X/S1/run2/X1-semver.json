@@ -1,0 +1,82 @@
+{
+ "text": "<part name=\"code\">\n```python\nimport re\n\n_NUM = r\"(?:0|[1-9][0-9]*)\"\n_CORE_RE = re.compile(r\"(%s)\\.(%s)\\.(%s)\" % (_NUM, _NUM, _NUM), re.ASCII)\n_NUMERIC_RE = re.compile(r\"(?:0|[1-9][0-9]*)\", re.ASCII)\n_IDENT_RE = re.compile(r\"[0-9A-Za-z-]+\", re.ASCII)\n\n\ndef _parse(version):\n    \"\"\"Return (major, minor, patch, prerelease_list_or_None). Raises ValueError.\"\"\"\n    if not isinstance(version, str):\n        raise ValueError(\"version must be a string\")\n    rest = version\n    build = None\n    if \"+\" in rest:\n        rest, build = rest.split(\"+\", 1)\n    pre = None\n    if \"-\" in rest:\n        rest, pre = rest.split(\"-\", 1)\n    m = _CORE_RE.fullmatch(rest)\n    if not m:\n        raise ValueError(\"invalid version: %r\" % (version,))\n    major, minor, patch = (int(x) for x in m.groups())\n    pre_ids = None\n    if pre is not None:\n        pre_ids = pre.split(\".\")\n        parsed = []\n        for ident in pre_ids:\n            if not _IDENT_RE.fullmatch(ident):\n                raise ValueError(\"invalid pre-release in %r\" % (version,))\n            if ident.isdigit():  # all ASCII digits (validated by regex above)\n                if not _NUMERIC_RE.fullmatch(ident):\n                    raise ValueError(\"leading zero in %r\" % (version,))\n                parsed.append(int(ident))\n            else:\n                parsed.append(ident)\n        pre_ids = parsed\n    if build is not None:\n        for ident in build.split(\".\"):\n            if not _IDENT_RE.fullmatch(ident):\n                raise ValueError(\"invalid build metadata in %r\" % (version,))\n    return major, minor, patch, pre_ids\n\n\ndef _cmp(x, y):\n    return (x > y) - (x < y)\n\n\ndef compare(a, b):\n    ma, na, pa, prea = _parse(a)\n    mb, nb, pb, preb = _parse(b)\n    c = _cmp((ma, na, pa), (mb, nb, pb))\n    if c:\n        return c\n    if prea is None and preb is None:\n        return 0\n    if prea is None:\n        return 1\n    if preb is None:\n        return -1\n    for x, y in zip(prea, preb):\n        xi = isinstance(x, int)\n        yi = isinstance(y, int)\n        if xi and yi:\n            c = _cmp(x, y)\n        elif xi:\n            c = -1\n        elif yi:\n            c = 1\n        else:\n            c = _cmp(x, y)  # ASCII order for str\n        if c:\n            return c\n    return _cmp(len(prea), len(preb))\n\n\ndef _parse_spec(spec):\n    if not isinstance(spec, str):\n        raise ValueError(\"spec must be a string\")\n    op = \"\"\n    body = spec\n    if spec.startswith(\">=\"):\n        op, body = \">=\", spec[2:]\n    elif spec.startswith(\"^\"):\n        op, body = \"^\", spec[1:]\n    elif spec.startswith(\"~\"):\n        op, body = \"~\", spec[1:]\n    major, minor, patch, pre = _parse(body)\n    if pre is not None or \"+\" in body or \"-\" in body:\n        raise ValueError(\"invalid spec: %r\" % (spec,))\n    low = (major, minor, patch)\n    if op == \"^\":\n        if major > 0:\n            high = (major + 1, 0, 0)\n        elif minor > 0:\n            high = (0, minor + 1, 0)\n        else:\n            high = (0, 0, patch + 1)\n    elif op == \"~\":\n        high = (major, minor + 1, 0)\n    else:\n        high = None\n    return op, low, high\n\n\ndef max_satisfying(versions, spec):\n    op, low, high = _parse_spec(spec)\n    best = None\n    for v in versions:\n        major, minor, patch, pre = _parse(v)\n        if pre is not None:\n            continue\n        core = (major, minor, patch)\n        if op == \"\":\n            ok = core == low\n        elif op == \">=\":\n            ok = core >= low\n        else:\n            ok = low <= core < high\n        if ok and (best is None or compare(v, best) > 0):\n            best = v\n    return best\n```\n</part>\n<part name=\"sorted\">\n[\"0.9.12\", \"1.0.0-alpha\", \"1.0.0-alpha.1\", \"1.0.0-alpha.beta\", \"1.0.0-beta\", \"1.0.0-beta.2\", \"1.0.0-beta.11\", \"1.0.0-rc.1\", \"1.0.0\", \"1.0.1-0\"]\n</part>",
+ "usd": 0.02599,
+ "seconds": 14.436293366999962,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.02599,
+   "seconds": 14.429469433999657,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 845,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2430,
+    "output_tokens_details": {
+     "thinking_tokens": 808
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X1.core",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.prerelease_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.build_ignored",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.invalid_raises",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.edge_valid",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.caret",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.tilde_ge_exact_none",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.prerelease_excluded",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.sorted",
+   "ok": true,
+   "detail": "['0.9.12', '1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.1-0']"
+  }
+ ],
+ "arm": "S1",
+ "run": 2,
+ "task": "X1-semver",
+ "kind": "x",
+ "holdout": false
+}

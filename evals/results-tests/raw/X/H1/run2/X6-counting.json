@@ -1,0 +1,67 @@
+{
+ "text": "<part name=\"answers\">\n{\"strings\": 24816, \"tilings\": 2731, \"divisible\": 400000}\n</part>\n\n<part name=\"code\">\n```python\ndef no_adjacent_a(n, k):\n    \"\"\"\n    Count strings of length n over an alphabet of k letters (one of which is 'a')\n    that contain at least one 'a' and no two adjacent 'a's.\n\n    Let m = k - 1 (number of non-'a' letters). Track strings with no adjacent 'a'\n    by whether they end in 'a' (A) or not (N):\n        A_new = N\n        N_new = m * (A + N)\n    Total with no adjacent 'a' is A + N. Subtract the strings with no 'a' at all,\n    which number m**n (with 0**0 == 1 in Python).\n    \"\"\"\n    m = k - 1\n    A, N = 0, 1  # empty string: does not end in 'a'\n    for _ in range(n):\n        A, N = N, m * (A + N)\n    total = A + N\n    return total - m ** n\n```\n</part>",
+ "usd": 0.0014018,
+ "seconds": 11.355990413000654,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0014018,
+   "seconds": 11.34970935199999,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 408,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2722,
+    "output_tokens_details": {
+     "thinking_tokens": 2385
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X6.strings",
+   "ok": true,
+   "detail": "24816"
+  },
+  {
+   "req": "X6.tilings",
+   "ok": true,
+   "detail": "2731"
+  },
+  {
+   "req": "X6.divisible",
+   "ok": true,
+   "detail": "400000"
+  },
+  {
+   "req": "X6.small",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X6.large_fast",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X6.edges",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "X6-counting",
+ "kind": "x",
+ "holdout": false
+}

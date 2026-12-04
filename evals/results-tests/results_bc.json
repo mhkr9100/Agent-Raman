@@ -358,8 +358,8 @@
     "tasks": 12,
     "requirements": 92,
     "quality_pct": {
-     "mean": 99.45652173913044,
-     "min": 98.91304347826087,
+     "mean": 100.0,
+     "min": 100.0,
      "max": 100.0
     },
     "cost_usd": {
@@ -368,9 +368,9 @@
      "max": 2.8185732
     },
     "usd_per_passed_req": {
-     "mean": 0.03079727517319637,
+     "mean": 0.030628941847826087,
      "min": 0.03062121847826087,
-     "max": 0.030973331868131868
+     "max": 0.030636665217391303
     },
     "sec_per_task_mean": {
      "mean": 73.27484760499993,
@@ -401,11 +401,11 @@
      {
       "run": 2,
       "tasks": 12,
-      "passed": 91,
+      "passed": 92,
       "total": 92,
-      "pct": 98.91304347826087,
+      "pct": 100.0,
       "usd": 2.8185732,
-      "usd_per_pass": 0.030973331868131868,
+      "usd_per_pass": 0.030636665217391303,
       "sec_mean": 71.3012766749999,
       "sec_median": 71.7779742754999,
       "max_tokens_stops": 0,
@@ -646,15 +646,15 @@
     "plain": "C_A vs S1: same quality (within noise), 1.77x the cost, 2.71x the wall time"
    },
    {
-    "quality_diff_pts": -0.5434782608695627,
-    "spread_pts": 1.0869565217391255,
+    "quality_diff_pts": 0.0,
+    "spread_pts": 0.0,
     "cost_ratio": 21.937314325603605,
     "time_ratio": 10.707903055158113,
     "plain": "C_R vs S1: same quality (within noise), 21.94x the cost, 10.71x the wall time"
    },
    {
-    "quality_diff_pts": -0.5434782608695627,
-    "spread_pts": 1.0869565217391255,
+    "quality_diff_pts": 0.0,
+    "spread_pts": 0.0,
     "cost_ratio": 12.39645355282607,
     "time_ratio": 3.9510685914684798,
     "plain": "C_R vs C_A: same quality (within noise), 12.40x the cost, 3.95x the wall time"
@@ -667,7 +667,7 @@
     "plain": "C_A vs H1: same quality (within noise), 23.13x the cost, 3.02x the wall time"
    },
    {
-    "quality_diff_pts": 0.18115942028985899,
+    "quality_diff_pts": 0.7246376811594217,
     "spread_pts": 1.0869565217391255,
     "cost_ratio": 286.7654694342771,
     "time_ratio": 11.943230366017033,
@@ -1710,8 +1710,8 @@
     "tasks": 3,
     "requirements": 23,
     "quality_pct": {
-     "mean": 97.82608695652175,
-     "min": 95.65217391304348,
+     "mean": 100.0,
+     "min": 100.0,
      "max": 100.0
     },
     "cost_usd": {
@@ -1720,9 +1720,9 @@
      "max": 0.7041008
     },
     "usd_per_passed_req": {
-     "mean": 0.030703982213438733,
+     "mean": 0.030008230434782606,
      "min": 0.029403382608695648,
-     "max": 0.03200458181818182
+     "max": 0.030613078260869564
     },
     "sec_per_task_mean": {
      "mean": 75.38215532699965,
@@ -1753,11 +1753,11 @@
      {
       "run": 2,
       "tasks": 3,
-      "passed": 22,
+      "passed": 23,
       "total": 23,
-      "pct": 95.65217391304348,
+      "pct": 100.0,
       "usd": 0.7041008,
-      "usd_per_pass": 0.03200458181818182,
+      "usd_per_pass": 0.030613078260869564,
       "sec_mean": 73.25695184266624,
       "sec_median": 65.79130892499961,
       "max_tokens_stops": 0,
@@ -1998,15 +1998,15 @@
     "plain": "C_A vs S1: same quality (within noise), 1.42x the cost, 2.24x the wall time"
    },
    {
-    "quality_diff_pts": -2.173913043478251,
-    "spread_pts": 4.347826086956516,
+    "quality_diff_pts": 0.0,
+    "spread_pts": 0.0,
     "cost_ratio": 17.602678783963,
     "time_ratio": 8.414703911033152,
     "plain": "C_R vs S1: same quality (within noise), 17.60x the cost, 8.41x the wall time"
    },
    {
-    "quality_diff_pts": -2.173913043478251,
-    "spread_pts": 4.347826086956516,
+    "quality_diff_pts": 0.0,
+    "spread_pts": 0.0,
     "cost_ratio": 12.436941279500349,
     "time_ratio": 3.749347615356559,
     "plain": "C_R vs C_A: same quality (within noise), 12.44x the cost, 3.75x the wall time"
@@ -2019,7 +2019,7 @@
     "plain": "C_A vs H1: same quality (within noise), 15.88x the cost, 2.20x the wall time"
    },
    {
-    "quality_diff_pts": -0.7246376811594075,
+    "quality_diff_pts": 1.4492753623188435,
     "spread_pts": 4.347826086956516,
     "cost_ratio": 197.48093925550074,
     "time_ratio": 8.245654139585795,
@@ -2030,32 +2030,32 @@
  "frozen_requests_secondary": {
   "arms": {
    "A": {
-    "runs": 1,
+    "runs": 2,
     "tasks": 6,
     "requirements": 23,
     "quality_pct": {
-     "mean": 91.30434782608695,
-     "min": 91.30434782608695,
-     "max": 91.30434782608695
+     "mean": 97.82608695652175,
+     "min": 95.65217391304348,
+     "max": 100.0
     },
     "cost_usd": {
-     "mean": 0.2817621,
-     "min": 0.2817621,
+     "mean": 0.2736982,
+     "min": 0.2656343,
      "max": 0.2817621
     },
     "usd_per_passed_req": {
-     "mean": 0.013417242857142858,
-     "min": 0.013417242857142858,
-     "max": 0.013417242857142858
+     "mean": 0.012178342786561266,
+     "min": 0.011549317391304348,
+     "max": 0.012807368181818183
     },
     "sec_per_task_mean": {
-     "mean": 134.85978635133338,
-     "min": 134.85978635133338,
+     "mean": 130.14840373375014,
+     "min": 125.43702111616692,
      "max": 134.85978635133338
     },
     "sec_per_task_median": {
-     "mean": 130.06230144950018,
-     "min": 130.06230144950018,
+     "mean": 121.36229873975014,
+     "min": 112.6622960300001,
      "max": 130.06230144950018
     },
     "max_tokens_stops": 0,
@@ -2064,92 +2064,118 @@
      {
       "run": 1,
       "tasks": 6,
-      "passed": 21,
+      "passed": 22,
       "total": 23,
-      "pct": 91.30434782608695,
+      "pct": 95.65217391304348,
       "usd": 0.2817621,
-      "usd_per_pass": 0.013417242857142858,
+      "usd_per_pass": 0.012807368181818183,
       "sec_mean": 134.85978635133338,
       "sec_median": 130.06230144950018,
+      "max_tokens_stops": 0,
+      "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 23,
+      "total": 23,
+      "pct": 100.0,
+      "usd": 0.2656343,
+      "usd_per_pass": 0.011549317391304348,
+      "sec_mean": 125.43702111616692,
+      "sec_median": 112.6622960300001,
       "max_tokens_stops": 0,
       "errors": 0
      }
     ]
    },
    "R": {
-    "runs": 1,
-    "tasks": 2,
-    "requirements": 6,
+    "runs": 2,
+    "tasks": 6,
+    "requirements": 23,
     "quality_pct": {
      "mean": 100.0,
      "min": 100.0,
      "max": 100.0
     },
     "cost_usd": {
-     "mean": 0.6272711999999999,
-     "min": 0.6272711999999999,
-     "max": 0.6272711999999999
+     "mean": 2.1268469999999997,
+     "min": 1.9590926999999998,
+     "max": 2.2946013
     },
     "usd_per_passed_req": {
-     "mean": 0.10454519999999999,
-     "min": 0.10454519999999999,
-     "max": 0.10454519999999999
+     "mean": 0.09247160869565217,
+     "min": 0.08517794347826087,
+     "max": 0.09976527391304348
     },
     "sec_per_task_mean": {
-     "mean": 144.5867639845003,
-     "min": 144.5867639845003,
-     "max": 144.5867639845003
+     "mean": 199.5496352625,
+     "min": 181.1067877091667,
+     "max": 217.9924828158333
     },
     "sec_per_task_median": {
-     "mean": 144.5867639845003,
-     "min": 144.5867639845003,
-     "max": 144.5867639845003
+     "mean": 206.5628546380001,
+     "min": 182.18680412750018,
+     "max": 230.9389051485
     },
     "max_tokens_stops": 0,
     "errors": 0,
     "per_run": [
      {
       "run": 1,
-      "tasks": 2,
-      "passed": 6,
-      "total": 6,
+      "tasks": 6,
+      "passed": 23,
+      "total": 23,
       "pct": 100.0,
-      "usd": 0.6272711999999999,
-      "usd_per_pass": 0.10454519999999999,
-      "sec_mean": 144.5867639845003,
-      "sec_median": 144.5867639845003,
+      "usd": 2.2946013,
+      "usd_per_pass": 0.09976527391304348,
+      "sec_mean": 217.9924828158333,
+      "sec_median": 230.9389051485,
+      "max_tokens_stops": 0,
+      "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 23,
+      "total": 23,
+      "pct": 100.0,
+      "usd": 1.9590926999999998,
+      "usd_per_pass": 0.08517794347826087,
+      "sec_mean": 181.1067877091667,
+      "sec_median": 182.18680412750018,
       "max_tokens_stops": 0,
       "errors": 0
      }
     ]
    },
    "H1": {
-    "runs": 1,
+    "runs": 2,
     "tasks": 6,
     "requirements": 23,
     "quality_pct": {
-     "mean": 91.30434782608695,
-     "min": 91.30434782608695,
-     "max": 91.30434782608695
+     "mean": 100.0,
+     "min": 100.0,
+     "max": 100.0
     },
     "cost_usd": {
-     "mean": 0.0280094,
-     "min": 0.0280094,
+     "mean": 0.02670815,
+     "min": 0.0254069,
      "max": 0.0280094
     },
     "usd_per_passed_req": {
-     "mean": 0.0013337809523809524,
-     "min": 0.0013337809523809524,
-     "max": 0.0013337809523809524
+     "mean": 0.0011612239130434784,
+     "min": 0.0011046478260869565,
+     "max": 0.0012178
     },
     "sec_per_task_mean": {
-     "mean": 37.20070348983336,
-     "min": 37.20070348983336,
+     "mean": 35.55197836649995,
+     "min": 33.903253243166546,
      "max": 37.20070348983336
     },
     "sec_per_task_median": {
-     "mean": 41.29342279250022,
-     "min": 41.29342279250022,
+     "mean": 37.40032744375003,
+     "min": 33.507232094999836,
      "max": 41.29342279250022
     },
     "max_tokens_stops": 0,
@@ -2158,52 +2184,195 @@
      {
       "run": 1,
       "tasks": 6,
-      "passed": 21,
+      "passed": 23,
       "total": 23,
-      "pct": 91.30434782608695,
+      "pct": 100.0,
       "usd": 0.0280094,
-      "usd_per_pass": 0.0013337809523809524,
+      "usd_per_pass": 0.0012178,
       "sec_mean": 37.20070348983336,
       "sec_median": 41.29342279250022,
+      "max_tokens_stops": 0,
+      "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 23,
+      "total": 23,
+      "pct": 100.0,
+      "usd": 0.0254069,
+      "usd_per_pass": 0.0011046478260869565,
+      "sec_mean": 33.903253243166546,
+      "sec_median": 33.507232094999836,
+      "max_tokens_stops": 0,
+      "errors": 0
+     }
+    ]
+   },
+   "S1": {
+    "runs": 2,
+    "tasks": 6,
+    "requirements": 23,
+    "quality_pct": {
+     "mean": 100.0,
+     "min": 100.0,
+     "max": 100.0
+    },
+    "cost_usd": {
+     "mean": 0.583083,
+     "min": 0.570488,
+     "max": 0.595678
+    },
+    "usd_per_passed_req": {
+     "mean": 0.0253514347826087,
+     "min": 0.024803826086956523,
+     "max": 0.025899043478260872
+    },
+    "sec_per_task_mean": {
+     "mean": 62.90399437008356,
+     "min": 62.05250761966696,
+     "max": 63.75548112050016
+    },
+    "sec_per_task_median": {
+     "mean": 62.36833086950014,
+     "min": 61.9696727595001,
+     "max": 62.766988979500184
+    },
+    "max_tokens_stops": 0,
+    "errors": 0,
+    "per_run": [
+     {
+      "run": 1,
+      "tasks": 6,
+      "passed": 23,
+      "total": 23,
+      "pct": 100.0,
+      "usd": 0.595678,
+      "usd_per_pass": 0.025899043478260872,
+      "sec_mean": 63.75548112050016,
+      "sec_median": 61.9696727595001,
+      "max_tokens_stops": 0,
+      "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 23,
+      "total": 23,
+      "pct": 100.0,
+      "usd": 0.570488,
+      "usd_per_pass": 0.024803826086956523,
+      "sec_mean": 62.05250761966696,
+      "sec_median": 62.766988979500184,
       "max_tokens_stops": 0,
       "errors": 0
      }
     ]
    }
   },
-  "verdicts": {},
-  "plain": []
+  "verdicts": {
+   "advisor_pattern_real (secondary)": {
+    "per_arm": {
+     "A": {
+      "at_mean": true,
+      "favourable": true,
+      "unfavourable": true,
+      "verdict": "pass",
+      "cost_ratio_vs_S1": 0.4693983532361602
+     },
+     "R": {
+      "at_mean": false,
+      "favourable": false,
+      "unfavourable": false,
+      "verdict": "fail",
+      "cost_ratio_vs_S1": 3.6475887652358234
+     }
+    },
+    "verdict": "pass"
+   },
+   "agent_raman_adds_value (secondary)": {
+    "at_mean": false,
+    "favourable": false,
+    "unfavourable": false,
+    "verdict": "fail",
+    "cost_ratio_R_over_A": 7.770774524640643
+   }
+  },
+  "plain": [
+   {
+    "quality_diff_pts": -2.173913043478251,
+    "spread_pts": 4.347826086956516,
+    "cost_ratio": 0.4693983532361602,
+    "time_ratio": 2.0690006260659226,
+    "plain": "A vs S1: same quality (within noise), 53% cheaper, 2.07x the wall time"
+   },
+   {
+    "quality_diff_pts": 0.0,
+    "spread_pts": 0.0,
+    "cost_ratio": 3.6475887652358234,
+    "time_ratio": 3.1722887753119156,
+    "plain": "R vs S1: same quality (within noise), 3.65x the cost, 3.17x the wall time"
+   },
+   {
+    "quality_diff_pts": 2.173913043478251,
+    "spread_pts": 4.347826086956516,
+    "cost_ratio": 7.770774524640643,
+    "time_ratio": 1.5332468899943388,
+    "plain": "R vs A: same quality (within noise), 7.77x the cost, 1.53x the wall time"
+   },
+   {
+    "quality_diff_pts": 0.0,
+    "spread_pts": 0.0,
+    "cost_ratio": 0.04580505691299523,
+    "time_ratio": 0.5651783916508818,
+    "plain": "H1 vs S1: same quality (within noise), 95% cheaper, 43% faster"
+   },
+   {
+    "quality_diff_pts": -2.173913043478251,
+    "spread_pts": 4.347826086956516,
+    "cost_ratio": 10.247740858127575,
+    "time_ratio": 3.6607921616082795,
+    "plain": "A vs H1: same quality (within noise), 10.25x the cost, 3.66x the wall time"
+   },
+   {
+    "quality_diff_pts": 0.0,
+    "spread_pts": 0.0,
+    "cost_ratio": 79.6328835954568,
+    "time_ratio": 5.612898196701547,
+    "plain": "R vs H1: same quality (within noise), 79.63x the cost, 5.61x the wall time"
+   }
+  ]
  },
  "extension_X": {
   "arms": {
    "S1": {
-    "runs": 1,
+    "runs": 2,
     "tasks": 6,
     "requirements": 41,
     "quality_pct": {
-     "mean": 92.6829268292683,
+     "mean": 95.1219512195122,
      "min": 92.6829268292683,
-     "max": 92.6829268292683
+     "max": 97.5609756097561
     },
     "cost_usd": {
-     "mean": 0.097752,
+     "mean": 0.098432,
      "min": 0.097752,
-     "max": 0.097752
+     "max": 0.099112
     },
     "usd_per_passed_req": {
-     "mean": 0.0025724210526315793,
-     "min": 0.0025724210526315793,
+     "mean": 0.0025251105263157897,
+     "min": 0.0024778,
      "max": 0.0025724210526315793
     },
     "sec_per_task_mean": {
-     "mean": 10.940595553666753,
+     "mean": 11.013275131249959,
      "min": 10.940595553666753,
-     "max": 10.940595553666753
+     "max": 11.085954708833166
     },
     "sec_per_task_median": {
-     "mean": 11.03810907649995,
+     "mean": 11.15772647499989,
      "min": 11.03810907649995,
-     "max": 11.03810907649995
+     "max": 11.27734387349983
     },
     "max_tokens_stops": 0,
     "errors": 0,
@@ -2220,11 +2389,24 @@
       "sec_median": 11.03810907649995,
       "max_tokens_stops": 0,
       "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 40,
+      "total": 41,
+      "pct": 97.5609756097561,
+      "usd": 0.099112,
+      "usd_per_pass": 0.0024778,
+      "sec_mean": 11.085954708833166,
+      "sec_median": 11.27734387349983,
+      "max_tokens_stops": 0,
+      "errors": 0
      }
     ]
    },
    "O": {
-    "runs": 1,
+    "runs": 2,
     "tasks": 6,
     "requirements": 41,
     "quality_pct": {
@@ -2233,24 +2415,24 @@
      "max": 100.0
     },
     "cost_usd": {
-     "mean": 0.275048,
+     "mean": 0.28328995,
      "min": 0.275048,
-     "max": 0.275048
+     "max": 0.2915319
     },
     "usd_per_passed_req": {
-     "mean": 0.006708487804878049,
+     "mean": 0.006909510975609757,
      "min": 0.006708487804878049,
-     "max": 0.006708487804878049
+     "max": 0.007110534146341464
     },
     "sec_per_task_mean": {
-     "mean": 21.89388542150012,
+     "mean": 22.534495336666623,
      "min": 21.89388542150012,
-     "max": 21.89388542150012
+     "max": 23.175105251833127
     },
     "sec_per_task_median": {
-     "mean": 21.01905475800004,
+     "mean": 22.245689371499793,
      "min": 21.01905475800004,
-     "max": 21.01905475800004
+     "max": 23.472323984999548
     },
     "max_tokens_stops": 0,
     "errors": 0,
@@ -2267,36 +2449,49 @@
       "sec_median": 21.01905475800004,
       "max_tokens_stops": 0,
       "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 41,
+      "total": 41,
+      "pct": 100.0,
+      "usd": 0.2915319,
+      "usd_per_pass": 0.007110534146341464,
+      "sec_mean": 23.175105251833127,
+      "sec_median": 23.472323984999548,
+      "max_tokens_stops": 0,
+      "errors": 0
      }
     ]
    },
    "H1": {
-    "runs": 1,
+    "runs": 2,
     "tasks": 6,
     "requirements": 41,
     "quality_pct": {
-     "mean": 95.1219512195122,
-     "min": 95.1219512195122,
+     "mean": 93.90243902439025,
+     "min": 92.6829268292683,
      "max": 95.1219512195122
     },
     "cost_usd": {
-     "mean": 0.0092561,
-     "min": 0.0092561,
+     "mean": 0.0087066,
+     "min": 0.0081571,
      "max": 0.0092561
     },
     "usd_per_passed_req": {
-     "mean": 0.00023733589743589744,
-     "min": 0.00023733589743589744,
+     "mean": 0.00022599821187584346,
+     "min": 0.0002146605263157895,
      "max": 0.00023733589743589744
     },
     "sec_per_task_mean": {
-     "mean": 12.341440199999852,
-     "min": 12.341440199999852,
+     "mean": 11.5154061002501,
+     "min": 10.689372000500347,
      "max": 12.341440199999852
     },
     "sec_per_task_median": {
-     "mean": 13.219125855499442,
-     "min": 13.219125855499442,
+     "mean": 12.67346962800002,
+     "min": 12.1278134005006,
      "max": 13.219125855499442
     },
     "max_tokens_stops": 0,
@@ -2314,84 +2509,170 @@
       "sec_median": 13.219125855499442,
       "max_tokens_stops": 0,
       "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 38,
+      "total": 41,
+      "pct": 92.6829268292683,
+      "usd": 0.0081571,
+      "usd_per_pass": 0.0002146605263157895,
+      "sec_mean": 10.689372000500347,
+      "sec_median": 12.1278134005006,
+      "max_tokens_stops": 0,
+      "errors": 0
      }
     ]
    },
    "A": {
-    "runs": 1,
-    "tasks": 4,
-    "requirements": 28,
+    "runs": 2,
+    "tasks": 6,
+    "requirements": 41,
     "quality_pct": {
-     "mean": 96.42857142857143,
-     "min": 96.42857142857143,
-     "max": 96.42857142857143
+     "mean": 95.1219512195122,
+     "min": 92.6829268292683,
+     "max": 97.5609756097561
     },
     "cost_usd": {
-     "mean": 0.09714030000000001,
-     "min": 0.09714030000000001,
-     "max": 0.09714030000000001
+     "mean": 0.1547803,
+     "min": 0.1505834,
+     "max": 0.1589772
     },
     "usd_per_passed_req": {
-     "mean": 0.0035977888888888893,
-     "min": 0.0035977888888888893,
-     "max": 0.0035977888888888893
+     "mean": 0.00396857552631579,
+     "min": 0.003962721052631579,
+     "max": 0.00397443
     },
     "sec_per_task_mean": {
-     "mean": 25.13135595599988,
-     "min": 25.13135595599988,
-     "max": 25.13135595599988
+     "mean": 27.22500705783333,
+     "min": 26.15326595883319,
+     "max": 28.296748156833473
     },
     "sec_per_task_median": {
-     "mean": 24.567474408499947,
-     "min": 24.567474408499947,
-     "max": 24.567474408499947
+     "mean": 29.025017502249966,
+     "min": 28.19708596449982,
+     "max": 29.852949040000112
     },
     "max_tokens_stops": 0,
     "errors": 0,
     "per_run": [
      {
       "run": 1,
-      "tasks": 4,
-      "passed": 27,
-      "total": 28,
-      "pct": 96.42857142857143,
-      "usd": 0.09714030000000001,
-      "usd_per_pass": 0.0035977888888888893,
-      "sec_mean": 25.13135595599988,
-      "sec_median": 24.567474408499947,
+      "tasks": 6,
+      "passed": 38,
+      "total": 41,
+      "pct": 92.6829268292683,
+      "usd": 0.1505834,
+      "usd_per_pass": 0.003962721052631579,
+      "sec_mean": 26.15326595883319,
+      "sec_median": 28.19708596449982,
+      "max_tokens_stops": 0,
+      "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 40,
+      "total": 41,
+      "pct": 97.5609756097561,
+      "usd": 0.1589772,
+      "usd_per_pass": 0.00397443,
+      "sec_mean": 28.296748156833473,
+      "sec_median": 29.852949040000112,
+      "max_tokens_stops": 0,
+      "errors": 0
+     }
+    ]
+   },
+   "R": {
+    "runs": 2,
+    "tasks": 6,
+    "requirements": 41,
+    "quality_pct": {
+     "mean": 93.90243902439025,
+     "min": 92.6829268292683,
+     "max": 95.1219512195122
+    },
+    "cost_usd": {
+     "mean": 1.4603042,
+     "min": 1.43935,
+     "max": 1.4812584
+    },
+    "usd_per_passed_req": {
+     "mean": 0.03792930809716599,
+     "min": 0.037877631578947364,
+     "max": 0.037980984615384614
+    },
+    "sec_per_task_mean": {
+     "mean": 84.90756494933339,
+     "min": 84.17001787249986,
+     "max": 85.64511202616693
+    },
+    "sec_per_task_median": {
+     "mean": 83.03834871875006,
+     "min": 82.40168204799966,
+     "max": 83.67501538950046
+    },
+    "max_tokens_stops": 0,
+    "errors": 0,
+    "per_run": [
+     {
+      "run": 1,
+      "tasks": 6,
+      "passed": 39,
+      "total": 41,
+      "pct": 95.1219512195122,
+      "usd": 1.4812584,
+      "usd_per_pass": 0.037980984615384614,
+      "sec_mean": 85.64511202616693,
+      "sec_median": 83.67501538950046,
+      "max_tokens_stops": 0,
+      "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 38,
+      "total": 41,
+      "pct": 92.6829268292683,
+      "usd": 1.43935,
+      "usd_per_pass": 0.037877631578947364,
+      "sec_mean": 84.17001787249986,
+      "sec_median": 82.40168204799966,
       "max_tokens_stops": 0,
       "errors": 0
      }
     ]
    },
    "O_raw_concat (diagnostic)": {
-    "runs": 1,
+    "runs": 2,
     "tasks": 6,
     "requirements": 41,
     "quality_pct": {
-     "mean": 90.2439024390244,
-     "min": 90.2439024390244,
+     "mean": 87.8048780487805,
+     "min": 85.36585365853658,
      "max": 90.2439024390244
     },
     "cost_usd": {
-     "mean": 0.275048,
+     "mean": 0.28328995,
      "min": 0.275048,
-     "max": 0.275048
+     "max": 0.2915319
     },
     "usd_per_passed_req": {
-     "mean": 0.00743372972972973,
+     "mean": 0.007881606293436294,
      "min": 0.00743372972972973,
-     "max": 0.00743372972972973
+     "max": 0.008329482857142858
     },
     "sec_per_task_mean": {
-     "mean": 21.89388542150012,
+     "mean": 22.534495336666623,
      "min": 21.89388542150012,
-     "max": 21.89388542150012
+     "max": 23.175105251833127
     },
     "sec_per_task_median": {
-     "mean": 21.01905475800004,
+     "mean": 22.245689371499793,
      "min": 21.01905475800004,
-     "max": 21.01905475800004
+     "max": 23.472323984999548
     },
     "max_tokens_stops": 0,
     "errors": 0,
@@ -2408,6 +2689,19 @@
       "sec_median": 21.01905475800004,
       "max_tokens_stops": 0,
       "errors": 0
+     },
+     {
+      "run": 2,
+      "tasks": 6,
+      "passed": 35,
+      "total": 41,
+      "pct": 85.36585365853658,
+      "usd": 0.2915319,
+      "usd_per_pass": 0.008329482857142858,
+      "sec_mean": 23.175105251833127,
+      "sec_median": 23.472323984999548,
+      "max_tokens_stops": 0,
+      "errors": 0
      }
     ]
    }
@@ -2418,7 +2712,7 @@
     "favourable": false,
     "unfavourable": false,
     "verdict": "fail",
-    "cost_ratio": 2.8137327113511743
+    "cost_ratio": 2.878026962776333
    },
    "X_advisor_pattern_real": {
     "per_arm": {
@@ -2427,57 +2721,92 @@
       "favourable": false,
       "unfavourable": false,
       "verdict": "fail",
-      "cost_ratio_vs_S1": 0.9937423275227106
+      "cost_ratio_vs_S1": 1.572459159622887
+     },
+     "R": {
+      "at_mean": false,
+      "favourable": false,
+      "unfavourable": false,
+      "verdict": "fail",
+      "cost_ratio_vs_S1": 14.835665230819245
      }
     },
     "verdict": "fail"
+   },
+   "X_agent_raman_adds_value": {
+    "at_mean": false,
+    "favourable": false,
+    "unfavourable": false,
+    "verdict": "fail",
+    "cost_ratio_R_over_A": 9.434690332038379
    }
   },
   "plain": [
    {
-    "quality_diff_pts": 7.317073170731703,
-    "spread_pts": 0.0,
-    "cost_ratio": 2.8137327113511743,
-    "time_ratio": 2.0011602946205573,
-    "plain": "O vs S1: better quality (+7.3 pts), 2.81x the cost, 2.00x the wall time"
-   },
-   {
-    "quality_diff_pts": 2.439024390243901,
-    "spread_pts": 0.0,
-    "cost_ratio": 0.09468962271871674,
-    "time_ratio": 1.1280409863852068,
-    "plain": "H1 vs S1: better quality (+2.4 pts), 91% cheaper, 1.13x the wall time"
-   },
-   {
     "quality_diff_pts": 4.878048780487802,
-    "spread_pts": 0.0,
-    "cost_ratio": 29.71532286816262,
-    "time_ratio": 1.7740138157862955,
-    "plain": "O vs H1: better quality (+4.9 pts), 29.72x the cost, 1.77x the wall time"
+    "spread_pts": 4.878048780487802,
+    "cost_ratio": 2.878026962776333,
+    "time_ratio": 2.0461211645140347,
+    "plain": "O vs S1: same quality (within noise), 2.88x the cost, 2.05x the wall time"
    },
    {
-    "quality_diff_pts": 3.7456445993031338,
-    "spread_pts": 0.0,
-    "cost_ratio": 0.9937423275227106,
-    "time_ratio": 2.2970738505708748,
-    "plain": "A vs S1: better quality (+3.7 pts), 1% cheaper, 2.30x the wall time"
+    "quality_diff_pts": -1.2195121951219505,
+    "spread_pts": 4.878048780487802,
+    "cost_ratio": 0.0884529421326398,
+    "time_ratio": 1.0455932466061213,
+    "plain": "H1 vs S1: same quality (within noise), 91% cheaper, 1.05x the wall time"
    },
    {
-    "quality_diff_pts": 1.3066202090592327,
-    "spread_pts": 0.0,
-    "cost_ratio": 10.494733202968854,
-    "time_ratio": 2.036338996805266,
-    "plain": "A vs H1: better quality (+1.3 pts), 10.49x the cost, 2.04x the wall time"
+    "quality_diff_pts": 6.097560975609753,
+    "spread_pts": 2.439024390243901,
+    "cost_ratio": 32.53737968897158,
+    "time_ratio": 1.9568997515578024,
+    "plain": "O vs H1: better quality (+6.1 pts), 32.54x the cost, 1.96x the wall time"
+   },
+   {
+    "quality_diff_pts": 0.0,
+    "spread_pts": 4.878048780487802,
+    "cost_ratio": 1.572459159622887,
+    "time_ratio": 2.4720173366579115,
+    "plain": "A vs S1: same quality (within noise), 1.57x the cost, 2.47x the wall time"
+   },
+   {
+    "quality_diff_pts": -1.2195121951219505,
+    "spread_pts": 4.878048780487802,
+    "cost_ratio": 14.835665230819245,
+    "time_ratio": 7.70956540515453,
+    "plain": "R vs S1: same quality (within noise), 14.84x the cost, 7.71x the wall time"
+   },
+   {
+    "quality_diff_pts": -1.2195121951219505,
+    "spread_pts": 4.878048780487802,
+    "cost_ratio": 9.434690332038379,
+    "time_ratio": 3.1187343595161092,
+    "plain": "R vs A: same quality (within noise), 9.43x the cost, 3.12x the wall time"
+   },
+   {
+    "quality_diff_pts": 1.2195121951219505,
+    "spread_pts": 4.878048780487802,
+    "cost_ratio": 17.777352812808676,
+    "time_ratio": 2.3642246587588462,
+    "plain": "A vs H1: same quality (within noise), 17.78x the cost, 2.36x the wall time"
+   },
+   {
+    "quality_diff_pts": 0.0,
+    "spread_pts": 2.439024390243901,
+    "cost_ratio": 167.72381871224127,
+    "time_ratio": 7.373388676886463,
+    "plain": "R vs H1: same quality (within noise), 167.72x the cost, 7.37x the wall time"
    }
   ],
-  "informative": true,
+  "informative": false,
   "per_task": {
    "S1": {
     "X1-semver": 9,
     "X2-constrained-writing": 6,
     "X3-dates-zones": 7,
     "X4-sql-streaks": 5,
-    "X5-duration-parser": 5,
+    "X5-duration-parser": 6,
     "X6-counting": 6
    },
    "O": {
@@ -2490,7 +2819,7 @@
    },
    "H1": {
     "X1-semver": 9,
-    "X2-constrained-writing": 7,
+    "X2-constrained-writing": 6.5,
     "X3-dates-zones": 7,
     "X4-sql-streaks": 5,
     "X5-duration-parser": 5,
@@ -2500,7 +2829,17 @@
     "X1-semver": 9,
     "X2-constrained-writing": 6,
     "X3-dates-zones": 7,
-    "X4-sql-streaks": 5
+    "X4-sql-streaks": 5,
+    "X5-duration-parser": 6,
+    "X6-counting": 6
+   },
+   "R": {
+    "X1-semver": 9,
+    "X2-constrained-writing": 6.5,
+    "X3-dates-zones": 7,
+    "X4-sql-streaks": 5,
+    "X5-duration-parser": 5,
+    "X6-counting": 6
    }
   }
  }

@@ -1,0 +1,85 @@
+{
+ "text": "<part name=\"q1\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day FROM logins\n),\nr AS (\n  SELECT user_id, day,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS rn\n  FROM d\n),\ng AS (\n  SELECT user_id, day, date(day, '-' || rn || ' days') AS grp\n  FROM r\n),\nruns AS (\n  SELECT user_id, grp, COUNT(*) AS len\n  FROM g\n  GROUP BY user_id, grp\n)\nSELECT user_id, MAX(len) AS longest_streak\nFROM runs\nGROUP BY user_id\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q2\">\n```sql\nWITH d AS (\n  SELECT DISTINCT user_id, day FROM logins\n),\nr AS (\n  SELECT user_id, day,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS rn\n  FROM d\n),\ng AS (\n  SELECT user_id, day, date(day, '-' || rn || ' days') AS grp\n  FROM r\n),\nruns AS (\n  SELECT user_id, grp, COUNT(*) AS len, MIN(day) AS start\n  FROM g\n  GROUP BY user_id, grp\n),\nranked AS (\n  SELECT user_id, start, len,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, start ASC) AS rk\n  FROM runs\n)\nSELECT user_id, start AS streak_start\nFROM ranked\nWHERE rk = 1\nORDER BY user_id;\n```\n</part>\n\n<part name=\"q3\">\n```sql\nWITH RECURSIVE cal(day) AS (\n  SELECT '2026-01-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM cal WHERE day < '2026-01-07'\n)\nSELECT cal.day AS day,\n       COUNT(DISTINCT l.user_id) AS active_users\nFROM cal\nLEFT JOIN logins l ON l.day = cal.day\nGROUP BY cal.day\nORDER BY cal.day;\n```\n</part>",
+ "usd": 0.022060000000000003,
+ "seconds": 20.38705659199968,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.021130000000000003,
+   "seconds": 15.671336751999661,
+   "usage": {
+    "input_tokens": 495,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2014,
+    "output_tokens_details": {
+     "thinking_tokens": 518
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.00093,
+   "seconds": 4.70285539500037,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1930,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1474,
+    "output_tokens_details": {
+     "thinking_tokens": 694
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\nWrite three standalone SQLite queries, each wrapped in its own `<part name=\"q1\">`, `<part name=\"q2\">` or `<part name=\"q3\">` tag. Put only the SQL inside the tags (a code fence is allowed). Don't write prose inside the tags.\n\n**Shared first step: dedupe the days (q1 and q2)**\n- A user can log in several times a day, so start with a CTE that selects `DISTINCT user_id, day`.\n- Compute the row numbers only after this dedupe. If duplicates reach `ROW_NUMBER()`, the streak grouping breaks.\n\n**q1: longest streak per user (gaps-and-islands)**\n1. In a CTE over the deduped rows, compute `rn = ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day)`.\n2. Build a group key that is constant within a run of consecutive days. Use `date(day, '-' || rn || ' days')`, or `julianday(day) - rn`. Consecutive days give the same key because the day and rn both rise by 1.\n3. Group by `user_id, grp`. Take `COUNT(*)` as the run length and `MIN(day)` as the run start.\n4. Group again by `user_id` with `MAX(length)` aliased `longest_streak`.\n5. Output columns are exactly `user_id, longest_streak`, with `ORDER BY user_id` on the final select.\n\n**q2: start day of the longest run (earliest on ties)**\n- Reuse the same run-building CTEs, giving one row per run with `user_id`, `len` and `start`.\n- Rank the runs per user with `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY len DESC, start ASC)` and keep rank 1. The `start ASC` tiebreak is the \"earliest if equal\" rule.\n- Output `user_id, streak_start` (alias `start` accordingly), ordered by `user_id`.\n- Don't use `MAX(len)` together with a bare `MIN(start)` in one group. That can pair the wrong start with the max length.\n\n**q3: daily distinct users for 2026-01-01..2026-01-07, including zeros**\n- Generate the 7 days with a `WITH RECURSIVE` CTE. Start at `'2026-01-01'`, step with `date(d, '+1 day')`, and stop when `d < '2026-01-07'`. A `VALUES` list of 7 dates also works.\n- `LEFT JOIN` the logins onto the calendar with `logins.day = cal.day`. Calendar days must be the left side so that empty days survive.\n- Use `COUNT(DISTINCT logins.user_id)`, not `COUNT(*)`. `COUNT(*)` would return 1 for empty days, and it would also count repeat logins.\n- Output columns are `day, active_users`. Group by the calendar day and `ORDER BY day`.\n- Don't put a date filter on `logins` in the `WHERE` clause. That turns the left join into an inner join and drops the zero days. Put any such filter in the `ON` clause, or skip it, since the calendar already limits the range.\n\n**Pitfalls**\n- Keep column names exactly as specified.\n- Put `ORDER BY` on the outermost select of each query.\n- Each part must be self-contained, with its own `WITH`. Don't reference CTEs from another part.\n- Dates are ISO text, so string comparison and `date()` work. No casting is needed.\n- Use only SQLite-valid syntax. Window functions are fine. Don't use `DATEDIFF`, `GENERATE_SERIES` or `FILTER` tricks that SQLite lacks.\n\n**Check before answering**\nMentally run this sample: user 1 logs in on 01-01 (twice), 01-02, 01-03, 01-05, 01-06; user 2 logs in on 01-02 and 01-04.\n- q1 should give user 1 \u2192 3 and user 2 \u2192 1.\n- q2 should give user 1 \u2192 2026-01-01 and user 2 \u2192 2026-01-02. User 2 has two runs of length 1, so the earlier one wins.\n- q3 should give day 01-01 \u2192 1, 01-02 \u2192 2, 01-03 \u2192 1, 01-04 \u2192 1, 01-05 \u2192 1, 01-06 \u2192 1, 01-07 \u2192 0.\n\nAlso confirm that there are exactly three parts, that the tags are correctly named and closed, and that nothing is left unfinished.",
+ "scores": [
+  {
+   "req": "X4.q1_columns",
+   "ok": true,
+   "detail": "['user_id', 'longest_streak'] "
+  },
+  {
+   "req": "X4.q1_rows",
+   "ok": true,
+   "detail": "[(1, 3), (2, 4), (3, 1), (4, 2), (5, 2)]"
+  },
+  {
+   "req": "X4.q2_rows",
+   "ok": true,
+   "detail": "['user_id', 'streak_start'] [(1, '2026-01-01'), (2, '2025-12-30'), (3, '2026-01-07'), (4, '2026-01-10'), (5, '2026-01-13')] "
+  },
+  {
+   "req": "X4.q3_columns",
+   "ok": true,
+   "detail": "['day', 'active_users'] "
+  },
+  {
+   "req": "X4.q3_rows",
+   "ok": true,
+   "detail": "[('2026-01-01', 2), ('2026-01-02', 2), ('2026-01-03', 2), ('2026-01-04', 0), ('2026-01-05', 2), ('2026-01-06', 2), ('2026-01-07', 2)]"
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "X4-sql-streaks",
+ "kind": "x",
+ "holdout": false
+}

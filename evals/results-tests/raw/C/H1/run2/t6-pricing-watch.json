@@ -1,0 +1,72 @@
+{
+ "text": "I can't run anything or reach the network from here, so I haven't tested this or confirmed the pages load. The files below set up a daily GitHub Actions job that fetches the three pages, compares the visible text to the last snapshot, and emails a unified diff when something changes. It should cost $0 to run on GitHub's free tier, well under $5/month. Replace the placeholder URLs and fill in the questions below before enabling it.\n\n<file path=\"config/competitors.json\">\n{\n  \"min_lines\": 5,\n  \"competitors\": [\n    {\n      \"id\": \"competitor-a\",\n      \"name\": \"Competitor A\",\n      \"url\": \"https://competitor-a.example/pricing\",\n      \"selector\": null,\n      \"ignore_patterns\": []\n    },\n    {\n      \"id\": \"competitor-b\",\n      \"name\": \"Competitor B\",\n      \"url\": \"https://competitor-b.example/pricing\",\n      \"selector\": null,\n      \"ignore_patterns\": []\n    },\n    {\n      \"id\": \"competitor-c\",\n      \"name\": \"Competitor C\",\n      \"url\": \"https://competitor-c.example/pricing\",\n      \"selector\": null,\n      \"ignore_patterns\": []\n    }\n  ]\n}\n</file>\n\n<file path=\"scripts/monitor.py\">\n#!/usr/bin/env python3\n\"\"\"\nDaily pricing-page monitor.\n\nFetches each competitor page, extracts visible text, compares it with the\nlast saved snapshot, and emails a unified diff if anything changed.\n\nSnapshots are only updated after the email is sent successfully, so a\nfailed send means the change will be reported again on the next run.\n\"\"\"\nimport difflib\nimport json\nimport os\nimport pathlib\nimport re\nimport smtplib\nimport sys\nfrom email.message import EmailMessage\n\nimport requests\nfrom bs4 import BeautifulSoup\n\nROOT = pathlib.Path(__file__).resolve().parent.parent\nCONFIG_PATH = ROOT / \"config\" / \"competitors.json\"\nSNAP_DIR = ROOT / \"snapshots\"\nHEADERS = {\n    \"User-Agent\": \"Mozilla/5.0 (compatible; PricingMonitor/1.0; +internal)\",\n    \"Accept-Language\": \"en-US,en;q=0.9\",\n}\nMAX_BODY_CHARS = 150_000\n\n\ndef fetch(url: str) -> str:\n    resp = requests.get(url, headers=HEADERS, timeout=30, allow_redirects=True)\n    resp.raise_for_status()\n    return resp.text\n\n\ndef extract_lines(html: str, selector=None, ignore_patterns=()) -> list[str]:\n    soup = BeautifulSoup(html, \"html.parser\")\n    for tag in soup([\"script\", \"style\", \"noscript\", \"svg\", \"iframe\", \"template\"]):\n        tag.decompose()\n\n    if selector:\n        root = soup.select_one(selector)\n        if root is None:\n            raise ValueError(f\"selector {selector!r} matched nothing\")\n    else:\n        root = soup.body or soup\n\n    lines = []\n    for raw in root.get_text(\"\\n\").splitlines():\n        line = re.sub(r\"\\s+\", \" \", raw).strip()\n        if line:\n            lines.append(line)\n\n    for pat in ignore_patterns:\n        rx = re.compile(pat)\n        lines = [l for l in lines if not rx.search(l)]\n    return lines\n\n\ndef make_diff(name: str, old: str, new: str) -> str:\n    return \"\".join(\n        difflib.unified_diff(\n            old.splitlines(keepends=True),\n            new.splitlines(keepends=True),\n            fromfile=f\"{name} (previous)\",\n            tofile=f\"{name} (current)\",\n            n=2,\n        )\n    )\n\n\ndef send_email(subject: str, body: str) -> None:\n    if len(body) > MAX_BODY_CHARS:\n        body = body[:MAX_BODY_CHARS] + \"\\n\\n[truncated]\"\n\n    msg = EmailMessage()\n    msg[\"Subject\"] = subject\n    msg[\"From\"] = os.environ[\"EMAIL_FROM\"]\n    msg[\"To\"] = os.environ[\"EMAIL_TO\"]\n    msg.set_content(body)\n\n    host = os.environ[\"SMTP_HOST\"]\n    port = int(os.environ.get(\"SMTP_PORT\", \"587\"))\n    with smtplib.SMTP(host, port, timeout=30) as smtp:\n        smtp.starttls()\n        smtp.login(os.environ[\"SMTP_USER\"], os.environ[\"SMTP_PASSWORD\"])\n        smtp.send_message(msg)\n\n\ndef main() -> int:\n    cfg = json.loads(CONFIG_PATH.read_text(encoding=\"utf-8\"))\n    min_lines = cfg.get(\"min_lines\", 5)\n    SNAP_DIR.mkdir(exist_ok=True)\n\n    changes = []    # (name, url, diff_text)\n    errors = []     # strings\n    baselines = []  # names with no previous snapshot\n    pending = {}    # path -> new text, written only after successful send\n\n    for comp in cfg[\"competitors\"]:\n        name, url = comp[\"name\"], comp[\"url\"]\n        snap_path = SNAP_DIR / f\"{comp['id']}.txt\"\n        try:\n            html = fetch(url)\n            lines = extract_lines(\n                html, comp.get(\"selector\"), comp.get(\"ignore_patterns\", [])\n            )\n            if len(lines) < min_lines:\n                raise ValueError(\n                    f\"only {len(lines)} text lines extracted (possible block, \"\n                    \"captcha, or JavaScript-rendered page)\"\n                )\n        except Exception as exc:  # keep going so one bad page doesn't stop the rest\n            errors.append(f\"{name} ({url}): {exc}\")\n            continue\n\n        new_text = \"\\n\".join(lines) + \"\\n\"\n\n        if not snap_path.exists():\n            baselines.append(name)\n            pending[snap_path] = new_text\n            continue\n\n        old_text = snap_path.read_text(encoding=\"utf-8\")\n        if old_text != new_text:\n            changes.append((name, url, make_diff(name, old_text, new_text)))\n            pending[snap_path] = new_text\n\n    if not changes and not errors and not baselines:\n        print(\"No changes on any page.\")\n        return 0\n\n    parts = []\n    if changes:\n        parts.append(f\"{len(changes)} pricing page(s) changed.\\n\")\n        for name, url, diff in changes:\n            parts.append(f\"=== {name} ===\\n{url}\\n\\n{diff or '(text differs only in whitespace/order)'}\\n\")\n    if errors:\n        parts.append(\"Fetch errors (snapshots left unchanged):\\n\" + \"\\n\".join(f\"- {e}\" for e in errors) + \"\\n\")\n    if baselines:\n        parts.append(\"First-run baselines saved (no diff yet): \" + \", \".join(baselines) + \"\\n\")\n\n    subject_bits = []\n    if changes:\n        subject_bits.append(f\"{len(changes)} changed\")\n    if errors:\n        subject_bits.append(f\"{len(errors)} error(s)\")\n    if baselines and not changes and not errors:\n        subject_bits.append(\"baseline saved\")\n    subject = \"[Pricing monitor] \" + \", \".join(subject_bits)\n\n    # Send first. If this raises, the script exits non-zero and no snapshot\n    # is written, so the change is reported again next run.\n    send_email(subject, \"\\n\".join(parts))\n\n    for path, text in pending.items():\n        path.write_text(text, encoding=\"utf-8\")\n\n    print(subject)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n</file>\n\n<file path=\"requirements.txt\">\nrequests==2.32.3\nbeautifulsoup4==4.12.3\n</file>\n\n<file path=\".github/workflows/pricing-monitor.yml\">\nname: Pricing monitor\n\non:\n  schedule:\n    - cron: \"0 13 * * *\"   # daily at 13:00 UTC (GitHub may delay scheduled runs a few minutes)\n  workflow_dispatch:\n\npermissions:\n  contents: write          # needed to commit updated snapshots\n\nconcurrency:\n  group: pricing-monitor\n  cancel-in-progress: false\n\njobs:\n  monitor:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n          cache: pip\n\n      - name: Install dependencies\n        run: pip install -r requirements.txt\n\n      - name: Check pages and email changes\n        env:\n          SMTP_HOST: ${{ secrets.SMTP_HOST }}\n          SMTP_PORT: ${{ secrets.SMTP_PORT }}\n          SMTP_USER: ${{ secrets.SMTP_USER }}\n          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}\n          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}\n          EMAIL_TO: ${{ secrets.EMAIL_TO }}\n        run: python scripts/monitor.py\n\n      - name: Commit updated snapshots\n        run: |\n          git config user.name \"pricing-monitor\"\n          git config user.email \"pricing-monitor@users.noreply.github.com\"\n          git add snapshots/\n          if ! git diff --cached --quiet; then\n            git commit -m \"Update pricing snapshots $(date -u +%F)\"\n            git push\n          fi\n</file>\n\n<file path=\"snapshots/.gitkeep\">\n</file>\n\n<file path=\"README.md\">\n# Competitor pricing monitor\n\nChecks three competitor pricing pages every day and emails a diff when the visible text changes.\n\n## Setup\n\n1. Put this repo on GitHub. A private repo works; GitHub's free tier includes 2,000 Actions minutes/month for private repos. This job uses about 1 minute a day (roughly 30 minutes a month).\n2. Edit `config/competitors.json` with the real names and URLs.\n3. Add these repository secrets (Settings \u2192 Secrets and variables \u2192 Actions):\n   - `SMTP_HOST`, for example `smtp.gmail.com`, or your SES/SendGrid SMTP endpoint\n   - `SMTP_PORT`, usually `587`\n   - `SMTP_USER` and `SMTP_PASSWORD`. For Gmail, use an app password.\n   - `EMAIL_FROM`, the sender address\n   - `EMAIL_TO`, your address\n4. Run the workflow once manually (Actions \u2192 Pricing monitor \u2192 Run workflow). The first run saves baselines and sends no diff email. Check that it reports no fetch errors.\n\n## Behavior\n\n- **Change detected:** an email with a unified diff per page. The new snapshot is committed to the repo, so git history doubles as a pricing archive.\n- **Fetch error or too little text:** you get an email listing the error, and that page's snapshot is left alone so the next change still diffs correctly.\n- **No change:** no email.\n- **Email fails:** the run fails and no snapshot is saved, so the change is reported again the next day.\n\n## Tuning noise\n\nIf a page includes timestamps, cookie banners, or A/B-test copy that changes every visit:\n- Set `selector` to the CSS selector for the pricing block (e.g. `\"main .pricing-table\"`).\n- Add regexes to `ignore_patterns` to drop matching lines (e.g. `\"^Updated \\\\d\"`).\n\n## Limitations\n\n- Pages that render prices with JavaScript after load will show few or no lines. The script flags this as an error. Fixing it requires a headless browser, which adds cost and complexity.\n- Sites that block bots or show captchas will also be reported as errors.\n- GitHub disables scheduled workflows in repos with no activity for 60 days. The daily snapshot commits count as activity, so this should not happen unless changes stop being committed for that long.\n</file>\n\n<questions>\n1. What are the three competitors' pricing page URLs? I've used placeholders in `config/competitors.json`.\n2. Which email should receive the alerts, and which sending method do you want to use: a Gmail app password, SES, SendGrid, or something else? This determines the SMTP secrets. Note that Gmail's free sending is fine at this volume.\n3. Is the repo okay being private on GitHub? If you need it hosted elsewhere, tell me where, because the scheduler is GitHub Actions.\n4. Do any of the pages render prices with JavaScript, or sit behind a bot check or login? If so, the simple fetcher won't see the prices, and I'd need to add a headless browser, which increases complexity and may add cost.\n5. Do you want a daily \"no changes\" confirmation email, or only alerts when something changes or breaks?\n6. Do you want alerts sent to Slack or another channel in addition to or instead of email?\n</questions>",
+ "usd": 0.0038989999999999997,
+ "seconds": 30.003250642999774,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0038989999999999997,
+   "seconds": 29.99232170400046,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 155,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 7767,
+    "output_tokens_details": {
+     "thinking_tokens": 3440
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t6-pricing-watch.R1",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t6-pricing-watch.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t6-pricing-watch.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t6-pricing-watch.R4",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t6-pricing-watch.R5",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t6-pricing-watch.R6",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t6-pricing-watch.R7",
+   "ok": true,
+   "scored": true
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "t6-pricing-watch",
+ "kind": "frozen",
+ "holdout": false
+}

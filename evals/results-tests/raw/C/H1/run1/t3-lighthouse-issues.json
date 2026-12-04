@@ -45,7 +45,7 @@
   },
   {
    "req": "t3-lighthouse-issues.R4",
-   "ok": false,
+   "ok": true,
    "scored": true
   },
   {
@@ -68,5 +68,42 @@
  "run": 1,
  "task": "t3-lighthouse-issues",
  "kind": "frozen",
- "holdout": false
+ "holdout": false,
+ "scores_v1": [
+  {
+   "req": "t3-lighthouse-issues.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R4",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R6",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R7",
+   "ok": true,
+   "scored": true
+  }
+ ]
 }

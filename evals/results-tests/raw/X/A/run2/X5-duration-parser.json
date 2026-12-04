@@ -1,0 +1,95 @@
+{
+ "text": "<part name=\"code\">\n```python\nimport re\nfrom fractions import Fraction\n\n_UNIT_SECONDS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n_UNIT_RANK = {\"d\": 0, \"h\": 1, \"m\": 2, \"s\": 3}\n\n_GROUP = r\"[0-9]+(?:\\.[0-9]+)?[dhmsDHMS]\"\n_COMPACT_BODY_RE = re.compile(_GROUP + r\"(?: ?\" + _GROUP + r\")*\")\n_GROUP_RE = re.compile(r\"([0-9]+(?:\\.[0-9]+)?)([dhmsDHMS])\")\n\n_ISO_RE = re.compile(\n    r\"P(?:([0-9]+)D)?\"\n    r\"(T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?\"\n)\n\n\ndef _parse_iso(s):\n    m = _ISO_RE.fullmatch(s)\n    if m is None:\n        raise ValueError(\"invalid ISO 8601 duration: %r\" % (s,))\n    days, time_part, hours, minutes, seconds = m.group(1, 2, 3, 4, 5)\n    if days is None and time_part is None:\n        raise ValueError(\"ISO duration has no components: %r\" % (s,))\n    if time_part is not None and hours is None and minutes is None and seconds is None:\n        raise ValueError(\"ISO duration has 'T' without time components: %r\" % (s,))\n    total = 0\n    if days is not None:\n        total += int(days) * 86400\n    if hours is not None:\n        total += int(hours) * 3600\n    if minutes is not None:\n        total += int(minutes) * 60\n    if seconds is not None:\n        total += int(seconds)\n    return total\n\n\ndef _parse_compact(s):\n    negative = False\n    body = s\n    if body.startswith(\"-\"):\n        negative = True\n        body = body[1:]\n    if _COMPACT_BODY_RE.fullmatch(body) is None:\n        raise ValueError(\"invalid duration: %r\" % (s,))\n\n    total = Fraction(0)\n    last_rank = -1\n    for number, unit in _GROUP_RE.findall(body):\n        unit = unit.lower()\n        rank = _UNIT_RANK[unit]\n        if rank <= last_rank:\n            raise ValueError(\"units out of order or repeated: %r\" % (s,))\n        last_rank = rank\n        total += Fraction(number) * _UNIT_SECONDS[unit]\n\n    if total.denominator != 1:\n        raise ValueError(\"duration is not a whole number of seconds: %r\" % (s,))\n    if negative:\n        total = -total\n    return int(total)\n\n\ndef parse_duration(s):\n    \"\"\"Parse a strict compact or ISO 8601 (subset) duration into whole seconds.\"\"\"\n    if not isinstance(s, str):\n        raise ValueError(\"duration must be a str\")\n    if s.startswith(\"P\"):\n        return _parse_iso(s)\n    return _parse_compact(s)\n\n\nif __name__ == \"__main__\":\n    # Valid cases\n    assert parse_duration(\"1h30m\") == 5400\n    assert parse_duration(\"PT45M\") == 2700\n    assert parse_duration(\"2d 3h\") == 183600\n    assert parse_duration(\"-15m\") == -900\n    assert parse_duration(\"1.5h\") == 5400\n    assert parse_duration(\"-0s\") == 0\n    assert parse_duration(\"1d\") == 86400\n    assert parse_duration(\"1d1h1m1s\") == 90061\n    assert parse_duration(\"1d 1h 1m 1s\") == 90061\n    assert parse_duration(\"1h30m\") == parse_duration(\"1h30m\")\n    assert parse_duration(\"0.5m\") == 30\n    assert parse_duration(\"PT1H\") == 3600\n    assert parse_duration(\"P1D\") == 86400\n    assert parse_duration(\"P1DT2H3M4S\") == 86400 + 7200 + 180 + 4\n    assert parse_duration(\"PT0S\") == 0\n\n    # Invalid cases\n    invalid = [\n        \"\", \"h\", \"1h1h\", \"1m1h\", \"1.5.2h\", \"0.5s\", \"1h  30m\", \"--1h\",\n        \"P\", \"PT\", \"P1Y\", \"pt1h\", \"-\", \".5h\", \"1.h\", \"1 h\", \" 1h\", \"1h \",\n        \"1h\\n\", \"1h30m\\n\", \"P1DT\", \"PT1.5H\", \"P1.5D\", \"-PT1H\", \"PT-1H\",\n        \"1H\", \"PT1h\", \"P1W\", \"\\u0661h\", 5, None,\n    ]\n    for bad in invalid:\n        try:\n            parse_duration(bad)\n        except ValueError:\n            pass\n        else:\n            raise AssertionError(\"expected ValueError for %r\" % (bad,))\n\n    print(\"all checks passed\")\n```\n</part>\n\n<part name=\"answer\">\n```json\n{\"total_seconds\": 196200}\n```\n</part>",
+ "usd": 0.027095400000000002,
+ "seconds": 30.4594944140008,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.025372000000000002,
+   "seconds": 18.852554056999907,
+   "usage": {
+    "input_tokens": 671,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2403,
+    "output_tokens_details": {
+     "thinking_tokens": 1104
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0017234,
+   "seconds": 11.594059029000164,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1909,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3065,
+    "output_tokens_details": {
+     "thinking_tokens": 1397
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\n**Elements**\n1. `code` part: one Python module defining `parse_duration(s) -> int`.\n2. `answer` part: a JSON object `{\"total_seconds\": <int>}`.\n\n**How to build `parse_duration`**\n- Reject non-`str` input with `ValueError`.\n- Decide the form first. If `s` starts with `P` (uppercase), use the ISO branch. Otherwise use the compact branch. Lowercase `pt1h` falls to compact and fails there, which is correct.\n- Use `re.fullmatch`, not `match` or `$`. This avoids accepting a trailing newline. Write digits as `[0-9]`, not `\\d`, so Unicode digits are rejected.\n- **Compact branch**\n  - Strip one optional leading `-` and remember the sign. `--1h` and a bare `-` must then fail.\n  - Define a group as `[0-9]+(?:\\.[0-9]+)?[dhmsDHMS]`.\n  - The body must fullmatch `G(?: ?G)*`. This allows no space or exactly one space between groups, and no leading or trailing space.\n  - Extract the groups with `findall` or `finditer`.\n  - Lowercase the units. Require them to be strictly increasing in the order d, h, m, s. This enforces both \"at most once\" and the ordering, so `1h1h` and `1m1h` fail.\n  - Use `fractions.Fraction` for the arithmetic, because `Fraction(\"1.5\")` is exact. Never use float. Sum number \u00d7 {d: 86400, h: 3600, m: 60, s: 1}.\n  - If the total's denominator is not 1, raise `ValueError`. This is why `0.5s` fails and `1.5h` passes. Apply the sign, then return `int`.\n- **ISO branch**\n  - Use one regex, roughly `P(?:(\\d+)D)?(?:T(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?)?`, with `[0-9]` digits.\n  - Then enforce the extra rules in code:\n    - at least one component present, so `P` fails;\n    - if `T` is present, at least one of H/M/S follows it, so `PT` and `P1DT` fail.\n  - Uppercase only, integers only, no sign, no weeks/years (`P1Y` fails).\n  - Return the sum in seconds.\n- Raise `ValueError` with a short message on every failure path. Make sure no other exception type can escape, such as `AttributeError` from a `None` match.\n- Add a small `if __name__ == \"__main__\":` block with asserts. It should cover the valid cases and every invalid example from the task.\n\n**Pitfalls**\n- Float rounding errors, for example `0.1`-style values.\n- `$` accepting a trailing `\\n`.\n- `\\d` matching non-ASCII digits.\n- Accepting `.5h`, `1.h`, `1 h` or `1h  30m`.\n- Allowing the empty string.\n- Letting ISO accept lowercase letters, or letting compact reject uppercase `1H`.\n- Treating `-0s` badly. It should simply return 0.\n\n**Answer part**\n- Evaluate each of the five durations by hand:\n  - `1h30m` = 5400\n  - `PT45M` = 2700\n  - `2d 3h` = 183600\n  - `-15m` = -900\n  - `1.5h` = 5400\n- Add them yourself and double-check the sum.\n- Output it as valid JSON, e.g. `{\"total_seconds\": N}`, with an integer and no extra keys.\n\n**Final check before answering**\n- Mentally run every invalid example from the task through your code and confirm each raises `ValueError`.\n- Confirm the five valid inputs give the values above.\n- Confirm the output has exactly two parts, `<part name=\"code\">` and `<part name=\"answer\">`, each properly closed.",
+ "scores": [
+  {
+   "req": "X5.compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.decimals",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.negative",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.answer",
+   "ok": true,
+   "detail": "{'total_seconds': 196200}"
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "X5-duration-parser",
+ "kind": "x",
+ "holdout": false
+}

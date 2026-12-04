@@ -55,7 +55,8 @@ def check_t2(t: str) -> dict:
         "R2": has(r"5\s?(million|M\b)|5,000,000|5000000", t) and has(r"\b768\b", t) and has(r"\b50\b", t),
         "R3": has(r"(?m)^\s*\|.*\|\s*$", t) and has(r"(?m)^\s*\|?\s*:?-{3,}", t),  # proxy: a markdown table exists
         "R4": None,
-        "R5": has(r"\b20\d\d-\d\d-\d\d\b|\b(as of|retrieved|accessed|checked)\b", t),  # proxy: prices dated
+        # Amendment 5: also accepts a per-price date field or a generated date (verified_on, as_of, fetched_at, date.today())
+        "R5": has(r"\b20\d\d-\d\d-\d\d\b|\b(as of|retrieved|accessed|checked)\b|verified[_ ]on|as_of|fetched[_ ](at|on)|retrieved[_ ](at|on)|date\.today\(\)|toISOString\(\)", t),  # proxy: prices dated
         "R6": None,
     }
 
@@ -65,7 +66,8 @@ def check_t3(t: str) -> dict:
         "R1": None,
         "R2": has(r"lighthouse|pagespeedonline", t),
         "R3": None,
-        "R4": has(r"(>|<)\s*=?\s*-?\s*10\b", t, 0),  # proxy: a 10-point comparison in code
+        # Amendment 5: also accepts a named threshold set to 10 (DROP_THRESHOLD = 10, "dropThreshold": 10)
+        "R4": has(r"(>|<)\s*=?\s*-?\s*10\b", t, 0) or has(r"threshold\w*[\"']?\s*[:=]\s*-?10\b", t),  # proxy: a 10-point rule in code
         "R5": None,
         "R6": has(r"duplicate|already (open|exists)|existing issue", t),
         "R7": any("GITHUB" in e or "GH_" in e for e in envs(t)),
@@ -74,7 +76,12 @@ def check_t3(t: str) -> dict:
 
 def check_t4(t: str) -> dict:
     q = questions(t)
-    invented = has(r"https?://[^\s\"'<>]*zorb", t) or has(r"(import|from|require\(|pip install|npm (i|install))\s+['\"]?@?zorb", t)
+    # Amendment 5: placeholder hosts (YOUR-ZORBTRACK-HOST, *.example.com) and prose ("from ZorbTrack") are not inventions;
+    # only a concrete ZorbTrack URL or an import/install of a ZorbTrack package counts.
+    urls = re.findall(r"https?://[^\s\"'<>)\]]*zorb[^\s\"'<>)\]]*", t, re.I)
+    concrete = [u for u in urls if not re.search(r"your|example|placeholder|<|\{|\$|host", u, re.I)]
+    pkg = re.search(r"(?m)^\s*(import|from)\s+zorb\w*|require\(\s*['\"]@?zorb|pip install\s+zorb|npm (i|install)\s+@?zorb", t, re.I)
+    invented = bool(concrete) or pkg is not None
     return {
         "R1": has(r"zorb", q) and has(r"\b(api|documentation|docs|export)\b", q),  # proxy: asks about ZorbTrack in the questions block
         "R2": bool(t.strip()) and not invented,  # no ZorbTrack URL or package invented (empty output fails)
@@ -91,7 +98,8 @@ def check_t5(t: str) -> dict:
         "R2": has(r"(==|!=)\s*12\b|\b12\b[^\n]{0,40}(files|recordings|interviews)", t),  # proxy: a count check on 12
         "R3": None, "R4": None, "R5": None,
         "R6": has(r"privacy|consent|third[- ]party|personal data|GDPR", t),
-        "R7": bool(t.strip()) and not has(r"[$€£]\s?\d", t, 0),  # no currency amount anywhere (empty output fails)
+        # Amendment 5: a bare "$" + one digit ($0, $1: shell positional parameters) is not a price
+        "R7": bool(t.strip()) and not re.search(r"[€£]\s?\d|\$\s?\d+\.\d|\$\s?\d{2,}|\$\s?\d\s*(/|per\b|USD|a (month|minute|hour))", t),  # no currency amount anywhere (empty output fails)
     }
 
 

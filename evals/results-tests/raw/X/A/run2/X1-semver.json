@@ -1,0 +1,105 @@
+{
+ "text": "<part name=\"code\">\n```python\nimport re\n\n_NUM_RE = re.compile(r\"[0-9]+\")\n_IDENT_RE = re.compile(r\"[0-9A-Za-z-]+\")\n\n\ndef _parse(version):\n    \"\"\"Parse a SemVer string into (core_tuple, prerelease_list).\n\n    Build metadata is validated and then discarded.\n    \"\"\"\n    if not isinstance(version, str):\n        raise ValueError(\"version must be a string\")\n\n    core_and_pre, plus, build = version.partition(\"+\")\n    if plus:\n        if not build:\n            raise ValueError(\"empty build metadata: %r\" % version)\n        for ident in build.split(\".\"):\n            if not _IDENT_RE.fullmatch(ident):\n                raise ValueError(\"invalid build identifier: %r\" % version)\n\n    core, dash, pre = core_and_pre.partition(\"-\")\n    parts = core.split(\".\")\n    if len(parts) != 3:\n        raise ValueError(\"invalid core version: %r\" % version)\n\n    nums = []\n    for part in parts:\n        if not _NUM_RE.fullmatch(part):\n            raise ValueError(\"invalid numeric part: %r\" % version)\n        if len(part) > 1 and part[0] == \"0\":\n            raise ValueError(\"leading zero in version: %r\" % version)\n        nums.append(int(part))\n\n    prerelease = []\n    if dash:\n        if not pre:\n            raise ValueError(\"empty pre-release: %r\" % version)\n        for ident in pre.split(\".\"):\n            if not _IDENT_RE.fullmatch(ident):\n                raise ValueError(\"invalid pre-release identifier: %r\" % version)\n            if _NUM_RE.fullmatch(ident):\n                if len(ident) > 1 and ident[0] == \"0\":\n                    raise ValueError(\"leading zero in pre-release: %r\" % version)\n                prerelease.append((0, int(ident)))\n            else:\n                prerelease.append((1, ident))\n\n    return tuple(nums), prerelease\n\n\ndef compare(a, b):\n    \"\"\"Return -1, 0 or 1 according to SemVer 2.0.0 precedence.\"\"\"\n    core_a, pre_a = _parse(a)\n    core_b, pre_b = _parse(b)\n\n    if core_a != core_b:\n        return -1 if core_a < core_b else 1\n    if not pre_a and not pre_b:\n        return 0\n    if not pre_a:\n        return 1\n    if not pre_b:\n        return -1\n    if pre_a == pre_b:\n        return 0\n    return -1 if pre_a < pre_b else 1\n\n\ndef max_satisfying(versions, spec):\n    \"\"\"Return the highest non-pre-release version in versions matching spec, or None.\"\"\"\n    if not isinstance(spec, str):\n        raise ValueError(\"spec must be a string\")\n\n    if spec.startswith(\">=\"):\n        op = \">=\"\n        rest = spec[2:]\n    elif spec.startswith(\"^\"):\n        op = \"^\"\n        rest = spec[1:]\n    elif spec.startswith(\"~\"):\n        op = \"~\"\n        rest = spec[1:]\n    else:\n        op = \"=\"\n        rest = spec\n\n    core, pre = _parse(rest)\n    if pre:\n        raise ValueError(\"pre-release not allowed in spec: %r\" % spec)\n\n    lower = core\n    upper = None\n    if op == \"^\":\n        x, y, z = core\n        if x > 0:\n            upper = (x + 1, 0, 0)\n        elif y > 0:\n            upper = (0, y + 1, 0)\n        else:\n            upper = (0, 0, z + 1)\n    elif op == \"~\":\n        x, y, _ = core\n        upper = (x, y + 1, 0)\n\n    best = None\n    for candidate in versions:\n        c_core, c_pre = _parse(candidate)\n        if c_pre:\n            continue\n        if op == \"=\":\n            if c_core != core:\n                continue\n        else:\n            if c_core < lower:\n                continue\n            if upper is not None and c_core >= upper:\n                continue\n        if best is None or compare(candidate, best) > 0:\n            best = candidate\n    return best\n```\n</part>\n\n<part name=\"sorted\">\n```json\n[\"0.9.12\", \"1.0.0-alpha\", \"1.0.0-alpha.1\", \"1.0.0-alpha.beta\", \"1.0.0-beta\", \"1.0.0-beta.2\", \"1.0.0-beta.11\", \"1.0.0-rc.1\", \"1.0.0\", \"1.0.1-0\"]\n```\n</part>",
+ "usd": 0.0345666,
+ "seconds": 34.21788506400026,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.032604,
+   "seconds": 22.696182508000675,
+   "usage": {
+    "input_tokens": 957,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3069,
+    "output_tokens_details": {
+     "thinking_tokens": 1004
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0019626,
+   "seconds": 11.509279527999752,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2961,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3333,
+    "output_tokens_details": {
+     "thinking_tokens": 1849
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "**Handoff plan**\n\n**Elements:** (1) a version parser, (2) `compare`, (3) `max_satisfying`, (4) the hand-sorted list. Output two parts, `code` and `sorted`, each wrapped in `<part name=\"...\">` tags. Put only the content inside the tags.\n\n**1. Parser (shared helper)**\n- Raise `ValueError` for any non-string input or invalid version.\n- Split on the first `+` to get build metadata. Then split the remainder on the first `-` to get the pre-release. Pre-release identifiers may themselves contain hyphens, so do not split on every `-`.\n- The core must be exactly three dot-separated parts. Each part must match `[0-9]+` with no leading zero (`0` is fine, `00` and `01` are not).\n- If a `-` was present, the pre-release must be non-empty, so `1.0.0-` is invalid. Split it on `.`. Every identifier must be non-empty and match `[0-9A-Za-z-]+`. If an identifier is all digits, it must not have a leading zero. `0a` and `-01` style alphanumerics are valid.\n- If a `+` was present, the build must be non-empty and split on `.`. Each identifier must be non-empty and match `[0-9A-Za-z-]+`. Leading zeros are allowed in build identifiers.\n- Pitfalls:\n  - Use `re.fullmatch` or explicit character checks, not `$`, which accepts a trailing newline.\n  - Use `[0-9]`, not `\\d`, because `\\d` accepts Unicode digits.\n  - Reject whitespace.\n  - Return `(major, minor, patch, prerelease_list)` with ints for the core. Drop the build metadata.\n\n**2. `compare(a, b)`**\n- Parse both. Compare `(major, minor, patch)` as int tuples first.\n- If the cores are equal:\n  - If one has a pre-release and the other doesn't, the one without is higher.\n  - If neither has one, return 0.\n  - Otherwise compare the identifiers pairwise. Two numeric identifiers compare as ints. Two alphanumeric identifiers compare as plain Python strings, which is ASCII order. A numeric identifier is lower than an alphanumeric one.\n  - If all shared identifiers are equal, the longer list wins. If the lists are also the same length, return 0.\n- Return exactly -1, 0 or 1, not arbitrary ints.\n- Build metadata must not affect the result, so `1.0.0+a` and `1.0.0+b` compare as 0.\n\n**3. `max_satisfying(versions, spec)`**\n- Parse the spec. If it starts with `>=`, `^` or `~`, strip that prefix. Otherwise treat it as an exact version. Parse the remainder as a version, and raise `ValueError` if it is invalid. Reject a pre-release in the spec as `ValueError`.\n- Define a lower bound and an optional exclusive upper bound as core tuples:\n  - `^`: if X>0, upper is (X+1,0,0). If X==0 and Y>0, upper is (0,Y+1,0). If both are 0, upper is (0,0,Z+1).\n  - `~`: upper is (X,Y+1,0).\n  - `>=`: no upper bound.\n  - exact: the core tuple must equal the spec's core tuple.\n- A candidate satisfies the spec only if it has no pre-release and `lower <= core < upper`. Compare core tuples directly.\n- Parse every candidate, so an invalid version string raises `ValueError`. Skip candidates that have a pre-release.\n- Track the best candidate and replace it only when `compare(candidate, best) > 0`. Return the original string, including any build metadata, or `None` if nothing matches. An empty list returns `None`.\n\n**Code hygiene:** use only the standard library (`re` at most). Include the full module with imports and no placeholder text. Do not add a `main` that prints anything.\n\n**4. `sorted` part**\n- Do this by hand and do not just copy the input order. Sort into three groups by core:\n  - `0.9.12` is lowest.\n  - The `1.0.0` family comes next, including its pre-releases.\n  - `1.0.1-0` is highest.\n- Within the `1.0.0` family, every pre-release is below plain `1.0.0`, which is last in that group. Order the pre-releases by comparing identifiers left to right:\n  - A shorter list that is a prefix of a longer one is lower, so `alpha` comes before `alpha.1`.\n  - A numeric identifier is lower than an alphanumeric one, so `alpha.1` comes before `alpha.beta`.\n  - The first identifiers order as `alpha` < `beta` < `rc`.\n  - Numeric identifiers compare as ints, so `beta.2` comes before `beta.11`. A plain `beta` comes before both.\n- Write out the full chain of ten, and confirm that all ten input strings appear exactly once and that there are no extras. Output a valid JSON array of strings with double quotes.\n\n**Check before answering**\n- Mentally run these cases:\n  - `compare(\"1.0.0\",\"1.0.0+x\")` is 0.\n  - `compare(\"1.0.0-alpha\",\"1.0.0\")` is -1.\n  - `compare(\"1.0.0-beta.2\",\"1.0.0-beta.11\")` is -1.\n  - `compare(\"1.0.0-1\",\"1.0.0-a\")` is -1.\n  - `\"01.0.0\"`, `\"1.0\"`, `\"1.0.0-\"`, `\"1.0.0-a..b\"`, `\"1.0.0-01\"`, `\"1.0.0+\"` and `\"1.0.0-\u00e9\"` all raise `ValueError`.\n  - `max_satisfying([\"0.2.3\",\"0.2.9\",\"0.3.0\"],\"^0.2.3\")` is `\"0.2.9\"`.\n  - `^0.0.3` matches only 0.0.3.\n  - `~1.2.3` excludes 1.3.0.\n  - `[\"1.5.0-rc.1\"]` with `>=1.0.0` gives `None`.\n- Confirm the module has no syntax errors and that both function names match the spec exactly.",
+ "scores": [
+  {
+   "req": "X1.core",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.prerelease_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.build_ignored",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.invalid_raises",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.edge_valid",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.caret",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.tilde_ge_exact_none",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.prerelease_excluded",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.sorted",
+   "ok": true,
+   "detail": "['0.9.12', '1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.1-0']"
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "X1-semver",
+ "kind": "x",
+ "holdout": false
+}

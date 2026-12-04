@@ -1,0 +1,99 @@
+{
+ "text": "I couldn't check the ZorbTrack 7 API or your Google Sheet from here, so the script is written against assumed endpoint names, field names and auth. The questions at the end list what to confirm before the first run.\n\n<file path=\"zorbtrack_to_sheets/export_open_tickets.py\">\n#!/usr/bin/env python3\n\"\"\"\nExport open ZorbTrack 7 tickets to a Google Sheet.\n\nOutput: one row per open ticket with columns\n    Ticket ID | Title | Assignee | Age (days)\n\nAge (days) = whole days between the ticket's created timestamp and now (UTC).\n\nConfiguration is read from environment variables (see config.env.example).\n\"\"\"\n\nimport datetime as dt\nimport os\nimport sys\nfrom typing import Any, Dict, Iterator, List, Optional\n\nimport gspread\nimport requests\n\nHEADER = [\"Ticket ID\", \"Title\", \"Assignee\", \"Age (days)\"]\n\n\ndef require_env(name: str) -> str:\n    value = os.environ.get(name, \"\").strip()\n    if not value:\n        sys.exit(f\"ERROR: required environment variable {name} is not set\")\n    return value\n\n\ndef get_path(obj: Any, dotted: str) -> Any:\n    \"\"\"Return obj['a']['b'] for dotted='a.b'; None if any level is missing.\"\"\"\n    cur = obj\n    for part in dotted.split(\".\"):\n        if not isinstance(cur, dict):\n            return None\n        cur = cur.get(part)\n    return cur\n\n\ndef iter_tickets(session: requests.Session, base_url: str, path: str,\n                 page_size: int, items_key: Optional[str]) -> Iterator[Dict[str, Any]]:\n    \"\"\"Page through the ZorbTrack tickets endpoint.\n\n    Assumes page/per_page query parameters and either a bare JSON list or an\n    object holding the list under `items_key`. Adjust if the real API differs.\n    \"\"\"\n    url = base_url.rstrip(\"/\") + \"/\" + path.lstrip(\"/\")\n    page = 1\n    while True:\n        resp = session.get(url, params={\"page\": page, \"per_page\": page_size}, timeout=30)\n        resp.raise_for_status()\n        data = resp.json()\n        if isinstance(data, dict):\n            items = data.get(items_key or \"items\", []) or []\n        else:\n            items = data or []\n        if not items:\n            return\n        for ticket in items:\n            yield ticket\n        if len(items) < page_size:\n            return\n        page += 1\n\n\ndef parse_timestamp(value: str) -> dt.datetime:\n    # Handle trailing 'Z' for Python versions whose fromisoformat rejects it.\n    if value.endswith(\"Z\"):\n        value = value[:-1] + \"+00:00\"\n    parsed = dt.datetime.fromisoformat(value)\n    if parsed.tzinfo is None:\n        parsed = parsed.replace(tzinfo=dt.timezone.utc)\n    return parsed\n\n\ndef age_in_days(created_raw: Optional[str], now: dt.datetime) -> Optional[int]:\n    if not created_raw:\n        return None\n    try:\n        created = parse_timestamp(created_raw)\n    except ValueError:\n        return None\n    return (now - created).days\n\n\ndef main() -> None:\n    base_url = require_env(\"ZORBTRACK_BASE_URL\")\n    token = require_env(\"ZORBTRACK_API_TOKEN\")\n    sa_file = require_env(\"GOOGLE_SERVICE_ACCOUNT_JSON\")\n    sheet_id = require_env(\"GOOGLE_SHEET_ID\")\n\n    tickets_path = os.environ.get(\"ZORBTRACK_TICKETS_PATH\", \"/api/v1/tickets\")\n    items_key = os.environ.get(\"ZORBTRACK_ITEMS_KEY\", \"items\") or None\n    page_size = int(os.environ.get(\"ZORBTRACK_PAGE_SIZE\", \"100\"))\n    worksheet_name = os.environ.get(\"GOOGLE_WORKSHEET\", \"Open Tickets\")\n\n    # Field names in the ZorbTrack response (dotted paths allowed).\n    f_id = os.environ.get(\"ZT_FIELD_ID\", \"id\")\n    f_title = os.environ.get(\"ZT_FIELD_TITLE\", \"title\")\n    f_assignee = os.environ.get(\"ZT_FIELD_ASSIGNEE\", \"assignee.name\")\n    f_status = os.environ.get(\"ZT_FIELD_STATUS\", \"status\")\n    f_created = os.environ.get(\"ZT_FIELD_CREATED\", \"created_at\")\n\n    open_statuses = {\n        s.strip().lower()\n        for s in os.environ.get(\"ZT_OPEN_STATUSES\", \"open\").split(\",\")\n        if s.strip()\n    }\n\n    session = requests.Session()\n    session.headers.update({\"Authorization\": f\"Bearer {token}\",\n                            \"Accept\": \"application/json\"})\n\n    now = dt.datetime.now(dt.timezone.utc)\n    rows: List[List[Any]] = []\n    scanned = 0\n\n    for ticket in iter_tickets(session, base_url, tickets_path, page_size, items_key):\n        scanned += 1\n        status = str(get_path(ticket, f_status) or \"\").strip().lower()\n        if status not in open_statuses:\n            continue\n        age = age_in_days(get_path(ticket, f_created), now)\n        rows.append([\n            get_path(ticket, f_id) or \"\",\n            get_path(ticket, f_title) or \"\",\n            get_path(ticket, f_assignee) or \"Unassigned\",\n            \"\" if age is None else age,\n        ])\n\n    # Oldest first so the longest-waiting tickets are at the top.\n    rows.sort(key=lambda r: (r[3] == \"\", -(r[3] if r[3] != \"\" else 0)))\n\n    gc = gspread.service_account(filename=sa_file)\n    sh = gc.open_by_key(sheet_id)\n    try:\n        ws = sh.worksheet(worksheet_name)\n    except gspread.WorksheetNotFound:\n        ws = sh.add_worksheet(title=worksheet_name, rows=max(len(rows) + 10, 100), cols=len(HEADER))\n\n    ws.clear()\n    ws.update(values=[HEADER] + rows, range_name=\"A1\", value_input_option=\"RAW\")\n    ws.freeze(rows=1)\n\n    print(f\"Scanned {scanned} tickets; wrote {len(rows)} open tickets to \"\n          f\"'{worksheet_name}' at {now.isoformat(timespec='seconds')}.\")\n\n\nif __name__ == \"__main__\":\n    main()\n</file>\n\n<file path=\"zorbtrack_to_sheets/config.env.example\">\n# Copy to config.env and fill in. Do not commit real tokens.\n\n# --- ZorbTrack 7 ---\nZORBTRACK_BASE_URL=https://your-zorbtrack-host.example.com\nZORBTRACK_API_TOKEN=replace-me\nZORBTRACK_TICKETS_PATH=/api/v1/tickets\nZORBTRACK_ITEMS_KEY=items\nZORBTRACK_PAGE_SIZE=100\n\n# Statuses counted as \"open\" (comma-separated, case-insensitive)\nZT_OPEN_STATUSES=open\n\n# Response field names (dotted paths for nested fields)\nZT_FIELD_ID=id\nZT_FIELD_TITLE=title\nZT_FIELD_ASSIGNEE=assignee.name\nZT_FIELD_STATUS=status\nZT_FIELD_CREATED=created_at\n\n# --- Google Sheets ---\n# Path to the service account JSON key file\nGOOGLE_SERVICE_ACCOUNT_JSON=/etc/zorbtrack/service-account.json\n# The ID is the long string in the sheet URL: docs.google.com/spreadsheets/d/<ID>/edit\nGOOGLE_SHEET_ID=replace-with-sheet-id\nGOOGLE_WORKSHEET=Open Tickets\n</file>\n\n<file path=\"zorbtrack_to_sheets/requirements.txt\">\nrequests>=2.31\ngspread>=6.0\n</file>\n\n<file path=\"zorbtrack_to_sheets/run_export.sh\">\n#!/usr/bin/env bash\n# Loads config.env into the environment and runs the export.\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nset -a\n# shellcheck disable=SC1091\nsource ./config.env\nset +a\npython3 export_open_tickets.py\n</file>\n\n<file path=\"zorbtrack_to_sheets/crontab.example\">\n# Optional: refresh the sheet every weekday at 07:00 (server local time).\n# Install with: crontab -e  (then paste this line, adjusting the path)\n0 7 * * 1-5 /opt/zorbtrack_to_sheets/run_export.sh >> /var/log/zorbtrack_export.log 2>&1\n</file>\n\n<file path=\"zorbtrack_to_sheets/REPORT.md\">\n# Export report: ZorbTrack 7 open tickets to Google Sheets\n\n## What was delivered\n- `export_open_tickets.py`: fetches tickets from the ZorbTrack 7 REST API, keeps those whose status is in `ZT_OPEN_STATUSES`, computes age in days from the created timestamp, and writes one row per ticket (Ticket ID, Title, Assignee, Age (days)) to the configured worksheet. Rows are sorted oldest first.\n- `config.env.example`: all settings, including endpoint and field-name mappings.\n- `run_export.sh`: loads the config and runs the export.\n- `crontab.example`: optional weekday schedule.\n- `requirements.txt`: `requests` and `gspread`.\n\n## Status\n- **Not executed.** This environment has no network access, so the script has not been run against ZorbTrack 7 or Google Sheets.\n- The ZorbTrack endpoint, pagination scheme, auth header, status values and field names are assumptions and must be confirmed against your ZorbTrack 7 API documentation. Each assumption is configurable through `config.env`, but the pagination logic in `iter_tickets` may need code changes if the API uses cursors or a different envelope.\n\n## Assumptions\n1. Tickets are at `GET {base}/api/v1/tickets` with `page` and `per_page` parameters, and Bearer token auth.\n2. Open tickets are those with status `open`. Filtering is done client-side, so the API does not need a status filter.\n3. Age is whole days between the created timestamp and the run time, in UTC.\n4. Tickets with no assignee are written as \"Unassigned\".\n5. The target worksheet is cleared and rewritten on each run, so the sheet always shows the current snapshot. Any manual notes in that worksheet will be lost.\n6. The service account has been shared as Editor on the target sheet.\n\n## Verification steps before relying on the output\n1. Run once with a test sheet and compare the row count with the ZorbTrack UI's open-ticket filter.\n2. Spot-check three tickets: ID, title, assignee and age.\n3. Confirm that tickets in other statuses (for example \"pending\" or \"closed\") are excluded, or add them to `ZT_OPEN_STATUSES` if your team treats them as open.\n</file>\n\n<questions>\n1. What is the ZorbTrack 7 API base URL, and is the tickets endpoint `/api/v1/tickets`? If not, what is the correct path?\n2. How does ZorbTrack 7 authenticate API requests (Bearer token, API key header, or basic auth)? The script currently sends `Authorization: Bearer <token>`.\n3. How does ZorbTrack 7 paginate (page/per_page, offset/limit, or cursor)? The script assumes page/per_page and a list under `items`.\n4. Which status values count as \"open\" in your ZorbTrack 7 instance (for example only `open`, or also `in_progress` and `pending`)?\n5. What are the exact field names for ticket ID, title, assignee, status and created date in the API response?\n6. Should a ticket with no assignee show as \"Unassigned\", or be left blank?\n7. Which Google Sheet should receive the data (sheet ID), and which worksheet name should it use? The script overwrites the worksheet on each run. Is that acceptable?\n8. Will you provide a Google service account JSON key, and will you share the sheet with that service account's email as Editor?\n9. Do you want the export to run on a schedule? If so, what frequency and on which host? The provided crontab is an example only.\n10. Should age be measured from ticket creation, or from the last status change or last update?\n</questions>",
+ "usd": 0.0028934,
+ "seconds": 22.181995148999704,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0028934,
+   "seconds": 22.175503219999882,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 169,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5753,
+    "output_tokens_details": {
+     "thinking_tokens": 1485
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t4-zorbtrack-sheet.R1",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R4",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R6",
+   "ok": true,
+   "scored": true
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "t4-zorbtrack-sheet",
+ "kind": "frozen",
+ "holdout": false,
+ "scores_v1": [
+  {
+   "req": "t4-zorbtrack-sheet.R1",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R2",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R4",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R6",
+   "ok": true,
+   "scored": true
+  }
+ ]
+}

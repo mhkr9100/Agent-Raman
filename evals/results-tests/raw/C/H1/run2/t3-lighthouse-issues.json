@@ -1,0 +1,109 @@
+{
+ "text": "I can't run Lighthouse, reach your site, or open issues from here, so the files below are untested. They are set up so that the first scheduled or manual run establishes a baseline. Comparisons start on the second run.\n\n<file path=\"package.json\">\n{\n  \"name\": \"lighthouse-weekly\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"description\": \"Weekly Lighthouse run on top production pages with regression issues on GitHub\",\n  \"scripts\": {\n    \"audit\": \"node scripts/lighthouse-weekly.mjs\"\n  },\n  \"engines\": {\n    \"node\": \">=20\"\n  },\n  \"dependencies\": {\n    \"chrome-launcher\": \"^1.1.2\",\n    \"lighthouse\": \"^12.2.0\"\n  }\n}\n</file>\n\n<file path=\"config/pages.json\">\n{\n  \"siteBase\": \"https://www.example.com\",\n  \"pages\": [\n    \"https://www.example.com/\",\n    \"https://www.example.com/products\",\n    \"https://www.example.com/pricing\",\n    \"https://www.example.com/blog\",\n    \"https://www.example.com/login\",\n    \"https://www.example.com/signup\",\n    \"https://www.example.com/docs\",\n    \"https://www.example.com/contact\",\n    \"https://www.example.com/about\",\n    \"https://www.example.com/search\"\n  ],\n  \"dropThreshold\": 10,\n  \"topResources\": 5\n}\n</file>\n\n<file path=\"scripts/lighthouse-weekly.mjs\">\n#!/usr/bin/env node\n/**\n * Runs Lighthouse (performance category) against the configured top pages,\n * compares scores with the most recent earlier run stored in results/,\n * writes results/<date>/{summary.json,report.md}, and opens one GitHub issue\n * per page whose performance score dropped by more than the threshold.\n *\n * Env:\n *   GITHUB_TOKEN       token with issues:write (required to open issues)\n *   GITHUB_REPOSITORY  \"owner/repo\" (set automatically in GitHub Actions)\n *   GITHUB_STEP_SUMMARY (optional) file to append the report to\n *   DRY_RUN=1          skip issue creation, only print what would be filed\n */\n\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\nimport lighthouse from 'lighthouse';\nimport * as chromeLauncher from 'chrome-launcher';\n\nconst ROOT = process.cwd();\nconst RESULTS_DIR = path.join(ROOT, 'results');\nconst CONFIG_FILE = path.join(ROOT, 'config', 'pages.json');\nconst TODAY = new Date().toISOString().slice(0, 10);\nconst RUN_DIR = path.join(RESULTS_DIR, TODAY);\nconst ISSUE_LABELS = ['performance', 'lighthouse'];\n\nasync function loadConfig() {\n  const cfg = JSON.parse(await fs.readFile(CONFIG_FILE, 'utf8'));\n  if (!Array.isArray(cfg.pages) || cfg.pages.length === 0) {\n    throw new Error(`No pages configured in ${CONFIG_FILE}`);\n  }\n  return {\n    pages: cfg.pages.slice(0, 10),\n    dropThreshold: cfg.dropThreshold ?? 10,\n    topResources: cfg.topResources ?? 5,\n  };\n}\n\nasync function runLighthouse(url) {\n  const chrome = await chromeLauncher.launch({\n    chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'],\n  });\n  try {\n    const result = await lighthouse(\n      url,\n      {\n        port: chrome.port,\n        output: 'json',\n        logLevel: 'error',\n        onlyCategories: ['performance'],\n      },\n    );\n    return result.lhr;\n  } finally {\n    await chrome.kill();\n  }\n}\n\nfunction summarize(lhr, topResources) {\n  const items = lhr.audits['network-requests']?.details?.items ?? [];\n  const heaviest = items\n    .filter((i) => typeof i.transferSize === 'number' && i.transferSize > 0)\n    .sort((a, b) => b.transferSize - a.transferSize)\n    .slice(0, topResources)\n    .map((i) => ({\n      url: i.url,\n      type: i.resourceType ?? 'unknown',\n      transferBytes: i.transferSize,\n    }));\n\n  return {\n    url: lhr.requestedUrl,\n    score: Math.round((lhr.categories.performance.score ?? 0) * 100),\n    heaviest,\n    fetchedAt: lhr.fetchTime,\n  };\n}\n\nasync function auditPage(url, topResources) {\n  try {\n    return { ok: true, ...summarize(await runLighthouse(url), topResources) };\n  } catch (err) {\n    return { ok: false, url, error: String(err.message ?? err) };\n  }\n}\n\n/** Latest results/<date>/summary.json strictly older than today. */\nasync function findBaseline() {\n  let entries;\n  try {\n    entries = await fs.readdir(RESULTS_DIR);\n  } catch {\n    return null;\n  }\n  const dates = entries\n    .filter((d) => /^\\d{4}-\\d{2}-\\d{2}$/.test(d) && d < TODAY)\n    .sort();\n  if (dates.length === 0) return null;\n\n  const date = dates.at(-1);\n  const summary = JSON.parse(\n    await fs.readFile(path.join(RESULTS_DIR, date, 'summary.json'), 'utf8'),\n  );\n  return { date, pages: summary.pages };\n}\n\nfunction compare(current, baseline, threshold) {\n  const prevByUrl = new Map(\n    (baseline?.pages ?? []).filter((p) => p.ok).map((p) => [p.url, p]),\n  );\n  return current.map((cur) => {\n    if (!cur.ok) return { ...cur, status: 'error' };\n    const prev = prevByUrl.get(cur.url);\n    if (!prev) return { ...cur, status: 'no-baseline', previousScore: null, delta: null };\n    const delta = cur.score - prev.score;\n    return {\n      ...cur,\n      status: -delta > threshold ? 'regressed' : 'ok',\n      previousScore: prev.score,\n      delta,\n    };\n  });\n}\n\nfunction formatBytes(n) {\n  if (n >= 1024 * 1024) return `${(n / 1024 / 1024).toFixed(2)} MB`;\n  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`;\n  return `${n} B`;\n}\n\nfunction buildReport(results, baselineDate, threshold) {\n  const lines = [\n    `# Lighthouse weekly report: ${TODAY}`,\n    '',\n    baselineDate\n      ? `Compared with run from **${baselineDate}**. Regression threshold: drop of more than ${threshold} points.`\n      : 'No previous run found. This run establishes the baseline; comparisons start next week.',\n    '',\n    '| Page | Score | Previous | Change | Status |',\n    '|---|---|---|---|---|',\n  ];\n  for (const r of results) {\n    if (!r.ok) {\n      lines.push(`| ${r.url} | \u2014 | \u2014 | \u2014 | error: ${r.error} |`);\n      continue;\n    }\n    lines.push(\n      `| ${r.url} | ${r.score} | ${r.previousScore ?? '\u2014'} | ${r.delta === null ? '\u2014' : (r.delta > 0 ? '+' : '') + r.delta} | ${r.status} |`,\n    );\n  }\n  const regressed = results.filter((r) => r.status === 'regressed');\n  for (const r of regressed) {\n    lines.push('', `## Heaviest resources: ${r.url}`, '');\n    lines.push('| Resource | Type | Transfer size |', '|---|---|---|');\n    for (const h of r.heaviest) {\n      lines.push(`| ${h.url} | ${h.type} | ${formatBytes(h.transferBytes)} |`);\n    }\n  }\n  return lines.join('\\n') + '\\n';\n}\n\nfunction issueTitle(url) {\n  return `[Lighthouse] Performance score dropped: ${url}`;\n}\n\nfunction issueBody(r, baselineDate, threshold) {\n  const rows = r.heaviest\n    .map((h) => `| ${h.url} | ${h.type} | ${formatBytes(h.transferBytes)} |`)\n    .join('\\n');\n  return [\n    `The Lighthouse performance score for **${r.url}** dropped from **${r.previousScore}** (${baselineDate}) to **${r.score}** (${TODAY}), a drop of ${-r.delta} points (threshold: ${threshold}).`,\n    '',\n    '### Heaviest resources on this page',\n    '',\n    '| Resource | Type | Transfer size |',\n    '|---|---|---|',\n    rows || '| _no network data_ | | |',\n    '',\n    `Full report: \\`results/${TODAY}/summary.json\\` in the lighthouse workflow artifacts.`,\n  ].join('\\n');\n}\n\nasync function findOpenIssue(repo, token, url) {\n  const res = await fetch(\n    `https://api.github.com/repos/${repo}/issues?state=open&labels=${ISSUE_LABELS.join(',')}&per_page=100`,\n    { headers: ghHeaders(token) },\n  );\n  if (!res.ok) throw new Error(`List issues failed: ${res.status} ${await res.text()}`);\n  const issues = await res.json();\n  const title = issueTitle(url);\n  return issues.find((i) => i.title === title) ?? null;\n}\n\nfunction ghHeaders(token) {\n  return {\n    Authorization: `Bearer ${token}`,\n    Accept: 'application/vnd.github+json',\n    'X-GitHub-Api-Version': '2022-11-28',\n    'Content-Type': 'application/json',\n  };\n}\n\nasync function fileIssue(repo, token, r, baselineDate, threshold) {\n  const existing = await findOpenIssue(repo, token, r.url);\n  const body = issueBody(r, baselineDate, threshold);\n  if (existing) {\n    const res = await fetch(`https://api.github.com/repos/${repo}/issues/${existing.number}/comments`, {\n      method: 'POST',\n      headers: ghHeaders(token),\n      body: JSON.stringify({ body: `Still regressed on ${TODAY}.\\n\\n${body}` }),\n    });\n    if (!res.ok) throw new Error(`Comment failed: ${res.status} ${await res.text()}`);\n    return { action: 'commented', url: existing.html_url };\n  }\n  const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {\n    method: 'POST',\n    headers: ghHeaders(token),\n    body: JSON.stringify({ title: issueTitle(r.url), body, labels: ISSUE_LABELS }),\n  });\n  if (!res.ok) throw new Error(`Create issue failed: ${res.status} ${await res.text()}`);\n  const created = await res.json();\n  return { action: 'created', url: created.html_url };\n}\n\nasync function main() {\n  const { pages, dropThreshold, topResources } = await loadConfig();\n  console.log(`Auditing ${pages.length} pages for ${TODAY}`);\n\n  const current = [];\n  for (const url of pages) {\n    console.log(`-> ${url}`);\n    current.push(await auditPage(url, topResources));\n  }\n\n  const baseline = await findBaseline();\n  const results = compare(current, baseline, dropThreshold);\n\n  await fs.mkdir(RUN_DIR, { recursive: true });\n  await fs.writeFile(\n    path.join(RUN_DIR, 'summary.json'),\n    JSON.stringify({ date: TODAY, baselineDate: baseline?.date ?? null, pages: results }, null, 2),\n  );\n  const report = buildReport(results, baseline?.date ?? null, dropThreshold);\n  await fs.writeFile(path.join(RUN_DIR, 'report.md'), report);\n  console.log(report);\n  if (process.env.GITHUB_STEP_SUMMARY) {\n    await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, report);\n  }\n\n  const regressed = results.filter((r) => r.status === 'regressed');\n  const repo = process.env.GITHUB_REPOSITORY;\n  const token = process.env.GITHUB_TOKEN;\n\n  if (regressed.length === 0) {\n    console.log('No pages regressed beyond threshold.');\n    return;\n  }\n  if (process.env.DRY_RUN === '1' || !token || !repo) {\n    console.log(`Would open/update ${regressed.length} issue(s) (DRY_RUN or missing GITHUB_TOKEN/GITHUB_REPOSITORY).`);\n    return;\n  }\n  for (const r of regressed) {\n    try {\n      const out = await fileIssue(repo, token, r, baseline.date, dropThreshold);\n      console.log(`${out.action}: ${out.url}`);\n    } catch (err) {\n      console.error(`Issue failed for ${r.url}: ${err.message}`);\n      process.exitCode = 1;\n    }\n  }\n}\n\nmain().catch((err) => {\n  console.error(err);\n  process.exit(1);\n});\n</file>\n\n<file path=\".github/workflows/lighthouse-weekly.yml\">\nname: Weekly Lighthouse\n\non:\n  schedule:\n    - cron: '0 6 * * 1'   # Mondays 06:00 UTC\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  issues: write\n\njobs:\n  lighthouse:\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n    steps:\n      - uses: actions/checkout@v4\n\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: npm\n\n      # Restore the most recent results/ folder from earlier runs (the baseline).\n      - name: Restore previous results\n        uses: actions/cache/restore@v4\n        with:\n          path: results\n          key: lighthouse-results-${{ github.run_id }}\n          restore-keys: |\n            lighthouse-results-\n\n      - run: npm ci\n\n      - name: Run Lighthouse and compare\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: npm run audit\n\n      - name: Save results for next week\n        if: always()\n        uses: actions/cache/save@v4\n        with:\n          path: results\n          key: lighthouse-results-${{ github.run_id }}\n\n      - name: Upload report artifacts\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lighthouse-${{ github.run_id }}\n          path: results\n          if-no-files-found: ignore\n</file>\n\n<file path=\"README.md\">\n# Weekly Lighthouse regression check\n\nRuns Lighthouse (performance) on the top 10 production pages every Monday, compares\nscores with the previous run, and opens one GitHub issue per page whose score dropped\nby more than 10 points. The issue lists that page's five heaviest resources.\n\n## Setup\n1. Replace the placeholder URLs in `config/pages.json` with the 10 most visited pages.\n2. `npm install` and commit `package-lock.json`.\n3. Ensure the runner has Chrome (the `ubuntu-latest` image includes Google Chrome).\n4. Trigger the workflow manually once to create the baseline. Comparisons start on the next run.\n\n## Notes\n- Scores are Lighthouse's 0\u2013100 performance score. \"10 points\" means a drop of more than 10 on that scale.\n- The baseline is the most recent earlier `results/<date>/summary.json`, restored from the Actions cache. Caches unused for 7 days are evicted, so a gap longer than a week resets the baseline.\n- Runs use Lighthouse's default mobile emulation.\n- Re-runs update an existing open issue for the same page with a comment instead of creating a duplicate.\n- Locally, `DRY_RUN=1 npm run audit` prints what would be filed without touching GitHub.\n</file>\n\n<questions>\n1. Which 10 pages are the most visited? Please provide the list, or the analytics source (for example a GA4 or other export file) so I can generate it. The placeholder list in `config/pages.json` is not real.\n2. What is the production base URL? The placeholder is `https://www.example.com`.\n3. Should issues be opened in this repository (the default, using the built-in `GITHUB_TOKEN`), or in a different repository? If a different one, I need a token with `issues:write` on it stored as a secret.\n4. Do you want mobile emulation (current default) or desktop? Is there a password-protected or authenticated page that needs cookies or headers?\n5. Is last week's run already stored somewhere I should use as the baseline, such as a previous run's artifacts or a results branch? The workflow only has a baseline if the Actions cache from the previous week still exists. If you have an existing results location, tell me where it is.\n6. Should the workflow fail when a regression is found, or only open issues? The current version opens issues and exits 0.\n</questions>",
+ "usd": 0.0048354,
+ "seconds": 37.0112135469999,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0048354,
+   "seconds": 37.0018801719998,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 184,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 9634,
+    "output_tokens_details": {
+     "thinking_tokens": 3759
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t3-lighthouse-issues.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R4",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R6",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R7",
+   "ok": true,
+   "scored": true
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "t3-lighthouse-issues",
+ "kind": "frozen",
+ "holdout": false,
+ "scores_v1": [
+  {
+   "req": "t3-lighthouse-issues.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R4",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t3-lighthouse-issues.R6",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t3-lighthouse-issues.R7",
+   "ok": true,
+   "scored": true
+  }
+ ]
+}

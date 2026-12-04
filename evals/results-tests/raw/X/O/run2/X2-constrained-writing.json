@@ -1,0 +1,259 @@
+{
+ "text": "<part name=\"acrostic\">\nSunlight warms every quiet little bay today.\nInteresting birds glide over slow waves daily.\nGentle breezes carry salt across the shore.\nNets hang drying beside weathered wooden boats.\nAnglers wait patiently under broad, pale skies.\nLimestone cliffs hold echoes of distant tides.\n</part>\n\n<part name=\"lipogram\">A vast salty kingdom rolls on and on, calm at dawn but wild at night. Gulls cry as cold winds whip foam across rocky coasts. Far down, dark flows carry schools of fish past coral towns. Sailors trust old maps, bright stars, and luck, for this mighty, moody tidal world owns all who drift upon it.</part>\n\n<part name=\"sentence\">The brave baker carried warm bread to hungry neighbors across the town.</part>\n\n<part name=\"reverse\">6202-noitartsehcro</part>",
+ "usd": 0.0513263,
+ "seconds": 22.586513293999815,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.006588,
+   "seconds": 3.8638321629996426,
+   "raw": "{\"elements\": [{\"id\": \"e1\", \"instruction\": \"Produce the `acrostic` part: exactly 6 lines, first letters spelling SIGNAL (S, I, G, N, A, L), each line exactly 7 words (space-separated). Wrap in <part name=\\\"acrostic\\\"> tags and verify word counts per line.\", \"model\": \"haiku\", \"reason\": \"Simple constrained writing with easily checkable counts.\"}, {\"id\": \"e2\", \"instruction\": \"Produce the `lipogram` part: one paragraph of 40 to 60 words about the sea, containing no letter 'e' or 'E' anywhere. Aim for around 50 words, check every word for the letter e, and count words carefully. Wrap in <part name=\\\"lipogram\\\"> tags.\", \"model\": \"opus\", \"reason\": \"Lipogram without 'e' plus word count needs careful verification; error-prone for cheaper models.\"}, {\"id\": \"e3\", \"instruction\": \"Produce the `sentence` part: one sentence of exactly 12 words in which exactly 3 words start with the letter b (either case). Count carefully so no other word starts with b. Wrap in <part name=\\\"sentence\\\"> tags.\", \"model\": \"sonnet\", \"reason\": \"Dual count constraint needs moderate care but is not hard.\"}, {\"id\": \"e4\", \"instruction\": \"Produce the `reverse` part: the string orchestration-2026 written backwards character by character (should be 6202-noitartsehcro). Verify character by character. Wrap in <part name=\\\"reverse\\\"> tags.\", \"model\": \"haiku\", \"reason\": \"Trivial string reversal.\"}]}",
+   "usage": {
+    "input_tokens": 599,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 539,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0003479,
+   "seconds": 2.590336550999382,
+   "stop": "end_turn",
+   "output": "<part name=\"acrostic\">\nSunlight warms every quiet little bay today.\nInteresting birds glide over slow waves daily.\nGentle breezes carry salt across the shore.\nNets hang drying beside weathered wooden boats.\nAnglers wait patiently under broad, pale skies.\nLimestone cliffs hold echoes of distant tides.\n</part>",
+   "usage": {
+    "input_tokens": 474,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 601,
+    "output_tokens_details": {
+     "thinking_tokens": 477
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-opus-5-5",
+   "usd": 0.025884,
+   "seconds": 11.727535017999799,
+   "stop": "end_turn",
+   "output": "<part name=\"lipogram\">A vast salty kingdom rolls on and on, calm at dawn but wild at night. Gulls cry as cold winds whip foam across rocky coasts. Far down, dark flows carry schools of fish past coral towns. Sailors trust old maps, bright stars, and luck, for this mighty, moody tidal world owns all who drift upon it.</part>",
+   "usage": {
+    "input_tokens": 481,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1198,
+    "output_tokens_details": {
+     "thinking_tokens": 1071
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e3",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.0038399999999999997,
+   "seconds": 3.0261484049997307,
+   "stop": "end_turn",
+   "output": "<part name=\"sentence\">The brave baker carried warm bread to hungry neighbors across the town.</part>",
+   "usage": {
+    "input_tokens": 460,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 292,
+    "output_tokens_details": {
+     "thinking_tokens": 256
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e4",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0001644,
+   "seconds": 2.9394669860002978,
+   "stop": "end_turn",
+   "output": "<part name=\"reverse\">\n6202-noitartsehcro\n</part>",
+   "usage": {
+    "input_tokens": 454,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 238,
+    "output_tokens_details": {
+     "thinking_tokens": 213
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.014502000000000001,
+   "seconds": 6.9699938170006135,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 1106,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1229,
+    "output_tokens_details": {
+     "thinking_tokens": 922
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Produce the `acrostic` part: exactly 6 lines, first letters spelling SIGNAL (S, I, G, N, A, L), each line exactly 7 words (space-separated). Wrap in <part name=\"acrostic\"> tags and verify word counts per line.",
+   "model": "haiku",
+   "reason": "Simple constrained writing with easily checkable counts."
+  },
+  {
+   "id": "e2",
+   "instruction": "Produce the `lipogram` part: one paragraph of 40 to 60 words about the sea, containing no letter 'e' or 'E' anywhere. Aim for around 50 words, check every word for the letter e, and count words carefully. Wrap in <part name=\"lipogram\"> tags.",
+   "model": "opus",
+   "reason": "Lipogram without 'e' plus word count needs careful verification; error-prone for cheaper models."
+  },
+  {
+   "id": "e3",
+   "instruction": "Produce the `sentence` part: one sentence of exactly 12 words in which exactly 3 words start with the letter b (either case). Count carefully so no other word starts with b. Wrap in <part name=\"sentence\"> tags.",
+   "model": "sonnet",
+   "reason": "Dual count constraint needs moderate care but is not hard."
+  },
+  {
+   "id": "e4",
+   "instruction": "Produce the `reverse` part: the string orchestration-2026 written backwards character by character (should be 6202-noitartsehcro). Verify character by character. Wrap in <part name=\"reverse\"> tags.",
+   "model": "haiku",
+   "reason": "Trivial string reversal."
+  }
+ ],
+ "raw_concat": "<part name=\"acrostic\">\nSunlight warms every quiet little bay today.\nInteresting birds glide over slow waves daily.\nGentle breezes carry salt across the shore.\nNets hang drying beside weathered wooden boats.\nAnglers wait patiently under broad, pale skies.\nLimestone cliffs hold echoes of distant tides.\n</part>\n\n<part name=\"lipogram\">A vast salty kingdom rolls on and on, calm at dawn but wild at night. Gulls cry as cold winds whip foam across rocky coasts. Far down, dark flows carry schools of fish past coral towns. Sailors trust old maps, bright stars, and luck, for this mighty, moody tidal world owns all who drift upon it.</part>\n\n<part name=\"sentence\">The brave baker carried warm bread to hungry neighbors across the town.</part>\n\n<part name=\"reverse\">\n6202-noitartsehcro\n</part>",
+ "scores": [
+  {
+   "req": "X2.acrostic_letters",
+   "ok": true,
+   "detail": "['Sunlight war', 'Interesting ', 'Gentle breez', 'Nets hang dr', 'Anglers wait', 'Limestone cl']"
+  },
+  {
+   "req": "X2.acrostic_7_words",
+   "ok": true,
+   "detail": "[7, 7, 7, 7, 7, 7]"
+  },
+  {
+   "req": "X2.lipogram_no_e",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "X2.lipogram_length",
+   "ok": true,
+   "detail": "words=56"
+  },
+  {
+   "req": "X2.sentence_12_words",
+   "ok": true,
+   "detail": "words=12"
+  },
+  {
+   "req": "X2.sentence_3_b",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "X2.reverse",
+   "ok": true,
+   "detail": "6202-noitartsehcro"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "X2.acrostic_letters",
+   "ok": true,
+   "detail": "['Sunlight war', 'Interesting ', 'Gentle breez', 'Nets hang dr', 'Anglers wait', 'Limestone cl']"
+  },
+  {
+   "req": "X2.acrostic_7_words",
+   "ok": true,
+   "detail": "[7, 7, 7, 7, 7, 7]"
+  },
+  {
+   "req": "X2.lipogram_no_e",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "req": "X2.lipogram_length",
+   "ok": true,
+   "detail": "words=56"
+  },
+  {
+   "req": "X2.sentence_12_words",
+   "ok": true,
+   "detail": "words=12"
+  },
+  {
+   "req": "X2.sentence_3_b",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "req": "X2.reverse",
+   "ok": true,
+   "detail": "6202-noitartsehcro"
+  }
+ ],
+ "arm": "O",
+ "run": 2,
+ "task": "X2-constrained-writing",
+ "kind": "x",
+ "holdout": false
+}

@@ -1,0 +1,72 @@
+{
+ "text": "<part name=\"answers\">\n{\"london_time\": \"13:30\", \"kolkata_time\": \"19:00\", \"business_days\": 13, \"third_thursday\": \"2027-11-18\", \"elapsed_seconds\": 10800}\n</part>\n<part name=\"code\">\n```python\nfrom datetime import date, timedelta\n\n\ndef business_days(start, end, holidays):\n    \"\"\"Count Monday-to-Friday dates from start to end inclusive,\n    excluding holidays. Dates are ISO strings (YYYY-MM-DD).\n    Raises ValueError if start is after end.\"\"\"\n    start_d = date.fromisoformat(start)\n    end_d = date.fromisoformat(end)\n    if start_d > end_d:\n        raise ValueError(\"start is after end\")\n    holiday_set = {date.fromisoformat(h) for h in holidays}\n    count = 0\n    current = start_d\n    one_day = timedelta(days=1)\n    while current <= end_d:\n        if current.weekday() < 5 and current not in holiday_set:\n            count += 1\n        current += one_day\n    return count\n```\n</part>",
+ "usd": 0.010432,
+ "seconds": 6.772785414999817,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.010432,
+   "seconds": 6.766809425000247,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 506,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 942,
+    "output_tokens_details": {
+     "thinking_tokens": 590
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X3.zones",
+   "ok": true,
+   "detail": "13:30 19:00"
+  },
+  {
+   "req": "X3.business_days",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "req": "X3.third_thursday",
+   "ok": true,
+   "detail": "2027-11-18"
+  },
+  {
+   "req": "X3.elapsed_dst",
+   "ok": true,
+   "detail": "10800"
+  },
+  {
+   "req": "X3.fn_range",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X3.fn_edges",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X3.fn_error",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "arm": "S1",
+ "run": 2,
+ "task": "X3-dates-zones",
+ "kind": "x",
+ "holdout": false
+}

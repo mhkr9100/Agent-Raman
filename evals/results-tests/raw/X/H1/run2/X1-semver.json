@@ -1,0 +1,82 @@
+{
+ "text": "<part name=\"code\">\n```python\nimport re\n\n_IDENT = r\"[0-9A-Za-z-]+\"\n_NUM = r\"0|[1-9][0-9]*\"\n_VERSION_RE = re.compile(\n    rf\"({_NUM})\\.({_NUM})\\.({_NUM})\"\n    rf\"(?:-({_IDENT}(?:\\.{_IDENT})*))?\"\n    rf\"(?:\\+({_IDENT}(?:\\.{_IDENT})*))?\"\n)\n\n\ndef _parse(version):\n    \"\"\"Return (core, pre_key, has_pre) for a SemVer string.\n\n    core    -- (major, minor, patch) as ints\n    pre_key -- comparable key; a release sorts above any pre-release\n    has_pre -- True if the version has a pre-release part\n    \"\"\"\n    if not isinstance(version, str):\n        raise ValueError(f\"invalid version: {version!r}\")\n    m = _VERSION_RE.fullmatch(version)\n    if m is None:\n        raise ValueError(f\"invalid version: {version!r}\")\n    core = (int(m.group(1)), int(m.group(2)), int(m.group(3)))\n    pre = m.group(4)\n    if pre is None:\n        return core, (1,), False\n    ids = []\n    for ident in pre.split(\".\"):\n        if ident.isdigit():  # regex guarantees ASCII here\n            if len(ident) > 1 and ident[0] == \"0\":\n                raise ValueError(f\"leading zero in numeric pre-release identifier: {version!r}\")\n            ids.append((0, int(ident)))\n        else:\n            ids.append((1, ident))\n    return core, (0, tuple(ids)), True\n\n\ndef compare(a, b):\n    \"\"\"Return -1, 0 or 1 according to SemVer 2.0.0 precedence.\"\"\"\n    core_a, pre_a, _ = _parse(a)\n    core_b, pre_b, _ = _parse(b)\n    ka = (core_a, pre_a)\n    kb = (core_b, pre_b)\n    if ka < kb:\n        return -1\n    if ka > kb:\n        return 1\n    return 0\n\n\ndef _parse_spec(spec):\n    \"\"\"Return (operator, core) for a spec of the form ^X.Y.Z, ~X.Y.Z, >=X.Y.Z or X.Y.Z.\"\"\"\n    if not isinstance(spec, str):\n        raise ValueError(f\"invalid spec: {spec!r}\")\n    op = \"=\"\n    rest = spec\n    for prefix, name in ((\"^\", \"^\"), (\"~\", \"~\"), (\">=\", \">=\")):\n        if spec.startswith(prefix):\n            op = name\n            rest = spec[len(prefix):]\n            break\n    if \"-\" in rest or \"+\" in rest:\n        raise ValueError(f\"invalid spec: {spec!r}\")\n    core, _, _ = _parse(rest)\n    return op, core\n\n\ndef _satisfies(core, spec):\n    op, lo = _parse_spec(spec)\n    x, y, z = lo\n    if op == \"^\":\n        if x > 0:\n            hi = (x + 1, 0, 0)\n        elif y > 0:\n            hi = (0, y + 1, 0)\n        else:\n            hi = (0, 0, z + 1)\n        return lo <= core < hi\n    if op == \"~\":\n        hi = (x, y + 1, 0)\n        return lo <= core < hi\n    if op == \">=\":\n        return core >= lo\n    return core == lo\n\n\ndef max_satisfying(versions, spec):\n    \"\"\"Return the highest version in `versions` satisfying `spec`, or None.\"\"\"\n    _parse_spec(spec)  # validate spec up front\n    best = None\n    best_key = None\n    for v in versions:\n        core, pre_key, has_pre = _parse(v)\n        if has_pre:\n            continue\n        if not _satisfies(core, spec):\n            continue\n        key = (core, pre_key)\n        if best_key is None or key > best_key:\n            best_key = key\n            best = v\n    return best\n```\n</part>\n\n<part name=\"sorted\">\n```json\n[\"0.9.12\", \"1.0.0-alpha\", \"1.0.0-alpha.1\", \"1.0.0-alpha.beta\", \"1.0.0-beta\", \"1.0.0-beta.2\", \"1.0.0-beta.11\", \"1.0.0-rc.1\", \"1.0.0\", \"1.0.1-0\"]\n```\n</part>",
+ "usd": 0.0018675,
+ "seconds": 13.57150866900065,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0018675,
+   "seconds": 13.565311057000145,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 845,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3566,
+    "output_tokens_details": {
+     "thinking_tokens": 2112
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X1.core",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.prerelease_order",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.build_ignored",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.invalid_raises",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.edge_valid",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.caret",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.tilde_ge_exact_none",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.prerelease_excluded",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X1.sorted",
+   "ok": true,
+   "detail": "['0.9.12', '1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.1-0']"
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "X1-semver",
+ "kind": "x",
+ "holdout": false
+}

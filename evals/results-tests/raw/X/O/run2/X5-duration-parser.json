@@ -1,0 +1,197 @@
+{
+ "text": "<part name=\"code\">\n```python\n\"\"\"Strict duration parser.\"\"\"\n\nimport re\nfrom fractions import Fraction\n\n_NUM = r\"[0-9]+(?:\\.[0-9]+)?\"\n_GROUP_RE = re.compile(r\"(\" + _NUM + r\")([dhmsDHMS])\")\n_ISO_RE = re.compile(\n    r\"P(?:([0-9]+)D)?(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?\"\n)\n\n_UNIT_ORDER = {\"d\": 0, \"h\": 1, \"m\": 2, \"s\": 3}\n_UNIT_SECONDS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n\ndef _parse_iso(s):\n    m = _ISO_RE.fullmatch(s)\n    if m is None:\n        raise ValueError(\"invalid ISO 8601 duration: %r\" % (s,))\n    if all(g is None for g in m.groups()):\n        raise ValueError(\"ISO duration has no components: %r\" % (s,))\n    if s.endswith(\"T\"):\n        raise ValueError(\"'T' with no time components: %r\" % (s,))\n    d, h, mi, sec = (int(g) if g is not None else 0 for g in m.groups())\n    return d * 86400 + h * 3600 + mi * 60 + sec\n\n\ndef _parse_compact(s):\n    pos = 0\n    negative = False\n    if s.startswith(\"-\"):\n        negative = True\n        pos = 1\n    n = len(s)\n    total = Fraction(0)\n    last_order = -1\n    count = 0\n    while True:\n        m = _GROUP_RE.match(s, pos)\n        if m is None:\n            raise ValueError(\"invalid duration: %r\" % (s,))\n        unit = m.group(2).lower()\n        order = _UNIT_ORDER[unit]\n        if order <= last_order:\n            raise ValueError(\"units repeated or out of order: %r\" % (s,))\n        last_order = order\n        total += Fraction(m.group(1)) * _UNIT_SECONDS[unit]\n        count += 1\n        pos = m.end()\n        if pos == n:\n            break\n        if s[pos] == \" \":\n            pos += 1  # exactly one space; a group must follow (checked next loop)\n        # otherwise the next group follows directly (or match fails)\n    if count == 0:\n        raise ValueError(\"invalid duration: %r\" % (s,))\n    if negative:\n        total = -total\n    if total.denominator != 1:\n        raise ValueError(\"duration is not a whole number of seconds: %r\" % (s,))\n    return int(total)\n\n\ndef parse_duration(s):\n    \"\"\"Parse a duration string into a whole number of seconds (int).\n\n    Accepts compact form (\"1h30m\", \"-15m\", \"2d 3h\", \"1.5h\") or an ISO 8601\n    subset (\"P2DT3H\", \"PT45M\"). Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(s, str):\n        raise TypeError(\"duration must be a str, got %s\" % type(s).__name__)\n    if s == \"\":\n        raise ValueError(\"empty duration\")\n    if s[0] == \"P\":\n        return _parse_iso(s)\n    return _parse_compact(s)\n\n\nif __name__ == \"__main__\":\n    samples = [\"1h30m\", \"PT45M\", \"2d 3h\", \"-15m\", \"1.5h\"]\n    print({\"total_seconds\": sum(parse_duration(x) for x in samples)})\n```\n</part>\n<part name=\"answer\">\n{\"total_seconds\": 196200}\n</part>",
+ "usd": 0.0570349,
+ "seconds": 33.14440035400003,
+ "calls": [
+  {
+   "role": "split",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.011345999999999998,
+   "seconds": 7.5048228510004265,
+   "raw": "{\"elements\":[{\"id\":\"e1\",\"instruction\":\"Write the complete Python module defining parse_duration(s) per the spec. Use fractions.Fraction for exact decimal arithmetic. Compact form: optional single leading '-', groups of number+unit (d/h/m/s, either case) in order d,h,m,s, each unit at most once, optionally separated by exactly one space, with no leading, trailing or double spaces. A number is digits with an optional '.' followed by digits. Reject a total that is not a whole number of seconds (e.g. '0.5s'). ISO form: uppercase only, 'P' then optional integer 'nD', then optional 'T' followed by at least one of nH, nM, nS in order. Require at least one component in total, and reject 'T' with no components after it (e.g. 'PT', 'P1DT'). Everything else raises ValueError, including '', 'h', '1h1h', '1m1h', '1.5.2h', '0.5s', '1h  30m', '--1h', 'P', 'PT', 'P1Y', 'pt1h'. Handle non-str input with a ValueError or TypeError. Return an int. Output the module in a code fence.\",\"model\":\"sonnet\",\"reason\":\"Strict grammar with many edge cases needs careful regex or parsing work, but it is a standard task that sonnet handles reliably.\"},{\"id\":\"e2\",\"instruction\":\"Compute total_seconds, the sum of the durations '1h30m' (5400), 'PT45M' (2700), '2d 3h' (183600), '-15m' (-900) and '1.5h' (5400). Verify the sum and output only the JSON object {\\\"total_seconds\\\": N}.\",\"model\":\"haiku\",\"reason\":\"Simple arithmetic with the per-item values already given; cheap to do and easy to check.\"}]}",
+   "usage": {
+    "input_tokens": 853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 964,
+    "output_tokens_details": {
+     "thinking_tokens": 367
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e1",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.022510000000000002,
+   "seconds": 14.4311899610002,
+   "stop": "end_turn",
+   "output": "<part name=\"code\">\n```python\n\"\"\"Strict duration parser.\"\"\"\n\nimport re\nfrom fractions import Fraction\n\n_NUM = r\"[0-9]+(?:\\.[0-9]+)?\"\n_GROUP_RE = re.compile(r\"(\" + _NUM + r\")([dhmsDHMS])\")\n_ISO_RE = re.compile(\n    r\"P(?:([0-9]+)D)?(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?\"\n)\n\n_UNIT_ORDER = {\"d\": 0, \"h\": 1, \"m\": 2, \"s\": 3}\n_UNIT_SECONDS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n\ndef _parse_iso(s):\n    m = _ISO_RE.fullmatch(s)\n    if m is None:\n        raise ValueError(\"invalid ISO 8601 duration: %r\" % (s,))\n    if all(g is None for g in m.groups()):\n        raise ValueError(\"ISO duration has no components: %r\" % (s,))\n    if s.endswith(\"T\"):\n        raise ValueError(\"'T' with no time components: %r\" % (s,))\n    d, h, mi, sec = (int(g) if g is not None else 0 for g in m.groups())\n    return d * 86400 + h * 3600 + mi * 60 + sec\n\n\ndef _parse_compact(s):\n    pos = 0\n    negative = False\n    if s.startswith(\"-\"):\n        negative = True\n        pos = 1\n    n = len(s)\n    total = Fraction(0)\n    last_order = -1\n    count = 0\n    while True:\n        m = _GROUP_RE.match(s, pos)\n        if m is None:\n            raise ValueError(\"invalid duration: %r\" % (s,))\n        unit = m.group(2).lower()\n        order = _UNIT_ORDER[unit]\n        if order <= last_order:\n            raise ValueError(\"units repeated or out of order: %r\" % (s,))\n        last_order = order\n        total += Fraction(m.group(1)) * _UNIT_SECONDS[unit]\n        count += 1\n        pos = m.end()\n        if pos == n:\n            break\n        if s[pos] == \" \":\n            pos += 1  # exactly one space; a group must follow (checked next loop)\n        # otherwise the next group follows directly (or match fails)\n    if count == 0:\n        raise ValueError(\"invalid duration: %r\" % (s,))\n    if negative:\n        total = -total\n    if total.denominator != 1:\n        raise ValueError(\"duration is not a whole number of seconds: %r\" % (s,))\n    return int(total)\n\n\ndef parse_duration(s):\n    \"\"\"Parse a duration string into a whole number of seconds (int).\n\n    Accepts compact form (\"1h30m\", \"-15m\", \"2d 3h\", \"1.5h\") or an ISO 8601\n    subset (\"P2DT3H\", \"PT45M\"). Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(s, str):\n        raise TypeError(\"duration must be a str, got %s\" % type(s).__name__)\n    if s == \"\":\n        raise ValueError(\"empty duration\")\n    if s[0] == \"P\":\n        return _parse_iso(s)\n    return _parse_compact(s)\n\n\nif __name__ == \"__main__\":\n    samples = [\"1h30m\", \"PT45M\", \"2d 3h\", \"-15m\", \"1.5h\"]\n    print({\"total_seconds\": sum(parse_duration(x) for x in samples)})\n```\n</part>",
+   "usage": {
+    "input_tokens": 1010,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2049,
+    "output_tokens_details": {
+     "thinking_tokens": 871
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "worker",
+   "element": "e2",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0002189,
+   "seconds": 1.44267863999994,
+   "stop": "end_turn",
+   "output": "<part name=\"answer\">\n{\"total_seconds\": 196200}\n</part>",
+   "usage": {
+    "input_tokens": 734,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 291,
+    "output_tokens_details": {
+     "thinking_tokens": 265
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "combine",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.02296,
+   "seconds": 11.183799282000109,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2340,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1828,
+    "output_tokens_details": {
+     "thinking_tokens": 625
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "e1",
+   "instruction": "Write the complete Python module defining parse_duration(s) per the spec. Use fractions.Fraction for exact decimal arithmetic. Compact form: optional single leading '-', groups of number+unit (d/h/m/s, either case) in order d,h,m,s, each unit at most once, optionally separated by exactly one space, with no leading, trailing or double spaces. A number is digits with an optional '.' followed by digits. Reject a total that is not a whole number of seconds (e.g. '0.5s'). ISO form: uppercase only, 'P' then optional integer 'nD', then optional 'T' followed by at least one of nH, nM, nS in order. Require at least one component in total, and reject 'T' with no components after it (e.g. 'PT', 'P1DT'). Everything else raises ValueError, including '', 'h', '1h1h', '1m1h', '1.5.2h', '0.5s', '1h  30m', '--1h', 'P', 'PT', 'P1Y', 'pt1h'. Handle non-str input with a ValueError or TypeError. Return an int. Output the module in a code fence.",
+   "model": "sonnet",
+   "reason": "Strict grammar with many edge cases needs careful regex or parsing work, but it is a standard task that sonnet handles reliably."
+  },
+  {
+   "id": "e2",
+   "instruction": "Compute total_seconds, the sum of the durations '1h30m' (5400), 'PT45M' (2700), '2d 3h' (183600), '-15m' (-900) and '1.5h' (5400). Verify the sum and output only the JSON object {\"total_seconds\": N}.",
+   "model": "haiku",
+   "reason": "Simple arithmetic with the per-item values already given; cheap to do and easy to check."
+  }
+ ],
+ "raw_concat": "<part name=\"code\">\n```python\n\"\"\"Strict duration parser.\"\"\"\n\nimport re\nfrom fractions import Fraction\n\n_NUM = r\"[0-9]+(?:\\.[0-9]+)?\"\n_GROUP_RE = re.compile(r\"(\" + _NUM + r\")([dhmsDHMS])\")\n_ISO_RE = re.compile(\n    r\"P(?:([0-9]+)D)?(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?\"\n)\n\n_UNIT_ORDER = {\"d\": 0, \"h\": 1, \"m\": 2, \"s\": 3}\n_UNIT_SECONDS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n\ndef _parse_iso(s):\n    m = _ISO_RE.fullmatch(s)\n    if m is None:\n        raise ValueError(\"invalid ISO 8601 duration: %r\" % (s,))\n    if all(g is None for g in m.groups()):\n        raise ValueError(\"ISO duration has no components: %r\" % (s,))\n    if s.endswith(\"T\"):\n        raise ValueError(\"'T' with no time components: %r\" % (s,))\n    d, h, mi, sec = (int(g) if g is not None else 0 for g in m.groups())\n    return d * 86400 + h * 3600 + mi * 60 + sec\n\n\ndef _parse_compact(s):\n    pos = 0\n    negative = False\n    if s.startswith(\"-\"):\n        negative = True\n        pos = 1\n    n = len(s)\n    total = Fraction(0)\n    last_order = -1\n    count = 0\n    while True:\n        m = _GROUP_RE.match(s, pos)\n        if m is None:\n            raise ValueError(\"invalid duration: %r\" % (s,))\n        unit = m.group(2).lower()\n        order = _UNIT_ORDER[unit]\n        if order <= last_order:\n            raise ValueError(\"units repeated or out of order: %r\" % (s,))\n        last_order = order\n        total += Fraction(m.group(1)) * _UNIT_SECONDS[unit]\n        count += 1\n        pos = m.end()\n        if pos == n:\n            break\n        if s[pos] == \" \":\n            pos += 1  # exactly one space; a group must follow (checked next loop)\n        # otherwise the next group follows directly (or match fails)\n    if count == 0:\n        raise ValueError(\"invalid duration: %r\" % (s,))\n    if negative:\n        total = -total\n    if total.denominator != 1:\n        raise ValueError(\"duration is not a whole number of seconds: %r\" % (s,))\n    return int(total)\n\n\ndef parse_duration(s):\n    \"\"\"Parse a duration string into a whole number of seconds (int).\n\n    Accepts compact form (\"1h30m\", \"-15m\", \"2d 3h\", \"1.5h\") or an ISO 8601\n    subset (\"P2DT3H\", \"PT45M\"). Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(s, str):\n        raise TypeError(\"duration must be a str, got %s\" % type(s).__name__)\n    if s == \"\":\n        raise ValueError(\"empty duration\")\n    if s[0] == \"P\":\n        return _parse_iso(s)\n    return _parse_compact(s)\n\n\nif __name__ == \"__main__\":\n    samples = [\"1h30m\", \"PT45M\", \"2d 3h\", \"-15m\", \"1.5h\"]\n    print({\"total_seconds\": sum(parse_duration(x) for x in samples)})\n```\n</part>\n\n<part name=\"answer\">\n{\"total_seconds\": 196200}\n</part>",
+ "scores": [
+  {
+   "req": "X5.compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.decimals",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.negative",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.answer",
+   "ok": true,
+   "detail": "{'total_seconds': 196200}"
+  }
+ ],
+ "scores_raw_concat": [
+  {
+   "req": "X5.compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.decimals",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.negative",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.answer",
+   "ok": true,
+   "detail": "{'total_seconds': 196200}"
+  }
+ ],
+ "arm": "O",
+ "run": 2,
+ "task": "X5-duration-parser",
+ "kind": "x",
+ "holdout": false
+}

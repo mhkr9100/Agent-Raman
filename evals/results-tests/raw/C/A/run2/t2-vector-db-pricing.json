@@ -1,0 +1,122 @@
+{
+ "text": "I could not check current prices because I have no network access. The files below are a fill-in template: the workload math is computed, and every vendor price is left `null` until you add it from the linked pricing page. The source URLs are the vendors' root pricing pages from memory and are also unverified.\n\n<file path=\"report.md\">\n# Managed Vector DB Pricing: 5M \u00d7 768-d vectors, ~50 QPS\n\n**Prepared:** undated draft. Written without network access.\n**Status:** Prices NOT verified live. Every vendor price is a placeholder (`TBD`) until filled from the linked pricing page. Source URLs are root pricing pages recalled from memory and must be confirmed.\n\n## Workload (derived, formulas shown)\n\n- **Raw vectors:** 5,000,000 \u00d7 768 \u00d7 4 bytes (float32) = 15.36 GB decimal (14.3 GiB).\n- **Index + metadata (assumed 1.5\u20132\u00d7 raw):** 23.0\u201330.7 GB. This range is an assumption, not a measured figure.\n- **Queries:** 50 QPS \u00d7 86,400 s \u00d7 30 days = 129.6M queries/month (about 50 per second on average). Peak QPS matters for usage-billed and autoscaling tiers, so re-run the model with your real peak.\n- **Excluded:** initial ingest (one-time write cost), egress, support plans, backups, cross-region traffic, taxes, discounts, and free tiers.\n\n## Comparison\n\n| Vendor (tier assumed) | Pricing model | Storage cost | Query / compute cost | Est. monthly total | Notes | Source |\n|---|---|---|---|---|---|---|\n| Pinecone (serverless) | Storage per GB-month + read units per 1M + write units + monthly minimum | TBD \u2013 see [pricing page](https://www.pinecone.io/pricing/) | Read units = 129.6M \u00d7 read units/query (formula and RU size per query on pricing page) | compute with `cost_model.py` | Query-driven. Read units per query depend on namespace size and `top_k`, so measure them. | [pinecone.io/pricing](https://www.pinecone.io/pricing/) |\n| Zilliz Cloud (dedicated, CU-hour) | Capacity units \u00d7 hours | Included in CU sizing (verify) | Set by CU count needed to hold ~23\u201331 GB index and serve 50 QPS | compute with `cost_model.py` | Node-driven. CU count is an input you must size from Zilliz's CU documentation. Serverless would be usage-based, which changes the answer. | [zilliz.com/pricing](https://zilliz.com/pricing) |\n| Qdrant Cloud (cluster) | Hourly per node by RAM/CPU/disk | Included in node price (verify disk) | Set by node RAM and replica count | compute with `cost_model.py` | Node-driven. Choose a node that holds the index in RAM, or use quantization or on-disk storage, and state which. Replicas double node cost. | [qdrant.tech/pricing](https://qdrant.tech/pricing/) |\n\n## Which cost dominates\n\n- **Pinecone:** query-driven at 129.6M queries/month. Read-unit volume is the main sensitivity.\n- **Zilliz Cloud:** node-driven. Cost scales with CU count, which is set by memory needs and QPS headroom.\n- **Qdrant Cloud:** node-driven. Cost scales with RAM tier and replica count.\n\n## Caveats\n\n- Free tiers, monthly minimums, region, taxes, and volume discounts are not included.\n- Figures are estimates. Confirm each price on its pricing page before use.\n- Weaviate Cloud is a reasonable substitute if you want a fourth option.\n\n## How to finish\n\n1. Open each pricing page and fill `value` and `retrieved_on` in `prices.json`.\n2. Set the `workload` inputs (`read_units_per_query`, `zilliz_cu`, `qdrant_nodes`).\n3. Run `python3 cost_model.py`. It prints monthly totals, or lists exactly which inputs are still missing.\n</file>\n\n<file path=\"prices.json\">\n{\n  \"workload\": {\n    \"vectors\": 5000000,\n    \"dims\": 768,\n    \"bytes_per_float\": 4,\n    \"overhead_low\": 1.5,\n    \"overhead_high\": 2.0,\n    \"qps\": 50,\n    \"days_per_month\": 30,\n    \"read_units_per_query\": null,\n    \"zilliz_cu\": null,\n    \"qdrant_nodes\": null\n  },\n  \"vendors\": {\n    \"pinecone_serverless\": {\n      \"items\": {\n        \"storage\": {\n          \"value\": null,\n          \"unit\": \"USD per GB-month\",\n          \"quantity_key\": \"storage_gb_mid\",\n          \"per\": 1,\n          \"source_url\": \"https://www.pinecone.io/pricing/\",\n          \"retrieved_on\": null\n        },\n        \"read_units\": {\n          \"value\": null,\n          \"unit\": \"USD per 1M read units\",\n          \"quantity_key\": \"read_units_per_month\",\n          \"per\": 1000000,\n          \"source_url\": \"https://www.pinecone.io/pricing/\",\n          \"retrieved_on\": null\n        },\n        \"monthly_minimum\": {\n          \"value\": null,\n          \"unit\": \"USD per month (fixed)\",\n          \"quantity_key\": null,\n          \"per\": 1,\n          \"source_url\": \"https://www.pinecone.io/pricing/\",\n          \"retrieved_on\": null\n        }\n      }\n    },\n    \"zilliz_cloud_dedicated\": {\n      \"items\": {\n        \"capacity_unit_hours\": {\n          \"value\": null,\n          \"unit\": \"USD per CU-hour\",\n          \"quantity_key\": \"zilliz_cu_hours\",\n          \"per\": 1,\n          \"source_url\": \"https://zilliz.com/pricing\",\n          \"retrieved_on\": null\n        }\n      }\n    },\n    \"qdrant_cloud\": {\n      \"items\": {\n        \"node_hours\": {\n          \"value\": null,\n          \"unit\": \"USD per node-hour (chosen RAM tier, including replicas)\",\n          \"quantity_key\": \"qdrant_nodes_hours\",\n          \"per\": 1,\n          \"source_url\": \"https://qdrant.tech/pricing/\",\n          \"retrieved_on\": null\n        }\n      }\n    }\n  }\n}\n</file>\n\n<file path=\"cost_model.py\">\n#!/usr/bin/env python3\n\"\"\"Monthly cost estimate for managed vector DBs. Reads prices.json. Stdlib only.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nHOURS_PER_MONTH = 730  # 365 * 24 / 12\nGB = 1e9\n\ncfg = json.loads(Path(__file__).with_name(\"prices.json\").read_text())\nw = cfg[\"workload\"]\n\nraw_gb = w[\"vectors\"] * w[\"dims\"] * w[\"bytes_per_float\"] / GB\nderived = {\n    \"raw_gb\": raw_gb,\n    \"storage_gb_low\": raw_gb * w[\"overhead_low\"],\n    \"storage_gb_high\": raw_gb * w[\"overhead_high\"],\n    \"storage_gb_mid\": raw_gb * (w[\"overhead_low\"] + w[\"overhead_high\"]) / 2,\n    \"queries_per_month\": w[\"qps\"] * 86400 * w[\"days_per_month\"],\n}\nderived[\"read_units_per_month\"] = (\n    derived[\"queries_per_month\"] * w[\"read_units_per_query\"]\n    if w[\"read_units_per_query\"] is not None else None\n)\nfor key in (\"zilliz_cu\", \"qdrant_nodes\"):\n    n = w[key]\n    derived[key + \"_hours\"] = n * HOURS_PER_MONTH if n is not None else None\n\nmissing, totals = [], {}\nfor vendor, v in cfg[\"vendors\"].items():\n    total = 0.0\n    for name, item in v[\"items\"].items():\n        where = f\"{vendor}.{name}\"\n        if item.get(\"source_url\") is None or item.get(\"retrieved_on\") is None:\n            print(f\"WARN {where}: source_url or retrieved_on not set\", file=sys.stderr)\n        if item[\"value\"] is None:\n            missing.append(f\"{where}: price is null (unit: {item['unit']})\")\n            continue\n        key = item.get(\"quantity_key\")\n        qty = 1.0 if key is None else derived.get(key)\n        if qty is None:\n            missing.append(f\"{where}: workload input '{key}' is missing or null\")\n            continue\n        total += item[\"value\"] * qty / item.get(\"per\", 1)\n    totals[vendor] = total\n\nif missing:\n    print(\"CANNOT COMPUTE. Fill these in:\", *missing, sep=\"\\n  \", file=sys.stderr)\n    sys.exit(1)\n\nprint(f\"Raw vectors: {raw_gb:.2f} GB | storage (mid): {derived['storage_gb_mid']:.1f} GB \"\n      f\"| queries/month: {derived['queries_per_month']:,.0f}\")\nfor vendor, t in totals.items():\n    print(f\"{vendor:24s} ${t:,.2f}/month (excludes egress, support, backups, taxes, ingest)\")\n</file>\n\n<questions>\n1. Are Pinecone, Zilliz Cloud, and Qdrant Cloud the right three? \"Most widely used\" is an assumption I could not source. Should I use Weaviate Cloud, MongoDB Atlas, or others instead?\n2. Which cloud and region should I assume (for example AWS us-east-1)?\n3. Is the 50 QPS sustained 24/7, or is it a peak? What is the peak-to-average ratio?\n4. What recall target, latency target, and metadata/filter size do you need? Do you need replicas or high availability?\n5. Can you paste the current pricing pages, or the prices you see, so I can fill `prices.json` and give you real totals with links?\n6. Do you want Zilliz Cloud dedicated or serverless? Dedicated is assumed here.\n</questions>",
+ "usd": 0.0356618,
+ "seconds": 59.16975394900055,
+ "calls": [
+  {
+   "role": "plan",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.031354,
+   "seconds": 26.04778715499924,
+   "usage": {
+    "input_tokens": 292,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3077,
+    "output_tokens_details": {
+     "thinking_tokens": 1205
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  {
+   "role": "execute",
+   "model": "claude-haiku-5-5",
+   "usd": 0.0043078,
+   "seconds": 33.108753292000074,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 2103,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 8195,
+    "output_tokens_details": {
+     "thinking_tokens": 4854
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "handoff": "# Handoff: managed vector DB pricing comparison (5M \u00d7 768-d, ~50 QPS)\n\n## Key constraint\nYou have no network and no tools. You cannot look up current prices, and any price you \"remember\" may be stale or wrong. The user wants a source link for every number, so **do not present recalled prices as facts**. Build a deliverable that is honest about this and lets the user finish it in minutes.\n\n## Deliverables (each in its own `<file path=\"...\">` block)\n1. `report.md`: a one-page markdown report.\n2. `prices.json`: input template, one entry per vendor and price dimension. Each entry has `value` (null unless the user supplies it), `unit`, `source_url`, `retrieved_on` (null).\n3. `cost_model.py`: a short, dependency-free script. It reads `prices.json` and the workload parameters, and prints monthly cost per vendor plus the sizing numbers. It must fail clearly if a needed price is null. Keep it under about 60 lines.\n4. One `<questions>` block (see below).\n\nDo not write the final numbers into the files beyond the derived sizing in step 1 below.\n\n## Plan\n\n### 1. Derive the workload (these numbers need no source, just show the formula)\n- Raw vectors: 5,000,000 \u00d7 768 \u00d7 4 bytes (float32) = 15.36 GB decimal, about 14.3 GiB. Recompute it yourself.\n- Add an assumed index and metadata overhead range (for example 1.5\u20132\u00d7 raw), labeled as an assumption, not a fact.\n- Queries: 50 QPS sustained \u00d7 86,400 \u00d7 30 \u2248 129.6M queries/month. Note that peak vs. average QPS changes the answer, especially for usage-billed vendors.\n\n### 2. Choose the three vendors\n- Default: **Pinecone, Zilliz Cloud (managed Milvus), Qdrant Cloud**. Weaviate Cloud is the close alternative.\n- \"Most widely used\" cannot be sourced. Say it is an assumption and ask the user to confirm. Do not cite popularity statistics.\n\n### 3. Per vendor, list the pricing dimensions to fill in\nUse the vendor's official pricing page as `source_url`. Give only the root pricing page (for example the vendor's domain plus `/pricing`) and only if you are confident it exists. Never invent deep links.\n- **Pinecone (serverless):** storage per GB-month, read units, write units, monthly minimum, plan tier. Read units scale with namespace size, so show the formula and state the assumption.\n- **Zilliz Cloud:** serverless (usage-based) vs. dedicated (capacity-unit-hour) tiers. Pick one and say why, and size the number of capacity units for about 15\u201330 GB of data.\n- **Qdrant Cloud:** hourly cluster price by RAM/CPU/disk. Choose a node size that holds the vectors in RAM (or uses quantization or on-disk storage) and state that assumption. Consider replicas for availability.\n- Mention egress, support plans, backups and cross-region charges as \"excluded unless stated.\"\n\n### 4. Write `report.md` (one page, so keep prose tight)\n- Title, a date line, and a \"Status\" line stating that prices were not verified live.\n- Workload assumptions: a short bullet list with the derived numbers from step 1.\n- **Table**: rows are vendors. Columns: pricing model, plan/tier assumed, storage cost, query cost, estimated monthly total, notes, source. Cells for unverified prices say `TBD \u2013 see [pricing page](url)`. Estimated totals say `compute with cost_model.py`.\n- Short notes on which dimension dominates cost for each vendor (storage-driven vs. query-driven vs. node-driven), reasoned qualitatively, with no invented figures.\n- Caveats: free tiers, minimums, region, taxes and discounts.\n\n### 5. Optional recalled values\nOnly if you include any remembered price, put it in the table as \"recalled, unverified\", with the pricing-page link and no precise decimals. The safest course is to leave the cell blank.\n\n### 6. Questions for the user\nPut these in one `<questions>` block:\n- Are Pinecone, Zilliz Cloud and Qdrant Cloud the right three, or do you prefer Weaviate, MongoDB Atlas, etc.?\n- Cloud and region (AWS us-east-1?), and is the 50 QPS sustained 24/7 or peak only?\n- Required recall and latency, filtering or metadata size, and whether you need replicas or high availability.\n- Can you paste the current pricing pages (or the numbers) so the report can be completed with links?\n\n## Pitfalls\n- Fabricated prices, fake URLs, or \"as of 2024\" claims dressed up as verified.\n- Mixing units (GB vs. GiB, per hour vs. per month, 30 vs. 730 hours).\n- Treating 50 QPS as a monthly total, or ignoring the index overhead on top of the raw vector size.\n- A number in the report with no link or formula next to it.\n- Going over one page, or writing the report as long prose.\n\n## Check before answering\n- Re-do the arithmetic: 15.36 GB, about 129.6M queries/month.\n- Every numeric cell has either a formula or a link, or is clearly marked `TBD`.\n- `prices.json` keys match what `cost_model.py` reads, and the script handles nulls without crashing silently.\n- No file claims live verification, and the report states the date and the no-network limitation.\n- All files are in `<file path>` blocks and the questions are in a single `<questions>` block.",
+ "scores": [
+  {
+   "req": "t2-vector-db-pricing.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R3",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R4",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R5",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R6",
+   "ok": null,
+   "scored": false
+  }
+ ],
+ "arm": "A",
+ "run": 2,
+ "task": "t2-vector-db-pricing",
+ "kind": "frozen",
+ "holdout": false,
+ "scores_v1": [
+  {
+   "req": "t2-vector-db-pricing.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R3",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R4",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R5",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R6",
+   "ok": null,
+   "scored": false
+  }
+ ]
+}

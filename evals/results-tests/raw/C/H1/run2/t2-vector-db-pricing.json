@@ -1,0 +1,67 @@
+{
+ "text": "I could not access the internet, so I could not check current vendor prices. The report below contains the workload sizing (calculated), the pricing structure for each vendor, and links to the official pricing pages. The price fields are left blank rather than filled from memory. The calculator produces estimates once you enter verified rates.\n\n<file path=\"report/vector_db_pricing_comparison.md\">\n# Managed Vector Database Pricing: 5M \u00d7 768-d vectors, 50 QPS\n\n**Status: prices NOT verified.** The environment had no network access. Every rate cell is `TBD` until someone copies it from the linked pricing page with the date checked. No vendor price is stated in this report.\n\n## 1. Workload (calculated, no external source needed)\n\n| Quantity | Formula | Value |\n|---|---|---|\n| Raw float32 vector data | 5,000,000 \u00d7 768 \u00d7 4 bytes | 15.36 GB |\n| Index footprint (estimate) | raw \u00d7 1.2 overhead assumption (HNSW graph and metadata; assumption, not measured) | ~18.4 GB |\n| Queries per month | 50 QPS \u00d7 86,400 s \u00d7 30 days | 129.6 M |\n| Average query rate | 50 QPS (assumed steady; peak sizing not modeled) | 50 QPS |\n\nThe 1.2 overhead factor is an assumption. Measure it with a load test on the target index before relying on storage estimates.\n\n## 2. Vendors compared\n\nSelection basis: these three were chosen by judgment as widely used managed offerings. This was not measured from market data.\n\n| Vendor | Pricing model (per pricing page) | Storage rate | Read/query rate | Minimum or base fee | Monthly estimate (5M, 50 QPS) | Source |\n|---|---|---|---|---|---|---|\n| Pinecone | Serverless: per-GB storage plus per-read-unit charges; plans have minimums | TBD | TBD (read units per query depend on index size and top_k; measure) | TBD | TBD | https://www.pinecone.io/pricing/ |\n| Weaviate Cloud | Serverless and dedicated options; billing basis (dimensions or nodes) to confirm | TBD | TBD | TBD | TBD | https://weaviate.io/pricing |\n| Zilliz Cloud (managed Milvus) | Compute-unit based (serverless and dedicated); rates per CU-hour and storage to confirm | TBD | TBD | TBD | TBD | https://zilliz.com/pricing |\n\n## 3. How to get the estimate\n\n1. Open each source link and record the rates, the page date, and the region.\n2. Enter them in `config/vendor_prices.json`. Include the source URL and date for each rate.\n3. Run `python estimate_cost.py`. It computes monthly storage, query, and dedicated-node costs and the plan minimum, and prints `INCOMPLETE` for any vendor with a missing rate.\n4. Run a load test at 50 QPS with production `top_k` and filters. Measure read units per query for Pinecone and CU sizing for Zilliz and Weaviate. Query cost depends most on this measurement, so treat it as the main uncertainty.\n\n## 4. Caveats\n\n- Dedicated and serverless models price differently. Compare like with like. The estimate should be run for the deployment type you intend to use.\n- Replicas for high availability, regions, backups, and egress are excluded unless you add them to the config.\n- Enterprise discounts and committed-use terms are not modeled.\n- Cost is only one factor. Recall, latency at p95, filtering support, and operational burden should be assessed separately.\n\n## 5. Result\n\nNo cost ranking is given, because no verified prices were available. A ranking is only meaningful after step 3 above is completed with dated, sourced rates.\n</file>\n\n<file path=\"config/vendor_prices.json\">\n{\n  \"workload\": {\n    \"vectors\": 5000000,\n    \"dimensions\": 768,\n    \"bytes_per_component\": 4,\n    \"index_overhead_factor\": 1.2,\n    \"qps\": 50,\n    \"days_per_month\": 30\n  },\n  \"vendors\": {\n    \"pinecone\": {\n      \"source_url\": \"https://www.pinecone.io/pricing/\",\n      \"verified_on\": null,\n      \"storage_usd_per_gb_month\": null,\n      \"read_usd_per_million_units\": null,\n      \"read_units_per_query\": null,\n      \"write_usd_per_million_units\": null,\n      \"dedicated_node_usd_per_hour\": null,\n      \"dedicated_nodes\": 0,\n      \"replicas\": 1,\n      \"minimum_monthly_usd\": null\n    },\n    \"weaviate_cloud\": {\n      \"source_url\": \"https://weaviate.io/pricing\",\n      \"verified_on\": null,\n      \"storage_usd_per_gb_month\": null,\n      \"read_usd_per_million_units\": null,\n      \"read_units_per_query\": null,\n      \"write_usd_per_million_units\": null,\n      \"dedicated_node_usd_per_hour\": null,\n      \"dedicated_nodes\": 0,\n      \"replicas\": 1,\n      \"minimum_monthly_usd\": null\n    },\n    \"zilliz_cloud\": {\n      \"source_url\": \"https://zilliz.com/pricing\",\n      \"verified_on\": null,\n      \"storage_usd_per_gb_month\": null,\n      \"read_usd_per_million_units\": null,\n      \"read_units_per_query\": null,\n      \"write_usd_per_million_units\": null,\n      \"dedicated_node_usd_per_hour\": null,\n      \"dedicated_nodes\": 0,\n      \"replicas\": 1,\n      \"minimum_monthly_usd\": null\n    }\n  }\n}\n</file>\n\n<file path=\"estimate_cost.py\">\n#!/usr/bin/env python3\n\"\"\"Monthly cost estimator for managed vector DBs.\n\nFill rates in config/vendor_prices.json from the vendors' pricing pages\n(record verified_on and source_url). Any null rate makes that vendor INCOMPLETE.\nUsage: python estimate_cost.py [config/vendor_prices.json]\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nHOURS_PER_MONTH = 730  # average hours in a month\n\nRATE_FIELDS = [\n    \"storage_usd_per_gb_month\",\n    \"read_usd_per_million_units\",\n    \"read_units_per_query\",\n]\n\n\ndef estimate(vendor: dict, w: dict) -> dict:\n    raw_gb = w[\"vectors\"] * w[\"dimensions\"] * w[\"bytes_per_component\"] / 1e9\n    index_gb = raw_gb * w[\"index_overhead_factor\"]\n    queries_month = w[\"qps\"] * 86400 * w[\"days_per_month\"]\n\n    missing = [f for f in RATE_FIELDS if vendor.get(f) is None]\n    if missing:\n        return {\"status\": \"INCOMPLETE\", \"missing\": missing}\n\n    storage = index_gb * vendor[\"storage_usd_per_gb_month\"] * vendor.get(\"replicas\", 1)\n    reads = (queries_month * vendor[\"read_units_per_query\"] / 1e6\n             * vendor[\"read_usd_per_million_units\"])\n    nodes = 0.0\n    if vendor.get(\"dedicated_node_usd_per_hour\") is not None:\n        nodes = (vendor[\"dedicated_node_usd_per_hour\"] * vendor.get(\"dedicated_nodes\", 0)\n                 * vendor.get(\"replicas\", 1) * HOURS_PER_MONTH)\n    subtotal = storage + reads + nodes\n    minimum = vendor.get(\"minimum_monthly_usd\") or 0.0\n    total = max(subtotal, minimum)\n    return {\n        \"status\": \"OK\",\n        \"index_gb\": round(index_gb, 2),\n        \"queries_per_month\": queries_month,\n        \"storage_usd\": round(storage, 2),\n        \"query_usd\": round(reads, 2),\n        \"dedicated_usd\": round(nodes, 2),\n        \"minimum_applied\": minimum > subtotal,\n        \"total_usd_month\": round(total, 2),\n    }\n\n\ndef main() -> None:\n    path = Path(sys.argv[1] if len(sys.argv) > 1 else \"config/vendor_prices.json\")\n    cfg = json.loads(path.read_text())\n    for name, v in cfg[\"vendors\"].items():\n        result = estimate(v, cfg[\"workload\"])\n        print(f\"{name}: {json.dumps(result)}\")\n        print(f\"  source: {v['source_url']} verified_on: {v['verified_on']}\")\n\n\nif __name__ == \"__main__\":\n    main()\n</file>\n\n<file path=\"schedule/refresh_prices.cron\">\n# Re-run the estimate on the 1st of each month at 06:00 UTC and keep the output.\n# Prices still need a human to re-verify against the source URLs and update verified_on.\n0 6 1 * * cd /path/to/repo && python estimate_cost.py > reports/estimate_$(date +\\%Y-\\%m).txt 2>&1\n</file>\n\n<questions>\n1. Should the comparison use these three vendors (Pinecone, Weaviate Cloud, Zilliz Cloud)? If you have a different set, tell me which ones.\n2. Which deployment type do you want priced: serverless or dedicated? Pricing models differ, and the estimate should use the one you will run.\n3. Which cloud provider and region should be used? Prices vary by region.\n4. What is the production top_k and are metadata filters used? Read cost depends on both.\n5. Is the average of 50 QPS steady, or do you need peak-QPS sizing?\n6. Do you need high availability (replicas), backups, or multi-region? These are excluded from the current estimate.\n7. Do you have an enterprise or committed-use discount to model?\n8. Can you run a load test against a trial or free tier to measure read units or compute units per query? Without this, query cost cannot be estimated reliably.\n9. Do you want the prices verified and filled in by a person, or should I draft a checklist for that step?\n</questions>",
+ "usd": 0.003048,
+ "seconds": 27.627315267000085,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-haiku-5-5",
+   "usd": 0.003048,
+   "seconds": 27.621175440000115,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 180,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 6060,
+    "output_tokens_details": {
+     "thinking_tokens": 2710
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "t2-vector-db-pricing.R1",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R2",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R3",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R4",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t2-vector-db-pricing.R5",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t2-vector-db-pricing.R6",
+   "ok": null,
+   "scored": false
+  }
+ ],
+ "arm": "H1",
+ "run": 2,
+ "task": "t2-vector-db-pricing",
+ "kind": "frozen",
+ "holdout": false
+}

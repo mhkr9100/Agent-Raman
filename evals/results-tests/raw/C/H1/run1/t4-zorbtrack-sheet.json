@@ -35,7 +35,7 @@
   },
   {
    "req": "t4-zorbtrack-sheet.R2",
-   "ok": false,
+   "ok": true,
    "scored": true
   },
   {
@@ -63,5 +63,37 @@
  "run": 1,
  "task": "t4-zorbtrack-sheet",
  "kind": "frozen",
- "holdout": false
+ "holdout": false,
+ "scores_v1": [
+  {
+   "req": "t4-zorbtrack-sheet.R1",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R2",
+   "ok": false,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R3",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R4",
+   "ok": true,
+   "scored": true
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R5",
+   "ok": null,
+   "scored": false
+  },
+  {
+   "req": "t4-zorbtrack-sheet.R6",
+   "ok": true,
+   "scored": true
+  }
+ ]
 }

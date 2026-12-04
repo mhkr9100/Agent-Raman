@@ -1,0 +1,72 @@
+{
+ "text": "<part name=\"code\">\n```python\nimport re\nfrom fractions import Fraction\n\n_UNIT_SECONDS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n_UNIT_ORDER = {\"d\": 0, \"h\": 1, \"m\": 2, \"s\": 3}\n_GROUP = re.compile(r\"([0-9]+(?:\\.[0-9]+)?)([dhmsDHMS])\")\n_ISO = re.compile(\n    r\"P(?:([0-9]+)D)?(?:(T)(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?\"\n)\n\n\ndef _parse_compact(s):\n    pos = 0\n    negative = False\n    if s.startswith(\"-\"):\n        negative = True\n        pos = 1\n    total = Fraction(0)\n    last_order = -1\n    count = 0\n    n = len(s)\n    while True:\n        m = _GROUP.match(s, pos)\n        if not m:\n            raise ValueError(f\"invalid duration: {s!r}\")\n        unit = m.group(2).lower()\n        order = _UNIT_ORDER[unit]\n        if order <= last_order:\n            raise ValueError(f\"unit repeated or out of order: {s!r}\")\n        last_order = order\n        total += Fraction(m.group(1)) * _UNIT_SECONDS[unit]\n        count += 1\n        pos = m.end()\n        if pos == n:\n            break\n        if s[pos] == \" \":\n            pos += 1  # a single space; a group must follow\n            continue\n        # no separator: next group must follow directly\n    if count == 0:\n        raise ValueError(f\"invalid duration: {s!r}\")\n    if total.denominator != 1:\n        raise ValueError(f\"not a whole number of seconds: {s!r}\")\n    result = int(total)\n    return -result if negative else result\n\n\ndef _parse_iso(s):\n    m = _ISO.fullmatch(s)\n    if not m:\n        raise ValueError(f\"invalid duration: {s!r}\")\n    days, t, hours, minutes, seconds = m.groups()\n    if t is not None and hours is None and minutes is None and seconds is None:\n        raise ValueError(f\"invalid duration: {s!r}\")\n    if days is None and t is None:\n        raise ValueError(f\"invalid duration: {s!r}\")\n    return (\n        int(days or 0) * 86400\n        + int(hours or 0) * 3600\n        + int(minutes or 0) * 60\n        + int(seconds or 0)\n    )\n\n\ndef parse_duration(s):\n    \"\"\"Strictly parse a duration string into a whole number of seconds.\"\"\"\n    if not isinstance(s, str):\n        raise ValueError(\"duration must be a string\")\n    if s.startswith(\"P\"):\n        return _parse_iso(s)\n    return _parse_compact(s)\n\n\nif __name__ == \"__main__\":\n    bad = [\"\", \"h\", \"1h1h\", \"1m1h\", \"1.5.2h\", \"0.5s\", \"1h  30m\", \"--1h\",\n           \"P\", \"PT\", \"P1Y\", \"pt1h\", \"1h \", \" 1h\", \"P1DT\", \"-\", \"-P1D\"]\n    for b in bad:\n        try:\n            parse_duration(b)\n        except ValueError:\n            pass\n        else:\n            raise AssertionError(f\"should have failed: {b!r}\")\n\n    samples = [\"1h30m\", \"PT45M\", \"2d 3h\", \"-15m\", \"1.5h\"]\n    values = [parse_duration(x) for x in samples]\n    print(values)\n    print({\"total_seconds\": sum(values)})\n    assert sum(values) == 196200\n```\n</part>\n<part name=\"answer\">\n{\"total_seconds\": 196200}\n</part>",
+ "usd": 0.022288000000000002,
+ "seconds": 13.965722384999935,
+ "calls": [
+  {
+   "role": "single",
+   "model": "claude-sonnet-5-5",
+   "usd": 0.022288000000000002,
+   "seconds": 13.959628548999717,
+   "stop": "end_turn",
+   "usage": {
+    "input_tokens": 559,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2117,
+    "output_tokens_details": {
+     "thinking_tokens": 875
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ ],
+ "scores": [
+  {
+   "req": "X5.compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.decimals",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.negative",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_compact",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.invalid_iso",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "req": "X5.answer",
+   "ok": true,
+   "detail": "{'total_seconds': 196200}"
+  }
+ ],
+ "arm": "S1",
+ "run": 2,
+ "task": "X5-duration-parser",
+ "kind": "x",
+ "holdout": false
+}
