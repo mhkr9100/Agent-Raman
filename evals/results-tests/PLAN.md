@@ -567,4 +567,20 @@ The 25 items of `evals/binder.json` (unchanged) and the 8 needs in `none_needs.j
 
 ## Amendments
 
-(none yet)
+### Amendment 1 (2026-12-04, after Test A and the B/C pilot, before any main B/C run)
+
+Pilot (outputs in `raw/pilot/`, not scored): B01 through S1, O, H1, OJ, A, R, and t1 through H1, A, R, S1. Spend
+so far $1.02 (Test A $0.14 of it).
+
+1. **`max_tokens` raised from 16000 to 32000 for every Claude call in Tests B and C.** Reason: on t1 both
+   handoff arms' Haiku executor stopped at `max_tokens` with no visible text (all 16000 tokens spent thinking
+   and writing files), and H1 used 15,604 of 16,000. A cap that truncates measures the cap, not the arm. Test A
+   (classification, max 374 output tokens) is unaffected and is not rerun. Outputs that still stop at
+   `max_tokens` are scored as they are, and their count is reported per arm.
+2. **Run counts from the projection.** Per-task pilot costs: S1 $0.018, O $0.049, H1 $0.0007, OJ $0.055, A $0.017,
+   R $0.23 (B01); on t1: H1 $0.008, A $0.046, R $0.34, S1 $0.11. Scaling by 1.5 for longer tasks and the higher
+   cap: Test B with all four arms (OJ included) about $2.2 per run, Test C on the B tasks about $4.5 per run,
+   Test C on the frozen requests about $4 per run. Chosen: **Test B 3 runs per arm (S1, O, H1, OJ); Test C 2 runs
+   per arm (A, R; S1 and H1 on the frozen requests)**. H1 on the B tasks in Test C reuses Test B's 3 runs.
+   Projected total about $25, under the $32 planning line. No scaling down is needed.
+3. Order unchanged: development tasks first, frozen requests, holdouts (B10 to B12) last for every arm.

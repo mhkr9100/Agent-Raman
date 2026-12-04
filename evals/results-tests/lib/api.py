@@ -54,7 +54,7 @@ def _post(url: str, headers: dict, body: dict, timeout: float) -> tuple[dict, fl
     raise CallFailed(last)
 
 
-def claude(model: str, messages: list, *, system: str | None = None, max_tokens: int = 16000,
+def claude(model: str, messages: list, *, system: str | None = None, max_tokens: int = 32000,
            tools: list | None = None, test: str, arm: str, meta: dict | None = None, timeout: float = 600) -> dict:
     """One Messages API call with provider defaults (no effort, no thinking params set).
     Returns {text, content, stop_reason, usage, usd, seconds, model}."""
