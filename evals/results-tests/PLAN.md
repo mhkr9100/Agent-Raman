@@ -737,5 +737,7 @@ saved output was rescored (`rescore.py`), with the previous scores kept as `scor
 
 Frozen-request quality before → after, per run: H1 91.3, 91.3 → 100, 100; A 91.3, 87.0 → 100, 95.7; R 95.7, 95.7 →
 100, 100; S1 100, 91.3 → 100, 100. The frozen requests are a secondary, proxy-only reading; no primary verdict
-uses them. No Test B or extension requirement changed in this pass; all extension failures were read and are
+uses them. The fixes did change the secondary rule-1 reading: inconclusive on the original checks (A's runs 87.0
+and 91.3 against S1's 91.3 and 100), pass after. Only failed requirements were audited; proxies that might wrongly
+pass were not looked for. No Test B or extension requirement changed in this pass; all extension failures were read and are
 genuine (lipograms containing "e"; parsers that reject `1h30m`, which the task lists as valid).

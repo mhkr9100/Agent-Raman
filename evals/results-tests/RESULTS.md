@@ -7,17 +7,20 @@ amendments at its end). Every number below comes from the scored output files un
 
 ## Answer in one paragraph
 
-On these tasks the architecture is not better in any measured way. **Raman AI orchestration** (Sonnet splits a
+On the pre-registered tasks the architecture is not better in any measured way. **Raman AI orchestration** (Sonnet splits a
 task, routes each element to Haiku, Sonnet or Opus, then combines) produced the same quality as Sonnet alone at
 **3.1× the cost and 2.4× the wall time**: verdict **fails**. **Agent Raman as advisor** (Sonnet writes a task.md
 through Agent Raman, Haiku executes) also matched quality but cost **22× Sonnet alone and 12× a plain Sonnet
 plan**, and took 4 to 11× longer: both Test C rules **fail**. **Jev as the decision layer** chose the right catalog
 item every time, 5.6× faster and 3.3× cheaper than Haiku, but its pre-registered "does anything fit?" threshold
 turned two correct picks into "none": verdict **fails** (it would pass at the 0.5 threshold, which was not the
-pre-registered one). The strongest partial win belongs to no Raman arm: **Haiku 5.5 alone matched every other
-arm's quality within noise at about 8% of Sonnet's cost**. A harder extension, added after the main tasks hit
-a ceiling, was uninformative by its own pre-registered condition (Sonnet alone scored 95.1%). Orchestration still
-scored 100% there in both runs against 95.1%, a gain equal to the run-to-run spread, at 2.9× the cost.
+pre-registered one). The strongest partial win on the pre-registered tasks belongs to no Raman arm: **Haiku 5.5 alone matched every
+other arm's quality within noise at about 8% of Sonnet's cost**. A harder extension, added after the main tasks hit
+a ceiling, was uninformative by its own pre-registered condition (Sonnet alone scored 95.1%, clearing the 95% line
+by 0.1 point). There orchestration scored 100% in both runs against Sonnet's 92.7% and 97.6%: better at both
+extremes, but by 4 requirement-instances out of 82 (the lipogram in both Sonnet runs, the parser in one), at 2.9×
+the cost, so it still fails the pre-registered rule, on cost and gain size rather than on noise. On the extension
+Haiku alone fell 6.1 points behind orchestration, outside the run spread.
 
 ## Verdicts against the pre-registered rules
 
@@ -27,13 +30,20 @@ scored 100% there in both runs against 95.1%, a gain equal to the run-to-run spr
 | B: orchestration O vs S1 | O ≥ S1 at ≤ 1.5× cost; or O ≥ S1 + 10 pts at < 3× cost | 100% vs 100% (92 requirements, 3 runs each); cost 3.06× | **fail** |
 | C rule 1: advisor pattern | A or R ≥ 90% of S1's pass rate at ≤ 60% of S1's cost (Test B tasks) | A 100% at 1.77× S1; R 100% at 21.9× S1 | **fail** |
 | C rule 2: Agent Raman adds value | R ≥ A + 10 pts, or R matches A at ≥ 20% lower cost | R 100% = A 100%; R costs 12.4× A | **fail** |
-| C rule 1 on the 6 frozen requests (secondary, proxy checks) | as above, S1 run on the same requests | A 97.8% vs S1 100% at 0.47× S1's cost | pass (secondary) |
+| C rule 1 on the 6 frozen requests (secondary, proxy checks) | as above, S1 run on the same requests | A 97.8% vs S1 100% at 0.47× S1's cost | pass (secondary), but **inconclusive before the Amendment 5 proxy fixes** |
 | C rule 2 on the 6 frozen requests (secondary) | as above | R 100% vs A 97.8%; R costs 7.8× A | fail (secondary) |
-| Extension X (Amendment 3), O vs S1 | Test B rule; informative only if S1 < 95% | S1 95.1% (so uninformative); O 100%, +4.9 pts = spread 4.9; cost 2.88× | uninformative; fail by the rule |
+| Extension X (Amendment 3), O vs S1 | Test B rule; informative only if S1 < 95% | S1 95.1% (38 and 40 of 41), so uninformative; O 100% in both runs (+4.9 pts); cost 2.88× | uninformative; fail by the rule (cost > 1.5× and gain < 10 pts) |
 
-No verdict above was inconclusive: wherever a quality difference was within the run-to-run spread, the cost
-condition already decided the rule at both extremes. The one checker fix that touched a primary task set
-(Amendment 4) changed R's Test B score from 99.5% to 100% and no verdict.
+No primary verdict was inconclusive. Test A was decided by top-1 accuracy (Jev 19 in all three runs, Haiku 21 in
+both). In Tests B and C quality was tied or within the spread, and the cost condition decided each rule at both
+extremes. The frozen-request rule 1 (secondary) was inconclusive on the original checks and reads "pass" only after
+Amendment 5 fixed proxy checks after the outputs existed; only failed requirements were audited, so a proxy that
+wrongly passes was not looked for. The one checker fix that touched a primary task set (Amendment 4) changed R's
+Test B score from 99.5% to 100% and no verdict.
+
+In the plain-language comparisons below, "same quality (within noise)" means the difference of means is no larger
+than the larger of the two arms' run ranges. That is looser than the rules' extremes test, which is what the
+verdicts use.
 
 ## For the decision tree
 
@@ -74,9 +84,12 @@ lists per need: `test_a_gold.json`.
   `candidates` do what `need` asks for?") came back at 0.62 (Slack) and 0.55 to 0.63 (Stripe), under the 0.7
   threshold, so those picks became "none". On the 8 nothing-fits needs it read 0.01 to 0.17.
 - Jev's counts were identical across its 3 runs; individual Noul values moved by up to 0.08 between requests.
-- The 0.7 threshold was fixed before any paid call (the docs' "clear yes"); a pilot that showed Slack at 0.59 to
-  0.68 came after the plan was pushed and changed nothing.
-- **Partial result in plain words:** Jev made the same decisions as Haiku on 27 of 29 needs, 5.6× faster and 3.3×
+- Both misses sat in the 0.3 to 0.7 band, which TypeSafe's companion-Noul page treats as unsettled (a person or
+  a second step decides); the pre-registered code mapped that band to "none".
+- The primary threshold was 0.5 in the first draft and was moved to 0.7 (the docs' "clear yes") on a reviewer's
+  advice before the plan was pushed and before any paid call. That choice decides the verdict. A pilot that showed
+  Slack at 0.59 to 0.68 came after the push and changed nothing.
+- **Partial result in plain words:** Jev was correct on 27 of 29 needs (Haiku on 29 of 29), 5.6× faster and 3.3×
   cheaper ($0.000052 against $0.000162 per correct decision). It was 44× cheaper than Sonnet. Haiku 5.5's price
   ($0.10 per million input tokens) is why "10× cheaper" was out of reach.
 
@@ -131,9 +144,11 @@ scored; 2 runs; `max_tokens` 64000, Amendment 2; proxy fixes in Amendment 5).
 
 - On these long requests Sonnet alone writes very long deliverables, so a Sonnet plan plus a Haiku executor
   (A) was cheaper than S1: **A = same quality within noise, 53% cheaper, 2.1× the wall time**, which passes
-  rule 1 here. But **H1 alone also scored 100%, at 5% of S1's cost and 43% faster**.
+  rule 1 here after Amendment 5 (inconclusive before it). But **H1 alone also scored 100%, at 5% of S1's cost and 43% faster**.
 - **R = same quality as A within noise (+2.2 pts, spread 4.3), 7.8× A's cost, 1.5× its wall time.**
-- Before the Amendment 5 proxy fixes these read H1 91.3, A 89.1, R 95.7, S1 95.7 (means); no verdict changes.
+- Before the Amendment 5 proxy fixes these read H1 91.3, A 89.1 [87.0–91.3], R 95.7, S1 95.7 [91.3–100] (means
+  [runs]). On those scores rule 1 was **inconclusive** (A passes at the favourable extreme, fails at the
+  unfavourable one); after the fixes it passes. Rule 2 fails either way. Only failed requirements were audited.
 
 ## Extension X: harder tasks (Amendment 3, added after seeing the ceiling)
 
@@ -159,14 +174,17 @@ Requirements passed per task (mean of 2 runs):
 | A | 9 | 6 | 7 | 5 | 6 | 6 |
 | R | 9 | 6.5 | 7 | 5 | 5 | 6 |
 
-- S1 scored 95.1%, so by its own condition the extension is **uninformative**. By the Test B rule O fails: +4.9
-  pts equals the run spread, and the cost is 2.88×.
+- S1 scored 95.1% (38 and 40 of 41), clearing the 95% line by 0.1 point, so by its own condition the extension is
+  **uninformative**. By the Test B rule O fails on cost and gain size, not on noise: O's worst run (100%) beat S1's
+  best (97.6%), so O ≥ S1 holds at both extremes, but the cost is 2.88× (> 1.5×) and the gain is 4.9 points (< 10).
+  The gap is 4 requirement-instances out of 82: the lipogram in both S1 runs and the parser in one.
+- O against H1 on the extension: +6.1 points, outside the run spread (2.4), at 33× H1's cost.
 - What it does show: O won where one element was much harder than the rest. The lipogram (a paragraph with no
   letter "e") was routed to Opus and passed in both runs; every other arm missed it in at least one run.
   The strict parser, done by a Sonnet worker focused on that element alone, passed in both runs, where S1 and A
   each failed one of two runs and H1 and R failed both (all failures reject `1h30m`, which the task lists as
   valid). The Sonnet combiner also repaired worker errors on X3 and X6. **Plain: better outputs on the hardest
-  elements, at 2.9× the cost and 2× the wall time, with too few runs to separate the gain from noise.**
+  elements, at 2.9× the cost and 2× the wall time; 6 tasks and 2 runs, added after the ceiling was seen.**
 
 ## Spend
 
