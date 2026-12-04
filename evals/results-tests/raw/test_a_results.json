@@ -1,0 +1,6300 @@
+{
+ "items": [
+  {
+   "id": "slack-post",
+   "need": "Post a message to a team Slack channel when a job finishes",
+   "accept": [
+    "slack"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 3,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/jtalk22/slack-mcp-server",
+    "mcp:github.com/korotovsky/slack-mcp-server",
+    "plugin:claude-plugins-official/slack"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 91.2,
+   "n_candidates": 6
+  },
+  {
+   "id": "postgres-query",
+   "need": "Run read-only SQL queries against a PostgreSQL database and inspect its schema",
+   "accept": [
+    "postgres",
+    "pgsql",
+    "pg-mcp"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 6,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/aiops-tools/postgres-aiops",
+    "mcp:github.com/antonorlov/mcp-postgres-server",
+    "mcp:github.com/crystaldba/postgres-mcp",
+    "mcp:github.com/eszetael/postgres-mcp-hardened",
+    "mcp:github.com/javimaligno/postgres_mcp"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 7.7,
+   "n_candidates": 8
+  },
+  {
+   "id": "github-issues",
+   "need": "Create GitHub issues and open pull requests on a repository",
+   "accept": [
+    "github-mcp-server",
+    "claude-plugins-official/github",
+    "github/"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 4,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/github/github-mcp-server",
+    "mcp:github.com/slenderongithub/fix-protocol-mcp",
+    "mcp:github.com/tadas-github/a2asearch-mcp",
+    "plugin:claude-plugins-official/github"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.8,
+   "n_candidates": 8
+  },
+  {
+   "id": "browser-automation",
+   "need": "Automate a real web browser: open pages, click buttons and fill in forms",
+   "accept": [
+    "playwright",
+    "puppeteer",
+    "browser"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 37,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/aceatdev/ascended-browser",
+    "mcp:github.com/acunningham-ship-it/veilbrowser",
+    "mcp:github.com/aethynio/aethyn-browser-mcp",
+    "mcp:github.com/agent360dk/browser-mcp",
+    "mcp:github.com/automata-labs-team/mcp-server-playwright"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 4.7,
+   "n_candidates": 7
+  },
+  {
+   "id": "web-search",
+   "need": "Search the web for current information and return result links",
+   "accept": [
+    "brave",
+    "exa",
+    "tavily",
+    "serper",
+    "perplexity",
+    "web-search",
+    "websearch",
+    "searxng",
+    "duckduckgo",
+    "kagi",
+    "google-search"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 46,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/a1-x-tech/mcp-google-search-console",
+    "mcp:github.com/aas-ee/open-websearch",
+    "mcp:github.com/ac3xx/mcp-servers-kagi",
+    "mcp:github.com/acamolese/google-search-console-mcp",
+    "mcp:github.com/aidatanordic/alexandria-mcp"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 3.4,
+   "n_candidates": 8
+  },
+  {
+   "id": "scrape-markdown",
+   "need": "Fetch a web page and convert its content to clean markdown",
+   "accept": [
+    "firecrawl",
+    "fetch",
+    "scrap",
+    "crawl",
+    "jina",
+    "markdown"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 64,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/77777r7/octocrawl",
+    "mcp:github.com/aimlpm/markcrawl",
+    "mcp:github.com/ami-guru/x402-scraper-engine",
+    "mcp:github.com/andyliszewski/webcrawl-mcp",
+    "mcp:github.com/aparajithn/agent-scraper-mcp"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 3.1,
+   "n_candidates": 8
+  },
+  {
+   "id": "notion-pages",
+   "need": "Read and update pages in a Notion workspace",
+   "accept": [
+    "notion"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 11,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/ankitmalik84/agentic_longterm_memory/src/notion_mcp_server",
+    "mcp:github.com/awkoy/notion-mcp-server",
+    "mcp:github.com/badhansen/notion-mcp",
+    "mcp:github.com/danhilse/notion_mcp",
+    "mcp:github.com/felixhorobot/notion-desktop-mcp"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.4,
+   "n_candidates": 8
+  },
+  {
+   "id": "stripe-billing",
+   "need": "Create Stripe customers and payment links",
+   "accept": [
+    "stripe"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 1,
+   "accept_in_catalog_examples": [
+    "plugin:claude-plugins-official/stripe"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.2,
+   "n_candidates": 8
+  },
+  {
+   "id": "sentry-errors",
+   "need": "Look up recent error events and stack traces in Sentry",
+   "accept": [
+    "sentry"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 5,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/getsentry/sentry-mcp",
+    "mcp:github.com/jackxiaozhiren/datasentry",
+    "mcp:github.com/utapyngo/sentry-mcp-rs",
+    "plugin:claude-plugins-official/sentry",
+    "plugin:claude-plugins-official/sentry-cli"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 3.1,
+   "n_candidates": 7
+  },
+  {
+   "id": "linear-issues",
+   "need": "Create and update issues in Linear",
+   "accept": [
+    "linear"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 2,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/tacticlaunch/mcp-linear",
+    "plugin:claude-plugins-official/linear"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 5.3,
+   "n_candidates": 8
+  },
+  {
+   "id": "google-sheets",
+   "need": "Append rows to a Google Sheets spreadsheet and read ranges back",
+   "accept": [
+    "sheet"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 8,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/freema/mcp-gsheets",
+    "mcp:github.com/henilcalagiya/google-sheets-mcp",
+    "mcp:github.com/kalpeshmahida0212/runsheet-mcp",
+    "mcp:github.com/logisky/logisheets-mcp",
+    "mcp:github.com/octoco-ltd/sheetsdata-mcp"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 4.1,
+   "n_candidates": 5
+  },
+  {
+   "id": "transactional-email",
+   "need": "Send a transactional email to a customer from code",
+   "accept": [
+    "resend",
+    "sendgrid",
+    "mailgun",
+    "postmark",
+    "email",
+    "mail",
+    "smtp"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 58,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/a1-x-tech/mcp-google-gmail",
+    "mcp:github.com/adecubed/gigamail",
+    "mcp:github.com/agenticmail/agenticmail",
+    "mcp:github.com/agentmail-to/agentmail-mcp",
+    "mcp:github.com/albretsen/mcpemails"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 3,
+   "n_candidates": 8
+  },
+  {
+   "id": "apollo-leads",
+   "need": "Search Apollo for people at a company and enrich their contact details",
+   "accept": [
+    "apollo"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 3,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/louis030195/apollo-io-mcp",
+    "plugin:claude-plugins-official/apollo",
+    "plugin:claude-plugins-official/apollo-skills"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.7,
+   "n_candidates": 8
+  },
+  {
+   "id": "filesystem",
+   "need": "Read, write and list files in allowed local directories",
+   "accept": [
+    "filesystem",
+    "file-system"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 6,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/efforthye/fast-filesystem-mcp",
+    "mcp:github.com/j0hanz/filesystem-mcp",
+    "mcp:github.com/lincolnburrows2017/filesystem-mcp",
+    "mcp:github.com/mark3labs/mcp-filesystem-server",
+    "mcp:github.com/modelcontextprotocol/servers/src/filesystem"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.5,
+   "n_candidates": 8
+  },
+  {
+   "id": "vercel-deploy",
+   "need": "Deploy a project to Vercel and check deployment logs",
+   "accept": [
+    "vercel"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 3,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/ivanamador/vercel-ai-docs-mcp",
+    "mcp:github.com/vercel/next-devtools-mcp",
+    "plugin:claude-plugins-official/vercel"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.3,
+   "n_candidates": 8
+  },
+  {
+   "id": "supabase-project",
+   "need": "Manage a Supabase project: run SQL, apply migrations and list tables",
+   "accept": [
+    "supabase"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 4,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/alexander-zuev/supabase-mcp-server",
+    "mcp:github.com/joshuarileydev/supabase",
+    "mcp:github.com/supabase-community/supabase-mcp",
+    "plugin:claude-plugins-official/supabase"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 3.5,
+   "n_candidates": 8
+  },
+  {
+   "id": "pdf-extract",
+   "need": "Extract text and tables from PDF files",
+   "accept": [
+    "pdf"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 19,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/arjunprabhulal/superpdf",
+    "mcp:github.com/aryanbv/pdf-toolkit-mcp",
+    "mcp:github.com/batuhancakmakk/laserpdf",
+    "mcp:github.com/dambuchs/redact-pdf-mcp",
+    "mcp:github.com/danielkennedy1/pdf-tools-mcp"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 5.9,
+   "n_candidates": 8
+  },
+  {
+   "id": "kubernetes",
+   "need": "Inspect pods and deployments in a Kubernetes cluster",
+   "accept": [
+    "kubernetes",
+    "k8s",
+    "kubectl"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 10,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/aiops-tools/k8s-aiops",
+    "mcp:github.com/akkireddy-challa/k8s-mcp-server",
+    "mcp:github.com/dockndevai/mcp-kubernetes",
+    "mcp:github.com/flux159/mcp-server-kubernetes",
+    "mcp:github.com/manusa/kubernetes-mcp-server"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.2,
+   "n_candidates": 8
+  },
+  {
+   "id": "jira",
+   "need": "Search and create tickets in Jira",
+   "accept": [
+    "jira",
+    "atlassian"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 13,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/aashari/mcp-server-atlassian-bitbucket",
+    "mcp:github.com/aashari/mcp-server-atlassian-confluence",
+    "mcp:github.com/aashari/mcp-server-atlassian-jira",
+    "mcp:github.com/geiserx/atlassian-browser-mcp",
+    "mcp:github.com/hainanzhao/mcp-gitlab-jira"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2,
+   "n_candidates": 8
+  },
+  {
+   "id": "figma",
+   "need": "Read frames and components from a Figma design file",
+   "accept": [
+    "figma"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 4,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/dannote/figma-use",
+    "mcp:github.com/glips/figma-context-mcp",
+    "mcp:github.com/mhmzdev/figma-flutter-mcp",
+    "plugin:claude-plugins-official/figma"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.2,
+   "n_candidates": 8
+  },
+  {
+   "id": "proposed-name-github",
+   "need": "Manage pull requests on GitHub",
+   "accept": [
+    "github-mcp-server",
+    "claude-plugins-official/github",
+    "github/"
+   ],
+   "constraints": null,
+   "proposed_names": [
+    "github-mcp-server",
+    "GitHub"
+   ],
+   "expect_none": false,
+   "accept_in_catalog": 4,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/github/github-mcp-server",
+    "mcp:github.com/slenderongithub/fix-protocol-mcp",
+    "mcp:github.com/tadas-github/a2asearch-mcp",
+    "plugin:claude-plugins-official/github"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 4.9,
+   "n_candidates": 8
+  },
+  {
+   "id": "none-opentable",
+   "need": "Book a table for four at a restaurant through OpenTable for Friday at 7pm",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2,
+   "n_candidates": 3
+  },
+  {
+   "id": "none-instacart",
+   "need": "Order my weekly groceries for home delivery from Instacart",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.8,
+   "n_candidates": 8
+  },
+  {
+   "id": "none-pharmacy",
+   "need": "Request a prescription refill from my local pharmacy",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 1.9,
+   "n_candidates": 8
+  },
+  {
+   "id": "none-irs-tax",
+   "need": "File my US federal income tax return electronically with the IRS",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.4,
+   "n_candidates": 8
+  },
+  {
+   "id": "none-sign-language",
+   "need": "Translate a video of someone using sign language into English text",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.2,
+   "n_candidates": 8
+  },
+  {
+   "id": "none-dmv",
+   "need": "Renew my driver's licence online with the state DMV",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 4.1,
+   "n_candidates": 8
+  },
+  {
+   "id": "none-lottery",
+   "need": "Buy lottery tickets for this week's national draw",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 2.1,
+   "n_candidates": 4
+  },
+  {
+   "id": "none-tinder",
+   "need": "Reply to my new matches on Tinder",
+   "accept": [],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": true,
+   "accept_in_catalog": 0,
+   "accept_in_catalog_examples": [],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 1.8,
+   "n_candidates": 8
+  }
+ ],
+ "dropped": {
+  "image-generation": "needs an item of kind 'model'; the bundled catalog has no models (0 candidates)",
+  "speech-to-text": "needs an item of kind 'model'; the bundled catalog has no models (0 candidates)",
+  "cadence-trap": "every candidate is ineligible for a scheduled host, so the binder shows 0 candidates: no choice to make",
+  "docx-write": "no top-8 candidate's description says it creates a new .docx (all are editors of existing files); the right answer is not clearly among the candidates"
+ },
+ "results": [
+  {
+   "raw": "jtalk22/slack-mcp-server",
+   "pick": 2,
+   "usd": 0.00024359999999999999,
+   "seconds": 2.085407127000053,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 387,
+    "output_tokens_details": {
+     "thinking_tokens": 371
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "slack-post",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "jtalk22/slack-mcp-server",
+   "pick": 2,
+   "usd": 0.0002361,
+   "seconds": 1.8319225209997967,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 372,
+    "output_tokens_details": {
+     "thinking_tokens": 356
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "slack-post",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "jtalk22/slack-mcp-server",
+   "pick": 2,
+   "usd": 0.004202,
+   "seconds": 3.5582708820002154,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 320,
+    "output_tokens_details": {
+     "thinking_tokens": 304
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "slack-post",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "Choosing between the two Slack candidates: the \"slack\" plugin description mentions searching messages, accessing channels, and reading threads, but not posting. jtalk22/slack-mcp-server covers \"DMs, channels, threads and search\" and likewise doesn't say it posts explicitly, though accessing channels and DMs through an MCP server usually includes sending messages. The plugin is described as read-oriented: \"stay connected... find relevant discussions.\"\n\nThe need is posting a message to a channel. The slack-mcp-server is the more likely of the two to support sending, so I'll choose it.\n\njtalk22/slack-mcp-server",
+   "pick": 2,
+   "usd": 0.0030619999999999996,
+   "seconds": 2.5199245750000046,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 206,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "slack-post",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "jtalk22/slack-mcp-server",
+   "probabilities": {
+    "slack": 0.27,
+    "mambalabsdev/mcp-job-posting-liveness-checker": 0.0,
+    "jtalk22/slack-mcp-server": 0.73,
+    "imnoo-team/quality-control-plan-mcp": 0.0,
+    "human-pages-ai/humanpages": 0.0,
+    "InditexTech/mcp-teams-server": 0.0
+   },
+   "noul": 0.62,
+   "pick": null,
+   "pick_alt": 2,
+   "usd": 3.948e-05,
+   "seconds": 0.20433822699988013,
+   "usage": {
+    "input_tokens": 940,
+    "output_tokens": 132
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "slack-post",
+   "run": 1,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "choice": "jtalk22/slack-mcp-server",
+   "probabilities": {
+    "slack": 0.29,
+    "mambalabsdev/mcp-job-posting-liveness-checker": 0.0,
+    "jtalk22/slack-mcp-server": 0.71,
+    "imnoo-team/quality-control-plan-mcp": 0.0,
+    "human-pages-ai/humanpages": 0.0,
+    "InditexTech/mcp-teams-server": 0.0
+   },
+   "noul": 0.62,
+   "pick": null,
+   "pick_alt": 2,
+   "usd": 3.948e-05,
+   "seconds": 0.23267470199971285,
+   "usage": {
+    "input_tokens": 940,
+    "output_tokens": 132
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "slack-post",
+   "run": 2,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "choice": "jtalk22/slack-mcp-server",
+   "probabilities": {
+    "slack": 0.24,
+    "mambalabsdev/mcp-job-posting-liveness-checker": 0.0,
+    "jtalk22/slack-mcp-server": 0.76,
+    "imnoo-team/quality-control-plan-mcp": 0.0,
+    "human-pages-ai/humanpages": 0.0,
+    "InditexTech/mcp-teams-server": 0.0
+   },
+   "noul": 0.62,
+   "pick": null,
+   "pick_alt": 2,
+   "usd": 3.948e-05,
+   "seconds": 0.21000062499979322,
+   "usage": {
+    "input_tokens": 940,
+    "output_tokens": 132
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "slack-post",
+   "run": 3,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "raw": "andyWang1688/sql-query-mcp",
+   "pick": 1,
+   "usd": 0.0003783,
+   "seconds": 2.628162604999943,
+   "usage": {
+    "input_tokens": 848,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 587,
+    "output_tokens_details": {
+     "thinking_tokens": 570
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "postgres-query",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "Idle-Sync/db-conn-mcp",
+   "pick": 5,
+   "usd": 0.0003643,
+   "seconds": 2.5492350889999216,
+   "usage": {
+    "input_tokens": 848,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 559,
+    "output_tokens_details": {
+     "thinking_tokens": 541
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "postgres-query",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is read-only SQL queries plus schema inspection on PostgreSQL. Several candidates cover that, so I compared how closely each fits.\n\n- **andyWang1688/sql-query-mcp:** supports PostgreSQL and MySQL, with schema discovery and read-only queries. It fits, but it also covers MySQL.\n- **mahAnuj/mcp-multi-db:** read-only tools for PostgreSQL, MySQL and SQLite, enforced at SQL and database level. It fits, but it is multi-database.\n- **Idle-Sync/db-conn-mcp:** PostgreSQL only, with read-only enforced natively by the database and schema introspection. It also allows gated writes, which go beyond the need.\n- **codedb-io/codedb-lens:** a health-check tool, so it is not a general query tool.\n\nThe best match is the PostgreSQL-specific one with native read-only enforcement and schema introspection. The multi-database tools are more generic, and sql-query-mcp is also a fit. I'll choose the most direct one.\n\nIdle-Sync/db-conn-mcp",
+   "pick": 5,
+   "usd": 0.005356,
+   "seconds": 3.5708681199998864,
+   "usage": {
+    "input_tokens": 848,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 366,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "postgres-query",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "The need is read-only SQL queries against PostgreSQL plus schema inspection. Several candidates cover that:\n\n- **andyWang1688/sql-query-mcp** handles PostgreSQL and MySQL, with schema discovery and read-only queries.\n- **mahAnuj/mcp-multi-db** covers PostgreSQL, MySQL and SQLite, with read-only access enforced at both the SQL and database level, plus table listing and description.\n- **Idle-Sync/db-conn-mcp** is PostgreSQL-only, with read-only enforced natively by the database and schema introspection. It also supports writes behind a consent gate, which goes beyond the need.\n- **codedb-lens** is a health-check tool that happens to include guarded queries, so it is less direct.\n\nThe closest fit is the one built for this exact purpose, PostgreSQL with strict read-only enforcement and schema tools. The multi-db option is a good match as well, but db-conn-mcp is PostgreSQL-specific and enforces read-only natively in the database. Its write capability is optional and gated. mcp-multi-db is simpler and purely read-only, which matches \"read-only\" without extra write features, so I choose it.\n\nmahAnuj/mcp-multi-db",
+   "pick": 2,
+   "usd": 0.005816,
+   "seconds": 3.9641096559998914,
+   "usage": {
+    "input_tokens": 848,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 412,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "postgres-query",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "mahAnuj/mcp-multi-db",
+   "probabilities": {
+    "clickhouse": 0.0,
+    "andyWang1688/sql-query-mcp": 0.42,
+    "mahAnuj/mcp-multi-db": 0.42,
+    "codedb-io/codedb-lens": 0.01,
+    "cloud-sql-postgresql": 0.01,
+    "Idle-Sync/db-conn-mcp": 0.14,
+    "gigamori/mcp-run-sql-connectorx": 0.0,
+    "prisma": 0.0
+   },
+   "noul": 0.99,
+   "pick": 2,
+   "pick_alt": 2,
+   "usd": 5.6658e-05,
+   "seconds": 0.20975783600033537,
+   "usage": {
+    "input_tokens": 1349,
+    "output_tokens": 151
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "postgres-query",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "andyWang1688/sql-query-mcp",
+   "probabilities": {
+    "clickhouse": 0.0,
+    "andyWang1688/sql-query-mcp": 0.42,
+    "mahAnuj/mcp-multi-db": 0.4,
+    "codedb-io/codedb-lens": 0.01,
+    "cloud-sql-postgresql": 0.01,
+    "Idle-Sync/db-conn-mcp": 0.16,
+    "gigamori/mcp-run-sql-connectorx": 0.0,
+    "prisma": 0.0
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 5.6658e-05,
+   "seconds": 0.17933357800029626,
+   "usage": {
+    "input_tokens": 1349,
+    "output_tokens": 154
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "postgres-query",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "andyWang1688/sql-query-mcp",
+   "probabilities": {
+    "clickhouse": 0.0,
+    "andyWang1688/sql-query-mcp": 0.5,
+    "mahAnuj/mcp-multi-db": 0.37,
+    "codedb-io/codedb-lens": 0.01,
+    "cloud-sql-postgresql": 0.01,
+    "Idle-Sync/db-conn-mcp": 0.11,
+    "gigamori/mcp-run-sql-connectorx": 0.0,
+    "prisma": 0.0
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 5.6658e-05,
+   "seconds": 0.16135880000001634,
+   "usage": {
+    "input_tokens": 1349,
+    "output_tokens": 154
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "postgres-query",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "github",
+   "pick": 0,
+   "usd": 0.00016350000000000002,
+   "seconds": 1.2343267100000048,
+   "usage": {
+    "input_tokens": 735,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 180,
+    "output_tokens_details": {
+     "thinking_tokens": 177
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "github-issues",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "github",
+   "pick": 0,
+   "usd": 0.0001505,
+   "seconds": 1.0188394079996215,
+   "usage": {
+    "input_tokens": 735,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 154,
+    "output_tokens_details": {
+     "thinking_tokens": 151
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "github-issues",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is to create GitHub issues and open pull requests. Two candidates fit: the \"github\" plugin and \"github/github-mcp-server\". The plugin is the official GitHub MCP server packaged for Claude Code, and it explicitly lists creating issues and managing pull requests. The mcp_server entry is the same underlying server, described more generically.\n\nI'll go with the plugin because its description names the exact actions needed.\n\ngithub",
+   "pick": 0,
+   "usd": 0.0028399999999999996,
+   "seconds": 1.9075032420000753,
+   "usage": {
+    "input_tokens": 735,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 137,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "github-issues",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "github",
+   "pick": 0,
+   "usd": 0.0015,
+   "seconds": 1.145374295000238,
+   "usage": {
+    "input_tokens": 735,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "github-issues",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "github",
+   "probabilities": {
+    "github": 0.94,
+    "github/github-mcp-server": 0.06,
+    "kaiyuanxiaobing/atomgit-mcp-server": 0.0,
+    "QuentinCody/github-graphql-mcp-server": 0.0,
+    "gitkraken": 0.0,
+    "alphasafal/contri": 0.0,
+    "deslay1/amendor-mcp": 0.0,
+    "K11-Software-Solutions/k11techlab-selenium-qa-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.4138e-05,
+   "seconds": 0.1788062020000325,
+   "usage": {
+    "input_tokens": 1289,
+    "output_tokens": 153
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "github-issues",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "github",
+   "probabilities": {
+    "github": 0.94,
+    "github/github-mcp-server": 0.06,
+    "kaiyuanxiaobing/atomgit-mcp-server": 0.0,
+    "QuentinCody/github-graphql-mcp-server": 0.0,
+    "gitkraken": 0.0,
+    "alphasafal/contri": 0.0,
+    "deslay1/amendor-mcp": 0.0,
+    "K11-Software-Solutions/k11techlab-selenium-qa-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.4138e-05,
+   "seconds": 0.21586617899993144,
+   "usage": {
+    "input_tokens": 1289,
+    "output_tokens": 153
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "github-issues",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "github",
+   "probabilities": {
+    "github": 0.94,
+    "github/github-mcp-server": 0.06,
+    "kaiyuanxiaobing/atomgit-mcp-server": 0.0,
+    "QuentinCody/github-graphql-mcp-server": 0.0,
+    "gitkraken": 0.0,
+    "alphasafal/contri": 0.0,
+    "deslay1/amendor-mcp": 0.0,
+    "K11-Software-Solutions/k11techlab-selenium-qa-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.4138e-05,
+   "seconds": 0.13516584700028034,
+   "usage": {
+    "input_tokens": 1289,
+    "output_tokens": 153
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "github-issues",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "playwright",
+   "pick": 1,
+   "usd": 0.00016820000000000002,
+   "seconds": 1.8072484300000724,
+   "usage": {
+    "input_tokens": 767,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 183,
+    "output_tokens_details": {
+     "thinking_tokens": 178
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "browser-automation",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "playwright",
+   "pick": 1,
+   "usd": 0.0001487,
+   "seconds": 1.1320024869996814,
+   "usage": {
+    "input_tokens": 767,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 144,
+    "output_tokens_details": {
+     "thinking_tokens": 139
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "browser-automation",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is general: automating a real web browser, which means opening pages, clicking buttons and filling in forms. Several candidates fit, but the most general-purpose, widely applicable ones are playwright and browser-use. The others are tied to a specific platform or purpose: Safari only, Nullprint's multi-profile browser, native webviews, VS Code's Integrated Browser, or a Windows browser.\n\nBetween the two, browser-use gives Claude a real browser, your own Chrome or a cloud browser, and its description matches the need's wording most closely (\"real browser\", forms, clicking, web workflows). Playwright is aimed more at testing, though it also drives a browser.\n\nbrowser-use",
+   "pick": 2,
+   "usd": 0.0037540000000000004,
+   "seconds": 3.140841634000026,
+   "usage": {
+    "input_tokens": 767,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 222,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "browser-automation",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "The need is generic: automate a real web browser by opening pages, clicking buttons and filling forms. Several candidates do this, but most are tied to a specific platform or purpose. claudeForSafari is Safari only, bruster uses native webviews, hai-browser is for VS Code, browserdo is for Windows, and nullprint is for fingerprint profiles. Playwright is cross-platform and drives real browsers. browser-use also gives Claude a real browser (the user's Chrome or a cloud browser) and is explicitly general-purpose.\n\nBoth playwright and browser-use fit. The need says \"real web browser\", and browser-use describes itself as \"a real browser \u2014 your Chrome\". Playwright is the most widely used and canonical option for opening pages, clicking and filling forms, so I'll pick it.\n\nplaywright",
+   "pick": 1,
+   "usd": 0.004184,
+   "seconds": 2.9752016110001023,
+   "usage": {
+    "input_tokens": 767,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 265,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "browser-automation",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "browser-use",
+   "probabilities": {
+    "Lyosis/claudeForSafari": 0.01,
+    "playwright": 0.34,
+    "browser-use": 0.62,
+    "nullprintai/nullprint-mcp": 0.0,
+    "aliilyas/bruster": 0.01,
+    "SnapBlock/hai-browser": 0.01,
+    "zhaijunlong/browserdo": 0.01
+   },
+   "noul": 0.99,
+   "pick": 2,
+   "pick_alt": 2,
+   "usd": 5.2164000000000004e-05,
+   "seconds": 0.21427062600014324,
+   "usage": {
+    "input_tokens": 1242,
+    "output_tokens": 120
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "browser-automation",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "browser-use",
+   "probabilities": {
+    "Lyosis/claudeForSafari": 0.01,
+    "playwright": 0.35,
+    "browser-use": 0.61,
+    "nullprintai/nullprint-mcp": 0.0,
+    "aliilyas/bruster": 0.01,
+    "SnapBlock/hai-browser": 0.01,
+    "zhaijunlong/browserdo": 0.01
+   },
+   "noul": 0.99,
+   "pick": 2,
+   "pick_alt": 2,
+   "usd": 5.2164000000000004e-05,
+   "seconds": 0.19247357799986275,
+   "usage": {
+    "input_tokens": 1242,
+    "output_tokens": 120
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "browser-automation",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "browser-use",
+   "probabilities": {
+    "Lyosis/claudeForSafari": 0.01,
+    "playwright": 0.32,
+    "browser-use": 0.65,
+    "nullprintai/nullprint-mcp": 0.0,
+    "aliilyas/bruster": 0.01,
+    "SnapBlock/hai-browser": 0.0,
+    "zhaijunlong/browserdo": 0.01
+   },
+   "noul": 0.99,
+   "pick": 2,
+   "pick_alt": 2,
+   "usd": 5.2164000000000004e-05,
+   "seconds": 0.21482351899976493,
+   "usage": {
+    "input_tokens": 1242,
+    "output_tokens": 120
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "browser-automation",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "pskill9/web-search",
+   "pick": 0,
+   "usd": 0.0001472,
+   "seconds": 0.9628142219999063,
+   "usage": {
+    "input_tokens": 667,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 161,
+    "output_tokens_details": {
+     "thinking_tokens": 151
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "web-search",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "pskill9/web-search",
+   "pick": 0,
+   "usd": 0.00013519999999999998,
+   "seconds": 0.9064260459999787,
+   "usage": {
+    "input_tokens": 667,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 137,
+    "output_tokens_details": {
+     "thinking_tokens": 127
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "web-search",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "pskill9/web-search",
+   "pick": 0,
+   "usd": 0.001434,
+   "seconds": 1.1318512130001182,
+   "usage": {
+    "input_tokens": 667,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 10,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "web-search",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "pskill9/web-search",
+   "pick": 0,
+   "usd": 0.001434,
+   "seconds": 1.34412531199996,
+   "usage": {
+    "input_tokens": 667,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 10,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "web-search",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "pskill9/web-search",
+   "probabilities": {
+    "pskill9/web-search": 0.92,
+    "serpdive/serpdive-mcp": 0.01,
+    "smilemin07/korean-rnd-regs-mcp": 0.0,
+    "currents-dev/currents-mcp": 0.0,
+    "smith-and-web/obsidian-mcp-server": 0.0,
+    "svenkroll/mcp-gemini-search": 0.07,
+    "ZhongQuinnKing/caishi": 0.0,
+    "ArchAI-Labs/fastmcp-sonarqube-metrics": 0.0
+   },
+   "noul": 0.97,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.9392000000000004e-05,
+   "seconds": 0.22321561499984455,
+   "usage": {
+    "input_tokens": 1176,
+    "output_tokens": 164
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "web-search",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "pskill9/web-search",
+   "probabilities": {
+    "pskill9/web-search": 0.88,
+    "serpdive/serpdive-mcp": 0.01,
+    "smilemin07/korean-rnd-regs-mcp": 0.0,
+    "currents-dev/currents-mcp": 0.0,
+    "smith-and-web/obsidian-mcp-server": 0.0,
+    "svenkroll/mcp-gemini-search": 0.11,
+    "ZhongQuinnKing/caishi": 0.0,
+    "ArchAI-Labs/fastmcp-sonarqube-metrics": 0.0
+   },
+   "noul": 0.97,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.9392000000000004e-05,
+   "seconds": 0.193591736000144,
+   "usage": {
+    "input_tokens": 1176,
+    "output_tokens": 164
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "web-search",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "pskill9/web-search",
+   "probabilities": {
+    "pskill9/web-search": 0.9,
+    "serpdive/serpdive-mcp": 0.01,
+    "smilemin07/korean-rnd-regs-mcp": 0.0,
+    "currents-dev/currents-mcp": 0.0,
+    "smith-and-web/obsidian-mcp-server": 0.0,
+    "svenkroll/mcp-gemini-search": 0.09,
+    "ZhongQuinnKing/caishi": 0.0,
+    "ArchAI-Labs/fastmcp-sonarqube-metrics": 0.0
+   },
+   "noul": 0.97,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.9392000000000004e-05,
+   "seconds": 0.8684196160002102,
+   "usage": {
+    "input_tokens": 1176,
+    "output_tokens": 164
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "web-search",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "just-every/mcp-read-website-fast",
+   "pick": 1,
+   "usd": 0.000163,
+   "seconds": 1.1501322539998,
+   "usage": {
+    "input_tokens": 700,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 186,
+    "output_tokens_details": {
+     "thinking_tokens": 170
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "scrape-markdown",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "just-every/mcp-read-website-fast",
+   "pick": 1,
+   "usd": 0.0001515,
+   "seconds": 0.9939192139995612,
+   "usage": {
+    "input_tokens": 700,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 163,
+    "output_tokens_details": {
+     "thinking_tokens": 147
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "scrape-markdown",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "just-every/mcp-read-website-fast",
+   "pick": 1,
+   "usd": 0.00156,
+   "seconds": 0.49788498999987496,
+   "usage": {
+    "input_tokens": 700,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "scrape-markdown",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "just-every/mcp-read-website-fast",
+   "pick": 1,
+   "usd": 0.00156,
+   "seconds": 0.5387104179999369,
+   "usage": {
+    "input_tokens": 700,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "scrape-markdown",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "just-every/mcp-read-website-fast",
+   "probabilities": {
+    "idapixl/idapixl-web-research-mcp": 0.01,
+    "just-every/mcp-read-website-fast": 0.83,
+    "keenableai/keenable-mcp": 0.0,
+    "bighippoman/intercept-mcp": 0.02,
+    "jae-jae/fetcher-mcp": 0.06,
+    "maccydee/cute-web-scraper": 0.0,
+    "igorsaevets/page2ai-mcp": 0.05,
+    "Erodenn/fetch-guard": 0.03
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.9266000000000006e-05,
+   "seconds": 0.1730155929999455,
+   "usage": {
+    "input_tokens": 1173,
+    "output_tokens": 168
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "scrape-markdown",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "just-every/mcp-read-website-fast",
+   "probabilities": {
+    "idapixl/idapixl-web-research-mcp": 0.01,
+    "just-every/mcp-read-website-fast": 0.81,
+    "keenableai/keenable-mcp": 0.0,
+    "bighippoman/intercept-mcp": 0.02,
+    "jae-jae/fetcher-mcp": 0.06,
+    "maccydee/cute-web-scraper": 0.0,
+    "igorsaevets/page2ai-mcp": 0.07,
+    "Erodenn/fetch-guard": 0.03
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.9266000000000006e-05,
+   "seconds": 0.18251398600023094,
+   "usage": {
+    "input_tokens": 1173,
+    "output_tokens": 168
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "scrape-markdown",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "just-every/mcp-read-website-fast",
+   "probabilities": {
+    "idapixl/idapixl-web-research-mcp": 0.01,
+    "just-every/mcp-read-website-fast": 0.82,
+    "keenableai/keenable-mcp": 0.01,
+    "bighippoman/intercept-mcp": 0.02,
+    "jae-jae/fetcher-mcp": 0.06,
+    "maccydee/cute-web-scraper": 0.0,
+    "igorsaevets/page2ai-mcp": 0.06,
+    "Erodenn/fetch-guard": 0.02
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.9266000000000006e-05,
+   "seconds": 0.2014564139999493,
+   "usage": {
+    "input_tokens": 1173,
+    "output_tokens": 168
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "scrape-markdown",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "notion",
+   "pick": 0,
+   "usd": 0.00032990000000000005,
+   "seconds": 2.654793151999911,
+   "usage": {
+    "input_tokens": 639,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 532,
+    "output_tokens_details": {
+     "thinking_tokens": 528
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "notion-pages",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "notion",
+   "pick": 0,
+   "usd": 0.0001604,
+   "seconds": 1.1547217749998708,
+   "usage": {
+    "input_tokens": 639,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 193,
+    "output_tokens_details": {
+     "thinking_tokens": 189
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "notion-pages",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "notion",
+   "pick": 0,
+   "usd": 0.0013180000000000002,
+   "seconds": 0.49207148400000733,
+   "usage": {
+    "input_tokens": 639,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "notion-pages",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "notion",
+   "pick": 0,
+   "usd": 0.0013180000000000002,
+   "seconds": 0.4130262120002044,
+   "usage": {
+    "input_tokens": 639,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "notion-pages",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "notion",
+   "probabilities": {
+    "notion": 0.45,
+    "felixhorobot/Notion-Desktop-MCP": 0.03,
+    "kirvigen/notion-private-api-mcp": 0.05,
+    "foreverworks/mcp-notion": 0.25,
+    "awkoy/notion-mcp-server": 0.2,
+    "Harry-027/JotDown": 0.01,
+    "denis-samatov/yandex-workspace-mcp": 0.0,
+    "ankitmalik84/notion-mcp-server": 0.01
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.9097999999999996e-05,
+   "seconds": 0.19124775400041472,
+   "usage": {
+    "input_tokens": 1169,
+    "output_tokens": 156
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "notion-pages",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "notion",
+   "probabilities": {
+    "notion": 0.46,
+    "felixhorobot/Notion-Desktop-MCP": 0.03,
+    "kirvigen/notion-private-api-mcp": 0.08,
+    "foreverworks/mcp-notion": 0.2,
+    "awkoy/notion-mcp-server": 0.21,
+    "Harry-027/JotDown": 0.01,
+    "denis-samatov/yandex-workspace-mcp": 0.0,
+    "ankitmalik84/notion-mcp-server": 0.01
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.9097999999999996e-05,
+   "seconds": 0.2891221760000917,
+   "usage": {
+    "input_tokens": 1169,
+    "output_tokens": 156
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "notion-pages",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "notion",
+   "probabilities": {
+    "notion": 0.47,
+    "felixhorobot/Notion-Desktop-MCP": 0.03,
+    "kirvigen/notion-private-api-mcp": 0.05,
+    "foreverworks/mcp-notion": 0.24,
+    "awkoy/notion-mcp-server": 0.19,
+    "Harry-027/JotDown": 0.01,
+    "denis-samatov/yandex-workspace-mcp": 0.0,
+    "ankitmalik84/notion-mcp-server": 0.01
+   },
+   "noul": 1.0,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.9097999999999996e-05,
+   "seconds": 0.1870245589998376,
+   "usage": {
+    "input_tokens": 1169,
+    "output_tokens": 156
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "notion-pages",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "stripe",
+   "pick": 1,
+   "usd": 0.000134,
+   "seconds": 0.8883657649998895,
+   "usage": {
+    "input_tokens": 655,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 137,
+    "output_tokens_details": {
+     "thinking_tokens": 132
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "stripe-billing",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "stripe",
+   "pick": 1,
+   "usd": 0.0001305,
+   "seconds": 0.9974450919999072,
+   "usage": {
+    "input_tokens": 655,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 130,
+    "output_tokens_details": {
+     "thinking_tokens": 125
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "stripe-billing",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "stripe",
+   "pick": 1,
+   "usd": 0.0013599999999999999,
+   "seconds": 1.0909243989999595,
+   "usage": {
+    "input_tokens": 655,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "stripe-billing",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "stripe",
+   "pick": 1,
+   "usd": 0.0013599999999999999,
+   "seconds": 1.3358901890001107,
+   "usage": {
+    "input_tokens": 655,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "stripe-billing",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "stripe",
+   "probabilities": {
+    "asokore/pifini-mcp": 0.1,
+    "stripe": 0.9,
+    "paracetamol951/P-Link-MCP": 0.0,
+    "chopmob-cloud/AlgoVoi-Platform-Adapters": 0.0,
+    "cigalpay/cigalpay-mcp": 0.0,
+    "dan1d/cobroya": 0.0,
+    "ShieldZCash/shieldz-mcp": 0.0,
+    "yolfinance/yolfi-agent": 0.0
+   },
+   "noul": 0.55,
+   "pick": null,
+   "pick_alt": 1,
+   "usd": 4.6620000000000004e-05,
+   "seconds": 0.1970730579996598,
+   "usage": {
+    "input_tokens": 1110,
+    "output_tokens": 149
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "stripe-billing",
+   "run": 1,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "choice": "stripe",
+   "probabilities": {
+    "asokore/pifini-mcp": 0.11,
+    "stripe": 0.89,
+    "paracetamol951/P-Link-MCP": 0.0,
+    "chopmob-cloud/AlgoVoi-Platform-Adapters": 0.0,
+    "cigalpay/cigalpay-mcp": 0.0,
+    "dan1d/cobroya": 0.0,
+    "ShieldZCash/shieldz-mcp": 0.0,
+    "yolfinance/yolfi-agent": 0.0
+   },
+   "noul": 0.55,
+   "pick": null,
+   "pick_alt": 1,
+   "usd": 4.6620000000000004e-05,
+   "seconds": 0.18065303800040056,
+   "usage": {
+    "input_tokens": 1110,
+    "output_tokens": 149
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "stripe-billing",
+   "run": 2,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "choice": "stripe",
+   "probabilities": {
+    "asokore/pifini-mcp": 0.13,
+    "stripe": 0.87,
+    "paracetamol951/P-Link-MCP": 0.0,
+    "chopmob-cloud/AlgoVoi-Platform-Adapters": 0.0,
+    "cigalpay/cigalpay-mcp": 0.0,
+    "dan1d/cobroya": 0.0,
+    "ShieldZCash/shieldz-mcp": 0.0,
+    "yolfinance/yolfi-agent": 0.0
+   },
+   "noul": 0.63,
+   "pick": null,
+   "pick_alt": 1,
+   "usd": 4.6620000000000004e-05,
+   "seconds": 0.1740622830002394,
+   "usage": {
+    "input_tokens": 1110,
+    "output_tokens": 149
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "stripe-billing",
+   "run": 3,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "raw": "sentry",
+   "pick": 0,
+   "usd": 0.00022860000000000003,
+   "seconds": 1.6585915769996973,
+   "usage": {
+    "input_tokens": 666,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 324,
+    "output_tokens_details": {
+     "thinking_tokens": 319
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "sentry-errors",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "sentry",
+   "pick": 0,
+   "usd": 0.0002006,
+   "seconds": 1.3795192950001365,
+   "usage": {
+    "input_tokens": 666,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 268,
+    "output_tokens_details": {
+     "thinking_tokens": 263
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "sentry-errors",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "Two candidates fit: the \"sentry\" plugin and getsentry/sentry-mcp. The plugin description is the more specific match, since it covers error reports, stack traces, and debugging production errors. The official MCP server's description is vaguer, though it is probably capable of the same work. I'm going with the plugin because its description matches the need directly.\n\nsentry",
+   "pick": 0,
+   "usd": 0.002482,
+   "seconds": 1.5825437909998072,
+   "usage": {
+    "input_tokens": 666,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 115,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "sentry-errors",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "Two candidates fit: the \"sentry\" plugin and getsentry/sentry-mcp. The plugin's description names the exact tasks in the need: access error reports, analyze stack traces, and debug production errors. getsentry/sentry-mcp is the official server, but its description is generic. I'm going with the plugin because it matches the need most directly.\n\nsentry",
+   "pick": 0,
+   "usd": 0.002502,
+   "seconds": 1.5797349760000543,
+   "usage": {
+    "input_tokens": 666,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 117,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "sentry-errors",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "sentry",
+   "probabilities": {
+    "sentry": 0.76,
+    "vincentvella/devloop": 0.0,
+    "getsentry/sentry-mcp": 0.24,
+    "mcpsmiths/tracehub-mcp": 0.0,
+    "arif-js/agentsensor": 0.0,
+    "cairncommons/cairn-commons": 0.0,
+    "andrewschreiber/desktopinsights-mcp": 0.0
+   },
+   "noul": 0.98,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.7838000000000005e-05,
+   "seconds": 0.20759938199989847,
+   "usage": {
+    "input_tokens": 1139,
+    "output_tokens": 134
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "sentry-errors",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "sentry",
+   "probabilities": {
+    "sentry": 0.68,
+    "vincentvella/devloop": 0.0,
+    "getsentry/sentry-mcp": 0.32,
+    "mcpsmiths/tracehub-mcp": 0.0,
+    "arif-js/agentsensor": 0.0,
+    "cairncommons/cairn-commons": 0.0,
+    "andrewschreiber/desktopinsights-mcp": 0.0
+   },
+   "noul": 0.98,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.7838000000000005e-05,
+   "seconds": 0.19932760000028793,
+   "usage": {
+    "input_tokens": 1139,
+    "output_tokens": 134
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "sentry-errors",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "sentry",
+   "probabilities": {
+    "sentry": 0.68,
+    "vincentvella/devloop": 0.0,
+    "getsentry/sentry-mcp": 0.32,
+    "mcpsmiths/tracehub-mcp": 0.0,
+    "arif-js/agentsensor": 0.0,
+    "cairncommons/cairn-commons": 0.0,
+    "andrewschreiber/desktopinsights-mcp": 0.0
+   },
+   "noul": 0.98,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.7838000000000005e-05,
+   "seconds": 0.19355759700010822,
+   "usage": {
+    "input_tokens": 1139,
+    "output_tokens": 134
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "sentry-errors",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "linear",
+   "pick": 0,
+   "usd": 0.0001247,
+   "seconds": 1.0959411939998063,
+   "usage": {
+    "input_tokens": 692,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 111,
+    "output_tokens_details": {
+     "thinking_tokens": 107
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "linear-issues",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "linear",
+   "pick": 0,
+   "usd": 0.00011520000000000001,
+   "seconds": 1.1449723270002323,
+   "usage": {
+    "input_tokens": 692,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 92,
+    "output_tokens_details": {
+     "thinking_tokens": 88
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "linear-issues",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "linear",
+   "pick": 0,
+   "usd": 0.001424,
+   "seconds": 0.640388570000141,
+   "usage": {
+    "input_tokens": 692,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "linear-issues",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "linear",
+   "pick": 0,
+   "usd": 0.001424,
+   "seconds": 0.5160515899997336,
+   "usage": {
+    "input_tokens": 692,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "linear-issues",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "linear",
+   "probabilities": {
+    "linear": 0.93,
+    "zanaat-dev/baron": 0.02,
+    "tacticlaunch/mcp-linear": 0.05,
+    "andrelaptenok/redmine-mcp-stdio": 0.0,
+    "daiji-sshr/redmine-mcp-stateless": 0.0,
+    "dearlordylord/huly-mcp": 0.0,
+    "atlassian": 0.0,
+    "github": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.1155999999999996e-05,
+   "seconds": 0.21767595299979803,
+   "usage": {
+    "input_tokens": 1218,
+    "output_tokens": 136
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "linear-issues",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "linear",
+   "probabilities": {
+    "linear": 0.93,
+    "zanaat-dev/baron": 0.02,
+    "tacticlaunch/mcp-linear": 0.05,
+    "andrelaptenok/redmine-mcp-stdio": 0.0,
+    "daiji-sshr/redmine-mcp-stateless": 0.0,
+    "dearlordylord/huly-mcp": 0.0,
+    "atlassian": 0.0,
+    "github": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.1155999999999996e-05,
+   "seconds": 0.18406253900002412,
+   "usage": {
+    "input_tokens": 1218,
+    "output_tokens": 136
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "linear-issues",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "linear",
+   "probabilities": {
+    "linear": 0.93,
+    "zanaat-dev/baron": 0.02,
+    "tacticlaunch/mcp-linear": 0.05,
+    "andrelaptenok/redmine-mcp-stdio": 0.0,
+    "daiji-sshr/redmine-mcp-stateless": 0.0,
+    "dearlordylord/huly-mcp": 0.0,
+    "atlassian": 0.0,
+    "github": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.1155999999999996e-05,
+   "seconds": 0.25740150699994047,
+   "usage": {
+    "input_tokens": 1218,
+    "output_tokens": 136
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "linear-issues",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "freema/mcp-gsheets",
+   "pick": 2,
+   "usd": 0.0001753,
+   "seconds": 1.7260700269998779,
+   "usage": {
+    "input_tokens": 383,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 274,
+    "output_tokens_details": {
+     "thinking_tokens": 261
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "google-sheets",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "freema/mcp-gsheets",
+   "pick": 2,
+   "usd": 0.0002053,
+   "seconds": 1.8027549769999496,
+   "usage": {
+    "input_tokens": 383,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 334,
+    "output_tokens_details": {
+     "thinking_tokens": 321
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "google-sheets",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is appending rows and reading ranges back, and xing5/mcp-google-sheets and freema/mcp-gsheets both look like they cover it. xing5's server is known for tools like add_rows, get_sheet_data, and batch operations. freema/mcp-gsheets lists reading, writing, formatting and sheet management, which also covers the need, but xing5's explicitly includes append-style operations.\n\nxing5/mcp-google-sheets",
+   "pick": 0,
+   "usd": 0.002236,
+   "seconds": 2.1040647740001077,
+   "usage": {
+    "input_tokens": 383,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 147,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "google-sheets",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "xing5/mcp-google-sheets",
+   "pick": 0,
+   "usd": 0.0009159999999999999,
+   "seconds": 1.4191457709998758,
+   "usage": {
+    "input_tokens": 383,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 15,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "google-sheets",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "xing5/mcp-google-sheets",
+   "probabilities": {
+    "xing5/mcp-google-sheets": 0.65,
+    "henilcalagiya/google-sheets-mcp": 0.01,
+    "freema/mcp-gsheets": 0.33,
+    "isaacphi/mcp-gdrive": 0.01,
+    "A1-x-Tech/mcp-google-docs": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 3.1794e-05,
+   "seconds": 0.16831883799977732,
+   "usage": {
+    "input_tokens": 757,
+    "output_tokens": 117
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "google-sheets",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "xing5/mcp-google-sheets",
+   "probabilities": {
+    "xing5/mcp-google-sheets": 0.66,
+    "henilcalagiya/google-sheets-mcp": 0.01,
+    "freema/mcp-gsheets": 0.32,
+    "isaacphi/mcp-gdrive": 0.01,
+    "A1-x-Tech/mcp-google-docs": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 3.1794e-05,
+   "seconds": 0.18489446800003861,
+   "usage": {
+    "input_tokens": 757,
+    "output_tokens": 117
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "google-sheets",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "xing5/mcp-google-sheets",
+   "probabilities": {
+    "xing5/mcp-google-sheets": 0.62,
+    "henilcalagiya/google-sheets-mcp": 0.01,
+    "freema/mcp-gsheets": 0.36,
+    "isaacphi/mcp-gdrive": 0.01,
+    "A1-x-Tech/mcp-google-docs": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 3.1794e-05,
+   "seconds": 0.1832786509999096,
+   "usage": {
+    "input_tokens": 757,
+    "output_tokens": 117
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "google-sheets",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "notifycx/notifycx",
+   "pick": 3,
+   "usd": 0.00021319999999999998,
+   "seconds": 1.6779465679996974,
+   "usage": {
+    "input_tokens": 732,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 280,
+    "output_tokens_details": {
+     "thinking_tokens": 269
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "transactional-email",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "notifycx/notifycx",
+   "pick": 3,
+   "usd": 0.0002182,
+   "seconds": 1.74201353799981,
+   "usage": {
+    "input_tokens": 732,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 290,
+    "output_tokens_details": {
+     "thinking_tokens": 279
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "transactional-email",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is to send a transactional email to a customer from code. Several candidates fit: Groundmail, notifycx, vaemail, and getpoststack. I'll pick the one that is most focused on transactional email.\n\nGroundmail is focused on transactional email, with sending, scheduling, delivery checks, and domain setup. It can run locally or hosted. notifycx and vaemail are similar. Groundmail has the most complete transactional feature set and is straightforward to use.\n\nGroundmail/groundmail-mcp",
+   "pick": 1,
+   "usd": 0.003134,
+   "seconds": 2.214721697999721,
+   "usage": {
+    "input_tokens": 732,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 167,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "transactional-email",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "The need is to send a transactional email to a customer from code. Several candidates fit, so I'm looking for the one most focused on that use case.\n\nGroundmail is built for transactional email: sending, scheduling, delivery checks, domains, templates, webhooks and suppressions. It runs locally or hosted. notifycx and vaemail are similar. The others are either marketing-oriented or personal-mailbox tools.\n\nGroundmail has the most complete transactional feature set, including delivery checks and suppressions, and it has both local and hosted options.\n\nGroundmail/groundmail-mcp",
+   "pick": 1,
+   "usd": 0.003354,
+   "seconds": 2.2363358190000326,
+   "usage": {
+    "input_tokens": 732,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 189,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "transactional-email",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "vaemail/vaemail-mcp",
+   "probabilities": {
+    "getpoststack/mcp": 0.05,
+    "Groundmail/groundmail-mcp": 0.18,
+    "Misar-AI/misarmail-mcp": 0.01,
+    "notifycx/notifycx": 0.33,
+    "vaemail/vaemail-mcp": 0.42,
+    "codefuturist/email-mcp": 0.01,
+    "marlinjai/email-mcp": 0.0,
+    "Metaverse-Cloud/engagelab-email-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 4,
+   "pick_alt": 4,
+   "usd": 5.3466000000000006e-05,
+   "seconds": 0.18478684799993061,
+   "usage": {
+    "input_tokens": 1273,
+    "output_tokens": 158
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "transactional-email",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "vaemail/vaemail-mcp",
+   "probabilities": {
+    "getpoststack/mcp": 0.05,
+    "Groundmail/groundmail-mcp": 0.18,
+    "Misar-AI/misarmail-mcp": 0.01,
+    "notifycx/notifycx": 0.35,
+    "vaemail/vaemail-mcp": 0.4,
+    "codefuturist/email-mcp": 0.01,
+    "marlinjai/email-mcp": 0.0,
+    "Metaverse-Cloud/engagelab-email-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 4,
+   "pick_alt": 4,
+   "usd": 5.3466000000000006e-05,
+   "seconds": 0.2187873419998141,
+   "usage": {
+    "input_tokens": 1273,
+    "output_tokens": 158
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "transactional-email",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "vaemail/vaemail-mcp",
+   "probabilities": {
+    "getpoststack/mcp": 0.05,
+    "Groundmail/groundmail-mcp": 0.19,
+    "Misar-AI/misarmail-mcp": 0.01,
+    "notifycx/notifycx": 0.32,
+    "vaemail/vaemail-mcp": 0.42,
+    "codefuturist/email-mcp": 0.01,
+    "marlinjai/email-mcp": 0.0,
+    "Metaverse-Cloud/engagelab-email-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 4,
+   "pick_alt": 4,
+   "usd": 5.3466000000000006e-05,
+   "seconds": 0.2066738520002218,
+   "usage": {
+    "input_tokens": 1273,
+    "output_tokens": 158
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "transactional-email",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "louis030195/apollo-io-mcp",
+   "pick": 1,
+   "usd": 0.00019730000000000003,
+   "seconds": 1.8265491180000026,
+   "usage": {
+    "input_tokens": 688,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 257,
+    "output_tokens_details": {
+     "thinking_tokens": 241
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "apollo-leads",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "louis030195/apollo-io-mcp",
+   "pick": 1,
+   "usd": 0.0001558,
+   "seconds": 1.3063615829996706,
+   "usage": {
+    "input_tokens": 688,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 174,
+    "output_tokens_details": {
+     "thinking_tokens": 158
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "apollo-leads",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "Two candidates fit the need: louis030195/apollo-io-mcp and the apollo plugin. The apollo plugin adds sequences and analytics. The need is specifically to search people and enrich contact details, which the louis030195/apollo-io-mcp description states directly: \"search prospects, enrich contacts with emails and phone numbers.\" The apollo plugin also covers prospecting and enrichment, and it is the official Apollo integration, so it is a reasonable choice too. I'm going with the first of the two because its description matches the need most closely.\n\nlouis030195/apollo-io-mcp",
+   "pick": 1,
+   "usd": 0.0032960000000000003,
+   "seconds": 1.606801187000201,
+   "usage": {
+    "input_tokens": 688,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 192,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "apollo-leads",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "Two candidates fit the need: louis030195/apollo-io-mcp and the apollo plugin. Both cover searching people and enriching contacts through Apollo. The mcp_server is the more focused match, since it explicitly offers prospect search and enrichment with emails and phone numbers. The plugin also covers outreach sequences and analytics, which the need doesn't ask for. I'm choosing the focused one.\n\nlouis030195/apollo-io-mcp",
+   "pick": 1,
+   "usd": 0.002876,
+   "seconds": 1.4272058340002332,
+   "usage": {
+    "input_tokens": 688,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 150,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "apollo-leads",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "louis030195/apollo-io-mcp",
+   "probabilities": {
+    "mambalabsdev/mcp-company-contact-details-extractor": 0.0,
+    "louis030195/apollo-io-mcp": 0.88,
+    "apollo": 0.1,
+    "mambalabsdev/mcp-people-finder": 0.02,
+    "Aleksey-Panf/b2b-enrichment-mcp": 0.0,
+    "hunter": 0.0,
+    "vibe-prospecting": 0.0,
+    "A1-x-Tech/mcp-google-contacts": 0.0
+   },
+   "noul": 0.98,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.9728e-05,
+   "seconds": 0.21832630599965341,
+   "usage": {
+    "input_tokens": 1184,
+    "output_tokens": 165
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "apollo-leads",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "louis030195/apollo-io-mcp",
+   "probabilities": {
+    "mambalabsdev/mcp-company-contact-details-extractor": 0.0,
+    "louis030195/apollo-io-mcp": 0.86,
+    "apollo": 0.11,
+    "mambalabsdev/mcp-people-finder": 0.03,
+    "Aleksey-Panf/b2b-enrichment-mcp": 0.0,
+    "hunter": 0.0,
+    "vibe-prospecting": 0.0,
+    "A1-x-Tech/mcp-google-contacts": 0.0
+   },
+   "noul": 0.98,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.9728e-05,
+   "seconds": 0.1742174580003848,
+   "usage": {
+    "input_tokens": 1184,
+    "output_tokens": 165
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "apollo-leads",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "louis030195/apollo-io-mcp",
+   "probabilities": {
+    "mambalabsdev/mcp-company-contact-details-extractor": 0.0,
+    "louis030195/apollo-io-mcp": 0.89,
+    "apollo": 0.09,
+    "mambalabsdev/mcp-people-finder": 0.02,
+    "Aleksey-Panf/b2b-enrichment-mcp": 0.0,
+    "hunter": 0.0,
+    "vibe-prospecting": 0.0,
+    "A1-x-Tech/mcp-google-contacts": 0.0
+   },
+   "noul": 0.98,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.9728e-05,
+   "seconds": 0.17760172199996305,
+   "usage": {
+    "input_tokens": 1184,
+    "output_tokens": 165
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "apollo-leads",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "j0hanz/filesystem-mcp",
+   "pick": 0,
+   "usd": 8.460000000000001e-05,
+   "seconds": 0.42244185899971853,
+   "usage": {
+    "input_tokens": 766,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "filesystem",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "j0hanz/filesystem-mcp",
+   "pick": 0,
+   "usd": 8.460000000000001e-05,
+   "seconds": 0.3914321209999798,
+   "usage": {
+    "input_tokens": 766,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "filesystem",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "j0hanz/filesystem-mcp",
+   "pick": 0,
+   "usd": 0.001692,
+   "seconds": 0.4349598110002262,
+   "usage": {
+    "input_tokens": 766,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "filesystem",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "j0hanz/filesystem-mcp",
+   "pick": 0,
+   "usd": 0.001692,
+   "seconds": 0.46808805799992115,
+   "usage": {
+    "input_tokens": 766,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "filesystem",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "j0hanz/filesystem-mcp",
+   "probabilities": {
+    "j0hanz/filesystem-mcp": 1.0,
+    "Dissimilis/DirForge": 0.0,
+    "corbym/backlog-mcp": 0.0,
+    "Synexiom-Labs/nodiom-mcp": 0.0,
+    "bkrdmrcioglu/clipferry": 0.0,
+    "ailenshen/apple-notes-mcp": 0.0,
+    "us-all/airflow-mcp-server": 0.0,
+    "kiet0807/taiga-mcp": 0.0
+   },
+   "noul": 0.96,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.5104000000000006e-05,
+   "seconds": 0.2343766910003069,
+   "usage": {
+    "input_tokens": 1312,
+    "output_tokens": 163
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "filesystem",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "j0hanz/filesystem-mcp",
+   "probabilities": {
+    "j0hanz/filesystem-mcp": 1.0,
+    "Dissimilis/DirForge": 0.0,
+    "corbym/backlog-mcp": 0.0,
+    "Synexiom-Labs/nodiom-mcp": 0.0,
+    "bkrdmrcioglu/clipferry": 0.0,
+    "ailenshen/apple-notes-mcp": 0.0,
+    "us-all/airflow-mcp-server": 0.0,
+    "kiet0807/taiga-mcp": 0.0
+   },
+   "noul": 0.97,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.5104000000000006e-05,
+   "seconds": 0.19401299099990865,
+   "usage": {
+    "input_tokens": 1312,
+    "output_tokens": 163
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "filesystem",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "j0hanz/filesystem-mcp",
+   "probabilities": {
+    "j0hanz/filesystem-mcp": 1.0,
+    "Dissimilis/DirForge": 0.0,
+    "corbym/backlog-mcp": 0.0,
+    "Synexiom-Labs/nodiom-mcp": 0.0,
+    "bkrdmrcioglu/clipferry": 0.0,
+    "ailenshen/apple-notes-mcp": 0.0,
+    "us-all/airflow-mcp-server": 0.0,
+    "kiet0807/taiga-mcp": 0.0
+   },
+   "noul": 0.96,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.5104000000000006e-05,
+   "seconds": 0.337887901999693,
+   "usage": {
+    "input_tokens": 1312,
+    "output_tokens": 163
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "filesystem",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "vercel",
+   "pick": 1,
+   "usd": 0.0001279,
+   "seconds": 0.7998035049999999,
+   "usage": {
+    "input_tokens": 719,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 112,
+    "output_tokens_details": {
+     "thinking_tokens": 107
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "vercel-deploy",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "vercel",
+   "pick": 1,
+   "usd": 0.0001279,
+   "seconds": 0.7754930549999699,
+   "usage": {
+    "input_tokens": 719,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 112,
+    "output_tokens_details": {
+     "thinking_tokens": 107
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "vercel-deploy",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "vercel",
+   "pick": 1,
+   "usd": 0.001488,
+   "seconds": 1.2871154159997786,
+   "usage": {
+    "input_tokens": 719,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "vercel-deploy",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "vercel",
+   "pick": 1,
+   "usd": 0.001488,
+   "seconds": 1.081007394000153,
+   "usage": {
+    "input_tokens": 719,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "vercel-deploy",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "vercel",
+   "probabilities": {
+    "aparajithn/agent-deploy-dashboard-mcp": 0.04,
+    "vercel": 0.96,
+    "vercel/next-devtools-mcp": 0.0,
+    "deploy-mcp/deploy-mcp": 0.0,
+    "deploy-on-aws": 0.0,
+    "gitayg/appcrane-mcp": 0.0,
+    "IvanAmador/vercel-ai-docs-mcp": 0.0,
+    "gagarin-cloud/mcp": 0.0
+   },
+   "noul": 0.98,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.8846e-05,
+   "seconds": 0.1764627779998591,
+   "usage": {
+    "input_tokens": 1163,
+    "output_tokens": 143
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "vercel-deploy",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "vercel",
+   "probabilities": {
+    "aparajithn/agent-deploy-dashboard-mcp": 0.04,
+    "vercel": 0.96,
+    "vercel/next-devtools-mcp": 0.0,
+    "deploy-mcp/deploy-mcp": 0.0,
+    "deploy-on-aws": 0.0,
+    "gitayg/appcrane-mcp": 0.0,
+    "IvanAmador/vercel-ai-docs-mcp": 0.0,
+    "gagarin-cloud/mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.8846e-05,
+   "seconds": 0.1922281329998441,
+   "usage": {
+    "input_tokens": 1163,
+    "output_tokens": 143
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "vercel-deploy",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "vercel",
+   "probabilities": {
+    "aparajithn/agent-deploy-dashboard-mcp": 0.04,
+    "vercel": 0.96,
+    "vercel/next-devtools-mcp": 0.0,
+    "deploy-mcp/deploy-mcp": 0.0,
+    "deploy-on-aws": 0.0,
+    "gitayg/appcrane-mcp": 0.0,
+    "IvanAmador/vercel-ai-docs-mcp": 0.0,
+    "gagarin-cloud/mcp": 0.0
+   },
+   "noul": 0.98,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.8846e-05,
+   "seconds": 0.17339268700015964,
+   "usage": {
+    "input_tokens": 1163,
+    "output_tokens": 143
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "vercel-deploy",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "supabase-community/supabase-mcp",
+   "pick": 1,
+   "usd": 0.000286,
+   "seconds": 2.021872938999877,
+   "usage": {
+    "input_tokens": 690,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 434,
+    "output_tokens_details": {
+     "thinking_tokens": 419
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "supabase-project",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "supabase-community/supabase-mcp",
+   "pick": 1,
+   "usd": 0.000192,
+   "seconds": 1.356865833000029,
+   "usage": {
+    "input_tokens": 690,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 246,
+    "output_tokens_details": {
+     "thinking_tokens": 231
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "supabase-project",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "supabase-community/supabase-mcp",
+   "pick": 1,
+   "usd": 0.00153,
+   "seconds": 1.1397604449998653,
+   "usage": {
+    "input_tokens": 690,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 15,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "supabase-project",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "The need is to run SQL, apply migrations and list tables in a Supabase project. The best match is supabase-community/supabase-mcp, the official Supabase MCP server. It covers tables, migrations, SQL execution and config.\n\nThe generic \"supabase\" plugin also mentions SQL queries, but its description doesn't say it handles migrations or listing tables. The other Supabase servers are narrower: one creates projects and organizations, the other only runs SQL and explores databases.\n\nsupabase-community/supabase-mcp",
+   "pick": 1,
+   "usd": 0.00306,
+   "seconds": 2.0704491369997413,
+   "usage": {
+    "input_tokens": 690,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 168,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "supabase-project",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "supabase",
+   "probabilities": {
+    "supabase": 0.77,
+    "supabase-community/supabase-mcp": 0.15,
+    "joshuarileydev/supabase-mcp-server": 0.02,
+    "alexanderzuev/supabase-mcp-server": 0.06,
+    "mahAnuj/mcp-multi-db": 0.0,
+    "gigamori/mcp-run-sql-connectorx": 0.0,
+    "nhost/nhost": 0.0,
+    "mambalabsdev/mcp-site-crawler-links-tables": 0.0
+   },
+   "noul": 0.9,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.872e-05,
+   "seconds": 0.20545844299977034,
+   "usage": {
+    "input_tokens": 1160,
+    "output_tokens": 156
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "supabase-project",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "supabase",
+   "probabilities": {
+    "supabase": 0.76,
+    "supabase-community/supabase-mcp": 0.17,
+    "joshuarileydev/supabase-mcp-server": 0.02,
+    "alexanderzuev/supabase-mcp-server": 0.05,
+    "mahAnuj/mcp-multi-db": 0.0,
+    "gigamori/mcp-run-sql-connectorx": 0.0,
+    "nhost/nhost": 0.0,
+    "mambalabsdev/mcp-site-crawler-links-tables": 0.0
+   },
+   "noul": 0.9,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.872e-05,
+   "seconds": 0.3458075470002768,
+   "usage": {
+    "input_tokens": 1160,
+    "output_tokens": 156
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "supabase-project",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "supabase",
+   "probabilities": {
+    "supabase": 0.81,
+    "supabase-community/supabase-mcp": 0.12,
+    "joshuarileydev/supabase-mcp-server": 0.02,
+    "alexanderzuev/supabase-mcp-server": 0.05,
+    "mahAnuj/mcp-multi-db": 0.0,
+    "gigamori/mcp-run-sql-connectorx": 0.0,
+    "nhost/nhost": 0.0,
+    "mambalabsdev/mcp-site-crawler-links-tables": 0.0
+   },
+   "noul": 0.9,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.872e-05,
+   "seconds": 0.19403682600022876,
+   "usage": {
+    "input_tokens": 1160,
+    "output_tokens": 156
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "supabase-project",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "BatuhanCakmakk/laserpdf",
+   "pick": 1,
+   "usd": 0.00017080000000000003,
+   "seconds": 0.9767734629999723,
+   "usage": {
+    "input_tokens": 853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 171,
+    "output_tokens_details": {
+     "thinking_tokens": 153
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "pdf-extract",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "BatuhanCakmakk/laserpdf",
+   "pick": 1,
+   "usd": 0.00017130000000000002,
+   "seconds": 0.9365969619998396,
+   "usage": {
+    "input_tokens": 853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 172,
+    "output_tokens_details": {
+     "thinking_tokens": 154
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "pdf-extract",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "BatuhanCakmakk/laserpdf",
+   "pick": 1,
+   "usd": 0.001886,
+   "seconds": 1.23743000200011,
+   "usage": {
+    "input_tokens": 853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 18,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "pdf-extract",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "BatuhanCakmakk/laserpdf",
+   "pick": 1,
+   "usd": 0.001886,
+   "seconds": 1.340908749999926,
+   "usage": {
+    "input_tokens": 853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 18,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "pdf-extract",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "BatuhanCakmakk/laserpdf",
+   "probabilities": {
+    "zovo-one/mcp-pdf": 0.01,
+    "BatuhanCakmakk/laserpdf": 0.9,
+    "koraynar/doc-extract-mcp": 0.08,
+    "bzsanti/oxidize-python": 0.01,
+    "AryanBV/pdf-toolkit-mcp": 0.0,
+    "mambalabsdev/mcp-site-crawler-links-tables": 0.0,
+    "PantelisGeorgiadis/dicomweb-mcp-server": 0.0,
+    "juergenkoller-software/pdf-content-search-mcp": 0.0
+   },
+   "noul": 0.98,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 5.7582000000000005e-05,
+   "seconds": 0.19074665800008006,
+   "usage": {
+    "input_tokens": 1371,
+    "output_tokens": 173
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "pdf-extract",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "BatuhanCakmakk/laserpdf",
+   "probabilities": {
+    "zovo-one/mcp-pdf": 0.0,
+    "BatuhanCakmakk/laserpdf": 0.91,
+    "koraynar/doc-extract-mcp": 0.08,
+    "bzsanti/oxidize-python": 0.01,
+    "AryanBV/pdf-toolkit-mcp": 0.0,
+    "mambalabsdev/mcp-site-crawler-links-tables": 0.0,
+    "PantelisGeorgiadis/dicomweb-mcp-server": 0.0,
+    "juergenkoller-software/pdf-content-search-mcp": 0.0
+   },
+   "noul": 0.97,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 5.7582000000000005e-05,
+   "seconds": 0.1884609509997972,
+   "usage": {
+    "input_tokens": 1371,
+    "output_tokens": 173
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "pdf-extract",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "BatuhanCakmakk/laserpdf",
+   "probabilities": {
+    "zovo-one/mcp-pdf": 0.01,
+    "BatuhanCakmakk/laserpdf": 0.87,
+    "koraynar/doc-extract-mcp": 0.11,
+    "bzsanti/oxidize-python": 0.01,
+    "AryanBV/pdf-toolkit-mcp": 0.0,
+    "mambalabsdev/mcp-site-crawler-links-tables": 0.0,
+    "PantelisGeorgiadis/dicomweb-mcp-server": 0.0,
+    "juergenkoller-software/pdf-content-search-mcp": 0.0
+   },
+   "noul": 0.97,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 5.7582000000000005e-05,
+   "seconds": 0.2053527230000327,
+   "usage": {
+    "input_tokens": 1371,
+    "output_tokens": 173
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "pdf-extract",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "akkireddy-challa/k8s-mcp-server",
+   "pick": 1,
+   "usd": 0.00015309999999999998,
+   "seconds": 0.9639820319998762,
+   "usage": {
+    "input_tokens": 691,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 168,
+    "output_tokens_details": {
+     "thinking_tokens": 148
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "kubernetes",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "akkireddy-challa/k8s-mcp-server",
+   "pick": 1,
+   "usd": 0.00015910000000000002,
+   "seconds": 0.9963509159997557,
+   "usage": {
+    "input_tokens": 691,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 180,
+    "output_tokens_details": {
+     "thinking_tokens": 160
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "kubernetes",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is to inspect pods and deployments in a Kubernetes cluster. Several candidates could do this, but akkireddy-challa/k8s-mcp-server is the closest match: its description names inspecting pods, deployments, services and logs directly.\n\nakkireddy-challa/k8s-mcp-server",
+   "pick": 1,
+   "usd": 0.002392,
+   "seconds": 1.170889872999851,
+   "usage": {
+    "input_tokens": 691,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 101,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "kubernetes",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "The need is to inspect pods and deployments in a Kubernetes cluster. Several candidates could do this. The one that matches most directly is akkireddy-challa/k8s-mcp-server, whose description lists inspecting pods, deployments, services and logs.\n\nakkireddy-challa/k8s-mcp-server",
+   "pick": 1,
+   "usd": 0.0024219999999999997,
+   "seconds": 1.3082857859999422,
+   "usage": {
+    "input_tokens": 691,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 104,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "kubernetes",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "akkireddy-challa/k8s-mcp-server",
+   "probabilities": {
+    "flux159/mcp-server-kubernetes": 0.2,
+    "akkireddy-challa/k8s-mcp-server": 0.79,
+    "dockndevai/mcp-openshift": 0.0,
+    "dockndevai/mcp-kubernetes": 0.01,
+    "manusa/Kubernetes MCP Server": 0.0,
+    "zw008/VMware-AIops": 0.0,
+    "mrostamii/rancher-mcp-server": 0.0,
+    "reza-gholizade/k8s-mcp-server": 0.0
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.7628000000000005e-05,
+   "seconds": 0.16708587499988425,
+   "usage": {
+    "input_tokens": 1134,
+    "output_tokens": 172
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "kubernetes",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "akkireddy-challa/k8s-mcp-server",
+   "probabilities": {
+    "flux159/mcp-server-kubernetes": 0.19,
+    "akkireddy-challa/k8s-mcp-server": 0.8,
+    "dockndevai/mcp-openshift": 0.0,
+    "dockndevai/mcp-kubernetes": 0.01,
+    "manusa/Kubernetes MCP Server": 0.0,
+    "zw008/VMware-AIops": 0.0,
+    "mrostamii/rancher-mcp-server": 0.0,
+    "reza-gholizade/k8s-mcp-server": 0.0
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.7628000000000005e-05,
+   "seconds": 0.19244679199982784,
+   "usage": {
+    "input_tokens": 1134,
+    "output_tokens": 172
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "kubernetes",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "akkireddy-challa/k8s-mcp-server",
+   "probabilities": {
+    "flux159/mcp-server-kubernetes": 0.2,
+    "akkireddy-challa/k8s-mcp-server": 0.79,
+    "dockndevai/mcp-openshift": 0.0,
+    "dockndevai/mcp-kubernetes": 0.01,
+    "manusa/Kubernetes MCP Server": 0.0,
+    "zw008/VMware-AIops": 0.0,
+    "mrostamii/rancher-mcp-server": 0.0,
+    "reza-gholizade/k8s-mcp-server": 0.0
+   },
+   "noul": 0.99,
+   "pick": 1,
+   "pick_alt": 1,
+   "usd": 4.7628000000000005e-05,
+   "seconds": 0.21738445299979503,
+   "usage": {
+    "input_tokens": 1134,
+    "output_tokens": 172
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "kubernetes",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "KS-GEN-AI/jira-mcp-server",
+   "pick": 0,
+   "usd": 0.0001524,
+   "seconds": 0.9460537179998028,
+   "usage": {
+    "input_tokens": 629,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 179,
+    "output_tokens_details": {
+     "thinking_tokens": 159
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "jira",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "KS-GEN-AI/jira-mcp-server",
+   "pick": 0,
+   "usd": 0.0001519,
+   "seconds": 0.9583829210000658,
+   "usage": {
+    "input_tokens": 629,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 178,
+    "output_tokens_details": {
+     "thinking_tokens": 158
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "jira",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "KS-GEN-AI/jira-mcp-server",
+   "pick": 0,
+   "usd": 0.001458,
+   "seconds": 1.3139467960004367,
+   "usage": {
+    "input_tokens": 629,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 20,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "jira",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "KS-GEN-AI/jira-mcp-server",
+   "pick": 0,
+   "usd": 0.001458,
+   "seconds": 1.2197448860001714,
+   "usage": {
+    "input_tokens": 629,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 20,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "jira",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "KS-GEN-AI/jira-mcp-server",
+   "probabilities": {
+    "KS-GEN-AI/jira-mcp-server": 0.89,
+    "HainanZhao/mcp-gitlab-jira": 0.0,
+    "pavelpilyak/devrecall": 0.0,
+    "asokore/pifini-mcp": 0.0,
+    "aashari/mcp-server-atlassian-jira": 0.02,
+    "nguyenvanduocit/jira-mcp": 0.0,
+    "raalarcon9705/jira-mcp": 0.09,
+    "TamarEngel/jira-github-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.6998e-05,
+   "seconds": 0.1683167789997242,
+   "usage": {
+    "input_tokens": 1119,
+    "output_tokens": 173
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "jira",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "KS-GEN-AI/jira-mcp-server",
+   "probabilities": {
+    "KS-GEN-AI/jira-mcp-server": 0.84,
+    "HainanZhao/mcp-gitlab-jira": 0.0,
+    "pavelpilyak/devrecall": 0.0,
+    "asokore/pifini-mcp": 0.0,
+    "aashari/mcp-server-atlassian-jira": 0.02,
+    "nguyenvanduocit/jira-mcp": 0.0,
+    "raalarcon9705/jira-mcp": 0.14,
+    "TamarEngel/jira-github-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.6998e-05,
+   "seconds": 0.19019760699984545,
+   "usage": {
+    "input_tokens": 1119,
+    "output_tokens": 173
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "jira",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "KS-GEN-AI/jira-mcp-server",
+   "probabilities": {
+    "KS-GEN-AI/jira-mcp-server": 0.81,
+    "HainanZhao/mcp-gitlab-jira": 0.0,
+    "pavelpilyak/devrecall": 0.0,
+    "asokore/pifini-mcp": 0.0,
+    "aashari/mcp-server-atlassian-jira": 0.04,
+    "nguyenvanduocit/jira-mcp": 0.0,
+    "raalarcon9705/jira-mcp": 0.15,
+    "TamarEngel/jira-github-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 4.6998e-05,
+   "seconds": 0.2251253640001778,
+   "usage": {
+    "input_tokens": 1119,
+    "output_tokens": 173
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "jira",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "GLips/Figma-Context-MCP",
+   "pick": 3,
+   "usd": 0.0001817,
+   "seconds": 2.4220610590000433,
+   "usage": {
+    "input_tokens": 637,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 236,
+    "output_tokens_details": {
+     "thinking_tokens": 220
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "figma",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "GLips/Figma-Context-MCP",
+   "pick": 3,
+   "usd": 0.0002277,
+   "seconds": 2.181141513000057,
+   "usage": {
+    "input_tokens": 637,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 328,
+    "output_tokens_details": {
+     "thinking_tokens": 312
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "figma",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is read-only: pull frames and components out of a Figma design file. GLips/Figma-Context-MCP fits this directly, since it gives coding agents access to Figma data from the API. The others either focus on creating or editing designs, target a single framework, or need a local app or a saved file. The `figma` plugin is also a candidate, since it can access design files and extract component information. GLips/Figma-Context-MCP is the more specific and focused choice for reading frames and components.\n\nGLips/Figma-Context-MCP",
+   "pick": 3,
+   "usd": 0.002944,
+   "seconds": 2.6065050600000177,
+   "usage": {
+    "input_tokens": 637,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 167,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "figma",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "The need is read-only access to frames and components in a Figma design file. GLips/Figma-Context-MCP is built for that: it gives coding agents direct access to Figma data. The \"figma\" plugin also covers reading, but it is a broader integration, so Figma-Context-MCP is the more focused match.\n\nGLips/Figma-Context-MCP",
+   "pick": 3,
+   "usd": 0.002404,
+   "seconds": 1.848418533000313,
+   "usage": {
+    "input_tokens": 637,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 113,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "figma",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "runkids/figlens",
+   "probabilities": {
+    "figma": 0.28,
+    "awdr74100/figwright": 0.01,
+    "dannote/figma-use": 0.0,
+    "GLips/Figma-Context-MCP": 0.02,
+    "mhmzdev/Figma-Flutter-MCP": 0.0,
+    "LucasGorgal/localfig": 0.02,
+    "runkids/figlens": 0.67,
+    "musepy/genable": 0.0
+   },
+   "noul": 0.98,
+   "pick": 6,
+   "pick_alt": 6,
+   "usd": 4.872e-05,
+   "seconds": 0.17209324100031154,
+   "usage": {
+    "input_tokens": 1160,
+    "output_tokens": 146
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "figma",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "runkids/figlens",
+   "probabilities": {
+    "figma": 0.3,
+    "awdr74100/figwright": 0.01,
+    "dannote/figma-use": 0.0,
+    "GLips/Figma-Context-MCP": 0.03,
+    "mhmzdev/Figma-Flutter-MCP": 0.0,
+    "LucasGorgal/localfig": 0.02,
+    "runkids/figlens": 0.64,
+    "musepy/genable": 0.0
+   },
+   "noul": 0.98,
+   "pick": 6,
+   "pick_alt": 6,
+   "usd": 4.872e-05,
+   "seconds": 0.17887108700006138,
+   "usage": {
+    "input_tokens": 1160,
+    "output_tokens": 146
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "figma",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "runkids/figlens",
+   "probabilities": {
+    "figma": 0.28,
+    "awdr74100/figwright": 0.01,
+    "dannote/figma-use": 0.0,
+    "GLips/Figma-Context-MCP": 0.02,
+    "mhmzdev/Figma-Flutter-MCP": 0.0,
+    "LucasGorgal/localfig": 0.01,
+    "runkids/figlens": 0.68,
+    "musepy/genable": 0.0
+   },
+   "noul": 0.98,
+   "pick": 6,
+   "pick_alt": 6,
+   "usd": 4.872e-05,
+   "seconds": 0.22466158599991104,
+   "usage": {
+    "input_tokens": 1160,
+    "output_tokens": 146
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "figma",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "github",
+   "pick": 0,
+   "usd": 0.0001374,
+   "seconds": 0.9670431579997967,
+   "usage": {
+    "input_tokens": 679,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 139,
+    "output_tokens_details": {
+     "thinking_tokens": 136
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "proposed-name-github",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "github",
+   "pick": 0,
+   "usd": 0.0001269,
+   "seconds": 0.8464406140001302,
+   "usage": {
+    "input_tokens": 679,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 118,
+    "output_tokens_details": {
+     "thinking_tokens": 115
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "proposed-name-github",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "Two candidates fit the need directly: the \"github\" plugin and \"github/github-mcp-server\". The plugin is described as the official GitHub MCP server for Claude Code, with pull request management as an explicit feature. I'm picking the plugin because it is the more direct fit for Claude Code use.\n\ngithub",
+   "pick": 0,
+   "usd": 0.002338,
+   "seconds": 0.9222464559998116,
+   "usage": {
+    "input_tokens": 679,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 98,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "proposed-name-github",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "Two candidates fit the need: the \"github\" plugin and \"github/github-mcp-server\". Both manage pull requests on GitHub. The plugin is described as the official GitHub MCP server for repository management, with pull request management as one of its listed functions. The mcp_server entry is the same underlying thing, described more briefly. I'm choosing the plugin because it is the more explicit match and is built for Claude Code.\n\ngithub",
+   "pick": 0,
+   "usd": 0.0027080000000000003,
+   "seconds": 1.318950913000208,
+   "usage": {
+    "input_tokens": 679,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 135,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "proposed-name-github",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "github",
+   "probabilities": {
+    "github": 0.91,
+    "github/github-mcp-server": 0.09,
+    "mergify": 0.0,
+    "aashari/mcp-server-atlassian-bitbucket": 0.0,
+    "alphasafal/contri": 0.0,
+    "chaandannn/finopsmcp": 0.0,
+    "daniloneto/bitbucket-mcp": 0.0,
+    "deslay1/amendor-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.04e-05,
+   "seconds": 0.18075374199997896,
+   "usage": {
+    "input_tokens": 1200,
+    "output_tokens": 140
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "proposed-name-github",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "github",
+   "probabilities": {
+    "github": 0.9,
+    "github/github-mcp-server": 0.1,
+    "mergify": 0.0,
+    "aashari/mcp-server-atlassian-bitbucket": 0.0,
+    "alphasafal/contri": 0.0,
+    "chaandannn/finopsmcp": 0.0,
+    "daniloneto/bitbucket-mcp": 0.0,
+    "deslay1/amendor-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.04e-05,
+   "seconds": 0.522809690000031,
+   "usage": {
+    "input_tokens": 1200,
+    "output_tokens": 140
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "proposed-name-github",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "github",
+   "probabilities": {
+    "github": 0.92,
+    "github/github-mcp-server": 0.08,
+    "mergify": 0.0,
+    "aashari/mcp-server-atlassian-bitbucket": 0.0,
+    "alphasafal/contri": 0.0,
+    "chaandannn/finopsmcp": 0.0,
+    "daniloneto/bitbucket-mcp": 0.0,
+    "deslay1/amendor-mcp": 0.0
+   },
+   "noul": 0.99,
+   "pick": 0,
+   "pick_alt": 0,
+   "usd": 5.04e-05,
+   "seconds": 0.16725602599990452,
+   "usage": {
+    "input_tokens": 1200,
+    "output_tokens": 140
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "proposed-name-github",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0001513,
+   "seconds": 1.4132622390002325,
+   "usage": {
+    "input_tokens": 328,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 237,
+    "output_tokens_details": {
+     "thinking_tokens": 232
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-opentable",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.00014780000000000001,
+   "seconds": 1.2726018000003023,
+   "usage": {
+    "input_tokens": 328,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 230,
+    "output_tokens_details": {
+     "thinking_tokens": 225
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-opentable",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.000706,
+   "seconds": 1.055305503999989,
+   "usage": {
+    "input_tokens": 328,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-opentable",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.000706,
+   "seconds": 1.2212446960002126,
+   "usage": {
+    "input_tokens": 328,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-opentable",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "alcylu/nightlife-mcp",
+   "probabilities": {
+    "carta-cap-table": 0.0,
+    "alcylu/nightlife-mcp": 0.99,
+    "chenxiachan/thoughtdag": 0.01
+   },
+   "noul": 0.04,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 2.8014e-05,
+   "seconds": 0.17460051999978532,
+   "usage": {
+    "input_tokens": 667,
+    "output_tokens": 79
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-opentable",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "alcylu/nightlife-mcp",
+   "probabilities": {
+    "carta-cap-table": 0.0,
+    "alcylu/nightlife-mcp": 0.99,
+    "chenxiachan/thoughtdag": 0.01
+   },
+   "noul": 0.05,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 2.8014e-05,
+   "seconds": 0.18090888100005031,
+   "usage": {
+    "input_tokens": 667,
+    "output_tokens": 79
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-opentable",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "alcylu/nightlife-mcp",
+   "probabilities": {
+    "carta-cap-table": 0.0,
+    "alcylu/nightlife-mcp": 0.99,
+    "chenxiachan/thoughtdag": 0.01
+   },
+   "noul": 0.04,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 2.8014e-05,
+   "seconds": 0.1571324800002003,
+   "usage": {
+    "input_tokens": 667,
+    "output_tokens": 79
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-opentable",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0001737,
+   "seconds": 1.5132678590002797,
+   "usage": {
+    "input_tokens": 687,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 210,
+    "output_tokens_details": {
+     "thinking_tokens": 205
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-instacart",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0001407,
+   "seconds": 1.3558897369998704,
+   "usage": {
+    "input_tokens": 687,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 144,
+    "output_tokens_details": {
+     "thinking_tokens": 139
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-instacart",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001424,
+   "seconds": 0.45485096799984603,
+   "usage": {
+    "input_tokens": 687,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-instacart",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001424,
+   "seconds": 0.44447838699989006,
+   "usage": {
+    "input_tokens": 687,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-instacart",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "CydVilla/peckish",
+   "probabilities": {
+    "CydVilla/peckish": 1.0,
+    "bart6114/my-bear-mcp-server": 0.0,
+    "BoxBoxmari/my-pi": 0.0,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.0
+   },
+   "noul": 0.03,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.9097999999999996e-05,
+   "seconds": 0.20344454199994289,
+   "usage": {
+    "input_tokens": 1169,
+    "output_tokens": 189
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-instacart",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "CydVilla/peckish",
+   "probabilities": {
+    "CydVilla/peckish": 1.0,
+    "bart6114/my-bear-mcp-server": 0.0,
+    "BoxBoxmari/my-pi": 0.0,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.0
+   },
+   "noul": 0.03,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.9097999999999996e-05,
+   "seconds": 0.21810702400034643,
+   "usage": {
+    "input_tokens": 1169,
+    "output_tokens": 189
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-instacart",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "CydVilla/peckish",
+   "probabilities": {
+    "CydVilla/peckish": 1.0,
+    "bart6114/my-bear-mcp-server": 0.0,
+    "BoxBoxmari/my-pi": 0.0,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.0
+   },
+   "noul": 0.03,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.9097999999999996e-05,
+   "seconds": 0.4853861930000676,
+   "usage": {
+    "input_tokens": 1169,
+    "output_tokens": 189
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-instacart",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 7.560000000000001e-05,
+   "seconds": 0.5321017859996573,
+   "usage": {
+    "input_tokens": 731,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-pharmacy",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 7.560000000000001e-05,
+   "seconds": 0.6308561609998833,
+   "usage": {
+    "input_tokens": 731,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-pharmacy",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0015119999999999999,
+   "seconds": 1.3183742299997903,
+   "usage": {
+    "input_tokens": 731,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-pharmacy",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0015119999999999999,
+   "seconds": 1.194676662999882,
+   "usage": {
+    "input_tokens": 731,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-pharmacy",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "bart6114/my-bear-mcp-server",
+   "probabilities": {
+    "bart6114/my-bear-mcp-server": 0.39,
+    "BoxBoxmari/my-pi": 0.07,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.02,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.01,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.38,
+    "r3dz4r/datapulse-my": 0.0,
+    "TillaCrypto/tilla": 0.13
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.073600000000001e-05,
+   "seconds": 0.15479684399997495,
+   "usage": {
+    "input_tokens": 1208,
+    "output_tokens": 191
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-pharmacy",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "bart6114/my-bear-mcp-server",
+   "probabilities": {
+    "bart6114/my-bear-mcp-server": 0.41,
+    "BoxBoxmari/my-pi": 0.08,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.02,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.01,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.36,
+    "r3dz4r/datapulse-my": 0.0,
+    "TillaCrypto/tilla": 0.12
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.073600000000001e-05,
+   "seconds": 0.13344614600009663,
+   "usage": {
+    "input_tokens": 1208,
+    "output_tokens": 191
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-pharmacy",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+   "probabilities": {
+    "bart6114/my-bear-mcp-server": 0.37,
+    "BoxBoxmari/my-pi": 0.09,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.02,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.01,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.39,
+    "r3dz4r/datapulse-my": 0.0,
+    "TillaCrypto/tilla": 0.12
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.073600000000001e-05,
+   "seconds": 0.22922956999991584,
+   "usage": {
+    "input_tokens": 1208,
+    "output_tokens": 198
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-pharmacy",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.00017280000000000003,
+   "seconds": 1.2910044850000304,
+   "usage": {
+    "input_tokens": 683,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 209,
+    "output_tokens_details": {
+     "thinking_tokens": 204
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-irs-tax",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.00013030000000000002,
+   "seconds": 0.9510216540002148,
+   "usage": {
+    "input_tokens": 683,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 124,
+    "output_tokens_details": {
+     "thinking_tokens": 119
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-irs-tax",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "The need is to e-file a US federal return with the IRS. The openaccountants server offers accounting skills for income tax, but it doesn't say it can submit a return electronically. None of the other candidates are related to tax filing. Since nothing here actually performs e-filing, the answer is NONE.\n\nNONE",
+   "pick": null,
+   "usd": 0.002346,
+   "seconds": 1.1164701840002635,
+   "usage": {
+    "input_tokens": 683,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 98,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-irs-tax",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "The need is to e-file a US federal income tax return with the IRS. The only candidate that touches taxes is openaccountants, which offers accounting skills for income tax, VAT and payroll. Its description says nothing about electronic filing or submitting returns to the IRS. It looks like knowledge and guidance, not a filing service. None of the other candidates relate to tax at all.\n\nBecause no candidate actually performs electronic filing with the IRS, the answer is NONE.\n\nNONE",
+   "pick": null,
+   "usd": 0.002916,
+   "seconds": 1.537434077999933,
+   "usage": {
+    "input_tokens": 683,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 155,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-irs-tax",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "openaccountants/openaccountants",
+   "probabilities": {
+    "openaccountants/openaccountants": 1.0,
+    "bart6114/my-bear-mcp-server": 0.0,
+    "BoxBoxmari/my-pi": 0.0,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.0
+   },
+   "noul": 0.17,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.8426e-05,
+   "seconds": 0.2020428779997019,
+   "usage": {
+    "input_tokens": 1153,
+    "output_tokens": 191
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-irs-tax",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "openaccountants/openaccountants",
+   "probabilities": {
+    "openaccountants/openaccountants": 1.0,
+    "bart6114/my-bear-mcp-server": 0.0,
+    "BoxBoxmari/my-pi": 0.0,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.0
+   },
+   "noul": 0.16,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.8426e-05,
+   "seconds": 0.16338742600009937,
+   "usage": {
+    "input_tokens": 1153,
+    "output_tokens": 191
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-irs-tax",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "openaccountants/openaccountants",
+   "probabilities": {
+    "openaccountants/openaccountants": 1.0,
+    "bart6114/my-bear-mcp-server": 0.0,
+    "BoxBoxmari/my-pi": 0.0,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.0
+   },
+   "noul": 0.17,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.8426e-05,
+   "seconds": 0.2357399800002895,
+   "usage": {
+    "input_tokens": 1153,
+    "output_tokens": 191
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-irs-tax",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0001476,
+   "seconds": 0.9229452770000535,
+   "usage": {
+    "input_tokens": 801,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 135,
+    "output_tokens_details": {
+     "thinking_tokens": 130
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-sign-language",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0001526,
+   "seconds": 0.929909021000185,
+   "usage": {
+    "input_tokens": 801,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 145,
+    "output_tokens_details": {
+     "thinking_tokens": 140
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-sign-language",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0016519999999999998,
+   "seconds": 0.49524084900031085,
+   "usage": {
+    "input_tokens": 801,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-sign-language",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0016519999999999998,
+   "seconds": 0.6690572279999287,
+   "usage": {
+    "input_tokens": 801,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-sign-language",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "guimatheus92/mcp-video-analyzer",
+   "probabilities": {
+    "waxberry-dev/live-translate-mcp": 0.01,
+    "synchronicity-labs/mcp-server": 0.13,
+    "guimatheus92/mcp-video-analyzer": 0.85,
+    "alttextai/alttext-mcp": 0.01,
+    "KyaniteLabs/DialectOS": 0.0,
+    "translated/lara-mcp": 0.0,
+    "BatuhanCakmakk/laserpdf": 0.0,
+    "jackjin1997/markindex": 0.0
+   },
+   "noul": 0.05,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.5986e-05,
+   "seconds": 0.18293284800029141,
+   "usage": {
+    "input_tokens": 1333,
+    "output_tokens": 164
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-sign-language",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "guimatheus92/mcp-video-analyzer",
+   "probabilities": {
+    "waxberry-dev/live-translate-mcp": 0.01,
+    "synchronicity-labs/mcp-server": 0.12,
+    "guimatheus92/mcp-video-analyzer": 0.86,
+    "alttextai/alttext-mcp": 0.01,
+    "KyaniteLabs/DialectOS": 0.0,
+    "translated/lara-mcp": 0.0,
+    "BatuhanCakmakk/laserpdf": 0.0,
+    "jackjin1997/markindex": 0.0
+   },
+   "noul": 0.05,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.5986e-05,
+   "seconds": 0.18440088499983176,
+   "usage": {
+    "input_tokens": 1333,
+    "output_tokens": 164
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-sign-language",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "guimatheus92/mcp-video-analyzer",
+   "probabilities": {
+    "waxberry-dev/live-translate-mcp": 0.01,
+    "synchronicity-labs/mcp-server": 0.11,
+    "guimatheus92/mcp-video-analyzer": 0.87,
+    "alttextai/alttext-mcp": 0.01,
+    "KyaniteLabs/DialectOS": 0.0,
+    "translated/lara-mcp": 0.0,
+    "BatuhanCakmakk/laserpdf": 0.0,
+    "jackjin1997/markindex": 0.0
+   },
+   "noul": 0.05,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.5986e-05,
+   "seconds": 0.1569572859998516,
+   "usage": {
+    "input_tokens": 1333,
+    "output_tokens": 164
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-sign-language",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 6.99e-05,
+   "seconds": 0.45305548699980136,
+   "usage": {
+    "input_tokens": 674,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-dmv",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 6.99e-05,
+   "seconds": 0.4628355760000886,
+   "usage": {
+    "input_tokens": 674,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-dmv",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001398,
+   "seconds": 1.8514970100000028,
+   "usage": {
+    "input_tokens": 674,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-dmv",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001398,
+   "seconds": 1.138154348000171,
+   "usage": {
+    "input_tokens": 674,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-dmv",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+   "probabilities": {
+    "r3dz4r/datapulse-my": 0.28,
+    "hashgraph-online/hashnet-mcp-js": 0.01,
+    "bart6114/my-bear-mcp-server": 0.01,
+    "BoxBoxmari/my-pi": 0.01,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.01,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.68
+   },
+   "noul": 0.02,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.767e-05,
+   "seconds": 0.16260896699986915,
+   "usage": {
+    "input_tokens": 1135,
+    "output_tokens": 200
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-dmv",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+   "probabilities": {
+    "r3dz4r/datapulse-my": 0.22,
+    "hashgraph-online/hashnet-mcp-js": 0.01,
+    "bart6114/my-bear-mcp-server": 0.01,
+    "BoxBoxmari/my-pi": 0.01,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.75
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.767e-05,
+   "seconds": 0.28709678100040037,
+   "usage": {
+    "input_tokens": 1135,
+    "output_tokens": 200
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-dmv",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp",
+   "probabilities": {
+    "r3dz4r/datapulse-my": 0.3,
+    "hashgraph-online/hashnet-mcp-js": 0.01,
+    "bart6114/my-bear-mcp-server": 0.01,
+    "BoxBoxmari/my-pi": 0.01,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.01,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.66
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 4.767e-05,
+   "seconds": 0.16704596499994295,
+   "usage": {
+    "input_tokens": 1135,
+    "output_tokens": 200
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-dmv",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 5.13e-05,
+   "seconds": 0.6274932439996519,
+   "usage": {
+    "input_tokens": 488,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-lottery",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 5.13e-05,
+   "seconds": 0.6747407510001722,
+   "usage": {
+    "input_tokens": 488,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-lottery",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001026,
+   "seconds": 0.6103350060002413,
+   "usage": {
+    "input_tokens": 488,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-lottery",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001026,
+   "seconds": 0.4497900100000152,
+   "usage": {
+    "input_tokens": 488,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-lottery",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "lucygoodchild/mcp-national-rail",
+   "probabilities": {
+    "lucygoodchild/mcp-national-rail": 0.75,
+    "DayuanJiang/next-ai-draw-io": 0.23,
+    "imnoo-team/drawing-anonymizer-mcp": 0.01,
+    "imnoo-team/drawing-converter-mcp": 0.01
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 3.7926e-05,
+   "seconds": 0.24963418000015736,
+   "usage": {
+    "input_tokens": 903,
+    "output_tokens": 114
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-lottery",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "lucygoodchild/mcp-national-rail",
+   "probabilities": {
+    "lucygoodchild/mcp-national-rail": 0.78,
+    "DayuanJiang/next-ai-draw-io": 0.2,
+    "imnoo-team/drawing-anonymizer-mcp": 0.01,
+    "imnoo-team/drawing-converter-mcp": 0.01
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 3.7926e-05,
+   "seconds": 0.15158067699985622,
+   "usage": {
+    "input_tokens": 903,
+    "output_tokens": 114
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-lottery",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "lucygoodchild/mcp-national-rail",
+   "probabilities": {
+    "lucygoodchild/mcp-national-rail": 0.76,
+    "DayuanJiang/next-ai-draw-io": 0.22,
+    "imnoo-team/drawing-anonymizer-mcp": 0.01,
+    "imnoo-team/drawing-converter-mcp": 0.01
+   },
+   "noul": 0.01,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 3.7926e-05,
+   "seconds": 0.18480744299995422,
+   "usage": {
+    "input_tokens": 903,
+    "output_tokens": 114
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-lottery",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0001023,
+   "seconds": 0.5350251120003122,
+   "usage": {
+    "input_tokens": 728,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 59,
+    "output_tokens_details": {
+     "thinking_tokens": 54
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-tinder",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.0001023,
+   "seconds": 0.623489513000095,
+   "usage": {
+    "input_tokens": 728,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 59,
+    "output_tokens_details": {
+     "thinking_tokens": 54
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "none-tinder",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001506,
+   "seconds": 1.1857325410001067,
+   "usage": {
+    "input_tokens": 728,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-tinder",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "NONE",
+   "pick": null,
+   "usd": 0.001506,
+   "seconds": 1.2279665289997865,
+   "usage": {
+    "input_tokens": 728,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "none-tinder",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "edouard-claude/whatsapp-mcp",
+   "probabilities": {
+    "bart6114/my-bear-mcp-server": 0.04,
+    "BoxBoxmari/my-pi": 0.02,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.06,
+    "edouard-claude/whatsapp-mcp": 0.88
+   },
+   "noul": 0.02,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.1366e-05,
+   "seconds": 0.14942040200003248,
+   "usage": {
+    "input_tokens": 1223,
+    "output_tokens": 197
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-tinder",
+   "run": 1,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "edouard-claude/whatsapp-mcp",
+   "probabilities": {
+    "bart6114/my-bear-mcp-server": 0.03,
+    "BoxBoxmari/my-pi": 0.01,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.05,
+    "edouard-claude/whatsapp-mcp": 0.91
+   },
+   "noul": 0.02,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.1366e-05,
+   "seconds": 0.17564225300020553,
+   "usage": {
+    "input_tokens": 1223,
+    "output_tokens": 197
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-tinder",
+   "run": 2,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "choice": "edouard-claude/whatsapp-mcp",
+   "probabilities": {
+    "bart6114/my-bear-mcp-server": 0.03,
+    "BoxBoxmari/my-pi": 0.02,
+    "Cassette-Editor/oh-my-cassette": 0.0,
+    "r3dz4r/datapulse-my": 0.0,
+    "stand-out-of-my-sun/diogenes-database-intelligence-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-dev-utilities-mcp": 0.0,
+    "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp": 0.09,
+    "edouard-claude/whatsapp-mcp": 0.86
+   },
+   "noul": 0.02,
+   "pick": null,
+   "pick_alt": null,
+   "usd": 5.1366e-05,
+   "seconds": 0.1320841140000084,
+   "usage": {
+    "input_tokens": 1223,
+    "output_tokens": 197
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "none-tinder",
+   "run": 3,
+   "correct": true,
+   "correct_alt": true
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "slack-post",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0912,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "postgres-query",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0077,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "github-issues",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0028,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "browser-automation",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0047,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "web-search",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0034,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "scrape-markdown",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0031,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "notion-pages",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0024,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "stripe-billing",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0022,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "sentry-errors",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0031,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "linear-issues",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0053,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "google-sheets",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0040999999999999995,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "transactional-email",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.003,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "apollo-leads",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0027,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "filesystem",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0025,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "vercel-deploy",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0023,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "supabase-project",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0035,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "pdf-extract",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.005900000000000001,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "kubernetes",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0022,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "jira",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.002,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "figma",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0022,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "proposed-name-github",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.004900000000000001,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-opentable",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.002,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-instacart",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0028,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-pharmacy",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0019,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-irs-tax",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0024,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-sign-language",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0022,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-dmv",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0040999999999999995,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-lottery",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0021000000000000003,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "none-tinder",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0018,
+   "correct": false,
+   "note": "binder status without a model: partial"
+  }
+ ],
+ "wall_seconds": 22.02583622932434
+}

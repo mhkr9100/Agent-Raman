@@ -1,0 +1,225 @@
+{
+ "items": [
+  {
+   "id": "slack-post",
+   "need": "Post a message to a team Slack channel when a job finishes",
+   "accept": [
+    "slack"
+   ],
+   "constraints": null,
+   "proposed_names": null,
+   "expect_none": false,
+   "accept_in_catalog": 3,
+   "accept_in_catalog_examples": [
+    "mcp:github.com/jtalk22/slack-mcp-server",
+    "mcp:github.com/korotovsky/slack-mcp-server",
+    "plugin:claude-plugins-official/slack"
+   ],
+   "allowed_kind_count": null,
+   "binder_status": "partial",
+   "binder_ms": 91.2,
+   "n_candidates": 6
+  }
+ ],
+ "dropped": {
+  "image-generation": "needs an item of kind 'model'; the bundled catalog has no models (0 candidates)",
+  "speech-to-text": "needs an item of kind 'model'; the bundled catalog has no models (0 candidates)",
+  "cadence-trap": "every candidate is ineligible for a scheduled host, so the binder shows 0 candidates: no choice to make",
+  "docx-write": "no top-8 candidate's description says it creates a new .docx (all are editors of existing files); the right answer is not clearly among the candidates"
+ },
+ "results": [
+  {
+   "raw": "jtalk22/slack-mcp-server",
+   "pick": 2,
+   "usd": 0.0001971,
+   "seconds": 1.5648443090003639,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 294,
+    "output_tokens_details": {
+     "thinking_tokens": 278
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "slack-post",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "jtalk22/slack-mcp-server",
+   "pick": 2,
+   "usd": 0.0002111,
+   "seconds": 1.8131240849997994,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 322,
+    "output_tokens_details": {
+     "thinking_tokens": 306
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "haiku",
+   "need": "slack-post",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "raw": "Choosing between the two Slack candidates: the need is to post a message to a channel. The \"slack\" plugin description mentions searching messages, accessing channels, and reading threads, but not posting. The jtalk22/slack-mcp-server lists \"DMs, channels, threads and search\", which is also vague about posting, though it plausibly includes sending messages. Both are ambiguous.\n\nThe plugin's description focuses on reading and searching. The jtalk22 server covers channels and DMs without OAuth, and servers of this kind usually support sending messages. The official Slack plugin generally supports sending messages as well, but its description here says only \"stay connected.\"\n\nI'll go with jtalk22/slack-mcp-server.\n\njtalk22/slack-mcp-server",
+   "pick": 2,
+   "usd": 0.0034419999999999997,
+   "seconds": 2.8897108659998594,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 244,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "slack-post",
+   "run": 1,
+   "correct": true
+  },
+  {
+   "raw": "slack",
+   "pick": 0,
+   "usd": 0.004742,
+   "seconds": 3.6748856439999145,
+   "usage": {
+    "input_tokens": 501,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 374,
+    "output_tokens_details": {
+     "thinking_tokens": 370
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "arm": "sonnet",
+   "need": "slack-post",
+   "run": 2,
+   "correct": true
+  },
+  {
+   "choice": "jtalk22/slack-mcp-server",
+   "probabilities": {
+    "slack": 0.24,
+    "mambalabsdev/mcp-job-posting-liveness-checker": 0.0,
+    "jtalk22/slack-mcp-server": 0.76,
+    "imnoo-team/quality-control-plan-mcp": 0.0,
+    "human-pages-ai/humanpages": 0.0,
+    "InditexTech/mcp-teams-server": 0.0
+   },
+   "noul": 0.59,
+   "pick": null,
+   "pick_alt": 2,
+   "usd": 3.948e-05,
+   "seconds": 0.42860260599991307,
+   "usage": {
+    "input_tokens": 940,
+    "output_tokens": 132
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "slack-post",
+   "run": 1,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "choice": "jtalk22/slack-mcp-server",
+   "probabilities": {
+    "slack": 0.29,
+    "mambalabsdev/mcp-job-posting-liveness-checker": 0.0,
+    "jtalk22/slack-mcp-server": 0.71,
+    "imnoo-team/quality-control-plan-mcp": 0.0,
+    "human-pages-ai/humanpages": 0.0,
+    "InditexTech/mcp-teams-server": 0.0
+   },
+   "noul": 0.59,
+   "pick": null,
+   "pick_alt": 2,
+   "usd": 3.948e-05,
+   "seconds": 0.4415748250003162,
+   "usage": {
+    "input_tokens": 940,
+    "output_tokens": 132
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "slack-post",
+   "run": 2,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "choice": "jtalk22/slack-mcp-server",
+   "probabilities": {
+    "slack": 0.29,
+    "mambalabsdev/mcp-job-posting-liveness-checker": 0.0,
+    "jtalk22/slack-mcp-server": 0.71,
+    "imnoo-team/quality-control-plan-mcp": 0.0,
+    "human-pages-ai/humanpages": 0.0,
+    "InditexTech/mcp-teams-server": 0.0
+   },
+   "noul": 0.68,
+   "pick": null,
+   "pick_alt": 2,
+   "usd": 3.948e-05,
+   "seconds": 0.21520958900009646,
+   "usage": {
+    "input_tokens": 940,
+    "output_tokens": 132
+   },
+   "model": "jev-1.14.0",
+   "arm": "jev",
+   "need": "slack-post",
+   "run": 3,
+   "correct": false,
+   "correct_alt": true
+  },
+  {
+   "arm": "binder_rank1_baseline",
+   "need": "slack-post",
+   "run": 1,
+   "pick": 0,
+   "usd": 0.0,
+   "seconds": 0.0912,
+   "correct": true,
+   "note": "binder status without a model: partial"
+  }
+ ],
+ "wall_seconds": 3.682633638381958
+}

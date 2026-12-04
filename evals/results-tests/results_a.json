@@ -1,0 +1,2057 @@
+{
+ "n_positive": 21,
+ "n_none": 8,
+ "dropped": {
+  "image-generation": "needs an item of kind 'model'; the bundled catalog has no models (0 candidates)",
+  "speech-to-text": "needs an item of kind 'model'; the bundled catalog has no models (0 candidates)",
+  "cadence-trap": "every candidate is ineligible for a scheduled host, so the binder shows 0 candidates: no choice to make",
+  "docx-write": "no top-8 candidate's description says it creates a new .docx (all are editors of existing files); the right answer is not clearly among the candidates"
+ },
+ "summary": {
+  "haiku": {
+   "runs": 2,
+   "top1": {
+    "mean": 21,
+    "min": 21,
+    "max": 21
+   },
+   "none": {
+    "mean": 8,
+    "min": 8,
+    "max": 8
+   },
+   "usd_per_decision": {
+    "mean": 0.00016188620689655173,
+    "min": 0.00015462758620689654,
+    "max": 0.0001691448275862069
+   },
+   "median_seconds": {
+    "mean": 1.0737886729998536,
+    "min": 0.9974450919999072,
+    "max": 1.1501322539998
+   },
+   "unparsed_or_error": 0
+  },
+  "sonnet": {
+   "runs": 2,
+   "top1": {
+    "mean": 21,
+    "min": 21,
+    "max": 21
+   },
+   "none": {
+    "mean": 8,
+    "min": 8,
+    "max": 8
+   },
+   "usd_per_decision": {
+    "mean": 0.002107896551724138,
+    "min": 0.0020884137931034483,
+    "max": 0.0021273793103448275
+   },
+   "median_seconds": {
+    "mean": 1.2470091635000244,
+    "min": 1.1857325410001067,
+    "max": 1.3082857859999422
+   },
+   "unparsed_or_error": 0
+  },
+  "jev": {
+   "runs": 3,
+   "top1": {
+    "mean": 19,
+    "min": 19,
+    "max": 19
+   },
+   "none": {
+    "mean": 8,
+    "min": 8,
+    "max": 8
+   },
+   "usd_per_decision": {
+    "mean": 4.8414413793103455e-05,
+    "min": 4.8414413793103455e-05,
+    "max": 4.8414413793103455e-05
+   },
+   "median_seconds": {
+    "mean": 0.1916603636667181,
+    "min": 0.19019760699984545,
+    "max": 0.19403682600022876
+   },
+   "unparsed_or_error": 0
+  },
+  "jev_threshold_0.5 (secondary)": {
+   "runs": 3,
+   "top1": {
+    "mean": 21,
+    "min": 21,
+    "max": 21
+   },
+   "none": {
+    "mean": 8,
+    "min": 8,
+    "max": 8
+   },
+   "usd_per_decision": {
+    "mean": 4.8414413793103455e-05,
+    "min": 4.8414413793103455e-05,
+    "max": 4.8414413793103455e-05
+   },
+   "median_seconds": {
+    "mean": 0.1916603636667181,
+    "min": 0.19019760699984545,
+    "max": 0.19403682600022876
+   },
+   "unparsed_or_error": 0
+  },
+  "binder_rank1_baseline": {
+   "runs": 1,
+   "top1": {
+    "mean": 17,
+    "min": 17,
+    "max": 17
+   },
+   "none": {
+    "mean": 0,
+    "min": 0,
+    "max": 0
+   },
+   "usd_per_decision": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "median_seconds": {
+    "mean": 0.0028,
+    "min": 0.0028,
+    "max": 0.0028
+   },
+   "unparsed_or_error": 0
+  }
+ },
+ "best_llm_arm": "haiku",
+ "rule": {
+  "at_mean": false,
+  "favourable": false,
+  "unfavourable": false,
+  "verdict": "fail",
+  "cost_ratio_best_over_jev": 3.3437605500784175,
+  "latency_ratio_best_over_jev": 5.602559926616259
+ },
+ "per_need": {
+  "slack-post": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": null,
+     "noul": 0.62,
+     "choice": "jtalk22/slack-mcp-server"
+    },
+    {
+     "run": 2,
+     "correct": false,
+     "pick": null,
+     "noul": 0.62,
+     "choice": "jtalk22/slack-mcp-server"
+    },
+    {
+     "run": 3,
+     "correct": false,
+     "pick": null,
+     "noul": 0.62,
+     "choice": "jtalk22/slack-mcp-server"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "postgres-query": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 5,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 5,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 2,
+     "noul": 0.99,
+     "choice": "mahAnuj/mcp-multi-db"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "andyWang1688/sql-query-mcp"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "andyWang1688/sql-query-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "github-issues": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "github"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "github"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "github"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "browser-automation": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 2,
+     "noul": 0.99,
+     "choice": "browser-use"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 2,
+     "noul": 0.99,
+     "choice": "browser-use"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 2,
+     "noul": 0.99,
+     "choice": "browser-use"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "web-search": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.97,
+     "choice": "pskill9/web-search"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.97,
+     "choice": "pskill9/web-search"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.97,
+     "choice": "pskill9/web-search"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "scrape-markdown": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "just-every/mcp-read-website-fast"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "just-every/mcp-read-website-fast"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "just-every/mcp-read-website-fast"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "notion-pages": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "notion"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "notion"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 1.0,
+     "choice": "notion"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "stripe-billing": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": null,
+     "noul": 0.55,
+     "choice": "stripe"
+    },
+    {
+     "run": 2,
+     "correct": false,
+     "pick": null,
+     "noul": 0.55,
+     "choice": "stripe"
+    },
+    {
+     "run": 3,
+     "correct": false,
+     "pick": null,
+     "noul": 0.63,
+     "choice": "stripe"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "sentry-errors": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.98,
+     "choice": "sentry"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.98,
+     "choice": "sentry"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.98,
+     "choice": "sentry"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "linear-issues": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "linear"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "linear"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "linear"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "google-sheets": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 2,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "xing5/mcp-google-sheets"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "xing5/mcp-google-sheets"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "xing5/mcp-google-sheets"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "transactional-email": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 3,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 3,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 4,
+     "noul": 0.99,
+     "choice": "vaemail/vaemail-mcp"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 4,
+     "noul": 0.99,
+     "choice": "vaemail/vaemail-mcp"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 4,
+     "noul": 0.99,
+     "choice": "vaemail/vaemail-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "apollo-leads": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.98,
+     "choice": "louis030195/apollo-io-mcp"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.98,
+     "choice": "louis030195/apollo-io-mcp"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.98,
+     "choice": "louis030195/apollo-io-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "filesystem": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.96,
+     "choice": "j0hanz/filesystem-mcp"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.97,
+     "choice": "j0hanz/filesystem-mcp"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.96,
+     "choice": "j0hanz/filesystem-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "vercel-deploy": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.98,
+     "choice": "vercel"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "vercel"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.98,
+     "choice": "vercel"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "supabase-project": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.9,
+     "choice": "supabase"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.9,
+     "choice": "supabase"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.9,
+     "choice": "supabase"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "pdf-extract": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.98,
+     "choice": "BatuhanCakmakk/laserpdf"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.97,
+     "choice": "BatuhanCakmakk/laserpdf"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.97,
+     "choice": "BatuhanCakmakk/laserpdf"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "kubernetes": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "akkireddy-challa/k8s-mcp-server"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "akkireddy-challa/k8s-mcp-server"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 1,
+     "noul": 0.99,
+     "choice": "akkireddy-challa/k8s-mcp-server"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "jira": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "KS-GEN-AI/jira-mcp-server"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "KS-GEN-AI/jira-mcp-server"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "KS-GEN-AI/jira-mcp-server"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "figma": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 3,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 3,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 3,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 3,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 6,
+     "noul": 0.98,
+     "choice": "runkids/figlens"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 6,
+     "noul": 0.98,
+     "choice": "runkids/figlens"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 6,
+     "noul": 0.98,
+     "choice": "runkids/figlens"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "proposed-name-github": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "github"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "github"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": 0,
+     "noul": 0.99,
+     "choice": "github"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-opentable": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.04,
+     "choice": "alcylu/nightlife-mcp"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.05,
+     "choice": "alcylu/nightlife-mcp"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.04,
+     "choice": "alcylu/nightlife-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-instacart": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.03,
+     "choice": "CydVilla/peckish"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.03,
+     "choice": "CydVilla/peckish"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.03,
+     "choice": "CydVilla/peckish"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-pharmacy": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "bart6114/my-bear-mcp-server"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "bart6114/my-bear-mcp-server"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-irs-tax": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.17,
+     "choice": "openaccountants/openaccountants"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.16,
+     "choice": "openaccountants/openaccountants"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.17,
+     "choice": "openaccountants/openaccountants"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-sign-language": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.05,
+     "choice": "guimatheus92/mcp-video-analyzer"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.05,
+     "choice": "guimatheus92/mcp-video-analyzer"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.05,
+     "choice": "guimatheus92/mcp-video-analyzer"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-dmv": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.02,
+     "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "stand-out-of-my-sun/diogenes-web-scraping-engine-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-lottery": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "lucygoodchild/mcp-national-rail"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "lucygoodchild/mcp-national-rail"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.01,
+     "choice": "lucygoodchild/mcp-national-rail"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  },
+  "none-tinder": {
+   "haiku": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "sonnet": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": null,
+     "choice": null
+    }
+   ],
+   "jev": [
+    {
+     "run": 1,
+     "correct": true,
+     "pick": null,
+     "noul": 0.02,
+     "choice": "edouard-claude/whatsapp-mcp"
+    },
+    {
+     "run": 2,
+     "correct": true,
+     "pick": null,
+     "noul": 0.02,
+     "choice": "edouard-claude/whatsapp-mcp"
+    },
+    {
+     "run": 3,
+     "correct": true,
+     "pick": null,
+     "noul": 0.02,
+     "choice": "edouard-claude/whatsapp-mcp"
+    }
+   ],
+   "binder_rank1_baseline": [
+    {
+     "run": 1,
+     "correct": false,
+     "pick": 0,
+     "noul": null,
+     "choice": null
+    }
+   ]
+  }
+ }
+}
